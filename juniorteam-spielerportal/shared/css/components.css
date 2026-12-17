@@ -208,3 +208,18 @@ a.card:active { background: var(--color-surface-2); }
 .history-chart__dot { fill: var(--color-surface); stroke: var(--brand-primary); stroke-width: 2; }
 .history-chart__label { font-size: 11px; fill: var(--color-text-muted); }
 .section-gap { height: var(--space-4); }
+
+/* Trainingscoach (ab Phase 3) */
+.timer--done .stopwatch__time { color: var(--color-success); }
+.pictogram { width: 100%; max-width: 240px; height: auto; margin: 0 auto var(--space-3); }
+.exercise-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.hint-list { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+.plan-list .entry__main { font-weight: 600; }
+.entry--done .entry__main { color: var(--color-text-muted); text-decoration: line-through; }
+.entry--current { background: var(--color-surface-2); border-radius: var(--radius-sm); padding-left: var(--space-2); }
+.entry__check { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--color-border); font-weight: 700; }
+.entry--done .entry__check { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success); }
+.entry-button { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit; min-height: var(--touch-min); }
+.feeling-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.feeling-row .toggle { font-size: 1.75rem; min-height: 64px; }
+.toggle-row--3 { grid-template-columns: repeat(3, 1fr); }

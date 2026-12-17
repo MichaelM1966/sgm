@@ -11,6 +11,7 @@ import { openDb } from './storage/db.js';
 import { getDeviceId, getActiveProfile, requestPersistentStorage, setMeta } from './storage/repositories.js';
 import { registerServiceWorker, onOfflineStatus, describeStatus, applyUpdate } from './offline.js';
 import { meView } from './profile/me-view.js';
+import './install.js'; // fängt beforeinstallprompt früh ab
 
 const NAV = [
   { id: 'portal', label: 'Start', path: '', icon: ICONS.home },

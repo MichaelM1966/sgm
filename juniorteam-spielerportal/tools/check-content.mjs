@@ -108,6 +108,23 @@ for (const t of content['team-challenges'] || []) {
   if (!t.period || !/^\d{4}-\d{2}-\d{2}$/.test(t.period.from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(t.period.to || '') || t.period.from > t.period.to) fail('team-challenges', `${t.id}: Zeitraum ungültig`);
 }
 
+// Übungen: Pflichtfelder laut Lastenheft A 4.3
+for (const e of content.exercises || []) {
+  for (const field of ['name', 'description', 'goal', 'difficulty']) if (!e[field]) fail('exercises', `${e.id}: ${field} fehlt`);
+  if (!['technik', 'fitness'].includes(e.area)) fail('exercises', `${e.id}: area muss „technik“ oder „fitness“ sein`);
+  if (!Array.isArray(e.materials)) fail('exercises', `${e.id}: materials fehlt`);
+  if (!(e.durationSeconds > 0)) fail('exercises', `${e.id}: durationSeconds fehlt`);
+  if (!Array.isArray(e.steps) || !e.steps.length) fail('exercises', `${e.id}: Durchführung (steps) fehlt`);
+  if (!Array.isArray(e.hints) || !e.hints.length) fail('exercises', `${e.id}: Hinweise (hints) fehlen`);
+  if (![1, 2, 3].includes(e.difficulty)) fail('exercises', `${e.id}: difficulty muss 1, 2 oder 3 sein`);
+}
+// Technik-Einheiten beginnen mit Aufwärmen
+for (const plan of content['training-plans'] || []) {
+  const first = (plan.blocks || [])[0];
+  if (plan.area === 'technik' && first && !first.exerciseId.startsWith('aufwaermen-')) fail('training-plans', `${plan.id}: Technik-Einheit muss mit Aufwärmen beginnen`);
+  if (!['technik', 'fitness'].includes(plan.area)) fail('training-plans', `${plan.id}: unbekannter Bereich`);
+}
+
 // Abzeichen: bekannte Regeln
 const { KNOWN_RULES } = await import('../shared/js/progress/badges.js');
 for (const b of content.badges || []) {

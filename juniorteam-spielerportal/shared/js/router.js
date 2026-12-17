@@ -11,6 +11,7 @@ export function createRouter(routes, outlet, { fallback = '/', onRoute = () => {
   });
 
   let renderToken = 0;
+  let rendered = false;
 
   function match(hash) {
     const path = hash.replace(/^#/, '') || '/';
@@ -46,6 +47,9 @@ export function createRouter(routes, outlet, { fallback = '/', onRoute = () => {
     outlet.dataset.path = found.path;
     outlet.removeAttribute('aria-busy');
     window.scrollTo(0, 0);
+    // Nach einem Seitenwechsel den Fokus an den Seitenanfang setzen (Screenreader, Tastatur)
+    if (rendered) outlet.focus({ preventScroll: true });
+    rendered = true;
     onRoute(found);
   }
 

@@ -3,7 +3,7 @@
  * die Datenbank zu, damit Synchronisationsfelder überall gleich gepflegt werden.
  */
 import { get, put, request, withTransaction, count } from './db.js';
-import { PROFILE_OWNED_STORES } from './schema.js';
+import { PROFILE_OWNED_STORES, STORES } from './schema.js';
 import { uuid, nowIso } from '../ids.js';
 import { APP_VERSION } from '../version.js';
 import { SCHEMA_VERSION } from './schema.js';
@@ -120,4 +120,25 @@ export async function requestPersistentStorage() {
   } catch {
     return 'nicht-unterstuetzt';
   }
+}
+
+/**
+ * Löscht alle Daten dieses Geräts (Profil, Ergebnisse, Trainings, Abzeichen,
+ * Team-Daten, Einstellungen, Sicherungs-Infos) in einem Schritt.
+ * Erhalten bleibt nur die Geräte-ID, damit offene Fenster konsistent bleiben.
+ * Die Offline-Dateien der App (Cache) bleiben ebenfalls erhalten.
+ */
+export async function clearAllData() {
+  const names = Object.keys(STORES);
+  await withTransaction(names, 'readwrite', async (tx) => {
+    for (const name of names) {
+      if (name === 'meta') {
+        const keys = await request(tx.objectStore('meta').getAllKeys());
+        for (const key of keys) if (key !== 'device') await request(tx.objectStore('meta').delete(key));
+      } else {
+        await request(tx.objectStore(name).clear());
+      }
+    }
+  });
+  emit('data-changed', { store: '*' }, { broadcast: true });
 }

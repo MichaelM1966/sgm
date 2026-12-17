@@ -7,7 +7,8 @@ import { h } from '../dom.js';
 import { card } from '../../components/card.js';
 import { notice } from '../../components/notice.js';
 import { confirmDialog } from '../../components/confirm.js';
-import { getActiveProfile, updateProfile, getMeta, setMeta, hasAnyData, getDeviceId } from '../storage/repositories.js';
+import { getActiveProfile, updateProfile, getMeta, setMeta, hasAnyData, getDeviceId, clearAllData } from '../storage/repositories.js';
+import { installMode, promptInstall, INSTALL_TEXT } from '../install.js';
 import { emit } from '../events.js';
 import { exportBackup, deliverFile } from '../exchange/export.js';
 import { analyzeBackup, applyBackup, readFileText, ImportError } from '../exchange/import.js';
@@ -58,7 +59,9 @@ async function renderInto(root, flash = null) {
     profileCard(profile, rerender),
     backupCard(backupMeta, autoBackup, rerender),
     collectorCard(Boolean(collectorMeta && collectorMeta.enabled), rerender),
+    installCard(rerender),
     infoCard(storageMeta, deviceId),
+    deleteCard(anyData, rerender),
   ].filter(Boolean));
 }
 
@@ -207,6 +210,52 @@ function collectorCard(enabled, rerender) {
       h('label', { for: 'collector-switch' }, 'Sammelmodus einschalten'),
       box),
     h('p', { class: 'small muted' }, 'Nur auf dem Gerät einschalten, das die Beiträge der Mannschaft einsammelt und den Teamstand verschickt.'));
+}
+
+/* ---------- Installieren ---------- */
+
+function installCard(rerender) {
+  const mode = installMode();
+  if (mode === 'installiert') return card({ title: 'App installiert', text: 'Mein Fußball liegt auf deinem Startbildschirm. Starte die App am besten immer von dort.' });
+  return card({ title: 'Als App auf den Startbildschirm', className: 'install-hint' },
+    h('p', { class: 'card__text' }, INSTALL_TEXT[mode]),
+    mode === 'knopf' ? h('button', { type: 'button', class: 'btn btn--block', 'data-action': 'install', onclick: async () => { await promptInstall(); rerender(); } }, 'App installieren') : null,
+    mode !== 'ios' ? h('p', { class: 'small muted' }, 'Auf dem iPhone: in Safari öffnen, Teilen-Symbol, „Zum Home-Bildschirm“.') : null);
+}
+
+/* ---------- Alle Daten löschen ---------- */
+
+function deleteCard(anyData, rerender) {
+  const result = h('div', { 'aria-live': 'polite' });
+  async function run() {
+    const ok = await confirmDialog({
+      title: 'Alle Daten löschen?',
+      text: anyData
+        ? 'Profil, Ergebnisse, Trainings, Abzeichen und Team-Daten werden von diesem Handy gelöscht. Vorher wird eine Sicherung als Datei heruntergeladen – nur damit kannst du die Daten zurückholen.'
+        : 'Alle Einstellungen dieser App werden von diesem Handy gelöscht.',
+      confirmLabel: anyData ? 'Sichern und löschen' : 'Löschen',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      if (anyData) await exportBackup({ method: 'download' });
+    } catch (err) {
+      console.error(err);
+      result.replaceChildren(notice('Die Sicherung konnte nicht erstellt werden. Es wurde nichts gelöscht.', { type: 'error' }));
+      return;
+    }
+    try {
+      await clearAllData();
+      await rerender({ type: 'success', text: anyData ? 'Alle Daten wurden gelöscht. Die Sicherungsdatei liegt in deinen Downloads.' : 'Alle Daten wurden gelöscht.' });
+    } catch (err) {
+      console.error(err);
+      result.replaceChildren(notice('Die Daten konnten nicht gelöscht werden.', { type: 'error' }));
+    }
+  }
+  return card({ title: 'Alle Daten löschen', className: 'danger-zone' },
+    h('p', { class: 'small muted' }, 'Zum Beispiel, wenn du das Handy weitergibst. Die App selbst bleibt installiert.'),
+    h('button', { type: 'button', class: 'btn btn--danger btn--block', 'data-action': 'delete-all', onclick: run }, 'Alle Daten löschen …'),
+    result);
 }
 
 /* ---------- Infos ---------- */

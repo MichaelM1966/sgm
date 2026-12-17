@@ -7,7 +7,8 @@ import { h } from '../dom.js';
 import { card } from '../../components/card.js';
 import { notice } from '../../components/notice.js';
 import { confirmDialog } from '../../components/confirm.js';
-import { getActiveProfile, updateProfile, getMeta, hasAnyData, getDeviceId } from '../storage/repositories.js';
+import { getActiveProfile, updateProfile, getMeta, setMeta, hasAnyData, getDeviceId } from '../storage/repositories.js';
+import { emit } from '../events.js';
 import { exportBackup, deliverFile } from '../exchange/export.js';
 import { analyzeBackup, applyBackup, readFileText, ImportError } from '../exchange/import.js';
 import { onOfflineStatus, describeStatus } from '../offline.js';
@@ -40,8 +41,8 @@ export async function meView() {
 }
 
 async function renderInto(root, flash = null) {
-  const [profile, backupMeta, autoBackup, storageMeta, anyData, deviceId] = await Promise.all([
-    getActiveProfile(), getMeta('backup'), getMeta('autoBackup'), getMeta('storage'), hasAnyData(), getDeviceId(),
+  const [profile, backupMeta, autoBackup, storageMeta, anyData, deviceId, collectorMeta] = await Promise.all([
+    getActiveProfile(), getMeta('backup'), getMeta('autoBackup'), getMeta('storage'), hasAnyData(), getDeviceId(), getMeta('collector'),
   ]);
 
   const rerender = (message) => renderInto(root, message);
@@ -56,6 +57,7 @@ async function renderInto(root, flash = null) {
     reminder,
     profileCard(profile, rerender),
     backupCard(backupMeta, autoBackup, rerender),
+    collectorCard(Boolean(collectorMeta && collectorMeta.enabled), rerender),
     infoCard(storageMeta, deviceId),
   ].filter(Boolean));
 }
@@ -189,6 +191,22 @@ function previewBlock(analysis, result, rerender) {
       h('button', { type: 'button', class: 'btn btn--block', 'data-action': 'merge', onclick: () => apply('zusammenfuehren') }, 'Zusammenführen'),
       h('button', { type: 'button', class: 'btn btn--block btn--danger', 'data-action': 'replace', onclick: () => apply('ersetzen') }, 'Alles ersetzen'),
       h('button', { type: 'button', class: 'btn btn--link', onclick: () => result.replaceChildren() }, 'Abbrechen')));
+}
+
+/* ---------- Sammelstelle ---------- */
+
+function collectorCard(enabled, rerender) {
+  const box = h('input', { type: 'checkbox', id: 'collector-switch', checked: enabled, 'data-testid': 'collector-switch' });
+  box.addEventListener('change', async () => {
+    await setMeta('collector', { enabled: box.checked });
+    emit('data-changed', { store: 'meta' }, { broadcast: true });
+    await rerender({ type: 'success', text: box.checked ? 'Sammelmodus ist an. Du findest ihn in der Challenge-Arena bei jeder Mannschafts-Challenge.' : 'Sammelmodus ist aus.' });
+  });
+  return card({ title: 'Sammelstelle (für Trainer)' },
+    h('div', { class: 'switch-row' },
+      h('label', { for: 'collector-switch' }, 'Sammelmodus einschalten'),
+      box),
+    h('p', { class: 'small muted' }, 'Nur auf dem Gerät einschalten, das die Beiträge der Mannschaft einsammelt und den Teamstand verschickt.'));
 }
 
 /* ---------- Infos ---------- */

@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von tools/build-precache.mjs – nicht von Hand bearbeiten. */
 self.__PRECACHE = {
-  "version": "0.1.0-254f977834",
+  "version": "0.2.0-78b8cddc51",
   "files": [
     "assets/icons/apple-touch-icon.png",
     "assets/icons/icon-192.png",
@@ -18,6 +18,11 @@ self.__PRECACHE = {
     "modules/challenges/challenges.css",
     "modules/challenges/challenges.js",
     "modules/challenges/index.html",
+    "modules/challenges/views/achievements.js",
+    "modules/challenges/views/challenge.js",
+    "modules/challenges/views/common.js",
+    "modules/challenges/views/overview.js",
+    "modules/challenges/views/team.js",
     "modules/training/index.html",
     "modules/training/training.css",
     "modules/training/training.js",
@@ -27,6 +32,7 @@ self.__PRECACHE = {
     "shared/components/badge.js",
     "shared/components/card.js",
     "shared/components/confirm.js",
+    "shared/components/history-chart.js",
     "shared/components/notice.js",
     "shared/components/number-input.js",
     "shared/components/progress.js",
@@ -48,6 +54,10 @@ self.__PRECACHE = {
     "shared/js/offline.js",
     "shared/js/paths.js",
     "shared/js/profile/me-view.js",
+    "shared/js/progress/arena-data.js",
+    "shared/js/progress/badges.js",
+    "shared/js/progress/stats.js",
+    "shared/js/progress/team.js",
     "shared/js/router.js",
     "shared/js/storage/db.js",
     "shared/js/storage/migrations.js",

@@ -99,3 +99,28 @@ test('falscher Aufbau (keine Liste) wird erkannt', async () => {
   const data = backupData({ challengeResults: { a: 1 } });
   await rejects(await backupText(data), 'struktur');
 });
+
+test('Team-Beitrag: gültig, mit Einzelfehlern, andere Art abgelehnt', async () => {
+  const data = {
+    teamChallengeId: 'team-1000-ballkontakte', profileId: '22222222-2222-4222-8222-222222222222', nickname: 'Kicker7',
+    contributions: [
+      { id: '33333333-3333-4333-8333-333333333331', amount: 120, performedAt: T, rev: 1, deleted: false },
+      { id: '33333333-3333-4333-8333-333333333332', amount: 80, performedAt: T, rev: 1, deleted: false },
+      { id: 'kaputt', amount: 80, performedAt: T, rev: 1, deleted: false },
+    ],
+  };
+  const env = await makeEnvelope('team-beitrag', data, { deviceId: DEVICE, appVersion: '0.2.0', schemaVersion: 1, exportedAt: T });
+  const res = await parseAndValidate(JSON.stringify(env), { schemaVersion: 1, allowedKinds: ['team-beitrag'], now: NOW });
+  assert.equal(res.records.contributions.length, 2);
+  assert.equal(res.skipped, 1);
+  await rejects(JSON.stringify(env), 'falsche-art', { schemaVersion: 1, allowedKinds: ['team-stand'], now: NOW });
+});
+
+test('Teamstand: gültig und beschädigt', async () => {
+  const ok = { teamChallengeId: 'team-fairplay', total: 40, participants: 5, reachedMilestones: [25], statusAt: T };
+  const env = await makeEnvelope('team-stand', ok, { deviceId: DEVICE, appVersion: '0.2.0', schemaVersion: 1, exportedAt: T });
+  const res = await parseAndValidate(JSON.stringify(env), { schemaVersion: 1, allowedKinds: ['team-stand'], now: NOW });
+  assert.equal(res.records.teamStatus.total, 40);
+  const bad = await makeEnvelope('team-stand', { ...ok, total: -1 }, { deviceId: DEVICE, appVersion: '0.2.0', schemaVersion: 1, exportedAt: T });
+  await rejects(JSON.stringify(bad), 'struktur', { schemaVersion: 1, allowedKinds: ['team-stand'], now: NOW });
+});

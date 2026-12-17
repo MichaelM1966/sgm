@@ -66,7 +66,12 @@ const pill = (page) => page.locator('.status-pill');
 async function waitForPill(page, text, timeout = 20000) {
   await page.waitForFunction((t) => document.querySelector('.status-pill')?.textContent === t, text, { timeout });
 }
-const shot = (page, name) => page.screenshot({ path: join(OUT, `${name}.png`) });
+// Bildschirmfoto + Prüfung, dass kein „null“/„undefined“ als Text erscheint
+async function shot(page, name) {
+  const text = await page.locator('body').innerText();
+  assert.doesNotMatch(text, /\b(null|undefined|NaN)\b/, `„null/undefined/NaN“ im Text von ${name}`);
+  await page.screenshot({ path: join(OUT, `${name}.png`) });
+}
 
 async function main() {
   await mkdir(OUT, { recursive: true });
@@ -285,7 +290,8 @@ async function main() {
     await page.goto(`${base}#/ich`);
     await waitForPill(page, 'Offline bereit');
     const versionFile = join(copy, 'shared/js/version.js');
-    await writeFile(versionFile, (await readFile(versionFile, 'utf8')).replace("'0.1.0'", "'0.1.1-test'"));
+    const currentVersion = (await readFile(versionFile, 'utf8')).match(/APP_VERSION = '([^']+)'/)[1];
+    await writeFile(versionFile, (await readFile(versionFile, 'utf8')).replace(`'${currentVersion}'`, "'9.9.9-test'"));
     await new Promise((resolve, reject) => {
       const p = spawn(process.execPath, [join(copy, 'tools/build-precache.mjs'), copy], { stdio: 'ignore' });
       p.once('exit', (code) => (code === 0 ? resolve() : reject(new Error('build-precache fehlgeschlagen'))));
@@ -295,9 +301,9 @@ async function main() {
     await page.locator('.update-bar').waitFor({ state: 'visible', timeout: 20000 });
     await shot(page, '08-update-leiste');
     // Vor dem Tippen läuft noch die alte Version
-    assert.ok(await page.getByText('0.1.0', { exact: true }).count() === 1);
+    assert.ok(await page.getByText(currentVersion, { exact: true }).count() === 1);
     await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Aktualisieren' }).click()]);
-    await page.getByText('0.1.1-test', { exact: true }).waitFor();
+    await page.getByText('9.9.9-test', { exact: true }).waitFor();
     const keys = await page.evaluate(() => caches.keys());
     assert.equal(keys.filter((k) => k.startsWith('juniorteam-')).length, 1, `Caches: ${keys.join(', ')}`);
   });
@@ -305,8 +311,13 @@ async function main() {
   await context.close();
   await stopServer(server);
 
+  server = await startServer(APP, port);
+  const { arenaTests } = await import('./arena.mjs');
+  const errorsD = await arenaTests({ step, launch, base, OUT, shot, waitForPill });
+  await stopServer(server);
+
   await step('Keine Fehler in der Konsole und keine externen Anfragen', async () => {
-    const errors = [...errorsA, ...errorsB, ...errorsC].filter((e) => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
+    const errors = [...errorsA, ...errorsB, ...errorsC, ...errorsD].filter((e) => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
     assert.deepEqual(errors, []);
     assert.deepEqual([...externalA, ...externalB], []);
   });

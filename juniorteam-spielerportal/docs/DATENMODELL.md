@@ -86,6 +86,8 @@ Jede Datei hat einen Kopf:
 }
 ```
 
+Ergänzt in Phase 2: `metric.label` (Beschriftung der Eingabe, z. B. „Treffer von 10“) und `metric.step` (0,1 für Sekunden), `safety` (Sicherheitshinweise). Bei Mannschafts-Challenges zusätzlich `contribution.label` und `instructions` (Text).
+
 `metric.better` erlaubt auch zeitbasierte Challenges (Slalom: `niedriger` ist besser). `min`/`max` dienen der Eingabeprüfung.
 
 ### 2.3 `team-challenges.json` – Mannschafts-Challenges
@@ -131,6 +133,11 @@ Regeltypen (erweiterbar, ausgewertet in `shared/js/progress/badges.js`):
 | `trainingsminuten` | `minutes` | 100 Minuten trainiert |
 | `wochen-serie` | `weeks` | 4 Wochen in Folge mind. 1 Training |
 | `team-ziel` | `teamChallengeId` | Mannschaftsziel erreicht |
+
+| `alle-challenges` | – | jede aktive Challenge mindestens einmal gemacht *(ergänzt in Phase 2)* |
+| `anzahl-level` | `level`, `count` | bei 3 Challenges Profi-Stufe *(ergänzt in Phase 2)* |
+
+Ergänzt in Phase 2: Jedes Abzeichen hat ein Feld `symbol` (Emoji). Bei `level` zählt bei Challenges mit Varianten der schwächere Wert (`allVariants`, Standard).
 
 Bewusst **keine** Regel, die Spieler untereinander vergleicht.
 
@@ -207,6 +214,7 @@ Persönliche Rekorde werden **nicht separat gespeichert**, sondern aus `challeng
 { "key": "device", "deviceId": "8f1c…", "createdAt": "…", "schemaVersion": 1, "appVersion": "1.0.0" }
 { "key": "backup", "lastExportAt": "…" }
 { "key": "collector", "enabled": false }
+{ "key": "teamSent-team-1000-ballkontakte", "sent": { "<beitrags-id>": "<Zeitpunkt des ersten Sendens>" } }   // ergänzt in Phase 2
 ```
 
 ### 3.3 `profiles`
@@ -253,7 +261,7 @@ Ergebnisse werden praktisch nur angelegt; Korrektur und Löschen sind möglich (
   "amount": 120, "rev": 1, "deleted": false, "importedAt": "…" }
 ```
 
-Die Anzeige „Teamfortschritt“ auf dem Spielergerät ist: letzter importierter `total` plus eigene Beiträge, die seitdem noch nicht gesendet wurden (`sentAt` leer oder nach `statusAt`). So sieht der Spieler seinen Beitrag sofort wirken, ohne doppelt zu zählen.
+Die Anzeige „Teamfortschritt“ auf dem Spielergerät ist: letzter importierter `total` plus eigene Beiträge, die seitdem noch nicht gesendet wurden (`sentAt` leer oder nach `statusAt`). Umsetzung (Phase 2): `sentAt` steht nicht im Beitrag selbst, sondern im Meta-Eintrag `teamSent-<id>` (Zeitpunkt des ersten Sendens je Beitrag); dadurch bleibt `rev` beim Senden unverändert. So sieht der Spieler seinen Beitrag sofort wirken, ohne doppelt zu zählen.
 
 ### 3.6 `trainingSessions`
 

@@ -147,6 +147,9 @@ export async function parseAndValidate(text, { schemaVersion, allowedKinds = KIN
     throw new ImportError('pruefsumme', 'Die Datei ist beschädigt oder wurde verändert.');
   }
 
+  if (envelope.kind === 'team-beitrag') return validateTeamContribution(envelope, now);
+  if (envelope.kind === 'team-stand') return validateTeamStatus(envelope, now);
+
   // 5./6. Datensätze
   const storeNames = KIND_STORES[envelope.kind] || [];
   const records = {};
@@ -183,8 +186,45 @@ export async function parseAndValidate(text, { schemaVersion, allowedKinds = KIN
   return { envelope, records, total, skipped, skippedByStore };
 }
 
+const contributionOk = (c, now) => c && typeof c === 'object'
+  && isUuid(c.id) && isNum(c.amount, 0, 100_000) && isPlausibleDate(c.performedAt, now) && isInt(c.rev, 1) && isBool(c.deleted);
+
+function validateTeamContribution(envelope, now) {
+  const d = envelope.data;
+  if (!isSlug(d.teamChallengeId) || !isUuid(d.profileId) || !isStr(d.nickname ?? '', 30) || !Array.isArray(d.contributions) || d.contributions.length > 5000) {
+    throw new ImportError('struktur', 'Der Team-Beitrag ist beschädigt (falscher Aufbau).');
+  }
+  const seen = new Set();
+  const contributions = [];
+  let skipped = 0;
+  for (const c of d.contributions) {
+    if (contributionOk(c, now) && !seen.has(c.id)) { seen.add(c.id); contributions.push(c); } else skipped++;
+  }
+  const total = d.contributions.length;
+  if (total > 0 && skipped * 2 > total) {
+    throw new ImportError('zu-viele-fehler', `Der Team-Beitrag ist beschädigt: ${skipped} von ${total} Einträgen sind ungültig.`);
+  }
+  return {
+    envelope,
+    records: { teamChallengeId: d.teamChallengeId, profileId: d.profileId, nickname: d.nickname || '', contributions },
+    total, skipped, skippedByStore: { contributions: skipped },
+  };
+}
+
+function validateTeamStatus(envelope, now) {
+  const d = envelope.data;
+  if (!RECORD_RULES.teamStatus(d, now)) {
+    throw new ImportError('struktur', 'Der Teamstand ist beschädigt (falscher Aufbau).');
+  }
+  const status = {
+    teamChallengeId: d.teamChallengeId, total: d.total, participants: d.participants,
+    reachedMilestones: d.reachedMilestones || [], statusAt: d.statusAt,
+  };
+  return { envelope, records: { teamStatus: status }, total: 1, skipped: 0, skippedByStore: {} };
+}
+
 function kindHint(kind) {
-  if (kind === 'team-beitrag') return 'Das ist ein Team-Beitrag. Bitte in der Challenge-Arena bei der Mannschafts-Challenge einlesen.';
-  if (kind === 'team-stand') return 'Das ist ein Teamstand. Bitte in der Challenge-Arena bei der Mannschafts-Challenge einlesen.';
+  if (kind === 'team-beitrag') return 'Das ist ein Team-Beitrag eines Spielers. Er wird von der Sammelstelle unter „Beiträge einlesen“ geöffnet.';
+  if (kind === 'team-stand') return 'Das ist ein Teamstand. Bitte in der Challenge-Arena bei der Mannschafts-Challenge unter „Teamstand einlesen“ öffnen.';
   return 'Das ist eine Sicherung. Bitte unter „Ich“ → „Sicherung einlesen“ öffnen.';
 }

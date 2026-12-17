@@ -1,5 +1,18 @@
 {
   "contentType": "badges",
-  "contentVersion": "2026.1",
-  "items": []
+  "contentVersion": "2026.2",
+  "items": [
+    { "id": "erste-challenge", "name": "Erster Schritt", "symbol": "👟", "description": "Dein erstes Ergebnis eingetragen", "rule": { "type": "anzahl-ergebnisse", "count": 1 } },
+    { "id": "zehn-ergebnisse", "name": "Dranbleiber", "symbol": "📈", "description": "10 Ergebnisse eingetragen", "rule": { "type": "anzahl-ergebnisse", "count": 10 } },
+    { "id": "allrounder", "name": "Allrounder", "symbol": "🧩", "description": "Jede Challenge mindestens einmal gemacht", "rule": { "type": "alle-challenges" } },
+    { "id": "jonglieren-30", "name": "Jonglier-Könner", "symbol": "🤹", "description": "30-mal am Stück jongliert", "rule": { "type": "rekord", "challengeId": "jonglieren-bestleistung", "atLeast": 30 } },
+    { "id": "jonglieren-100", "name": "Jonglier-Profi", "symbol": "🏅", "description": "100-mal am Stück jongliert", "rule": { "type": "rekord", "challengeId": "jonglieren-bestleistung", "atLeast": 100 } },
+    { "id": "slalom-profi", "name": "Slalom-Flitzer", "symbol": "💨", "description": "Slalom-Sprint auf Profi-Stufe", "rule": { "type": "level", "challengeId": "slalom-sechs-huetchen", "level": 3 } },
+    { "id": "zielpassen-profi", "name": "Scharfschütze", "symbol": "🎯", "description": "Zielpassen auf Profi-Stufe", "rule": { "type": "level", "challengeId": "zielpassen-zehn-versuche", "level": 3 } },
+    { "id": "beidfuss-koenner", "name": "Zwei starke Füße", "symbol": "🦶", "description": "Beidfuß-Challenge mit links und rechts auf Könner-Stufe", "rule": { "type": "level", "challengeId": "beidfuessig-passen", "level": 2, "allVariants": true } },
+    { "id": "drei-profi-stufen", "name": "Vielkönner", "symbol": "🌟", "description": "Bei drei Challenges die Profi-Stufe erreicht", "rule": { "type": "anzahl-level", "level": 3, "count": 3 } },
+    { "id": "team-1000-ballkontakte", "name": "Team-Tausender", "symbol": "🤝", "description": "Mannschaftsziel 1.000 Ballkontakte erreicht", "rule": { "type": "team-ziel", "teamChallengeId": "team-1000-ballkontakte" } },
+    { "id": "team-50-trainings", "name": "Trainingsteam", "symbol": "🏃", "description": "Mannschaftsziel 50 Trainings erreicht", "rule": { "type": "team-ziel", "teamChallengeId": "team-50-trainings" } },
+    { "id": "team-fairplay", "name": "Fairplay-Team", "symbol": "💚", "description": "Mannschaftsziel 100 faire Aktionen erreicht", "rule": { "type": "team-ziel", "teamChallengeId": "team-fairplay" } }
+  ]
 }

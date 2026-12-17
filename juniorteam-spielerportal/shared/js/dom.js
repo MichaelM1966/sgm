@@ -61,3 +61,9 @@ export const ICONS = {
   upload: ['M12 20V9', 'M7 14l5-5 5 5', 'M5 4h14'],
   back: ['M15 5l-7 7 7 7'],
 };
+
+/** Hängt Kinder an (wie h): null/false werden übersprungen, Listen aufgelöst. */
+export function appendChildren(parent, ...children) {
+  append(parent, children);
+  return parent;
+}

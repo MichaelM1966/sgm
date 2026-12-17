@@ -31,6 +31,7 @@ export function createRouter(routes, outlet, { fallback = '/', onRoute = () => {
       return;
     }
     const token = ++renderToken;
+    outlet.setAttribute('aria-busy', 'true');
     let node;
     try {
       node = await found.route.view(found.params);
@@ -42,6 +43,8 @@ export function createRouter(routes, outlet, { fallback = '/', onRoute = () => {
     }
     if (token !== renderToken) return; // inzwischen weiternavigiert
     outlet.replaceChildren(node);
+    outlet.dataset.path = found.path;
+    outlet.removeAttribute('aria-busy');
     window.scrollTo(0, 0);
     onRoute(found);
   }

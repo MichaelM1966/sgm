@@ -2,7 +2,7 @@
 
 Smartphoneoptimiertes, offlinefähiges Spielerportal (PWA) für Jugendspieler von 11 bis 15 Jahren: Spielerportal, Challenge-Arena und Trainingscoach.
 
-**Stand:** Phase 1 (Technisches Grundgerüst) intern fertig, wartet auf Freigabe. Fachliche Inhalte (Challenges, Übungen) folgen ab Phase 2. Siehe [docs/ENTWICKLUNGSSTAND.md](docs/ENTWICKLUNGSSTAND.md).
+**Stand:** Phase 2 (Challenge-Arena) intern fertig, wartet auf Freigabe. Trainingscoach-Inhalte folgen in Phase 3. Siehe [docs/ENTWICKLUNGSSTAND.md](docs/ENTWICKLUNGSSTAND.md).
 
 ## Lokal starten
 

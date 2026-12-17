@@ -148,7 +148,7 @@ juniorteam-spielerportal/
 │   ├── challenges/
 │   │   ├── index.html
 │   │   ├── challenges.js       # Einstieg + Router-Routen
-│   │   ├── views/              # Liste, Detail, Ergebnis, Team, Erfolge
+│   │   ├── views/              # overview, challenge (Detail/Eintragen), team, achievements
 │   │   └── challenges.css
 │   └── training/
 │       ├── index.html
@@ -184,9 +184,11 @@ juniorteam-spielerportal/
 │   │   │   ├── import.js
 │   │   │   ├── validate.js
 │   │   │   └── merge.js
-│   │   ├── progress/           # Abfragen für Portal + Abzeichen-Logik
-│   │   │   ├── stats.js
-│   │   │   └── badges.js
+│   │   ├── progress/           # Auswertungen für Arena und Portal
+│   │   │   ├── stats.js        # Rekorde, Stufen (reine Logik)
+│   │   │   ├── badges.js       # Abzeichen-Regeln (reine Logik)
+│   │   │   ├── team.js         # Teamstand, Sammelstelle (reine Logik)
+│   │   │   └── arena-data.js   # Verbindung zu Datenbank und Austauschdateien
 │   │   └── profile/
 │   │       └── me-view.js      # „Ich“: Profil, Sicherung, Einstellungen
 │   └── components/

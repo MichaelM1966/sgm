@@ -76,6 +76,46 @@ for (const tc of content['team-challenges'] || []) {
   if (tc.badgeId && !badgeIds.has(tc.badgeId)) fail('team-challenges', `${tc.id}: unbekanntes Abzeichen „${tc.badgeId}“`);
 }
 
+// Challenges: Messgröße und Stufen
+const UNITS = ['anzahl', 'sekunden', 'treffer', 'prozent'];
+for (const c of content.challenges || []) {
+  const m = c.metric || {};
+  if (!UNITS.includes(m.unit)) fail('challenges', `${c.id}: unbekannte Einheit „${m.unit}“`);
+  if (!['hoeher', 'niedriger'].includes(m.better)) fail('challenges', `${c.id}: metric.better muss „hoeher“ oder „niedriger“ sein`);
+  if (!(typeof m.min === 'number' && typeof m.max === 'number' && m.min < m.max)) fail('challenges', `${c.id}: metric.min/max ungültig`);
+  if (!m.label) fail('challenges', `${c.id}: metric.label fehlt`);
+  if (!Array.isArray(c.instructions) || !c.instructions.length) fail('challenges', `${c.id}: Anleitung fehlt`);
+  const levels = c.levels || [];
+  if (!levels.length) fail('challenges', `${c.id}: keine Stufen`);
+  levels.forEach((l, i) => {
+    if (l.level !== i + 1) fail('challenges', `${c.id}: Stufen müssen 1, 2, 3 … nummeriert sein`);
+    if (l.target < m.min || l.target > m.max) fail('challenges', `${c.id}: Stufe ${l.level} liegt außerhalb von min/max`);
+    if (i > 0) {
+      const prev = levels[i - 1].target;
+      if (m.better === 'niedriger' ? l.target >= prev : l.target <= prev) fail('challenges', `${c.id}: Stufe ${l.level} muss schwerer sein als Stufe ${l.level - 1}`);
+    }
+  });
+}
+
+// Mannschafts-Challenges
+for (const t of content['team-challenges'] || []) {
+  const c = t.contribution || {};
+  if (!['manuell', 'trainingseinheiten'].includes(c.source)) fail('team-challenges', `${t.id}: unbekannte Quelle „${c.source}“`);
+  if (!(c.min >= 0 && c.max >= c.min)) fail('team-challenges', `${t.id}: contribution.min/max ungültig`);
+  if (!(t.goal > 0)) fail('team-challenges', `${t.id}: goal fehlt`);
+  const ms = t.milestones || [];
+  if (ms.some((x, i) => i > 0 && x <= ms[i - 1]) || ms[ms.length - 1] !== t.goal) fail('team-challenges', `${t.id}: Meilensteine müssen aufsteigen und mit dem Ziel enden`);
+  if (!t.period || !/^\d{4}-\d{2}-\d{2}$/.test(t.period.from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(t.period.to || '') || t.period.from > t.period.to) fail('team-challenges', `${t.id}: Zeitraum ungültig`);
+}
+
+// Abzeichen: bekannte Regeln
+const { KNOWN_RULES } = await import('../shared/js/progress/badges.js');
+for (const b of content.badges || []) {
+  if (!KNOWN_RULES.includes(b.rule && b.rule.type)) fail('badges', `${b.id}: unbekannte Regel „${b.rule && b.rule.type}“`);
+  if (!b.symbol) fail('badges', `${b.id}: symbol fehlt`);
+  if (!b.description) fail('badges', `${b.id}: description fehlt`);
+}
+
 if (errors.length) {
   console.error(`Inhaltsprüfung: ${errors.length} Fehler\n- ${errors.join('\n- ')}`);
   process.exit(1);

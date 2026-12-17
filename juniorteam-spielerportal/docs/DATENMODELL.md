@@ -186,6 +186,8 @@ Alle Felder aus A 4.3 „Anforderungen je Übung“:
 
 Jede Einheit mit Ball beginnt mit einem Aufwärmblock. Das Werkzeug `tools/check-content.mjs` prüft: alle Verweise existieren, Summe der Blockdauern passt zur Einheitsdauer (± 1 Minute), Pflichtfelder vorhanden, Mediendateien vorhanden.
 
+**Umsetzung Phase 3:** 49 Übungen (Technik 28, Fitness 21) und 18 Einheiten (Technik 10, Fitness 8). Einheiten haben zusätzlich `description`; `category` ist bei Einheiten ein Schwerpunkt-Hinweis. Die Piktogramme sind je **Kategorie** eine SVG-Datei (`assets/media/exercises/<kategorie>.svg`, 16 Dateien, je < 2 KB), nicht je Übung. Die Inhaltsprüfung prüft zusätzlich: Mediengröße ≤ 100 KB, Alternativtext vorhanden, Technik-Einheiten beginnen mit einer Übung `aufwaermen-…`.
+
 ---
 
 ## 3. Spielerdaten (IndexedDB)
@@ -215,7 +217,10 @@ Persönliche Rekorde werden **nicht separat gespeichert**, sondern aus `challeng
 { "key": "backup", "lastExportAt": "…" }
 { "key": "collector", "enabled": false }
 { "key": "teamSent-team-1000-ballkontakte", "sent": { "<beitrags-id>": "<Zeitpunkt des ersten Sendens>" } }   // ergänzt in Phase 2
+{ "key": "installHint", "dismissed": true, "at": "…" }   // ergänzt in Phase 4: Installationshinweis auf der Startseite ausgeblendet
 ```
+
+„Alle Daten löschen“ (Phase 4, Ich-Bereich) leert alle Speicherbereiche in **einer** Transaktion; in `meta` bleibt nur `device` (Geräte-ID) erhalten. Vorher wird eine Sicherung als Datei heruntergeladen; schlägt das fehl, wird nichts gelöscht. Die Offline-Dateien der App (Cache) bleiben erhalten.
 
 ### 3.3 `profiles`
 
@@ -280,6 +285,8 @@ Die Anzeige „Teamfortschritt“ auf dem Spielergerät ist: letzter importierte
   "createdAt": "…", "updatedAt": "…", "deviceId": "…", "rev": 3, "deleted": false
 }
 ```
+
+Ergänzt in Phase 3: Jeder Block speichert zusätzlich `durationSeconds` (Dauer laut Einheit zum Startzeitpunkt), der Datensatz `currentIndex` (zuletzt angezeigte Übung, für das Fortsetzen). Höchstens ein Training je Profil ist `laufend`; wird ein neues gestartet, wird das alte mit `abortReason: "sonstiges"` beendet. Abschließen ist möglich, wenn alle Übungen erledigt sind oder vorher, sobald mindestens die Hälfte (aufgerundet) erledigt ist. Nur `abgeschlossen` zählt für Statistiken, Abzeichen und die Mannschafts-Challenge „Trainings“. `feeling`: 3 = super, 2 = okay, 1 = anstrengend.
 
 Der Datensatz wird beim Start angelegt und bei jedem Abhaken aktualisiert. Bei Abbruch wegen Beschwerden zeigt die App einen Hinweis, das Training zu beenden und sich bei anhaltenden Schmerzen an Eltern oder Trainer zu wenden.
 

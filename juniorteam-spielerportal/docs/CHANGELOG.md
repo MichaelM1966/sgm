@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [0.4.0] – 17.12.2026 – Phase 3 und 4: Trainingscoach und Spielerportal (intern, noch nicht veröffentlicht)
+
+Phase 3 (0.3.0) und Phase 4 wurden am Stück umgesetzt; 0.3.0 wurde nicht einzeln ausgeliefert.
+
+### Hinzugefügt
+- Übungsbibliothek mit 49 Übungen und 16 Piktogrammen; 18 Trainingseinheiten (Technik/Fitness, 5/10/20 Minuten).
+- Trainingscoach: Bereichs- und Dauerauswahl, Einheit-Vorschau, geführter Ablauf mit Countdown, Erledigt/Überspringen, Fortsetzen, Beenden mit Grund und Gesundheitshinweis, Abschluss mit Gefühl-Smiley, Verlauf, Bibliothek mit Übungsdetail.
+- 6 Trainings-Abzeichen (insgesamt 18).
+- Startseite: „Weiter trainieren“, Kennzahlen (Woche, Minuten, Abzeichen, Serie), neueste Abzeichen, Mannschafts-Fortschritt, Installationshinweis.
+- Ich: Installationsanleitung, „Alle Daten löschen“ mit Sicherung vorher.
+- Dokumente: Installation, Bedienungsanleitung, Anleitung Sammelstelle, Einschränkungen und Erweiterungen, Testplan für echte Geräte.
+- Tests: 6 Unit-Tests (Trainingslogik), 18 Browser-Tests (Abschnitte F und G).
+
+### Geändert
+- Router setzt nach Seitenwechsel den Fokus an den Seitenanfang.
+- Inhaltsprüfung prüft Übungen (Pflichtfelder, Medien, Alternativtexte) und Einheiten (Verweise, Dauer, Aufwärmen).
+
 ## [0.2.0] – 17.12.2026 – Phase 2: Challenge-Arena (intern, noch nicht veröffentlicht)
 
 ### Hinzugefügt

@@ -2,6 +2,46 @@
 
 Es werden nur tatsächlich durchgeführte Tests eingetragen.
 
+## Phase 3 und 4 – 17.12.2026
+
+Umgebung wie Phase 1 (Chrome for Testing 158 headless, Smartphone-Emulation 390 × 844, Unterordner-Bereitstellung über localhost). Alle Tests aus Phase 1 und 2 wurden erneut ausgeführt und bestanden (Regressionstest). Inhaltsprüfung (`tools/check-content.mjs`) bestanden: 49 Übungen, 18 Einheiten, 18 Abzeichen.
+
+### Unit-Tests: 44 von 44 bestanden
+
+Neu (6): Fortschritt einer Einheit und nächste offene Übung (mit Umlauf), Wochenzahlen/Minuten/Serie nur aus abgeschlossenen Trainings, Wochenbeginn Montag, jede Dauer 5/10/20 in Technik und Fitness vorhanden, Material ohne Doppelungen, Dauer-Anzeige.
+
+### Browser-Tests: 49 von 49 bestanden (31 aus Phase 1–2, 18 neu)
+
+| Nr. | Testfall | Ergebnis |
+|---|---|---|
+| F1 | Trainingscoach: zwei Bereiche, Kennzahlen, Sicherheitshinweis | bestanden |
+| F2 | Bereich Technik: Auswahl 5/10/20 zeigt nur passende Einheiten (2/4/4) | bestanden |
+| F3 | Einheit: Material, 5 Übungen, Start legt laufendes Training an, Piktogramm geladen | bestanden |
+| F4 | Countdown mit gesteuerter Uhr: Start, Pause hält an, Weiter, „Zeit um!“ | bestanden |
+| F5 | Erledigt/Überspringen; nach Neuladen „Weitermachen“ an derselben Übung, Häkchen erhalten | bestanden |
+| F6 | Alle Übungen erledigt (inkl. übersprungener): „Training geschafft!“, Abzeichen „Trainingsstart“, Hinweis Mannschafts-Challenge, Gefühl gespeichert | bestanden |
+| F7 | Beenden wegen Beschwerden: Gesundheitshinweis, zählt nicht | bestanden |
+| F8 | Früher abschließen erst ab der Hälfte der Übungen | bestanden |
+| F9 | Verlauf: 2 abgeschlossen, 1 beendet, Gefühl, 10 Minuten; Detail eines beendeten Trainings | bestanden |
+| F10 | Übungsbibliothek: Bereiche, Kategorien, Detail mit Bild, Zurück | bestanden |
+| F11 | Offline: Einheit starten, abhaken, abschließen, Bilder aus dem Cache | bestanden |
+| G1 | Startseite neu: Kennzahlen 0, 0/18 Abzeichen, 3 Mannschafts-Balken; Chrome bietet „App installieren“ an (App gilt als installierbar) | bestanden |
+| G2 | Startseite: „Weiter trainieren“ führt ins laufende Training; danach Woche 1, 5 Minuten, 1/18, Serie 1, neuestes Abzeichen, Team 1 / 50 | bestanden |
+| G3 | Installationsknopf ruft den Installationsdialog auf; „Ausblenden“ bleibt nach Neuladen; unter „Ich“ weiter verfügbar | bestanden |
+| G4 | „Alle Daten löschen“: Abbrechen ändert nichts; Bestätigen lädt vollständige Sicherung herunter, danach alles leer | bestanden |
+| G5 | Gelöschte Daten aus der Sicherung zurückgeholt | bestanden |
+| G6 | Barrierearmut auf 13 Seiten: eine h1, Alt-Texte, benannte Bedienelemente, beschriftete Felder, Tippflächen ≥ 40 px | bestanden |
+| G7 | Seitenwechsel setzt den Fokus an den Seitenanfang | bestanden |
+| – | Jede fotografierte Ansicht ohne „null/undefined/NaN“; keine Konsolenfehler; keine externen Anfragen | bestanden |
+
+Zusätzlich Sichtprüfung der Bildschirmfotos (Training, Startseite, Löschen-Dialog) und der Startseite bei 360 × 640 px.
+
+### Noch nicht getestet
+
+- Echte Smartphones (Android/Chrome, iPhone/Safari und Home-Bildschirm-App), Installation über den echten Dialog, Vibration, Teilen-Menü. Abhakliste: `TESTPLAN-GERAETE.md`.
+- Nutzung durch Spieler der Zielgruppe.
+- Fachliche Prüfung der Übungen durch einen Trainer.
+
 ## Phase 2 – 17.12.2026
 
 Umgebung wie Phase 1 (Chrome for Testing 158 headless, Smartphone-Emulation 390 × 844, Unterordner-Bereitstellung über localhost). Alle Tests aus Phase 1 wurden erneut ausgeführt und bestanden (Regressionstest).

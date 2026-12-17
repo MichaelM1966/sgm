@@ -118,6 +118,12 @@ Gemeinsame Komponenten werden als einfache JavaScript-Funktionen umgesetzt, die 
 
 Profil (optionaler Spitzname, Symbolauswahl statt Foto), Datensicherung (Export/Import) und Einstellungen liegen in `shared/` und sind aus jedem Modul über die untere Navigation erreichbar. Damit erfüllt jedes Modul alleinstehend die Export-/Import-Anforderung.
 
+Stand Phase 4: Profil, Datensicherung mit Erinnerung, Sammelstelle-Schalter, Installationsanleitung (Android: eigener Knopf über `beforeinstallprompt`, iPhone: Anleitung „Teilen → Zum Home-Bildschirm“, sonst Browser-Menü), App-Infos und „Alle Daten löschen“ (mit Sicherung vorher).
+
+### 3.5 Trainingscoach (Phase 3)
+
+Ablauf: Startseite (Bereich wählen, laufendes Training, eigene Zahlen) → Bereich mit Dauer-Auswahl 5/10/20 Minuten → Einheit-Vorschau (Material, Ablauf, Start) → geführter Ablauf → Abschluss. Im Ablauf zeigt jede Übung Piktogramm, Ziel, Material, Durchführung, Hinweise und einen Countdown (Start/Pause/Neu; am Ende kurze Vibration, kein Ton). „Erledigt“ springt zur nächsten offenen Übung, „Überspringen“ ebenso ohne Abhaken; über die Ablaufliste kann jede Übung direkt gewählt werden. Jede Änderung wird sofort gespeichert (`trainingSessions`), deshalb läuft ein Training nach dem Schließen der App an derselben Stelle weiter. „Training beenden“ fragt nach dem Grund; bei „Schmerzen oder Beschwerden“ erscheint ein Gesundheitshinweis. Logik ohne Oberfläche: `shared/js/progress/training.js` (testbar in Node), Datenzugriff: `training-data.js`.
+
 ---
 
 ## 4. Verzeichnisstruktur
@@ -153,7 +159,7 @@ juniorteam-spielerportal/
 │   └── training/
 │       ├── index.html
 │       ├── training.js
-│       ├── views/              # Bereiche, Einheiten, Ablauf, Historie
+│       ├── views/              # home, area (5/10/20 Min.), plan (Vorschau), run (Ablauf, Abschluss), history, library
 │       └── training.css
 │
 ├── shared/
@@ -168,6 +174,7 @@ juniorteam-spielerportal/
 │   │   ├── dom.js              # sichere Element-Erzeugung, Symbole
 │   │   ├── version.js          # App-Version
 │   │   ├── legacy-warning.js   # Hinweis für Browser ohne ES-Module
+│   │   ├── install.js          # Installationshinweis (Android-Dialog, iOS-Anleitung)
 │   │   ├── router.js
 │   │   ├── events.js           # BroadcastChannel
 │   │   ├── content.js          # Inhaltslader
@@ -188,7 +195,9 @@ juniorteam-spielerportal/
 │   │   │   ├── stats.js        # Rekorde, Stufen (reine Logik)
 │   │   │   ├── badges.js       # Abzeichen-Regeln (reine Logik)
 │   │   │   ├── team.js         # Teamstand, Sammelstelle (reine Logik)
-│   │   │   └── arena-data.js   # Verbindung zu Datenbank und Austauschdateien
+│   │   │   ├── arena-data.js   # Verbindung zu Datenbank und Austauschdateien
+│   │   │   ├── training.js     # Trainingszahlen, Serie, Fortschritt (reine Logik)
+│   │   │   └── training-data.js # Trainings starten, abhaken, abschließen
 │   │   └── profile/
 │   │       └── me-view.js      # „Ich“: Profil, Sicherung, Einstellungen
 │   └── components/
@@ -196,6 +205,9 @@ juniorteam-spielerportal/
 │       ├── progress.js
 │       ├── number-input.js
 │       ├── badge.js
+│       ├── notice.js
+│       ├── history-chart.js
+│       ├── timer.js            # Countdown für Übungen
 │       └── confirm.js
 │
 ├── content/

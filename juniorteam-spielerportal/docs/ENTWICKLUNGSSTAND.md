@@ -1,5 +1,69 @@
 # ENTWICKLUNGSSTAND
 
+## Phase 3 und 4 – Trainingscoach und Spielerportal, Abschlussdokumente (17.12.2026)
+
+**Status:** intern fertig und getestet, **noch nicht veröffentlicht** (kein Push, kein Pull Request). Version 0.4.0. Phase 3 und 4 wurden mit Michaels Zustimmung am Stück ohne Zwischenprüfung umgesetzt; danach die Dokumente aus Phase 6, soweit ohne echte Geräte möglich. Wartet auf Freigabe zur Veröffentlichung.
+
+### 1. Erreichte Ergebnisse
+
+**Phase 3 – Trainingscoach**
+1. **Übungsbibliothek:** 49 Übungen (Technik 28, Fitness 21) in allen 16 Kategorien aus A 4.3, jede mit Name, Beschreibung, Ziel, Material, Dauer oder Wiederholungen, Schwierigkeit, Durchführung, Hinweisen, ggf. Sicherheitshinweis und Piktogramm. Keine Übungen mit unnötigem Verletzungsrisiko: nur kleine Sprünge auf ebenem Boden (mit Sicherheitshinweis), keine Partnerübungen, keine Zusatzgewichte.
+2. **18 Einheiten:** Technik (Ballgefühl, Dribbling je 5/10/20 Min.; Passen, Schuss je 10/20 Min.), Fitness (Mobilisation 5, Beweglichkeit 10, Koordination 5/10, Stabilität 10, Athletik 20, Regeneration 5/10). Jede Technik-Einheit beginnt mit Aufwärmen.
+3. **Trainingsablauf:** Bereich → Dauer 5/10/20 → Einheit-Vorschau (Material, Ablauf) → geführter Ablauf mit Countdown (Start/Pause/Neu, „Zeit um!“, Vibration), „Erledigt“, „Überspringen“, Direktwahl in der Ablaufliste → Abschluss mit Glückwunsch, neuen Abzeichen, Hinweis auf die Mannschafts-Challenge und Gefühl-Smiley. Jede Änderung wird sofort gespeichert; Fortsetzen nach Schließen der App. Beenden mit Grund; bei „Schmerzen oder Beschwerden“ Gesundheitshinweis.
+4. **Verlauf und Bibliothek:** Liste aller Trainings (abgeschlossen/beendet, Dauer, Bereich, Gefühl), Übungsbibliothek nach Bereich und Kategorie mit Detailseite.
+5. **6 Trainings-Abzeichen:** Trainingsstart, Fleißig (10), Techniker (5 Technik), Fit wie ein Turnschuh (5 Fitness), 100 Minuten, Dranbleiber-Serie (3 Wochen). Insgesamt 18 Abzeichen.
+6. **16 SVG-Piktogramme** (je Kategorie, < 1 KB je Datei), offline verfügbar.
+
+**Phase 4 – Spielerportal**
+1. **Startseite:** Begrüßung mit Wochenbezug, Karte „Weiter trainieren“ bei laufendem Training, Modulkacheln, Challenge der Woche, Kennzahlen (Trainings diese Woche, Trainingsminuten, Abzeichen x/18, Wochen-Serie), neueste Abzeichen, Mannschafts-Fortschritt aller Mannschafts-Challenges.
+2. **Installationshinweis:** Android/Chrome eigener Knopf „App installieren“ (über `beforeinstallprompt`), iPhone Anleitung „Teilen → Zum Home-Bildschirm“, sonst Hinweis auf das Browser-Menü. Auf der Startseite ausblendbar, unter „Ich“ immer verfügbar; bei installierter App ausgeblendet.
+3. **Ich:** zusätzlich Installation und **„Alle Daten löschen“** (Rückfrage, vorher automatische Sicherung als Datei; schlägt die Sicherung fehl, wird nichts gelöscht).
+4. **Barrierearmut:** Fokus springt nach jedem Seitenwechsel an den Seitenanfang; beim nächsten Schritt im Training auf die Übungsüberschrift. Automatische Prüfung aller 13 Seiten: genau eine Hauptüberschrift, Bilder mit Alternativtext, alle Bedienelemente benannt, Eingabefelder beschriftet, Tippflächen mindestens 40 px hoch.
+
+**Phase 6 (soweit ohne Geräte möglich)**
+- Neue Dokumente: `INSTALLATION.md`, `BEDIENUNGSANLEITUNG.md` (Spieler), `ANLEITUNG-SAMMELSTELLE.md`, `EINSCHRAENKUNGEN-UND-ERWEITERUNGEN.md`, `TESTPLAN-GERAETE.md` (Abhakliste für echte Handys). README aktualisiert. Übergabepaket als ZIP.
+
+### 2. Neue und geänderte Dateien
+
+Neu: `modules/training/views/{common,home,area,plan,run,history,library}.js`, `shared/js/progress/{training,training-data}.js`, `shared/js/install.js`, `shared/components/timer.js`, `assets/media/exercises/*.svg` (16), `tests/unit/training.test.mjs`, `tests/browser/{training,portal}.mjs`, Dokumente siehe oben.
+Geändert: `content/{exercises,training-plans,badges}.json`, `modules/training/{training.js,training.css}`, `portal/portal.js`, `shared/js/{app-shell,router,version}.js`, `shared/js/profile/me-view.js`, `shared/js/storage/repositories.js` (`clearAllData`), `shared/css/components.css`, `tools/check-content.mjs`, `tests/browser/{run,arena}.mjs`, `precache-manifest.js`, `package.json`, Dokumentation.
+
+### 3. Technische Entscheidungen
+
+- Höchstens ein laufendes Training je Profil; ein neues beendet das alte (nicht abgeschlossen).
+- Abschließen: wenn alle Übungen erledigt sind, oder vorher, sobald mindestens die Hälfte (aufgerundet) erledigt ist. Nur abgeschlossene Trainings zählen für Zahlen, Abzeichen und die Mannschafts-Challenge.
+- Die Blockdauern werden beim Start ins Training kopiert; spätere Inhaltsänderungen verändern laufende oder alte Trainings nicht.
+- Countdown ohne Ton (Lastenheft: keine Störung; iOS spielt ohne Nutzeraktion ohnehin keinen Ton), mit Vibration, wo verfügbar. Der Countdown rechnet mit der Uhrzeit, nicht mit gezählten Ticks, damit er nach dem Sperren des Bildschirms stimmt.
+- Wochen beginnen am Montag; die Serie zählt Wochen in Folge mit mindestens einem Training, die laufende Woche unterbricht die Serie noch nicht.
+- „Alle Daten löschen“ leert die Datenbank in einer Transaktion statt sie zu entfernen (sonst blockieren andere offene Fenster); die Geräte-ID bleibt.
+
+### 4. Abweichungen
+
+- Keine Abweichung vom Lastenheft.
+- Gegenüber dem Entwicklungsplan: Piktogramme je Kategorie statt je Übung (EINSCHRAENKUNGEN E6). Die Startseite ist auf 360 × 640 px nicht vollständig ohne Scrollen erfassbar; Begrüßung, Offline-Status, Module und Challenge der Woche sind sichtbar, die Kennzahlen folgen nach kurzem Scrollen (E9). Installationsanleitung für Synology/NAS entfällt (NAS wird nicht genutzt); stattdessen GitHub Pages und allgemeiner Webserver.
+- Phase 5 (Tests auf echten Geräten, Nutzertest) kann ich nicht selbst durchführen; dafür liegt `TESTPLAN-GERAETE.md` bereit.
+
+### 5. Durchgeführte Tests
+
+44 von 44 Unit-Tests, 49 von 49 Browser-Tests bestanden (Details in TESTPROTOKOLL.md), Inhaltsprüfung bestanden. Nicht getestet: echte Handys, Teilen-Menü, Vibration.
+
+### 6. Bekannte Fehler
+
+Keine bekannten Fehler. Beim Testen gefunden und behoben: Syntaxfehler in der Abschlussansicht (vom Browser-Test erkannt), Testerwartungen für Abzeichenzahl (12 → 18).
+
+### 7. Offene Punkte
+
+1. Freigabe zur Veröffentlichung; Schreibzugriff der Claude-GitHub-App auf `sgm` (oder Upload durch Michael); GitHub Pages einschalten.
+2. Tests auf echten Geräten (TESTPLAN-GERAETE.md).
+3. Fachliche Prüfung der Übungen, Einheiten und Challenge-Stufen durch einen Trainer.
+4. Zeiträume der Mannschafts-Challenges, Logo und Vereinsfarben.
+
+### 8. Nächste Schritte
+
+Nach Freigabe: Veröffentlichung (Pull Request in `sgm`), danach Phase 5 mit Rückmeldungen von den Handys; Korrekturen und Version 1.0.0.
+
+---
+
 ## Phase 2 – Challenge-Arena (17.12.2026)
 
 **Status:** intern fertig und getestet, **noch nicht veröffentlicht** (kein Push, kein Pull Request). Wartet auf Freigabe; Phase 3 wurde nicht begonnen.

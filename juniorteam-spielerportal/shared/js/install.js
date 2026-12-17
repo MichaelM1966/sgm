@@ -52,7 +52,7 @@ export function onInstallChange(fn) {
 }
 
 export const INSTALL_TEXT = {
-  ios: 'Tippe in Safari unten auf das Teilen-Symbol (Quadrat mit Pfeil) und dann auf „Zum Home-Bildschirm“.',
+  ios: 'Tippe in Safari unten auf das Teilen-Symbol (Quadrat mit Pfeil) und dann auf „Zum Home-Bildschirm“. Am besten gleich zu Beginn: Safari und die App auf dem Home-Bildschirm speichern getrennt.',
   menue: 'Öffne das Browser-Menü (⋮ oben rechts) und tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
   knopf: 'Mit einem Tipp liegt „Mein Fußball“ wie eine App auf deinem Startbildschirm – und startet auch ohne Internet.',
 };

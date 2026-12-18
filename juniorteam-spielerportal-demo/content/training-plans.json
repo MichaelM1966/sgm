@@ -13,23 +13,15 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "ballkontrolle-tippen",
-          "durationSeconds": 60
+          "durationSeconds": 120
         },
         {
           "exerciseId": "ballkontrolle-sohle",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "ballkontrolle-innen-innen",
-          "durationSeconds": 60
+          "durationSeconds": 90
         },
         {
           "exerciseId": "koordination-ball-acht",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -44,35 +36,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "ballkontrolle-tippen",
-          "durationSeconds": 60
+          "durationSeconds": 210
         },
         {
           "exerciseId": "ballkontrolle-sohle",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "ballkontrolle-innen-innen",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "ballkontrolle-ziehen-stossen",
-          "durationSeconds": 90
+          "durationSeconds": 120
         },
         {
           "exerciseId": "jonglieren-ein-kontakt",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "koordination-ball-acht",
-          "durationSeconds": 60
+          "durationSeconds": 150
         },
         {
           "exerciseId": "beidfuessig-schwacher-fuss-dribbling",
-          "durationSeconds": 60
+          "durationSeconds": 120
         }
       ]
     },
@@ -87,47 +63,27 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "aufwaermen-dynamisch",
-          "durationSeconds": 120
+          "durationSeconds": 240
         },
         {
           "exerciseId": "ballkontrolle-tippen",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "ballkontrolle-sohle",
-          "durationSeconds": 90
+          "durationSeconds": 180
         },
         {
           "exerciseId": "ballkontrolle-innen-innen",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "ballkontrolle-ziehen-stossen",
-          "durationSeconds": 120
+          "durationSeconds": 180
         },
         {
           "exerciseId": "ballkontrolle-annahme-wand",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "jonglieren-zwei-kontakte",
-          "durationSeconds": 150
+          "durationSeconds": 300
         },
         {
           "exerciseId": "jonglieren-oberschenkel",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "koordination-ball-werfen-fangen",
-          "durationSeconds": 120
+          "durationSeconds": 180
         },
         {
           "exerciseId": "koordination-ball-sprungseil",
-          "durationSeconds": 60
+          "durationSeconds": 120
         }
       ]
     },
@@ -142,19 +98,15 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "dribbling-slalom",
           "durationSeconds": 90
         },
         {
           "exerciseId": "richtungswechsel-sohle",
-          "durationSeconds": 60
+          "durationSeconds": 90
         },
         {
           "exerciseId": "dribbling-finten",
-          "durationSeconds": 90
+          "durationSeconds": 120
         }
       ]
     },
@@ -169,27 +121,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "dribbling-slalom",
-          "durationSeconds": 120
+          "durationSeconds": 180
         },
         {
           "exerciseId": "richtungswechsel-innen-aussen",
-          "durationSeconds": 90
+          "durationSeconds": 150
         },
         {
           "exerciseId": "richtungswechsel-sohle",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "dribbling-finten",
           "durationSeconds": 90
         },
         {
           "exerciseId": "dribbling-tempo",
-          "durationSeconds": 120
+          "durationSeconds": 180
         }
       ]
     },
@@ -204,43 +148,27 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "aufwaermen-dynamisch",
-          "durationSeconds": 120
+          "durationSeconds": 210
         },
         {
           "exerciseId": "dribbling-slalom",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "richtungswechsel-innen-aussen",
-          "durationSeconds": 120
+          "durationSeconds": 270
         },
         {
           "exerciseId": "richtungswechsel-sohle",
-          "durationSeconds": 90
+          "durationSeconds": 150
         },
         {
           "exerciseId": "richtungswechsel-cruyff",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "dribbling-finten",
-          "durationSeconds": 150
+          "durationSeconds": 240
         },
         {
           "exerciseId": "dribbling-tempo",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "beidfuessig-schwacher-fuss-dribbling",
-          "durationSeconds": 120
+          "durationSeconds": 240
         },
         {
           "exerciseId": "regeneration-oberschenkel-vorne",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -255,23 +183,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "passspiel-wand-innenseite",
           "durationSeconds": 150
         },
         {
-          "exerciseId": "passspiel-direkt",
-          "durationSeconds": 120
+          "exerciseId": "passspiel-wand-innenseite",
+          "durationSeconds": 180
         },
         {
           "exerciseId": "beidfuessig-wechselpass",
-          "durationSeconds": 120
+          "durationSeconds": 150
         },
         {
           "exerciseId": "zielpassen-tor",
-          "durationSeconds": 90
+          "durationSeconds": 120
         }
       ]
     },
@@ -286,39 +210,27 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "aufwaermen-dynamisch",
-          "durationSeconds": 120
+          "durationSeconds": 180
         },
         {
           "exerciseId": "passspiel-wand-innenseite",
-          "durationSeconds": 150
+          "durationSeconds": 210
         },
         {
           "exerciseId": "passspiel-direkt",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "beidfuessig-wechselpass",
-          "durationSeconds": 150
+          "durationSeconds": 240
         },
         {
           "exerciseId": "ballkontrolle-annahme-wand",
-          "durationSeconds": 150
+          "durationSeconds": 240
         },
         {
           "exerciseId": "zielpassen-tor",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "zielpassen-dosen",
-          "durationSeconds": 150
+          "durationSeconds": 240
         },
         {
           "exerciseId": "regeneration-wade",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -333,23 +245,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "schusstechnik-innenseite",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "schusstechnik-spann",
           "durationSeconds": 180
         },
         {
+          "exerciseId": "schusstechnik-innenseite",
+          "durationSeconds": 210
+        },
+        {
           "exerciseId": "zielpassen-tor",
-          "durationSeconds": 90
+          "durationSeconds": 120
         },
         {
           "exerciseId": "regeneration-oberschenkel-hinten",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -364,39 +272,27 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-ball-dribbeln",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "aufwaermen-dynamisch",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "schusstechnik-innenseite",
           "durationSeconds": 180
         },
         {
-          "exerciseId": "schusstechnik-spann",
-          "durationSeconds": 210
+          "exerciseId": "schusstechnik-innenseite",
+          "durationSeconds": 240
         },
         {
-          "exerciseId": "schusstechnik-volley",
-          "durationSeconds": 150
+          "exerciseId": "schusstechnik-spann",
+          "durationSeconds": 270
         },
         {
           "exerciseId": "beidfuessig-wechselpass",
-          "durationSeconds": 150
+          "durationSeconds": 210
         },
         {
           "exerciseId": "zielpassen-dosen",
-          "durationSeconds": 150
-        },
-        {
-          "exerciseId": "regeneration-oberschenkel-hinten",
-          "durationSeconds": 60
+          "durationSeconds": 210
         },
         {
           "exerciseId": "regeneration-wade",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -411,23 +307,15 @@
       "blocks": [
         {
           "exerciseId": "mobilisation-schultern",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "mobilisation-fussgelenke",
-          "durationSeconds": 60
+          "durationSeconds": 120
         },
         {
           "exerciseId": "beweglichkeit-hueftkreisen",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "mobilisation-katze-kuh",
-          "durationSeconds": 60
+          "durationSeconds": 90
         },
         {
           "exerciseId": "beweglichkeit-weltgroesste-dehnung",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -442,35 +330,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-lauf-abc",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "mobilisation-schultern",
-          "durationSeconds": 60
+          "durationSeconds": 210
         },
         {
           "exerciseId": "mobilisation-fussgelenke",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "beweglichkeit-hueftkreisen",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "mobilisation-katze-kuh",
-          "durationSeconds": 90
+          "durationSeconds": 120
         },
         {
           "exerciseId": "beweglichkeit-weltgroesste-dehnung",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "regeneration-oberschenkel-vorne",
-          "durationSeconds": 60
+          "durationSeconds": 150
         },
         {
           "exerciseId": "regeneration-oberschenkel-hinten",
-          "durationSeconds": 60
+          "durationSeconds": 120
         }
       ]
     },
@@ -485,23 +357,15 @@
       "blocks": [
         {
           "exerciseId": "koordination-hampelmann-varianten",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "koordination-einbeinstand",
-          "durationSeconds": 60
+          "durationSeconds": 120
         },
         {
           "exerciseId": "koordination-skippings",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "koerperkontrolle-landung",
-          "durationSeconds": 60
+          "durationSeconds": 90
         },
         {
           "exerciseId": "koordination-einbeinstand",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -516,35 +380,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-lauf-abc",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "koordination-hampelmann-varianten",
-          "durationSeconds": 60
+          "durationSeconds": 210
         },
         {
           "exerciseId": "koordination-skippings",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "koordination-einbeinstand",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "koerperkontrolle-landung",
-          "durationSeconds": 90
+          "durationSeconds": 150
         },
         {
           "exerciseId": "koerperkontrolle-kniebeuge",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "koerperkontrolle-ausfallschritt",
-          "durationSeconds": 60
+          "durationSeconds": 120
         },
         {
           "exerciseId": "regeneration-atmung",
-          "durationSeconds": 60
+          "durationSeconds": 120
         }
       ]
     },
@@ -559,27 +407,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-dynamisch",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "stabilitaet-vierfuessler",
-          "durationSeconds": 90
+          "durationSeconds": 150
         },
         {
           "exerciseId": "stabilitaet-bruecke",
-          "durationSeconds": 90
+          "durationSeconds": 150
         },
         {
           "exerciseId": "stabilitaet-unterarmstuetz",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "stabilitaet-seitstuetz",
-          "durationSeconds": 120
+          "durationSeconds": 150
         },
         {
           "exerciseId": "regeneration-atmung",
-          "durationSeconds": 90
+          "durationSeconds": 150
         }
       ]
     },
@@ -594,55 +434,27 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-lauf-abc",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "aufwaermen-dynamisch",
-          "durationSeconds": 120
+          "durationSeconds": 270
         },
         {
           "exerciseId": "koordination-skippings",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "koerperkontrolle-kniebeuge",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "koerperkontrolle-ausfallschritt",
-          "durationSeconds": 90
+          "durationSeconds": 210
         },
         {
           "exerciseId": "koerperkontrolle-landung",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "stabilitaet-vierfuessler",
-          "durationSeconds": 90
+          "durationSeconds": 210
         },
         {
           "exerciseId": "stabilitaet-bruecke",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "stabilitaet-unterarmstuetz",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "stabilitaet-seitstuetz",
-          "durationSeconds": 120
+          "durationSeconds": 210
         },
         {
           "exerciseId": "beweglichkeit-weltgroesste-dehnung",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "regeneration-oberschenkel-vorne",
-          "durationSeconds": 60
+          "durationSeconds": 150
         },
         {
           "exerciseId": "regeneration-atmung",
-          "durationSeconds": 60
+          "durationSeconds": 150
         }
       ]
     },
@@ -657,23 +469,15 @@
       "blocks": [
         {
           "exerciseId": "regeneration-oberschenkel-vorne",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "regeneration-oberschenkel-hinten",
-          "durationSeconds": 60
+          "durationSeconds": 120
         },
         {
           "exerciseId": "regeneration-wade",
-          "durationSeconds": 60
-        },
-        {
-          "exerciseId": "mobilisation-katze-kuh",
-          "durationSeconds": 60
+          "durationSeconds": 90
         },
         {
           "exerciseId": "regeneration-atmung",
-          "durationSeconds": 60
+          "durationSeconds": 90
         }
       ]
     },
@@ -688,31 +492,19 @@
       "blocks": [
         {
           "exerciseId": "aufwaermen-lauf-abc",
-          "durationSeconds": 120
-        },
-        {
-          "exerciseId": "mobilisation-fussgelenke",
-          "durationSeconds": 60
+          "durationSeconds": 150
         },
         {
           "exerciseId": "regeneration-oberschenkel-vorne",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "regeneration-oberschenkel-hinten",
-          "durationSeconds": 90
+          "durationSeconds": 150
         },
         {
           "exerciseId": "regeneration-wade",
-          "durationSeconds": 90
-        },
-        {
-          "exerciseId": "mobilisation-katze-kuh",
-          "durationSeconds": 60
+          "durationSeconds": 150
         },
         {
           "exerciseId": "regeneration-atmung",
-          "durationSeconds": 90
+          "durationSeconds": 150
         }
       ]
     }

@@ -247,7 +247,7 @@ function inlineButton(label, cls, fn) {
 function decorateSeason() {
   const week = document.querySelector('.season-view .season-week');
   if (!week || week.dataset.demo) return;
-  if (!week.querySelector('.card__title')?.textContent.startsWith('Deine Aufgaben diese Woche')) return;
+  if (!week.querySelector('.card__title')?.textContent.startsWith('Deine Missionen diese Woche')) return;
   week.dataset.demo = '1';
   for (const li of week.querySelectorAll('li[data-task][data-done="false"]')) {
     li.append(inlineButton('✓ Abhaken', 'demo-tick', () => fulfillWeek(li.dataset.task)));

@@ -17,6 +17,7 @@ import { trainingStats, sessionProgress } from '../shared/js/progress/training.j
 import { getMeta, setMeta } from '../shared/js/storage/repositories.js';
 import { installMode, promptInstall, onInstallChange, INSTALL_TEXT } from '../shared/js/install.js';
 import { on } from '../shared/js/events.js';
+import { seasonRank } from '../shared/js/progress/season.js';
 
 const MODULE_ICONS = { trophy: ICONS.trophy, run: ICONS.run, ball: ICONS.ball };
 
@@ -95,8 +96,9 @@ function seasonMini(season) {
   }
   const week = state === 'laeuft' ? progress.currentWeek : null;
   return card({ title: `Saison-Pass · Stufe ${progress.level}`, href, iconPaths: ICONS.star, className: 'season-mini' },
-    h('p', { class: 'card__text' }, progress.level >= progress.maxLevel ? 'Alle Stufen geschafft!' : `Noch ${progress.perLevel - progress.inLevel} Punkte bis Stufe ${progress.level + 1}`),
-    week ? h('p', { class: 'small muted' }, 'Deine Aufgaben diese Woche:') : null,
+    h('p', { class: 'season-mini__rank' }, `Rang ${seasonRank(progress.level).name}`),
+    progress.level < progress.maxLevel ? progressBar({ value: progress.inLevel, max: progress.perLevel, label: `Noch ${progress.perLevel - progress.inLevel} Punkte bis Stufe ${progress.level + 1}`, valueText: `${progress.inLevel} / ${progress.perLevel}` }) : h('p', { class: 'card__text' }, 'Alle Stufen geschafft!'),
+    week ? h('p', { class: 'small muted' }, 'Deine Missionen diese Woche:') : null,
     week ? h('ul', { class: 'list-plain season-mini__tasks' }, week.tasks.map((t) => h('li', { class: 'small' }, `${t.done ? '✓' : '○'} ${t.task.text}`))) : null);
 }
 

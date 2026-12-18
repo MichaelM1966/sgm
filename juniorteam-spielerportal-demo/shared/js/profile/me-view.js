@@ -147,14 +147,15 @@ function choiceGroup(id, label, options, selected, onSelect, locked = []) {
 }
 
 const swatchFor = (c) => (c.kind === 'rahmen' ? h('span', { class: `reward-preview reward-preview--frame pc-${c.id}`, 'aria-hidden': 'true' })
-  : c.kind === 'hintergrund' ? h('span', { class: `reward-preview reward-preview--bg pc-${c.id}`, 'aria-hidden': 'true' }) : null);
+  : c.kind === 'hintergrund' ? h('span', { class: `reward-preview reward-preview--bg pc-${c.id}`, 'aria-hidden': 'true' })
+    : c.kind === 'effekt' ? h('span', { class: 'reward-preview reward-preview--emoji reward-preview--effekt', 'aria-hidden': 'true' }, c.value) : null);
 
 function playerCardSection(profile, player, rerender) {
   const look = chosenLook(profile, player);
   const seasonLevel = player.season ? player.season.progress.level : 0;
   const seasonName = player.season ? player.season.season.name : null;
   const rewardLevel = new Map(player.season ? player.season.season.rewards.map((r) => [r.reward, r.level]) : []);
-  const choice = { nickname: profile.nickname || '', frame: look.frame, background: look.background, title: look.title, position: profile.position || null, avatar: profile.avatar || 'ball', photo: player.photo };
+  const choice = { nickname: profile.nickname || '', frame: look.frame, background: look.background, title: look.title, effect: look.effect, position: profile.position || null, avatar: profile.avatar || 'ball', photo: player.photo };
   const of = (kind) => player.cosmetics.filter((c) => c.kind === kind && player.unlocked.has(c.id)).map((c) => ({ id: c.id, name: c.name, swatch: swatchFor(c) }));
   const lockedOf = (kind) => player.cosmetics.filter((c) => c.kind === kind && !player.unlocked.has(c.id) && rewardLevel.has(c.id))
     .map((c) => ({ id: c.id, name: c.name, level: rewardLevel.get(c.id), swatch: swatchFor(c) }));
@@ -163,7 +164,7 @@ function playerCardSection(profile, player, rerender) {
   function renderPreview() {
     const view = playerCardView({
       profile: { ...profile, nickname: choice.nickname, avatar: choice.avatar, position: choice.position },
-      card: player.card, look: { frame: choice.frame, background: choice.background, title: choice.title },
+      card: player.card, look: { frame: choice.frame, background: choice.background, title: choice.title, effect: choice.effect },
       cosmeticsById: player.cosmeticsById, seasonLevel, seasonName, photo: choice.photo,
     });
     preview.replaceChildren(view);
@@ -227,12 +228,14 @@ function playerCardSection(profile, player, rerender) {
       choiceGroup('frame', 'Rahmen', of('rahmen'), choice.frame, (v) => { choice.frame = v; renderPreview(); }, lockedOf('rahmen'))),
     hintergrund: h('div', { class: 'card-editor__panel', hidden: true },
       choiceGroup('background', 'Hintergrund', of('hintergrund'), choice.background, (v) => { choice.background = v; renderPreview(); }, lockedOf('hintergrund'))),
+    effekt: h('div', { class: 'card-editor__panel', hidden: true },
+      choiceGroup('effect', 'Effekt', [{ id: null, name: 'kein Effekt' }, ...of('effekt')], choice.effect, (v) => { choice.effect = v; renderPreview(); }, lockedOf('effekt'))),
     titel: h('div', { class: 'card-editor__panel', hidden: true },
       choiceGroup('title', 'Titel', [{ id: null, name: 'kein Titel' }, ...of('titel')], choice.title, (v) => { choice.title = v; renderPreview(); }, lockedOf('titel'))),
     position: h('div', { class: 'card-editor__panel', hidden: true },
       choiceGroup('position', 'Lieblingsposition (freiwillig)', [{ id: null, name: 'keine Angabe' }, ...POSITIONS], choice.position, (v) => { choice.position = v; renderPreview(); })),
   };
-  const TABS = [['bild', '🖼️ Bild'], ['name', '✍️ Name'], ['rahmen', 'Rahmen'], ['hintergrund', 'Hintergrund'], ['titel', 'Titel'], ['position', 'Position']];
+  const TABS = [['bild', '🖼️ Bild'], ['name', '✍️ Name'], ['rahmen', 'Rahmen'], ['hintergrund', 'Hintergrund'], ['effekt', '✨ Effekt'], ['titel', 'Titel'], ['position', 'Position']];
   const tabButtons = TABS.map(([id, label]) => h('button', {
     type: 'button', role: 'tab', class: 'card-editor__tab', 'data-tab': id, 'aria-selected': String(id === 'bild'),
     onclick: () => {
@@ -250,7 +253,7 @@ function playerCardSection(profile, player, rerender) {
       h('button', {
         type: 'button', class: 'btn btn--block', 'data-action': 'save-card',
         onclick: async () => {
-          await updateProfile({ nickname: choice.nickname.trim().slice(0, 20), frame: choice.frame, background: choice.background, title: choice.title, position: choice.position, avatar: choice.avatar });
+          await updateProfile({ nickname: choice.nickname.trim().slice(0, 20), frame: choice.frame, background: choice.background, title: choice.title, effect: choice.effect, position: choice.position, avatar: choice.avatar });
           if (choice.photo !== player.photo) { if (choice.photo) await savePhoto(choice.photo); else await removePhoto(); }
           await rerender({ type: 'success', text: 'Spielerkarte gespeichert.' });
         },

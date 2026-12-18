@@ -53,6 +53,7 @@ export const RECORD_RULES = {
     && isOptional(r.title, isSlug)
     && isOptional(r.frame, isSlug)
     && isOptional(r.background, isSlug)
+    && isOptional(r.effect, isSlug)
     && isOptional(r.position, isSlug),
 
   challengeResults: (r, now) => syncFieldsOk(r, now)

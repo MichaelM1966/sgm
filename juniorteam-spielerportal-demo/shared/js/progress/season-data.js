@@ -36,6 +36,7 @@ export function chosenLook(profile, state) {
     frame: pick(profile.frame, 'rahmen', 'rahmen-standard'),
     background: pick(profile.background, 'hintergrund', 'hg-standard'),
     title: pick(profile.title, 'titel', null),
+    effect: pick(profile.effect, 'effekt', null),
   };
 }
 

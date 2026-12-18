@@ -1,7 +1,7 @@
 /**
- * Kurze Einführung beim ersten Start (5 Seiten) und Hinweise beim ersten
- * Besuch einzelner Bereiche. Gespeichert wird nur, dass sie gesehen wurden
- * (meta „intro“ und „hints“), auf diesem Gerät.
+ * Kurze Einführung beim ersten Start (5 Seiten) und eingeklappte Erklärungen
+ * einzelner Bereiche. Gespeichert wird nur, dass die Einführung gesehen wurde
+ * (meta „intro“), auf diesem Gerät.
  */
 import { h } from './dom.js';
 import { getMeta, setMeta, updateProfile, getActiveProfile } from './storage/repositories.js';
@@ -10,7 +10,7 @@ import { AVATARS } from './profile/avatars.js';
 const SLIDES = [
   {
     symbol: '⚽', title: 'Willkommen bei Mein Fußball!',
-    text: ['Deine App fürs Fußballtraining – zu Hause, im Garten oder auf dem Bolzplatz.', 'Kein Konto, kein Passwort. Alles bleibt auf deinem Handy.'],
+    text: ['Deine App fürs Fußballtraining – zu Hause, im Garten oder auf dem Bolzplatz.', 'Kein Konto, kein Passwort. Alles bleibt auf deinem Handy.', 'Unten wechselst du zwischen Start, Training, Saison, Challenges und deiner Karte. Sicherung und Einstellungen findest du beim Zahnrad ⚙️ oben rechts.'],
   },
   {
     symbol: '🏃', title: 'Trainieren',
@@ -35,7 +35,7 @@ export async function maybeShowIntro(options = {}) {
   await showIntro(options);
 }
 
-/** Zeigt die Einführung (auch erneut, z. B. aus „Ich“). */
+/** Zeigt die Einführung (auch erneut, z. B. aus den Einstellungen). */
 export async function showIntro({ onDone = () => {} } = {}) {
   if (open || typeof HTMLDialogElement === 'undefined') return;
   open = true;
@@ -123,27 +123,13 @@ export async function showIntro({ onDone = () => {} } = {}) {
 }
 
 /**
- * Hinweis beim ersten Besuch eines Bereichs: erst als Karte mit
- * „Verstanden“, danach eingeklappt als „So funktioniert’s“.
+ * Erklärung eines Bereichs als eingeklappte Zeile „So funktioniert …“.
  * @param {string} id  z. B. 'saison', 'karte', 'arena'
  */
 export async function firstVisitHint(id, title, items) {
-  const hints = (await getMeta('hints').catch(() => null)) || {};
-  const list = () => h('ul', { class: 'hint-box__list' }, items.map((t) => h('li', {}, t)));
-  const collapsed = () => h('details', { class: 'hint-details', 'data-hint': id },
-    h('summary', {}, `ℹ️ ${title}`), list());
-  if (hints[id]) return collapsed();
-
-  const box = h('section', { class: 'card hint-box', 'data-hint': id, 'aria-label': title },
-    h('p', { class: 'card__title' }, `💡 ${title}`),
-    list(),
-    h('button', {
-      type: 'button', class: 'btn btn--block', 'data-action': 'hint-ok',
-      onclick: async () => {
-        const current = (await getMeta('hints').catch(() => null)) || {};
-        await setMeta('hints', { ...current, [id]: true });
-        box.replaceWith(collapsed());
-      },
-    }, 'Verstanden 👍'));
-  return box;
+  // Immer zugeklappt: eine Zeile, die man bei Bedarf aufklappt. Beim ersten
+  // Start erklärt die Einführung das Wichtigste; die Seiten bleiben aufgeräumt.
+  return h('details', { class: 'hint-details', 'data-hint': id },
+    h('summary', {}, `ℹ️ ${title}`),
+    h('ul', { class: 'hint-box__list' }, items.map((t) => h('li', {}, t))));
 }

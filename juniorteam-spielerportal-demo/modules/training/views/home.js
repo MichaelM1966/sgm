@@ -20,7 +20,7 @@ export async function homeView() {
   const [content, data] = await Promise.all([loadTrainingContent(), loadSessions()]);
   const s = trainingStats(data.sessions);
   return h('div', { class: 'training-home' },
-    h('h1', {}, 'Trainingscoach'),
+    h('h1', {}, 'Training'),
     h('p', { class: 'muted' }, 'Wähle einen Bereich und eine Einheit mit 5, 10 oder 20 Minuten.'),
     runningCard(data.running, content.plansById),
     h('h2', { class: 'section-title' }, 'Was möchtest du trainieren?'),

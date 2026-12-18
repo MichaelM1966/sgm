@@ -3,9 +3,8 @@ import { h } from '../../../shared/js/dom.js';
 import { card } from '../../../shared/components/card.js';
 import { notice } from '../../../shared/components/notice.js';
 import { progressBar } from '../../../shared/components/progress.js';
-import { appUrl } from '../../../shared/js/paths.js';
 import { loadPlayerState } from '../../../shared/js/progress/season-data.js';
-import { backLink, formatDay } from './common.js';
+import { formatDay } from './common.js';
 import { firstVisitHint } from '../../../shared/js/intro.js';
 import { DEFAULT_RULES, seasonRank, perfectStreak } from '../../../shared/js/progress/season.js';
 import { getMeta, setMeta } from '../../../shared/js/storage/repositories.js';
@@ -61,7 +60,7 @@ function seasonPath(season, progress, state, when) {
   }
   return h('section', { class: 'card season-rewards season-path', 'aria-label': 'Dein Weg durch die Saison' },
     h('h2', { class: 'card__title' }, 'Dein Weg durch die Saison'),
-    h('p', { class: 'small muted' }, 'Jede Stufe bringt eine Belohnung. Freigeschaltetes wählst du unter ', h('a', { href: '#/ich' }, 'Ich → Karte gestalten'), '.'),
+    h('p', { class: 'small muted' }, 'Jede Stufe bringt eine Belohnung. Freigeschaltetes wählst du im Reiter „Karte“ bei „Karte gestalten“.'),
     h('ol', { class: 'list-plain path' }, steps));
 }
 
@@ -113,7 +112,7 @@ async function levelUpCheck(season, progress, state) {
 export async function seasonView() {
   const state = await loadPlayerState();
   if (!state.season) {
-    return h('div', {}, backLink('#/', 'Challenge-Arena'), h('h1', {}, 'Saison-Pass'), notice('Zurzeit ist keine Saison geplant.'));
+    return h('div', {}, h('h1', {}, 'Saison-Pass'), notice('Zurzeit ist keine Saison geplant.'));
   }
   const { season, state: when, progress } = state.season;
   const rules = { ...DEFAULT_RULES, ...((state.arena.seasonContent || {}).rules || {}) };
@@ -171,7 +170,7 @@ export async function seasonView() {
 
   const past = progress.weeks.filter((w) => w.past);
   const history = when !== 'kommt' && past.length
-    ? card({ title: 'Vergangene Wochen' }, h('ul', { class: 'list-plain' }, past.slice().reverse().map((w) => h('li', { class: 'entry' },
+    ? h('details', { class: 'hint-details season-history' }, h('summary', {}, `📅 Vergangene Wochen (${past.length})`), h('ul', { class: 'list-plain' }, past.slice().reverse().map((w) => h('li', { class: 'entry' },
       h('span', { class: 'entry__main' }, weekLabel(w.week)),
       h('span', { class: 'small muted' }, `${w.tasks.filter((t) => t.done).length}/3 Aufgaben · ${w.points} Punkte`)))))
     : null;
@@ -179,9 +178,7 @@ export async function seasonView() {
   const levelUp = await levelUpCheck(season, progress, state);
   return h('div', { class: 'season-view sp-theme' },
     levelUp,
-    backLink('#/', 'Challenge-Arena'),
     h('h1', {}, 'Saison-Pass'),
     h('p', { class: 'muted' }, `${season.name} · ${formatDay(season.from)} – ${formatDay(season.to)}`),
-    hint, howTo, intro, levelCard, weekCard, rewards, history,
-    h('a', { class: 'btn btn--secondary btn--block', href: appUrl('modules/training/') }, 'Zum Trainingscoach'));
+    howTo, intro, levelCard, weekCard, rewards, history, hint);
 }

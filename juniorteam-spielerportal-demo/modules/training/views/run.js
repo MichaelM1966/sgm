@@ -213,7 +213,7 @@ async function summaryView(session, content, { badges = [], fresh = false, progr
       fresh ? null : h('p', { class: 'small muted' }, formatDate(session.finishedAt || session.startedAt))),
     badges.map((b) => notice(`${b.symbol || '🏅'} Neues Abzeichen: ${b.name}`, { type: 'success' })),
     progress.map((m) => notice(m.text, { type: m.type })),
-    tc ? notice(`Zählt auch für die Mannschafts-Challenge „${tc.name}“. Schick deinen Beitrag in der Challenge-Arena.`, { type: 'info' }) : null,
+    tc ? notice(`Zählt auch für die Mannschafts-Challenge „${tc.name}“. Schick deinen Beitrag unter „Challenges“.`, { type: 'info' }) : null,
     card({ title: 'Wie war’s?' },
       h('div', { class: 'feeling-row', role: 'group', 'aria-label': 'Wie war das Training?' }, feelingButtons),
       thanks),

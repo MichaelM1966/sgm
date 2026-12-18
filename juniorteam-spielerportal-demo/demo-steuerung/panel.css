@@ -10,3 +10,8 @@
 .demo-sheet button:disabled { opacity: 0.5; }
 .demo-sheet__label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b21a8; margin: 8px 0 4px; }
 .demo-busy { font-weight: 700; color: #4c1d95; }
+.demo-inline { min-height: 40px; border-radius: 10px; border: 2px solid #6b21a8; background: #6b21a8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; padding: 4px 10px; }
+.demo-inline:disabled { opacity: 0.6; }
+.season-week li[data-task] { flex-wrap: wrap; }
+.demo-tick { margin-left: 44px; margin-top: 4px; }
+.demo-next { display: block; width: 100%; margin-top: 8px; }

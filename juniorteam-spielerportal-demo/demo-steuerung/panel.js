@@ -82,8 +82,8 @@ const slot = (d, hour) => {
   return new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + day, hour).getTime();
 };
 
-/** Erfüllt alle noch offenen Aufgaben der aktuellen Woche, verteilt auf die Wochentage. */
-async function fulfillWeek() {
+/** Erfüllt alle (oder nur eine) noch offenen Aufgaben der aktuellen Woche, verteilt auf die Wochentage. */
+async function fulfillWeek(onlyTaskId = null) {
   const arena = await loadArena();
   const picked = pickSeason(arena.seasonContent.items);
   if (!picked || picked.state !== 'laeuft') return false;
@@ -95,7 +95,7 @@ async function fulfillWeek() {
   let r = 0;
   const training = (opts) => at(slot(t++ % 7, 18), () => simulateTraining(opts));
   const result = (id) => at(slot(r++ % 7, 17), () => simulateResult(id));
-  for (const item of week.tasks.filter((x) => !x.done)) {
+  for (const item of week.tasks.filter((x) => !x.done && (!onlyTaskId || x.task.id === onlyTaskId))) {
     const { task } = item;
     const missing = item.target - item.current;
     switch (task.type) {
@@ -127,7 +127,7 @@ const ACTIONS = {
   'training': () => simulateTraining(),
   'result': () => simulateResult(),
   'team': simulateTeam,
-  'fulfill': fulfillWeek,
+  'fulfill': () => fulfillWeek(),
   'day': () => clock.set(clock.now() + DAY),
   'week': () => clock.set(clock.now() + 7 * DAY),
   'normal-next': async () => { await normalWeek(); clock.set(nextMonday()); },
@@ -150,7 +150,7 @@ async function status() {
     if (picked.state === 'kommt') return 'Saison noch nicht gestartet';
     const p = seasonProgress(picked.season, arena, { templates: arena.seasonContent.templates, rules: arena.seasonContent.rules });
     const done = p.currentWeek ? p.currentWeek.tasks.filter((x) => x.done).length : 0;
-    return `Saison-Pass Stufe ${p.level} · ${p.points} SP${p.currentWeek ? ` · Woche ${done}/3` : ''} · ${arena.sessions.filter((s) => s.status === 'abgeschlossen').length} Trainings`;
+    return `Saison-Pass Stufe ${p.level} · ${p.points} Punkte${p.currentWeek ? ` · Woche ${done}/3` : ''} · ${arena.sessions.filter((s) => s.status === 'abgeschlossen').length} Trainings`;
   } catch { return ''; }
 }
 
@@ -219,7 +219,48 @@ async function mount() {
   if (sessionStorage.getItem('jtdemo-open')) { sessionStorage.removeItem('jtdemo-open'); sheet.hidden = false; fab.hidden = true; }
 }
 
+/**
+ * Direkt auf der Saison-Seite: jede offene Wochenaufgabe bekommt einen
+ * Knopf „Abhaken“, unter den Aufgaben gibt es „Nächste Woche“.
+ */
+async function runInline(button, fn) {
+  for (const b of document.querySelectorAll('.demo-inline')) b.disabled = true;
+  button.textContent = 'Wird simuliert …';
+  try {
+    await fn();
+    location.reload();
+  } catch (err) {
+    console.error(err);
+    button.textContent = `Fehler: ${err.message}`;
+  }
+}
+
+function inlineButton(label, cls, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `demo-inline ${cls}`;
+  b.textContent = label;
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); runInline(b, fn); });
+  return b;
+}
+
+function decorateSeason() {
+  const week = document.querySelector('.season-view .season-week');
+  if (!week || week.dataset.demo) return;
+  if (!week.querySelector('.card__title')?.textContent.startsWith('Deine Aufgaben diese Woche')) return;
+  week.dataset.demo = '1';
+  for (const li of week.querySelectorAll('li[data-task][data-done="false"]')) {
+    li.append(inlineButton('✓ Abhaken', 'demo-tick', () => fulfillWeek(li.dataset.task)));
+  }
+  week.querySelector('.card__body').append(inlineButton('Nächste Woche ➜', 'demo-next', () => clock.set(nextMonday())));
+}
+
 // Erst einhängen, wenn der App-Rahmen steht (er ersetzt beim Start den Seiteninhalt)
 const wait = setInterval(() => {
-  if (document.querySelector('.app-nav')) { clearInterval(wait); mount(); }
+  if (document.querySelector('.app-nav')) {
+    clearInterval(wait);
+    mount();
+    decorateSeason();
+    new MutationObserver(decorateSeason).observe(document.body, { childList: true, subtree: true });
+  }
 }, 100);

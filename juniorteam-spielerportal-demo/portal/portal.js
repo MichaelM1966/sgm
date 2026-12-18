@@ -91,11 +91,12 @@ function seasonMini(season) {
   const href = appUrl('modules/challenges/#/saison');
   if (state === 'kommt') {
     const [y, m, d] = s.from.split('-').map(Number);
-    return card({ title: 'Saison-Pass', text: `Die ${s.name} startet am ${new Date(y, m - 1, d).toLocaleDateString('de-DE')}. Schau dir schon die Belohnungen an!`, href, iconPaths: ICONS.check, className: 'season-mini' });
+    return card({ title: 'Saison-Pass', text: `Die ${s.name} startet am ${new Date(y, m - 1, d).toLocaleDateString('de-DE')}. Schau dir schon die Belohnungen an!`, href, iconPaths: ICONS.star, className: 'season-mini' });
   }
   const week = state === 'laeuft' ? progress.currentWeek : null;
-  return card({ title: `Saison-Pass · Stufe ${progress.level}`, href, iconPaths: ICONS.check, className: 'season-mini' },
-    h('p', { class: 'card__text' }, progress.level >= progress.maxLevel ? 'Alle Stufen geschafft!' : `Noch ${progress.perLevel - progress.inLevel} SP bis Stufe ${progress.level + 1}`),
+  return card({ title: `Saison-Pass · Stufe ${progress.level}`, href, iconPaths: ICONS.star, className: 'season-mini' },
+    h('p', { class: 'card__text' }, progress.level >= progress.maxLevel ? 'Alle Stufen geschafft!' : `Noch ${progress.perLevel - progress.inLevel} Punkte bis Stufe ${progress.level + 1}`),
+    week ? h('p', { class: 'small muted' }, 'Deine Aufgaben diese Woche:') : null,
     week ? h('ul', { class: 'list-plain season-mini__tasks' }, week.tasks.map((t) => h('li', { class: 'small' }, `${t.done ? '✓' : '○'} ${t.task.text}`))) : null);
 }
 
@@ -124,7 +125,8 @@ async function homeView() {
       h('div', {},
         h('h1', { class: 'portal-hello__title' }, `Hallo ${name}!`),
         h('p', { class: 'muted portal-hello__text' }, s.thisWeek ? `Diese Woche schon ${s.thisWeek}× trainiert – stark!` : 'Bereit für dein Training?'))),
-    runningTrainingCard(arena.sessions, plans),
+    runningTrainingCard(arena.sessions, plans)
+      || h('a', { class: 'btn btn--block start-cta', href: appUrl('modules/training/'), 'data-action': 'start-training' }, '▶ Jetzt trainieren'),
     playerCardMini({ profile, card: player.card, look: chosenLook(profile, player), href: '#/ich' }),
     seasonMini(player.season),
     ...tiles,

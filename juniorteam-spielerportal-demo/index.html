@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1f2933">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Fußball DEMO">
+  <script src="demo-steuerung/clock.js"></script>
+  <link rel="stylesheet" href="demo-steuerung/panel.css">
+  <script type="module" src="demo-steuerung/panel.js"></script>
+  <title>Start – Mein Fußball</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./shared/css/tokens.css">
+  <link rel="stylesheet" href="./shared/css/base.css">
+  <link rel="stylesheet" href="./shared/css/components.css">
+  <link rel="stylesheet" href="portal/portal.css">
+  <script type="module" src="portal/portal.js"></script>
+  <script nomodule src="./shared/js/legacy-warning.js"></script>
+</head>
+<body>
+  <main class="app-fatal" id="boot">
+    <p>Mein Fußball wird geladen …</p>
+    <noscript><p>Bitte JavaScript aktivieren, um die App zu nutzen.</p></noscript>
+  </main>
+</body>
+</html>

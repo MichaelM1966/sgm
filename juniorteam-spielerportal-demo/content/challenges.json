@@ -1,0 +1,371 @@
+{
+  "contentType": "challenges",
+  "contentVersion": "2026.4",
+  "items": [
+    {
+      "id": "jonglieren-bestleistung",
+      "type": "individuell",
+      "category": "jonglieren",
+      "name": "Jonglier-Rekord",
+      "shortText": "Wie oft schaffst du es ohne Bodenkontakt?",
+      "instructions": [
+        "Starte mit dem Ball in der Hand oder hebe ihn mit dem Fuß an.",
+        "Halte ihn mit Füßen, Oberschenkeln und Kopf in der Luft.",
+        "Zähle jeden Kontakt, bis der Ball den Boden berührt."
+      ],
+      "materials": [
+        "Ball"
+      ],
+      "safety": [
+        "Genug Platz um dich herum lassen."
+      ],
+      "metric": {
+        "unit": "anzahl",
+        "better": "hoeher",
+        "min": 0,
+        "max": 10000,
+        "step": 1,
+        "label": "Kontakte"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 10
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 30
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 100
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "ballkontakte-eine-minute",
+      "type": "individuell",
+      "category": "ballkontrolle",
+      "name": "Ballkontakte in 1 Minute",
+      "shortText": "Tippe den Ball abwechselnd mit beiden Sohlen an.",
+      "instructions": [
+        "Ball liegt vor dir, Stoppuhr auf 1 Minute.",
+        "Tippe den Ball abwechselnd mit der linken und rechten Sohle an.",
+        "Zähle alle Kontakte, bis die Minute um ist."
+      ],
+      "materials": [
+        "Ball",
+        "Stoppuhr"
+      ],
+      "safety": [
+        "Auf rutschfestem Untergrund üben."
+      ],
+      "metric": {
+        "unit": "anzahl",
+        "better": "hoeher",
+        "min": 0,
+        "max": 400,
+        "step": 1,
+        "label": "Kontakte"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 60
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 100
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 140
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "slalom-sechs-huetchen",
+      "type": "individuell",
+      "category": "slalom",
+      "name": "Slalom-Sprint",
+      "shortText": "Dribble durch 6 Hütchen und zurück – so schnell du kannst.",
+      "instructions": [
+        "Stelle 6 Hütchen in einer Reihe auf, jeweils 1,5 m Abstand.",
+        "Dribble im Slalom hin und wieder zurück.",
+        "Ein umgeworfenes Hütchen zählt 1 Sekunde dazu."
+      ],
+      "materials": [
+        "Ball",
+        "6 Hütchen oder Flaschen",
+        "Stoppuhr"
+      ],
+      "safety": [
+        "Vorher aufwärmen.",
+        "Nicht auf nassem Rasen oder Asphalt sprinten."
+      ],
+      "metric": {
+        "unit": "sekunden",
+        "better": "niedriger",
+        "min": 3,
+        "max": 120,
+        "step": 0.1,
+        "label": "Sekunden"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 25
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 18
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 13
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "zielpassen-zehn-versuche",
+      "type": "individuell",
+      "category": "zielpassen",
+      "name": "Zielpassen",
+      "shortText": "Triff aus 8 Metern ein kleines Tor – 10 Versuche.",
+      "instructions": [
+        "Baue mit zwei Hütchen ein Tor mit 1 m Breite.",
+        "Passe aus 8 m Entfernung flach durch das Tor.",
+        "Zähle deine Treffer bei 10 Versuchen."
+      ],
+      "materials": [
+        "Ball",
+        "2 Hütchen"
+      ],
+      "safety": [],
+      "metric": {
+        "unit": "treffer",
+        "better": "hoeher",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "label": "Treffer von 10"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 4
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 6
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 9
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "beidfuessig-passen",
+      "type": "individuell",
+      "category": "beidfuessigkeit",
+      "name": "Beidfuß-Challenge",
+      "shortText": "Passe gegen eine Wand – mit rechts und mit links.",
+      "instructions": [
+        "Stell dich 3 m vor eine Wand.",
+        "Passe 30 Sekunden lang mit nur einem Fuß gegen die Wand und nimm den Ball mit demselben Fuß an.",
+        "Zähle die Pässe. Mach die Challenge einmal mit rechts und einmal mit links."
+      ],
+      "materials": [
+        "Ball",
+        "Wand",
+        "Stoppuhr"
+      ],
+      "safety": [
+        "Nur gegen Wände ohne Fenster passen."
+      ],
+      "metric": {
+        "unit": "anzahl",
+        "better": "hoeher",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "label": "Pässe in 30 Sekunden"
+      },
+      "variants": [
+        "rechts",
+        "links"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 10
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 16
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 22
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "passgenauigkeit-wand",
+      "type": "individuell",
+      "category": "passgenauigkeit",
+      "name": "Passgenauigkeit",
+      "shortText": "Triff ein markiertes Feld an der Wand – 20 Pässe.",
+      "instructions": [
+        "Markiere an einer Wand ein Feld von etwa 1 × 1 m.",
+        "Passe aus 5 m Entfernung 20-mal, abwechselnd links und rechts.",
+        "Zähle, wie oft du das Feld triffst."
+      ],
+      "materials": [
+        "Ball",
+        "Wand",
+        "Kreide oder Klebeband"
+      ],
+      "safety": [
+        "Nur gegen Wände ohne Fenster passen."
+      ],
+      "metric": {
+        "unit": "treffer",
+        "better": "hoeher",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "label": "Treffer von 20"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 8
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 13
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 18
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-ball-um-huefte",
+      "type": "individuell",
+      "category": "koordination",
+      "name": "Ballkreisen",
+      "shortText": "Lass den Ball 30 Sekunden um deine Hüfte kreisen.",
+      "instructions": [
+        "Nimm den Ball in beide Hände und stell dich gerade hin.",
+        "Gib den Ball um deine Hüfte herum von einer Hand in die andere.",
+        "Zähle die vollen Runden in 30 Sekunden. Fällt der Ball, einfach weitermachen."
+      ],
+      "materials": [
+        "Ball",
+        "Stoppuhr"
+      ],
+      "safety": [],
+      "metric": {
+        "unit": "anzahl",
+        "better": "hoeher",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "label": "Runden in 30 Sekunden"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 12
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 20
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 28
+        }
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "schuss-zielschiessen",
+      "type": "individuell",
+      "category": "schusstechnik",
+      "name": "Zielschießen",
+      "shortText": "Schieß aus 11 Metern in ein kleines Tor – 10 Versuche.",
+      "instructions": [
+        "Baue mit zwei Hütchen ein Tor mit 2 m Breite, z. B. vor einer Wand oder einem Zaun.",
+        "Lege den Ball 11 m davor.",
+        "Schieß 10-mal mit dem Spann oder der Innenseite, flach oder halbhoch.",
+        "Zähle die Treffer."
+      ],
+      "materials": [
+        "Ball",
+        "2 Hütchen"
+      ],
+      "safety": [
+        "Achte darauf, dass niemand hinter dem Tor steht.",
+        "Nur auf Ziele schießen, an denen nichts kaputtgehen kann."
+      ],
+      "metric": {
+        "unit": "treffer",
+        "better": "hoeher",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "label": "Treffer von 10"
+      },
+      "levels": [
+        {
+          "level": 1,
+          "name": "Starter",
+          "target": 3
+        },
+        {
+          "level": 2,
+          "name": "Könner",
+          "target": 5
+        },
+        {
+          "level": 3,
+          "name": "Profi",
+          "target": 8
+        }
+      ],
+      "status": "aktiv"
+    }
+  ]
+}

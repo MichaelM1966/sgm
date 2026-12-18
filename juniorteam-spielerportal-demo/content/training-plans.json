@@ -1,0 +1,720 @@
+{
+  "contentType": "training-plans",
+  "contentVersion": "2026.3",
+  "items": [
+    {
+      "id": "technik-ballgefuehl-5",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "durationMinutes": 5,
+      "name": "Ballgefühl kurz",
+      "description": "Fünf Minuten für ein gutes Gefühl am Ball.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "ballkontrolle-tippen",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "ballkontrolle-sohle",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "ballkontrolle-innen-innen",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koordination-ball-acht",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "technik-ballgefuehl-10",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "durationMinutes": 10,
+      "name": "Ballgefühl kompakt",
+      "description": "Ballkontrolle und erste Jonglierversuche.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "ballkontrolle-tippen",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "ballkontrolle-sohle",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "ballkontrolle-innen-innen",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "ballkontrolle-ziehen-stossen",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "jonglieren-ein-kontakt",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koordination-ball-acht",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "beidfuessig-schwacher-fuss-dribbling",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "technik-ballgefuehl-20",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "durationMinutes": 20,
+      "name": "Ballgefühl intensiv",
+      "description": "Viele Ballkontakte, Annahme und Jonglieren.",
+      "difficulty": 2,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "aufwaermen-dynamisch",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "ballkontrolle-tippen",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "ballkontrolle-sohle",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "ballkontrolle-innen-innen",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "ballkontrolle-ziehen-stossen",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "ballkontrolle-annahme-wand",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "jonglieren-zwei-kontakte",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "jonglieren-oberschenkel",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koordination-ball-werfen-fangen",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "koordination-ball-sprungseil",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "technik-dribbling-5",
+      "area": "technik",
+      "category": "dribbling",
+      "durationMinutes": 5,
+      "name": "Dribbling kurz",
+      "description": "Kurz und knackig: enge Ballführung und Finten.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "dribbling-slalom",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "richtungswechsel-sohle",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "dribbling-finten",
+          "durationSeconds": 90
+        }
+      ]
+    },
+    {
+      "id": "technik-dribbling-10",
+      "area": "technik",
+      "category": "dribbling",
+      "durationMinutes": 10,
+      "name": "Dribbling und Wenden",
+      "description": "Dribbeln, Wenden und Tempo.",
+      "difficulty": 2,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "dribbling-slalom",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "richtungswechsel-innen-aussen",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "richtungswechsel-sohle",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "dribbling-finten",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "dribbling-tempo",
+          "durationSeconds": 120
+        }
+      ]
+    },
+    {
+      "id": "technik-dribbling-20",
+      "area": "technik",
+      "category": "dribbling",
+      "durationMinutes": 20,
+      "name": "Dribbling-Meister",
+      "description": "Alles rund ums Dribbling – mit Cruyff-Drehung.",
+      "difficulty": 3,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "aufwaermen-dynamisch",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "dribbling-slalom",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "richtungswechsel-innen-aussen",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "richtungswechsel-sohle",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "richtungswechsel-cruyff",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "dribbling-finten",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "dribbling-tempo",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "beidfuessig-schwacher-fuss-dribbling",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-vorne",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "technik-passen-10",
+      "area": "technik",
+      "category": "passspiel",
+      "durationMinutes": 10,
+      "name": "Passen an der Wand",
+      "description": "Sauber passen mit beiden Füßen.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "passspiel-wand-innenseite",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "passspiel-direkt",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "beidfuessig-wechselpass",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "zielpassen-tor",
+          "durationSeconds": 90
+        }
+      ]
+    },
+    {
+      "id": "technik-passen-20",
+      "area": "technik",
+      "category": "passspiel",
+      "durationMinutes": 20,
+      "name": "Passen und Zielen",
+      "description": "Pässe, Annahme und Genauigkeit.",
+      "difficulty": 2,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "aufwaermen-dynamisch",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "passspiel-wand-innenseite",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "passspiel-direkt",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "beidfuessig-wechselpass",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "ballkontrolle-annahme-wand",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "zielpassen-tor",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "zielpassen-dosen",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "regeneration-wade",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "technik-schuss-10",
+      "area": "technik",
+      "category": "schusstechnik",
+      "durationMinutes": 10,
+      "name": "Schusstraining",
+      "description": "Platzierte Schüsse und Spannstoß.",
+      "difficulty": 2,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "schusstechnik-innenseite",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "schusstechnik-spann",
+          "durationSeconds": 180
+        },
+        {
+          "exerciseId": "zielpassen-tor",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-hinten",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "technik-schuss-20",
+      "area": "technik",
+      "category": "schusstechnik",
+      "durationMinutes": 20,
+      "name": "Schuss und Beidfuß",
+      "description": "Schießen mit beiden Füßen.",
+      "difficulty": 3,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-ball-dribbeln",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "aufwaermen-dynamisch",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "schusstechnik-innenseite",
+          "durationSeconds": 180
+        },
+        {
+          "exerciseId": "schusstechnik-spann",
+          "durationSeconds": 210
+        },
+        {
+          "exerciseId": "schusstechnik-volley",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "beidfuessig-wechselpass",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "zielpassen-dosen",
+          "durationSeconds": 150
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-hinten",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-wade",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-mobil-5",
+      "area": "fitness",
+      "category": "mobilisation",
+      "durationMinutes": 5,
+      "name": "Mobil in 5 Minuten",
+      "description": "Gelenke beweglich machen – ideal vor dem Training.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "mobilisation-schultern",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "mobilisation-fussgelenke",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "beweglichkeit-hueftkreisen",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "mobilisation-katze-kuh",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "beweglichkeit-weltgroesste-dehnung",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-beweglichkeit-10",
+      "area": "fitness",
+      "category": "beweglichkeit",
+      "durationMinutes": 10,
+      "name": "Beweglichkeit",
+      "description": "Mobilisation und Beweglichkeit für Hüfte, Rücken und Beine.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-lauf-abc",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "mobilisation-schultern",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "mobilisation-fussgelenke",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "beweglichkeit-hueftkreisen",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "mobilisation-katze-kuh",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "beweglichkeit-weltgroesste-dehnung",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-vorne",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-hinten",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-koordination-5",
+      "area": "fitness",
+      "category": "koordination",
+      "durationMinutes": 5,
+      "name": "Koordination kurz",
+      "description": "Gleichgewicht und schnelle Füße.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "koordination-hampelmann-varianten",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koordination-einbeinstand",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koordination-skippings",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koerperkontrolle-landung",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koordination-einbeinstand",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-koordination-10",
+      "area": "fitness",
+      "category": "koordination",
+      "durationMinutes": 10,
+      "name": "Koordination und Körperkontrolle",
+      "description": "Koordination, saubere Landungen und Beinkraft.",
+      "difficulty": 2,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-lauf-abc",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "koordination-hampelmann-varianten",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koordination-skippings",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koordination-einbeinstand",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koerperkontrolle-landung",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koerperkontrolle-kniebeuge",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "koerperkontrolle-ausfallschritt",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-atmung",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-stabil-10",
+      "area": "fitness",
+      "category": "stabilitaet",
+      "durationMinutes": 10,
+      "name": "Stabil wie ein Profi",
+      "description": "Rumpfstabilität – schützt vor Verletzungen.",
+      "difficulty": 2,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-dynamisch",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "stabilitaet-vierfuessler",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "stabilitaet-bruecke",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "stabilitaet-unterarmstuetz",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "stabilitaet-seitstuetz",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "regeneration-atmung",
+          "durationSeconds": 90
+        }
+      ]
+    },
+    {
+      "id": "fitness-athletik-20",
+      "area": "fitness",
+      "category": "stabilitaet",
+      "durationMinutes": 20,
+      "name": "Athletik komplett",
+      "description": "Kraft, Stabilität, Koordination und Dehnen.",
+      "difficulty": 3,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-lauf-abc",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "aufwaermen-dynamisch",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "koordination-skippings",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koerperkontrolle-kniebeuge",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koerperkontrolle-ausfallschritt",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "koerperkontrolle-landung",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "stabilitaet-vierfuessler",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "stabilitaet-bruecke",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "stabilitaet-unterarmstuetz",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "stabilitaet-seitstuetz",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "beweglichkeit-weltgroesste-dehnung",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-vorne",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-atmung",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-regeneration-5",
+      "area": "fitness",
+      "category": "regeneration",
+      "durationMinutes": 5,
+      "name": "Regeneration",
+      "description": "Locker werden nach Training oder Spiel.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "regeneration-oberschenkel-vorne",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-hinten",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-wade",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "mobilisation-katze-kuh",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-atmung",
+          "durationSeconds": 60
+        }
+      ]
+    },
+    {
+      "id": "fitness-regeneration-10",
+      "area": "fitness",
+      "category": "regeneration",
+      "durationMinutes": 10,
+      "name": "Erholung nach dem Spiel",
+      "description": "Ruhiges Auslaufen, Dehnen und Durchatmen.",
+      "difficulty": 1,
+      "blocks": [
+        {
+          "exerciseId": "aufwaermen-lauf-abc",
+          "durationSeconds": 120
+        },
+        {
+          "exerciseId": "mobilisation-fussgelenke",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-vorne",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "regeneration-oberschenkel-hinten",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "regeneration-wade",
+          "durationSeconds": 90
+        },
+        {
+          "exerciseId": "mobilisation-katze-kuh",
+          "durationSeconds": 60
+        },
+        {
+          "exerciseId": "regeneration-atmung",
+          "durationSeconds": 90
+        }
+      ]
+    }
+  ]
+}

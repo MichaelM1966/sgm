@@ -64,6 +64,10 @@ AddType text/javascript .js .mjs
 
 Inhalte (Challenges, Übungen, Einheiten, Abzeichen) ändern: siehe `DATENMODELL.md`, Abschnitt 2. Nicht mehr gewünschte Einträge nicht löschen, sondern `"status": "archiviert"` setzen, damit alte Ergebnisse lesbar bleiben.
 
+## 3a. Demo-Version (zum Durchklicken)
+
+`node tools/build-demo.mjs` erzeugt neben der App den Ordner `../juniorteam-spielerportal-demo/` (im Repository: `sgm/juniorteam-spielerportal-demo/`, Adresse `…/sgm/juniorteam-spielerportal-demo/`). Die Demo hat eine eigene Datenbank (`juniorteam-demo`) und einen eigenen Offline-Speicher (`jtdemo-*`) und berührt die echte App nicht. Unten rechts öffnet der lila Knopf „Demo“ die Steuerung: Zeit vorspulen (+1 Tag, +1 Woche, Saisonende), Wochen durchspielen (perfekt oder normal), einzelne Trainings, Ergebnisse und Team-Beiträge simulieren, alles zurücksetzen. Die Demo startet am 05.01.2027. Nach Änderungen an der App die Demo neu erzeugen und mit hochladen. Die Quellen der Steuerung liegen in `demo/` (nicht Teil der echten App).
+
 ## 4. App auf dem Handy installieren (für Spieler)
 
 **Android (Chrome):** Adresse öffnen → auf der Startseite „App installieren“ tippen (oder Menü ⋮ → „App installieren“ / „Zum Startbildschirm hinzufügen“).

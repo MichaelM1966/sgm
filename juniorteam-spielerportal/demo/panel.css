@@ -1,0 +1,12 @@
+/* Demo-Steuerung (nur Demo-Version) */
+.demo-fab { position: fixed; right: 12px; bottom: calc(var(--nav-height) + 12px + env(safe-area-inset-bottom)); z-index: 60; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: #6b21a8; color: #fff; font: inherit; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); cursor: pointer; }
+.demo-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85vh; overflow-y: auto; background: #faf5ff; border-top: 4px solid #6b21a8; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.25); }
+.demo-sheet h2 { margin: 0 0 4px; font-size: 1.125rem; color: #4c1d95; }
+.demo-sheet p { margin: 0 0 12px; font-size: 0.9rem; }
+.demo-sheet__status { font-weight: 700; }
+.demo-sheet__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.demo-sheet button { min-height: 48px; border-radius: 12px; border: 2px solid #6b21a8; background: #fff; color: #4c1d95; font: inherit; font-weight: 600; cursor: pointer; padding: 4px 8px; }
+.demo-sheet button.demo-primary { background: #6b21a8; color: #fff; }
+.demo-sheet button:disabled { opacity: 0.5; }
+.demo-sheet__label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b21a8; margin: 8px 0 4px; }
+.demo-busy { font-weight: 700; color: #4c1d95; }

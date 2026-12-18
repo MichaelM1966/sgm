@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Demo-Version – 18.12.2026
+
+- Neue, getrennte Demo-Adresse `juniorteam-spielerportal-demo/` mit simulierter Zeit und Steuerung zum Durchspielen der Saison (`tools/build-demo.mjs`, Quellen in `demo/`). Die echte App ist unverändert.
+- Browser-Tests Abschnitt I (5 Tests).
+
 ## [0.5.0] – 18.12.2026 – Phase 7: Saison-Pass und Spielerkarte (intern, noch nicht veröffentlicht)
 
 ### Hinzugefügt

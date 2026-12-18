@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Browser-Tests (Chromium, Smartphone-Ansicht), Abschnitte A–H (Phase 1–4, 7).
+ * Browser-Tests (Chromium, Smartphone-Ansicht), Abschnitte A–I (Phase 1–4, 7, Demo).
  * Benötigt das Entwicklungspaket playwright-core (npm install) und einen
  * installierten Chrome/Chromium (Pfad über CHROME_PATH, Standard /usr/bin/google-chrome).
  *
@@ -322,8 +322,22 @@ async function main() {
   const errorsH = await seasonTests({ step, launch, base, OUT, shot, waitForPill });
   await stopServer(server);
 
+  // Demo-Version: in einen temporären Ordner bauen und dort testen
+  const demoRoot = await mkdtemp(join(tmpdir(), 'jt-demo-build-'));
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [join(APP, 'tools/build-demo.mjs'), join(demoRoot, 'juniorteam-spielerportal-demo')], { stdio: 'ignore' });
+  server = await new Promise((resolve, reject) => {
+    const proc = spawn(process.execPath, [join(APP, 'tools/serve.mjs'), '--root', demoRoot, '--port', String(port), '--prefix', '/sgm'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    proc.stdout.once('data', () => resolve(proc));
+    proc.once('error', reject);
+  });
+  const { demoTests } = await import('./demo.mjs');
+  const errorsI = await demoTests({ step, launch, demoBase: `http://localhost:${port}/sgm/juniorteam-spielerportal-demo/`, OUT, shot, waitForPill });
+  await stopServer(server);
+  await rm(demoRoot, { recursive: true, force: true });
+
   await step('Keine Fehler in der Konsole und keine externen Anfragen', async () => {
-    const errors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsF, ...errorsG, ...errorsH].filter((e) => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
+    const errors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsF, ...errorsG, ...errorsH, ...errorsI].filter((e) => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
     assert.deepEqual(errors, []);
     assert.deepEqual([...externalA, ...externalB], []);
   });

@@ -1,0 +1,24 @@
+{
+  "contentType": "modules",
+  "contentVersion": "2026.1",
+  "items": [
+    {
+      "id": "challenges",
+      "name": "Challenge-Arena",
+      "path": "modules/challenges/",
+      "icon": "trophy",
+      "description": "Stell dich der Herausforderung",
+      "status": "aktiv",
+      "order": 1
+    },
+    {
+      "id": "training",
+      "name": "Trainingscoach",
+      "path": "modules/training/",
+      "icon": "run",
+      "description": "Trainiere in 5, 10 oder 20 Minuten",
+      "status": "aktiv",
+      "order": 2
+    }
+  ]
+}

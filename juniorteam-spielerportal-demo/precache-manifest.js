@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von tools/build-precache.mjs – nicht von Hand bearbeiten. */
 self.__PRECACHE = {
-  "version": "0.5.0-96798d7790",
+  "version": "0.5.0-2fc4c558a0",
   "files": [
     "assets/icons/apple-touch-icon.png",
     "assets/icons/icon-192.png",

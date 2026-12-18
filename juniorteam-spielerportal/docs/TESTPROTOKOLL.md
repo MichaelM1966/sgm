@@ -2,6 +2,33 @@
 
 Es werden nur tatsächlich durchgeführte Tests eingetragen.
 
+## Phase 7 – 18.12.2026
+
+Umgebung wie bisher (Chrome for Testing 158 headless, Smartphone-Emulation 390 × 844). Alle Tests aus Phase 1–4 erneut ausgeführt und bestanden (Regressionstest; Erwartungen an Anzahl Challenges 7 → 8 und Abzeichen 18 → 19 angepasst). Barrierearmut-Prüfung (G6) zusätzlich auf der Saison-Seite. Inhaltsprüfung bestanden.
+
+### Unit-Tests: 58 von 58 bestanden
+
+Neu (14): 12 Saisonwochen ab 04.01.2027 mit Aufgaben, Saison laufend/kommend/vorbei, Vorlagen bei fehlender Woche, Punkte und Wochenbonus, Schutz vor Mehrfachzählung (2 Trainings je Tag, Gelöschtes, vor Saisonstart), Rekord-Aufgabe (erstes Ergebnis und langsamere Zeit zählen nicht), Stufe 20 mit verpassten Wochen erreichbar, freigeschaltete Optik, Saison-Abzeichen, Kartenwerte nur aus abgehakten Übungen, Trainingskurve und Deckel 99, jede Kategorie genau einem Wert zugeordnet, Datumshilfen, Saison-Symbole stimmen mit Inhalten überein.
+
+### Browser-Tests: 59 von 59 bestanden (49 bisher, 10 neu)
+
+| Nr. | Testfall | Ergebnis |
+|---|---|---|
+| H1 | Vor Saisonstart: Arena-Karte und Saison-Seite mit Startdatum, Vorschau der Aufgaben, 20 Belohnungen | bestanden |
+| H2 | Neue Spielerkarte: 6 × 40, Rückseite, Mini-Karte auf der Startseite | bestanden |
+| H3 | Gestalten: nur Freigeschaltetes, Lieblingsposition gespeichert | bestanden |
+| H4 | Mit Uhr 12.01.2027: Fitness-Training → Wochenaufgabe +100 SP, Beweglichkeit steigt | bestanden |
+| H5 | Zweites Training → +150 SP, Stufe 1 „Neuling“; drittes Training bringt keine Aufgabenpunkte | bestanden |
+| H6 | Jonglier-Ergebnis → letzte Aufgabe, Wochenbonus +50 SP, Ballgefühl steigt | bestanden |
+| H7 | Saison-Seite: Stufe 1, 450 SP, 3 Aufgaben erledigt, 1 Belohnung | bestanden |
+| H8 | Karte: Werte gestiegen, Schuss 40, „in Form“, Titel gewählt und sichtbar, Rückseite | bestanden |
+| H9 | Startseite: „Saison-Pass · Stufe 1“ mit 3 Aufgaben | bestanden |
+| H10 | Sicherung enthält die Kartengestaltung und ist gültig | bestanden |
+
+### Noch nicht getestet
+
+- Echte Handys; Darstellung der Kartenrahmen und Hintergründe auf iOS.
+
 ## Phase 3 und 4 – 17.12.2026
 
 Umgebung wie Phase 1 (Chrome for Testing 158 headless, Smartphone-Emulation 390 × 844, Unterordner-Bereitstellung über localhost). Alle Tests aus Phase 1 und 2 wurden erneut ausgeführt und bestanden (Regressionstest). Inhaltsprüfung (`tools/check-content.mjs`) bestanden: 49 Übungen, 18 Einheiten, 18 Abzeichen.

@@ -223,3 +223,56 @@ a.card:active { background: var(--color-surface-2); }
 .feeling-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .feeling-row .toggle { font-size: 1.75rem; min-height: 64px; }
 .toggle-row--3 { grid-template-columns: repeat(3, 1fr); }
+
+/* Saison-Pass und Spielerkarte (Phase 7) */
+.entry__check--ok { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success); }
+.season-level__value { font-size: var(--font-size-xl); margin-bottom: var(--space-3); }
+.season-level__value strong { font-size: 2.5rem; }
+.chip-choice-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip-choice { min-height: 44px; padding: 0 var(--space-3); border: 2px solid var(--color-border); border-radius: 999px; background: var(--color-surface); font: inherit; cursor: pointer; color: var(--color-text); }
+.chip-choice[aria-pressed="true"] { border-color: var(--brand-primary); border-width: 3px; background: var(--color-surface-2); font-weight: 600; }
+.card-editor { margin-top: var(--space-4); }
+.player-card-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: var(--space-3); }
+.player-card {
+  width: 100%; max-width: 320px; border-radius: var(--radius-lg); padding: var(--space-4);
+  background: var(--pc-bg, var(--color-surface)); color: var(--pc-text, var(--color-text));
+  border: 4px solid var(--pc-frame, var(--color-border)); box-shadow: 0 4px 14px rgba(31, 41, 51, 0.18);
+}
+.player-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.player-card__overall { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.player-card__overall-value { font-size: 2.5rem; font-weight: 800; }
+.player-card__overall-label { font-size: var(--font-size-sm); text-transform: uppercase; letter-spacing: 0.05em; }
+.player-card__avatar { font-size: 3.5rem; line-height: 1; }
+.player-card__form { display: flex; flex-direction: column; align-items: center; font-weight: 700; font-size: 1.5rem; line-height: 1; }
+.player-card__name { font-size: var(--font-size-xl); font-weight: 800; text-align: center; margin: var(--space-3) 0 0; overflow-wrap: anywhere; }
+.player-card__meta { text-align: center; margin: 0 0 var(--space-3); opacity: 0.85; }
+.player-card__stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.player-card__stat { display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0; border-radius: var(--radius-sm); background: var(--pc-tile, rgba(31, 41, 51, 0.06)); }
+.player-card__stat-value { font-size: var(--font-size-xl); font-weight: 800; }
+.player-card__stat-name { font-size: 0.8rem; }
+.player-card__explain { margin: 0 0 var(--space-3); padding-left: var(--space-4); font-size: var(--font-size-sm); }
+.player-card__explain li { margin-bottom: var(--space-1); }
+.player-card__flip { margin-top: var(--space-2); }
+.player-card-mini { display: flex; align-items: center; gap: var(--space-3); background: var(--pc-bg, var(--color-surface)); color: var(--pc-text, var(--color-text)); }
+.player-card-mini__avatar { font-size: 2rem; }
+.player-card-mini__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.player-card-mini__title { font-weight: 700; }
+.player-card-mini__stats { font-size: 0.8rem; opacity: 0.85; }
+.player-card-mini__overall { font-size: 2rem; font-weight: 800; }
+
+/* Rahmen */
+.pc-rahmen-standard { --pc-frame: var(--color-border); }
+.pc-rahmen-kreide { --pc-frame: #ffffff; border-style: dashed; outline: 2px solid #9aa5b1; }
+.pc-rahmen-rasen { --pc-frame: #2f855a; border-width: 6px; }
+.pc-rahmen-flutlicht { --pc-frame: #f6e05e; box-shadow: 0 0 0 3px #fefcbf, 0 0 18px 4px rgba(246, 224, 94, 0.7); }
+.pc-rahmen-blitz { --pc-frame: #3182ce; border-width: 6px; border-style: double; }
+.pc-rahmen-pokal { --pc-frame: #b7791f; border-width: 7px; box-shadow: 0 0 0 3px #f6e05e, 0 6px 18px rgba(183, 121, 31, 0.45); }
+
+/* Hintergründe */
+.pc-hg-standard { --pc-bg: var(--color-surface); }
+.pc-hg-nacht { --pc-bg: linear-gradient(160deg, #1a202c 0%, #2a4365 100%); --pc-text: #f7fafc; --pc-tile: rgba(255, 255, 255, 0.12); }
+.pc-hg-sonnenaufgang { --pc-bg: linear-gradient(160deg, #feebc8 0%, #fbb6ce 100%); --pc-text: #1f2933; }
+.pc-hg-streifen { --pc-bg: repeating-linear-gradient(90deg, #c6f6d5 0 24px, #9ae6b4 24px 48px); --pc-text: #1c4532; --pc-tile: rgba(255, 255, 255, 0.55); }
+.pc-hg-gold { --pc-bg: linear-gradient(160deg, #fefcbf 0%, #f6e05e 55%, #d69e2e 100%); --pc-text: #3d2c00; --pc-tile: rgba(255, 255, 255, 0.45); }
+.entry__title { display: block; font-weight: 600; }
+.entry__sub { display: block; }

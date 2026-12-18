@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.5.0] – 18.12.2026 – Phase 7: Saison-Pass und Spielerkarte (intern, noch nicht veröffentlicht)
+
+### Hinzugefügt
+- Saison-Pass: Wintersaison 2027 (05.01.–28.03.2027), 3 Wochenaufgaben je Woche, Saisonpunkte, Wochenbonus, 20 Stufen mit Rahmen, Titeln, Hintergründen, Profilsymbolen und Saison-Abzeichen.
+- Spielerkarte mit 6 Werten (40–99), Form, Rückseite mit Erklärung, Gestaltung und Lieblingsposition.
+- Rückmeldungen zu Wochenaufgaben, Stufen und Kartenwerten nach Training und Ergebnis; Mini-Karte und Saison-Pass auf der Startseite.
+- Challenge „Zielschießen“; Abzeichen „Wintersaison 2027 gemeistert“.
+- Tests: 14 Unit-Tests, 10 Browser-Tests (Abschnitt H); Inhaltsprüfung für Saison und Optik.
+
 ## [0.4.0] – 17.12.2026 – Phase 3 und 4: Trainingscoach und Spielerportal (intern, noch nicht veröffentlicht)
 
 Phase 3 (0.3.0) und Phase 4 wurden am Stück umgesetzt; 0.3.0 wurde nicht einzeln ausgeliefert.

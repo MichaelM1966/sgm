@@ -9,6 +9,7 @@ import { historyChart } from '../../../shared/components/history-chart.js';
 import { loadArena, saveResult, deleteResult } from '../../../shared/js/progress/arena-data.js';
 import { personalBest, challengeLevel, nextLevel, progressToNext, resultsFor, formatValue, levelFor } from '../../../shared/js/progress/stats.js';
 import { backLink, formatDate, levelName, VARIANT_LABELS } from './common.js';
+import { snapshot, describeChanges } from '../../../shared/js/progress/season-data.js';
 import { weakestBest } from './overview.js';
 
 function findChallenge(arena, id) {
@@ -126,8 +127,10 @@ export async function enterView({ id }) {
     if (value === null) { message.replaceChildren(notice('Bitte eine Zahl eingeben.', { type: 'error' })); return; }
     try {
       if (watch) watch.stop();
+      const before = await snapshot().catch(() => null);
       const outcome = await saveResult(c, { value, variant, note: note.value.trim() });
-      root.replaceWith(resultFeedback(c, outcome, variant));
+      const after = before ? await snapshot().catch(() => null) : null;
+      root.replaceWith(resultFeedback(c, outcome, variant, before && after ? describeChanges(before, after) : []));
     } catch (err) {
       if (!(err instanceof RangeError)) console.error(err);
       message.replaceChildren(notice(err instanceof RangeError ? err.message : 'Das Ergebnis konnte nicht gespeichert werden.', { type: 'error' }));
@@ -151,7 +154,7 @@ export async function enterView({ id }) {
   return root;
 }
 
-function resultFeedback(c, outcome, variant) {
+function resultFeedback(c, outcome, variant, progress = []) {
   const { record, newRecord, firstResult, levelBefore, levelAfter, badges } = outcome;
   const levelUp = levelAfter > levelBefore;
   const headline = newRecord && !firstResult ? 'Neuer Rekord!' : firstResult ? 'Erstes Ergebnis gespeichert!' : 'Gespeichert!';
@@ -167,6 +170,7 @@ function resultFeedback(c, outcome, variant) {
     levelUp ? notice(`Neue Stufe erreicht: ${levelName(c, levelAfter)}`, { type: 'success' }) : null,
     c.variants && !levelUp && singleLevel > levelAfter ? notice(`Mit diesem Fuß hast du schon ${levelName(c, singleLevel)} geschafft. Jetzt noch der andere!`, { type: 'info' }) : null,
     badges.map((b) => notice(`${b.symbol || '🏅'} Neues Abzeichen: ${b.name}`, { type: 'success' })),
+    progress.map((m) => notice(m.text, { type: m.type })),
     h('div', { class: 'btn-row' },
       h('a', { class: 'btn btn--block', href: `#/challenge/${c.id}`, 'data-action': 'to-challenge' }, 'Zur Challenge'),
       h('button', {

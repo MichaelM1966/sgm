@@ -1,0 +1,501 @@
+{
+  "contentType": "season",
+  "contentVersion": "2026.4",
+  "rules": {
+    "pointsPerLevel": 250,
+    "weekBonus": 50,
+    "maxTrainingsPerDay": 2
+  },
+  "items": [
+    {
+      "id": "winter-2027",
+      "name": "Wintersaison 2027",
+      "from": "2027-01-05",
+      "to": "2027-03-28",
+      "levels": 20,
+      "rewards": [
+        {
+          "level": 1,
+          "reward": "titel-neuling"
+        },
+        {
+          "level": 2,
+          "reward": "rahmen-kreide"
+        },
+        {
+          "level": 3,
+          "reward": "titel-ballzauberer"
+        },
+        {
+          "level": 4,
+          "reward": "hg-nacht"
+        },
+        {
+          "level": 5,
+          "reward": "symbol-tiger"
+        },
+        {
+          "level": 6,
+          "reward": "rahmen-rasen"
+        },
+        {
+          "level": 7,
+          "reward": "titel-dauerlaeufer"
+        },
+        {
+          "level": 8,
+          "reward": "hg-sonnenaufgang"
+        },
+        {
+          "level": 9,
+          "reward": "symbol-drache"
+        },
+        {
+          "level": 10,
+          "reward": "rahmen-flutlicht"
+        },
+        {
+          "level": 11,
+          "reward": "titel-passmaschine"
+        },
+        {
+          "level": 12,
+          "reward": "hg-streifen"
+        },
+        {
+          "level": 13,
+          "reward": "symbol-krone"
+        },
+        {
+          "level": 14,
+          "reward": "rahmen-blitz"
+        },
+        {
+          "level": 15,
+          "reward": "titel-teamplayer"
+        },
+        {
+          "level": 16,
+          "reward": "hg-gold"
+        },
+        {
+          "level": 17,
+          "reward": "symbol-diamant"
+        },
+        {
+          "level": 18,
+          "reward": "rahmen-pokal"
+        },
+        {
+          "level": 19,
+          "reward": "titel-saisonheld"
+        },
+        {
+          "level": 20,
+          "reward": "badge:saison-winter-2027"
+        }
+      ],
+      "weeks": {
+        "2027-01-04": [
+          {
+            "id": "w1-t1",
+            "type": "trainings",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Schaffe 1 Training",
+            "count": 1
+          },
+          {
+            "id": "w1-t2",
+            "type": "challenge-beliebig",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Trag Ergebnisse bei 2 verschiedenen Challenges ein",
+            "count": 2
+          },
+          {
+            "id": "w1-t3",
+            "type": "training-minuten",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Trainiere insgesamt 30 Minuten",
+            "minutes": 30
+          }
+        ],
+        "2027-01-11": [
+          {
+            "id": "w2-t1",
+            "type": "trainings",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Schaffe 2 Trainings",
+            "count": 2
+          },
+          {
+            "id": "w2-t2",
+            "type": "training-bereich",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Mach 1 Fitness-Training",
+            "area": "fitness",
+            "count": 1
+          },
+          {
+            "id": "w2-t3",
+            "type": "challenge",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Trag ein Ergebnis beim Jonglier-Rekord ein",
+            "challengeId": "jonglieren-bestleistung"
+          }
+        ],
+        "2027-01-18": [
+          {
+            "id": "w3-t1",
+            "type": "training-bereich",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Mach 1 Technik-Training",
+            "area": "technik",
+            "count": 1
+          },
+          {
+            "id": "w3-t2",
+            "type": "team-beitrag",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Leiste einen Beitrag für die Mannschaft",
+            "count": 1
+          },
+          {
+            "id": "w3-t3",
+            "type": "training-dauer",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Schaffe 1 Einheit mit 20 Minuten",
+            "duration": 20,
+            "count": 1
+          }
+        ],
+        "2027-01-25": [
+          {
+            "id": "w4-t1",
+            "type": "trainings",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Schaffe 2 Trainings",
+            "count": 2
+          },
+          {
+            "id": "w4-t2",
+            "type": "challenge",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Trag ein Ergebnis bei der Beidfuß-Challenge ein",
+            "challengeId": "beidfuessig-passen"
+          },
+          {
+            "id": "w4-t3",
+            "type": "rekord",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Verbessere einen deiner Rekorde",
+            "count": 1
+          }
+        ],
+        "2027-02-01": [
+          {
+            "id": "w5-t1",
+            "type": "training-minuten",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Trainiere insgesamt 25 Minuten",
+            "minutes": 25
+          },
+          {
+            "id": "w5-t2",
+            "type": "challenge",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Trag ein Ergebnis beim Zielschießen ein",
+            "challengeId": "schuss-zielschiessen"
+          },
+          {
+            "id": "w5-t3",
+            "type": "training-bereich",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Mach 2 Fitness-Trainings",
+            "area": "fitness",
+            "count": 2
+          }
+        ],
+        "2027-02-08": [
+          {
+            "id": "w6-t1",
+            "type": "trainings",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Schaffe 1 Training",
+            "count": 1
+          },
+          {
+            "id": "w6-t2",
+            "type": "challenge-beliebig",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Trag Ergebnisse bei 3 verschiedenen Challenges ein",
+            "count": 3
+          },
+          {
+            "id": "w6-t3",
+            "type": "training-dauer",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Schaffe 1 Einheit mit 10 Minuten",
+            "duration": 10,
+            "count": 1
+          }
+        ],
+        "2027-02-15": [
+          {
+            "id": "w7-t1",
+            "type": "trainings",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Schaffe 2 Trainings",
+            "count": 2
+          },
+          {
+            "id": "w7-t2",
+            "type": "team-beitrag",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Leiste einen Beitrag für die Mannschaft",
+            "count": 1
+          },
+          {
+            "id": "w7-t3",
+            "type": "rekord",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Verbessere einen deiner Rekorde",
+            "count": 1
+          }
+        ],
+        "2027-02-22": [
+          {
+            "id": "w8-t1",
+            "type": "training-bereich",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Mach 2 Technik-Trainings",
+            "area": "technik",
+            "count": 2
+          },
+          {
+            "id": "w8-t2",
+            "type": "challenge",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Trag ein Ergebnis beim Slalom-Sprint ein",
+            "challengeId": "slalom-sechs-huetchen"
+          },
+          {
+            "id": "w8-t3",
+            "type": "training-minuten",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Trainiere insgesamt 40 Minuten",
+            "minutes": 40
+          }
+        ],
+        "2027-03-01": [
+          {
+            "id": "w9-t1",
+            "type": "trainings",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Schaffe 1 Training",
+            "count": 1
+          },
+          {
+            "id": "w9-t2",
+            "type": "training-bereich",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Mach 1 Fitness-Training",
+            "area": "fitness",
+            "count": 1
+          },
+          {
+            "id": "w9-t3",
+            "type": "challenge-beliebig",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Trag Ergebnisse bei 4 verschiedenen Challenges ein",
+            "count": 4
+          }
+        ],
+        "2027-03-08": [
+          {
+            "id": "w10-t1",
+            "type": "trainings",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Schaffe 2 Trainings",
+            "count": 2
+          },
+          {
+            "id": "w10-t2",
+            "type": "challenge",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Trag ein Ergebnis bei „Ballkontakte in 1 Minute“ ein",
+            "challengeId": "ballkontakte-eine-minute"
+          },
+          {
+            "id": "w10-t3",
+            "type": "training-dauer",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Schaffe 1 Einheit mit 20 Minuten",
+            "duration": 20,
+            "count": 1
+          }
+        ],
+        "2027-03-15": [
+          {
+            "id": "w11-t1",
+            "type": "training-minuten",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Trainiere insgesamt 30 Minuten",
+            "minutes": 30
+          },
+          {
+            "id": "w11-t2",
+            "type": "team-beitrag",
+            "difficulty": "leicht",
+            "points": 100,
+            "text": "Leiste einen Beitrag für die Mannschaft",
+            "count": 1
+          },
+          {
+            "id": "w11-t3",
+            "type": "rekord",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Verbessere einen deiner Rekorde",
+            "count": 1
+          }
+        ],
+        "2027-03-22": [
+          {
+            "id": "w12-t1",
+            "type": "trainings",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Schaffe 2 Trainings",
+            "count": 2
+          },
+          {
+            "id": "w12-t2",
+            "type": "challenge-beliebig",
+            "difficulty": "mittel",
+            "points": 150,
+            "text": "Trag Ergebnisse bei 2 verschiedenen Challenges ein",
+            "count": 2
+          },
+          {
+            "id": "w12-t3",
+            "type": "training-bereich",
+            "difficulty": "schwer",
+            "points": 200,
+            "text": "Mach 2 Technik-Trainings",
+            "area": "technik",
+            "count": 2
+          }
+        ]
+      },
+      "status": "aktiv"
+    }
+  ],
+  "templates": [
+    {
+      "id": "v-trainings-1",
+      "type": "trainings",
+      "difficulty": "leicht",
+      "points": 100,
+      "text": "Schaffe 1 Training",
+      "count": 1
+    },
+    {
+      "id": "v-trainings-2",
+      "type": "trainings",
+      "difficulty": "mittel",
+      "points": 150,
+      "text": "Schaffe 2 Trainings",
+      "count": 2
+    },
+    {
+      "id": "v-fitness",
+      "type": "training-bereich",
+      "difficulty": "leicht",
+      "points": 100,
+      "text": "Mach 1 Fitness-Training",
+      "area": "fitness",
+      "count": 1
+    },
+    {
+      "id": "v-technik",
+      "type": "training-bereich",
+      "difficulty": "leicht",
+      "points": 100,
+      "text": "Mach 1 Technik-Training",
+      "area": "technik",
+      "count": 1
+    },
+    {
+      "id": "v-minuten",
+      "type": "training-minuten",
+      "difficulty": "schwer",
+      "points": 200,
+      "text": "Trainiere insgesamt 30 Minuten",
+      "minutes": 30
+    },
+    {
+      "id": "v-challenges",
+      "type": "challenge-beliebig",
+      "difficulty": "mittel",
+      "points": 150,
+      "text": "Trag Ergebnisse bei 2 verschiedenen Challenges ein",
+      "count": 2
+    },
+    {
+      "id": "v-team",
+      "type": "team-beitrag",
+      "difficulty": "mittel",
+      "points": 150,
+      "text": "Leiste einen Beitrag für die Mannschaft",
+      "count": 1
+    },
+    {
+      "id": "v-rekord",
+      "type": "rekord",
+      "difficulty": "schwer",
+      "points": 200,
+      "text": "Verbessere einen deiner Rekorde",
+      "count": 1
+    },
+    {
+      "id": "v-zwanzig",
+      "type": "training-dauer",
+      "difficulty": "schwer",
+      "points": 200,
+      "text": "Schaffe 1 Einheit mit 20 Minuten",
+      "duration": 20,
+      "count": 1
+    }
+  ]
+}

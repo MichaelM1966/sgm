@@ -40,12 +40,12 @@ export async function arenaTests({ step, launch, base, OUT, shot }) {
     await page.locator('[data-action="save-result"]').click();
   }
 
-  await step('Arena zeigt 7 Challenges, 3 Mannschafts-Challenges und Erfolge', async () => {
+  await step('Arena zeigt 8 Challenges, 3 Mannschafts-Challenges und Erfolge', async () => {
     await page.goto(arena);
     await page.getByRole('heading', { name: 'Challenge-Arena' }).waitFor();
-    assert.equal(await page.locator('.challenge-card').count(), 7);
+    assert.equal(await page.locator('.challenge-card').count(), 8);
     assert.equal(await page.locator('.team-card').count(), 3);
-    await page.getByText('0 von 18 Abzeichen').waitFor();
+    await page.getByText('0 von 19 Abzeichen').waitFor();
     await shot(page, '10-arena-uebersicht');
   });
 
@@ -111,7 +111,7 @@ export async function arenaTests({ step, launch, base, OUT, shot }) {
 
   await step('Erfolge: 3 Abzeichen erreicht, Rekorde ohne Vergleich mit anderen', async () => {
     await page.goto(`${arena}#/erfolge`);
-    await page.getByText('Abzeichen (3 von 18)').waitFor();
+    await page.getByText('Abzeichen (3 von 19)').waitFor();
     assert.equal(await page.locator('.badge:not(.badge--locked)').count(), 3);
     await page.getByText('Rechter Fuß: 25 · Linker Fuß: 17').waitFor();
     await shot(page, '13-erfolge');

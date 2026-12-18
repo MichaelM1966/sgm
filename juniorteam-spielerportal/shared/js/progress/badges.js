@@ -70,6 +70,8 @@ export function ruleMet(rule, ctx) {
       const tc = (ctx.teamChallenges || []).find((t) => t.id === rule.teamChallengeId);
       return Boolean(tc) && (ctx.teamTotals?.[tc.id] || 0) >= tc.goal;
     }
+    case 'saison-stufe':
+      return (ctx.seasonLevels?.[rule.seasonId] || 0) >= rule.level;
     default:
       return false;
   }
@@ -81,4 +83,4 @@ export function newlyEarned(badges, earned, ctx) {
   return badges.filter((b) => !have.has(b.id) && ruleMet(b.rule || {}, ctx));
 }
 
-export const KNOWN_RULES = ['anzahl-ergebnisse', 'alle-challenges', 'rekord', 'level', 'anzahl-level', 'anzahl-trainings', 'trainingsminuten', 'wochen-serie', 'team-ziel'];
+export const KNOWN_RULES = ['anzahl-ergebnisse', 'alle-challenges', 'rekord', 'level', 'anzahl-level', 'anzahl-trainings', 'trainingsminuten', 'wochen-serie', 'team-ziel', 'saison-stufe'];

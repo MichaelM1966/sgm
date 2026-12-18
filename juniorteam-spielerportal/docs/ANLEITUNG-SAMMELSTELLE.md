@@ -34,3 +34,7 @@ Nur auf **einem** Gerät einschalten.
 - Spieler ohne Spitznamen erscheinen als „ohne Spitznamen“.
 - Zeitraum, Ziel und Meilensteine der Mannschafts-Challenges stehen in `content/team-challenges.json` (derzeit 15.12.2026 – 31.03.2027).
 - Die Challenge „50 Trainings“ zählt abgeschlossene Trainings aus dem Trainingscoach; Spieler müssen trotzdem „Beitrag senden“, damit sie bei der Sammelstelle ankommen.
+
+## Saison-Pass pflegen (Trainer)
+
+Die Wochenaufgaben stehen in `content/season.json` unter `weeks` (je Montag 3 Aufgaben). Änderungen vor Beginn der Woche vornehmen, dann `node tools/check-content.mjs` und `node tools/build-precache.mjs` ausführen und hochladen. Fehlt eine Woche, nimmt die App automatisch Aufgaben aus `templates`. Eine neue Saison ist ein weiterer Eintrag unter `items` mit eigenen Belohnungen.

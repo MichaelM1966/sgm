@@ -1,5 +1,51 @@
 # ENTWICKLUNGSSTAND
 
+## Phase 7 – Saison-Pass und Spielerkarte (18.12.2026)
+
+**Status:** intern fertig und getestet, **noch nicht veröffentlicht** (Version 0.5.0). Grundlage: `KONZEPT-SAISONPASS-SPIELERKARTE.md`, von Michael am 18.12. freigegeben („Alle ja“: Saison 05.01.–28.03.2027, 20 Stufen bei etwa 2 Trainings pro Woche, kein Teilen-Knopf, Feld Lieblingsposition, Titel und Rahmen nach meinem Vorschlag). Version 0.4.0 ist seit 18.12. auf GitHub Pages veröffentlicht.
+
+### 1. Erreichte Ergebnisse
+
+1. **Saison-Pass** (Arena → „Saison-Pass“): Wintersaison 2027 mit 12 Wochen und je 3 Wochenaufgaben (36 vorgegebene Aufgaben, 9 Vorlagen für spätere Saisons), Saisonpunkte (100/150/200 SP), Wochenbonus +50 SP, 20 Stufen zu je 250 SP, 20 Belohnungen (5 Rahmen, 6 Titel, 4 Hintergründe, 4 Profilsymbole, Saison-Abzeichen), Rückblick auf vergangene Wochen. Vor dem Start: Vorschau mit Startdatum, Aufgaben der ersten Woche und Belohnungen.
+2. **Spielerkarte** (Ich → „Meine Spielerkarte“): Gesamtwert, 6 Werte (Ballgefühl, Dribbling, Passen, Schuss, Fitness, Beweglichkeit) von 40 bis 99, Form-Anzeige (14 Tage), Rückseite mit Erklärung jedes Werts und Tipp für den schwächsten Wert. Gestalten: Rahmen, Hintergrund, Titel (nur Freigeschaltetes) und freiwillige Lieblingsposition.
+3. **Rückmeldungen** nach Training und Challenge-Ergebnis: geschaffte Wochenaufgaben, Wochenbonus, neue Stufe mit Belohnung, gestiegene Kartenwerte.
+4. **Startseite:** Mini-Spielerkarte und Saison-Pass-Karte mit Stufe und Wochenaufgaben.
+5. **Neue Challenge „Zielschießen“** (Empfehlung aus dem Konzept), damit Schuss auch über eine Challenge steigt. Insgesamt 8 Challenges, 19 Abzeichen.
+
+### 2. Neue und geänderte Dateien
+
+Neu: `content/{season,cosmetics}.json`, `shared/js/progress/{season,card,season-data}.js`, `shared/js/profile/avatars.js`, `shared/components/player-card.js`, `modules/challenges/views/season.js`, `tests/unit/season-card.test.mjs`, `tests/browser/season.mjs`.
+Geändert: `content/{challenges,badges}.json`, `shared/js/progress/{arena-data,badges}.js`, `shared/js/profile/me-view.js`, `shared/js/exchange/validate.js`, `portal/portal.js`, `modules/challenges/{challenges.js,views/overview.js,views/challenge.js}`, `modules/training/views/run.js`, `shared/css/components.css`, `tools/check-content.mjs`, Tests, Dokumentation.
+
+### 3. Technische Entscheidungen
+
+- Saisonpunkte, Stufen, Freischaltungen und Kartenwerte werden **immer aus den vorhandenen Daten berechnet**, nichts davon wird gespeichert. Gespeichert wird nur die gewählte Optik im Profil (`title`, `frame`, `background`, `position`). Kein Schema-Update nötig; Sicherungen enthalten die neuen Felder automatisch.
+- Schutz vor Mehrfachzählung: höchstens 2 Trainings je Tag, 1 Ergebnis je Challenge und Tag, gelöschte Datensätze zählen nicht, nur Aktivität im Saisonzeitraum. Für die Spielerkarte zählen alle abgeschlossenen Trainings (nur abgehakte Übungen).
+- Die Saison startet an einem Dienstag (05.01.2027); Wochen laufen Montag bis Sonntag, die erste Woche ist also 6 Tage lang.
+- Wird eine gewählte Optik nicht mehr freigeschaltet (z. B. nach Import), zeigt die Karte den Standard.
+- Saison-Profilsymbole stehen in `content/cosmetics.json` und in `shared/js/profile/avatars.js`; ein Unit-Test prüft, dass beide übereinstimmen.
+
+### 4. Abweichungen
+
+- Keine Abweichung vom Lastenheft (keine Ranglisten, keine Vergleiche, offline, ohne Server).
+- Gegenüber dem Konzept: Die Rückmeldungen erscheinen nach Training und Challenge-Ergebnis, noch nicht nach einem Team-Beitrag (dort ist der Fortschritt auf der Saison-Seite sichtbar).
+
+### 5. Durchgeführte Tests
+
+58 von 58 Unit-Tests (14 neu), 59 von 59 Browser-Tests (10 neu, Abschnitt H), Inhaltsprüfung bestanden. Der Saisonverlauf wurde im Browser mit festgesetzter Uhr (12.01.2027) getestet. Nicht getestet: echte Handys.
+
+### 6. Bekannte Fehler
+
+Keine bekannten Fehler. Beim Testen gefunden und behoben: Aufgabentext und Status liefen in der Saison-Liste zusammen (Stil war nur im Trainingsmodul hinterlegt).
+
+### 7. Offene Punkte
+
+1. Freigabe zur Veröffentlichung von 0.5.0.
+2. Handytests von 0.4.0/0.5.0 nach `TESTPLAN-GERAETE.md`.
+3. Prüfung der Wochenaufgaben, Titel und der Stufenwerte von „Zielschießen“ durch einen Trainer.
+
+---
+
 ## Phase 3 und 4 – Trainingscoach und Spielerportal, Abschlussdokumente (17.12.2026)
 
 **Status:** intern fertig und getestet, **noch nicht veröffentlicht** (kein Push, kein Pull Request). Version 0.4.0. Phase 3 und 4 wurden mit Michaels Zustimmung am Stück ohne Zwischenprüfung umgesetzt; danach die Dokumente aus Phase 6, soweit ohne echte Geräte möglich. Wartet auf Freigabe zur Veröffentlichung.

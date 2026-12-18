@@ -58,6 +58,14 @@ Du kannst die App zwischendurch schließen. Beim nächsten Öffnen steht oben **
 
 Unter **„Mein Verlauf“** siehst du alle Trainings, unter **„Übungsbibliothek“** alle Übungen zum Nachlesen.
 
+## Saison-Pass
+
+Arena → **Saison-Pass**. Jede Woche (Montag bis Sonntag) gibt es 3 Wochenaufgaben, z. B. „Schaffe 2 Trainings“. Für jede geschaffte Aufgabe gibt es Saisonpunkte (SP), für alle 3 zusammen +50 SP Bonus. Alle 250 SP steigst du eine Stufe auf (bis Stufe 20) und schaltest Rahmen, Titel, Hintergründe oder Symbole frei. Pro Tag zählen höchstens 2 Trainings. Die erste Saison läuft vom 05.01. bis 28.03.2027. Belohnungen behältst du für immer.
+
+## Meine Spielerkarte
+
+Ich → **Meine Spielerkarte**. Deine Karte hat 6 Werte von 40 bis 99. Sie steigen durch abgehakte Übungen im Trainingscoach und durch Challenge-Stufen und sinken nie. Tippe auf „Karte umdrehen“, um zu sehen, wie jeder Wert entsteht. Unter „Karte gestalten“ wählst du Rahmen, Hintergrund, Titel und, wenn du möchtest, deine Lieblingsposition. Die Karte bleibt auf deinem Handy.
+
 ## Sicherung und neues Handy
 
 - **Ich → „Sicherung erstellen“**: Die App erstellt eine Datei. Speichere sie z. B. in deinen Dateien, in einer Cloud oder schick sie an deine Eltern.

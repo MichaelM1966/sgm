@@ -6,7 +6,8 @@
 import { getAll, request, withTransaction } from '../storage/db.js';
 import { getActiveProfile, getDeviceId, getMeta, saveRecord, setMeta } from '../storage/repositories.js';
 import { SCHEMA_VERSION } from '../storage/schema.js';
-import { activeItems } from '../content.js';
+import { activeItems, loadContent } from '../content.js';
+import { seasonProgress } from './season.js';
 import { nowIso } from '../ids.js';
 import { emit } from '../events.js';
 import { APP_VERSION } from '../version.js';
@@ -52,8 +53,17 @@ export async function loadArena() {
   }
   const teamTotals = Object.fromEntries(Object.entries(team).map(([id, t]) => [id, t.total]));
 
+  // Saison-Pass: erreichte Stufe je Saison (für Abzeichen und Optik)
+  const seasonContent = await loadContent('season').catch(() => null);
+  const seasonLevels = {};
+  if (seasonContent) {
+    for (const s of seasonContent.items) {
+      seasonLevels[s.id] = seasonProgress(s, { sessions, results, contributions, challenges }, { templates: seasonContent.templates, rules: seasonContent.rules }).level;
+    }
+  }
+
   return {
-    profile, challenges, teamChallenges, badges, results, sessions, contributions, earned, team, teamTotals,
+    profile, challenges, teamChallenges, badges, results, sessions, contributions, earned, team, teamTotals, seasonContent, seasonLevels,
     collector: Boolean(collectorMeta && collectorMeta.enabled),
   };
 }

@@ -4,7 +4,8 @@ import { card } from '../../../shared/components/card.js';
 import { progressBar } from '../../../shared/components/progress.js';
 import { loadArena } from '../../../shared/js/progress/arena-data.js';
 import { personalBest, challengeLevel, nextLevel, progressToNext, formatValue } from '../../../shared/js/progress/stats.js';
-import { levelName } from './common.js';
+import { levelName, formatDay } from './common.js';
+import { pickSeason } from '../../../shared/js/progress/season.js';
 
 /** Bei Varianten (links/rechts) zählt der schwächere Wert; fehlt einer, gibt es noch keinen. */
 export function weakestBest(c, results) {
@@ -36,8 +37,20 @@ export async function overviewView() {
       progressBar({ value: Math.min(t.total, tc.goal), max: tc.goal, label: 'Mannschaft', valueText: `${t.total.toLocaleString('de-DE')} / ${tc.goal.toLocaleString('de-DE')}` }));
   });
 
+  const picked = arena.seasonContent ? pickSeason(arena.seasonContent.items) : null;
+  const seasonCard = picked
+    ? card({
+      title: 'Saison-Pass',
+      text: picked.state === 'kommt'
+        ? `${picked.season.name} startet am ${formatDay(picked.season.from)}`
+        : `${picked.season.name}: Stufe ${(arena.seasonLevels || {})[picked.season.id] || 0} von ${picked.season.levels}`,
+      href: '#/saison', iconPaths: ICONS.check, className: 'season-card',
+    })
+    : null;
+
   return h('div', { class: 'arena-overview' },
     h('h1', {}, 'Challenge-Arena'),
+    seasonCard,
     h('h2', { class: 'section-title' }, 'Für dich'),
     individual,
     h('h2', { class: 'section-title' }, 'Mit der Mannschaft'),

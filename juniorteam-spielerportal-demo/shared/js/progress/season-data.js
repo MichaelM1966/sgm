@@ -6,12 +6,14 @@ import { loadContent } from '../content.js';
 import { loadArena } from './arena-data.js';
 import { pickSeason, seasonProgress, unlockedCosmetics } from './season.js';
 import { playerCard, cardChanges } from './card.js';
+import { getPhoto } from '../profile/photo.js';
 
 export async function loadPlayerState() {
-  const [arena, exercises, cosmeticsFile] = await Promise.all([
+  const [arena, exercises, cosmeticsFile, photo] = await Promise.all([
     loadArena(),
     loadContent('exercises'),
     loadContent('cosmetics').catch(() => ({ items: [] })),
+    getPhoto(),
   ]);
   const exercisesById = new Map(exercises.items.map((e) => [e.id, e]));
   const cosmetics = cosmeticsFile.items.filter((c) => (c.status || 'aktiv') === 'aktiv');
@@ -24,7 +26,7 @@ export async function loadPlayerState() {
     : null;
   const unlocked = unlockedCosmetics(cosmetics, arena.seasonLevels, seasons);
   const card = playerCard({ sessions: arena.sessions, results: arena.results, challenges: arena.challenges, exercisesById });
-  return { arena, profile: arena.profile, season, card, cosmetics, cosmeticsById, unlocked };
+  return { arena, profile: arena.profile, season, card, cosmetics, cosmeticsById, unlocked, photo };
 }
 
 /** Optik des Profils (nur Freigeschaltetes; sonst Standard). */

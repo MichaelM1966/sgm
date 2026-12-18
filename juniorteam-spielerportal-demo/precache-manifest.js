@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von tools/build-precache.mjs – nicht von Hand bearbeiten. */
 self.__PRECACHE = {
-  "version": "0.5.0-8f6cf77d57",
+  "version": "0.5.0-5b87ce2db6",
   "files": [
     "assets/icons/apple-touch-icon.png",
     "assets/icons/icon-192.png",
@@ -88,6 +88,7 @@ self.__PRECACHE = {
     "shared/js/paths.js",
     "shared/js/profile/avatars.js",
     "shared/js/profile/me-view.js",
+    "shared/js/profile/photo.js",
     "shared/js/progress/arena-data.js",
     "shared/js/progress/badges.js",
     "shared/js/progress/card.js",

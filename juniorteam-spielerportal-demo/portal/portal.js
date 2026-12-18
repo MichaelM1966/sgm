@@ -123,13 +123,13 @@ async function homeView() {
 
   root.append(...[
     h('section', { class: 'portal-hello' },
-      h('span', { class: 'portal-hello__avatar', 'aria-hidden': 'true' }, avatarSymbol(profile.avatar)),
+      h('span', { class: `portal-hello__avatar${player.photo ? ' has-photo' : ''}`, 'aria-hidden': 'true' }, player.photo ? h('img', { class: 'avatar-photo', src: player.photo, alt: '' }) : avatarSymbol(profile.avatar)),
       h('div', {},
         h('h1', { class: 'portal-hello__title' }, `Hallo ${name}!`),
         h('p', { class: 'muted portal-hello__text' }, s.thisWeek ? `Diese Woche schon ${s.thisWeek}× trainiert – stark!` : 'Bereit für dein Training?'))),
     runningTrainingCard(arena.sessions, plans)
       || h('a', { class: 'btn btn--block start-cta', href: appUrl('modules/training/'), 'data-action': 'start-training' }, '▶ Jetzt trainieren'),
-    playerCardMini({ profile, card: player.card, look: chosenLook(profile, player), href: '#/ich', seasonLevel: player.season ? player.season.progress.level : 0 }),
+    playerCardMini({ profile, card: player.card, look: chosenLook(profile, player), href: '#/ich', seasonLevel: player.season ? player.season.progress.level : 0, photo: player.photo }),
     seasonMini(player.season),
     ...tiles,
     currentChallengeCard(arena.challenges),

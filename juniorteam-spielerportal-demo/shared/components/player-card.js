@@ -6,6 +6,11 @@ import { RANKS, seasonRank } from '../js/progress/season.js';
 const positionName = (id) => (POSITIONS.find((p) => p.id === id) || {}).name || null;
 const POSITION_SHORT = { tor: 'TW', abwehr: 'ABW', mittelfeld: 'MF', sturm: 'ST' };
 
+/** Foto (nur auf diesem Gerät) oder Symbol als Rückfall. */
+export function avatarView(profile, photo, cls) {
+  return h('span', { class: `${cls}${photo ? ' has-photo' : ''}` }, photo ? h('img', { class: 'avatar-photo', src: photo, alt: '' }) : avatarSymbol(profile.avatar));
+}
+
 /** Kartenstufe nach Saison-Rang (Bronze bis Legende). */
 export function cardTier(seasonLevel = 0) {
   return seasonRank(seasonLevel || 0);
@@ -16,7 +21,7 @@ export function cardTier(seasonLevel = 0) {
  * Werte entstehen und was als Nächstes hilft. Umdrehen per Knopf.
  * @param {{profile, card, look: {frame, background, title}, cosmeticsById}} p
  */
-export function playerCardView({ profile, card, look, cosmeticsById, seasonLevel = 0, seasonName = null }) {
+export function playerCardView({ profile, card, look, cosmeticsById, seasonLevel = 0, seasonName = null, photo = null }) {
   const tier = cardTier(seasonLevel);
   const titleName = look.title ? cosmeticsById.get(look.title)?.name : null;
   const name = profile.nickname || 'Spieler';
@@ -30,7 +35,7 @@ export function playerCardView({ profile, card, look, cosmeticsById, seasonLevel
       h('span', { class: 'player-card__tier' }, tier.name),
       h('span', { class: 'player-card__form', title: `Form: ${form.text}` },
         h('span', { 'aria-hidden': 'true' }, form.symbol), h('span', { class: 'small' }, form.text))),
-    h('div', { class: 'player-card__portrait', 'aria-hidden': 'true' }, h('span', { class: 'player-card__avatar' }, avatarSymbol(profile.avatar))),
+    h('div', { class: 'player-card__portrait', 'aria-hidden': 'true' }, avatarView(profile, photo, 'player-card__avatar')),
     h('p', { class: 'player-card__name' }, name),
     h('p', { class: 'player-card__meta' }, [titleName, positionName(profile.position)].filter(Boolean).join(' · ') || 'Juniorteam Sechta'),
     h('ul', { class: 'player-card__stats' }, card.attributes.map((a) => h('li', { class: 'player-card__stat', 'data-attr': a.id },
@@ -85,10 +90,10 @@ function miniText(card) {
 }
 
 /** Kleine Karte für die Startseite. */
-export function playerCardMini({ profile, card, look, href, seasonLevel = 0 }) {
+export function playerCardMini({ profile, card, look, href, seasonLevel = 0, photo = null }) {
   const tier = cardTier(seasonLevel);
   return h('a', { class: `card player-card-mini tier-${tier.id}`, 'data-tier': tier.id, href, 'aria-label': `Meine Spielerkarte, Gesamtwert ${card.overall}, Stufe ${tier.name}` },
-    h('span', { class: 'player-card-mini__avatar', 'aria-hidden': 'true' }, avatarSymbol(profile.avatar)),
+    h('span', { class: 'player-card-mini__avatar', 'aria-hidden': 'true' }, photo ? h('img', { class: 'avatar-photo', src: photo, alt: '' }) : avatarSymbol(profile.avatar)),
     h('span', { class: 'player-card-mini__main' },
       h('span', { class: 'player-card-mini__title' }, 'Meine Spielerkarte'),
       h('span', { class: 'player-card-mini__tier' }, tier.name),

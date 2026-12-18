@@ -1,0 +1,138 @@
+{
+  "contentType": "cosmetics",
+  "contentVersion": "2026.4",
+  "items": [
+    {
+      "id": "rahmen-standard",
+      "kind": "rahmen",
+      "name": "Klassisch",
+      "default": true,
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-kreide",
+      "kind": "rahmen",
+      "name": "Kreide",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-rasen",
+      "kind": "rahmen",
+      "name": "Rasen",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-flutlicht",
+      "kind": "rahmen",
+      "name": "Flutlicht",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-blitz",
+      "kind": "rahmen",
+      "name": "Blitz",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-pokal",
+      "kind": "rahmen",
+      "name": "Pokal",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-standard",
+      "kind": "hintergrund",
+      "name": "Hell",
+      "default": true,
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-nacht",
+      "kind": "hintergrund",
+      "name": "Nachtspiel",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-sonnenaufgang",
+      "kind": "hintergrund",
+      "name": "Sonnenaufgang",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-streifen",
+      "kind": "hintergrund",
+      "name": "Stadionrasen",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-gold",
+      "kind": "hintergrund",
+      "name": "Gold",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-neuling",
+      "kind": "titel",
+      "name": "Neuling",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-ballzauberer",
+      "kind": "titel",
+      "name": "Ballzauberer",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-dauerlaeufer",
+      "kind": "titel",
+      "name": "Dauerläufer",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-passmaschine",
+      "kind": "titel",
+      "name": "Passmaschine",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-teamplayer",
+      "kind": "titel",
+      "name": "Teamplayer",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-saisonheld",
+      "kind": "titel",
+      "name": "Saisonheld",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-tiger",
+      "kind": "symbol",
+      "name": "Tiger",
+      "value": "🐯",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-drache",
+      "kind": "symbol",
+      "name": "Drache",
+      "value": "🐉",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-krone",
+      "kind": "symbol",
+      "name": "Krone",
+      "value": "👑",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-diamant",
+      "kind": "symbol",
+      "name": "Diamant",
+      "value": "💎",
+      "status": "aktiv"
+    }
+  ]
+}

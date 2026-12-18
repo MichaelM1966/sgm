@@ -1,0 +1,45 @@
+{
+  "contentType": "team-challenges",
+  "contentVersion": "2026.2",
+  "items": [
+    {
+      "id": "team-1000-ballkontakte",
+      "type": "team",
+      "name": "1.000 Ballkontakte",
+      "shortText": "Gemeinsam schaffen wir 1.000 Ballkontakte!",
+      "instructions": "Trage nach jedem Üben ein, wie viele Ballkontakte du geschafft hast – zum Beispiel beim Jonglieren oder bei den Sohlenkontakten.",
+      "contribution": { "unit": "anzahl", "label": "Ballkontakte", "min": 1, "max": 2000, "source": "manuell" },
+      "goal": 1000,
+      "milestones": [250, 500, 750, 1000],
+      "period": { "from": "2026-12-15", "to": "2027-03-31" },
+      "badgeId": "team-1000-ballkontakte",
+      "status": "aktiv"
+    },
+    {
+      "id": "team-50-trainings",
+      "type": "team",
+      "name": "50 Trainings",
+      "shortText": "Zusammen 50 Trainingseinheiten im Trainingscoach.",
+      "instructions": "Jedes abgeschlossene Training im Trainingscoach zählt automatisch als dein Beitrag.",
+      "contribution": { "unit": "anzahl", "label": "Trainings", "min": 1, "max": 1, "source": "trainingseinheiten" },
+      "goal": 50,
+      "milestones": [10, 25, 50],
+      "period": { "from": "2026-12-15", "to": "2027-03-31" },
+      "badgeId": "team-50-trainings",
+      "status": "aktiv"
+    },
+    {
+      "id": "team-fairplay",
+      "type": "team",
+      "name": "Fairplay-Challenge",
+      "shortText": "Sammelt gemeinsam 100 faire Aktionen.",
+      "instructions": "Eine faire Aktion ist zum Beispiel: dem Gegner aufhelfen, einen Fehler zugeben, einen Mitspieler aufmuntern. Trage ein, wie viele du gezeigt hast.",
+      "contribution": { "unit": "anzahl", "label": "faire Aktionen", "min": 1, "max": 20, "source": "manuell" },
+      "goal": 100,
+      "milestones": [25, 50, 100],
+      "period": { "from": "2026-12-15", "to": "2027-03-31" },
+      "badgeId": "team-fairplay",
+      "status": "aktiv"
+    }
+  ]
+}

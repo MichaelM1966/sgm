@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 // Nicht ausgeliefert bzw. nicht vorab gespeichert
-const EXCLUDE_DIRS = new Set(['tools', 'tests', 'docs', 'node_modules', 'test-results', '.git', '.github']);
+const EXCLUDE_DIRS = new Set(['tools', 'tests', 'docs', 'demo', 'node_modules', 'test-results', '.git', '.github']);
 const EXCLUDE_FILES = new Set(['service-worker.js', 'precache-manifest.js', 'package.json', 'package-lock.json', 'README.md', '.gitignore', '.DS_Store']);
 
 async function walk(dir) {

@@ -1,0 +1,1444 @@
+{
+  "contentType": "exercises",
+  "contentVersion": "2026.3",
+  "items": [
+    {
+      "id": "aufwaermen-lauf-abc",
+      "area": "fitness",
+      "category": "aufwaermen",
+      "name": "Lauf-ABC",
+      "description": "Locker laufen mit Fußgelenksarbeit, Kniehebelauf und Anfersen.",
+      "goal": "Körper auf Training vorbereiten",
+      "materials": [],
+      "durationSeconds": 120,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Lauf locker 10–15 m hin und zurück.",
+        "Wechsle alle 30 Sekunden: Fußgelenksarbeit, Kniehebelauf, Anfersen, Seitgalopp."
+      ],
+      "hints": [
+        "Locker bleiben, nicht sprinten.",
+        "Arme mitnehmen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/aufwaermen.svg",
+        "alt": "Piktogramm Lauf-ABC"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "aufwaermen-dynamisch",
+      "area": "fitness",
+      "category": "aufwaermen",
+      "name": "Dynamisches Aufwärmen",
+      "description": "Beinschwingen, Ausfallschritte und Hampelmann.",
+      "goal": "Muskeln und Gelenke aktivieren",
+      "materials": [],
+      "durationSeconds": 120,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "10 Hampelmänner.",
+        "Je Bein 10-mal nach vorne und zur Seite schwingen (an einer Wand festhalten).",
+        "8 Ausfallschritte im Gehen."
+      ],
+      "hints": [
+        "Bewegungen kontrolliert, nicht ruckartig."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/aufwaermen.svg",
+        "alt": "Piktogramm Dynamisches Aufwärmen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "aufwaermen-ball-dribbeln",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "name": "Aufwärmen mit Ball",
+      "description": "Locker mit dem Ball dribbeln, viele kleine Kontakte.",
+      "goal": "Ballgefühl und Wärme",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 120,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Dribble locker in einem Feld von etwa 10 × 10 m.",
+        "Nutze Innenseite, Außenseite und Sohle.",
+        "Ab und zu Tempo und Richtung wechseln."
+      ],
+      "hints": [
+        "Ball eng am Fuß halten.",
+        "Kopf immer wieder hoch."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/ballkontrolle.svg",
+        "alt": "Piktogramm Aufwärmen mit Ball"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "ballkontrolle-sohle",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "name": "Sohlenrollen",
+      "description": "Ball mit der Sohle vor, zurück und seitlich rollen.",
+      "goal": "Ballgefühl mit der Sohle",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Ball vor dich legen, rechte Sohle auf den Ball.",
+        "Ball vor und zurück rollen, dann seitlich.",
+        "Nach 30 Sekunden Fuß wechseln."
+      ],
+      "hints": [
+        "Oberkörper aufrecht.",
+        "Standbein leicht gebeugt."
+      ],
+      "safety": [
+        "Auf rutschfestem Untergrund üben."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/ballkontrolle.svg",
+        "alt": "Piktogramm Sohlenrollen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "ballkontrolle-tippen",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "name": "Sohlen-Tippen",
+      "description": "Ball abwechselnd mit beiden Sohlen antippen.",
+      "goal": "Schnelle Füße",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Ball liegt vor dir.",
+        "Tippe ihn abwechselnd mit der linken und rechten Sohle an, so schnell es sauber geht."
+      ],
+      "hints": [
+        "Auf den Fußballen bleiben.",
+        "Ball bleibt liegen, nicht wegschieben."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/ballkontrolle.svg",
+        "alt": "Piktogramm Sohlen-Tippen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "ballkontrolle-innen-innen",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "name": "Innen-Innen",
+      "description": "Ball zwischen beiden Innenseiten hin und her spielen.",
+      "goal": "Ballkontrolle und Rhythmus",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Ball zwischen den Füßen.",
+        "Spiele ihn mit den Innenseiten schnell hin und her.",
+        "Nach 20 Sekunden langsam vorwärts gehen."
+      ],
+      "hints": [
+        "Kleine, kurze Kontakte.",
+        "Knie leicht gebeugt."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/ballkontrolle.svg",
+        "alt": "Piktogramm Innen-Innen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "ballkontrolle-ziehen-stossen",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "name": "Ziehen und Mitnehmen",
+      "description": "Ball mit der Sohle zurückziehen und mit der Innenseite mitnehmen.",
+      "goal": "Ballkontrolle bei Richtungsänderung",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Ziehe den Ball mit der rechten Sohle zurück.",
+        "Nimm ihn mit der rechten Innenseite zur Seite mit.",
+        "Danach mit links. Abwechselnd wiederholen."
+      ],
+      "hints": [
+        "Erst langsam, dann schneller."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/ballkontrolle.svg",
+        "alt": "Piktogramm Ziehen und Mitnehmen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "ballkontrolle-annahme-wand",
+      "area": "technik",
+      "category": "ballkontrolle",
+      "name": "Annahme an der Wand",
+      "description": "Ball gegen die Wand spielen und kontrolliert annehmen.",
+      "goal": "Erster Kontakt",
+      "materials": [
+        "Ball",
+        "Wand"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Stell dich 3–4 m vor eine Wand.",
+        "Passe gegen die Wand und nimm den Ball mit einem Kontakt an.",
+        "Wechsle Fuß und Annahmeart (Innenseite, Sohle, Außenseite)."
+      ],
+      "hints": [
+        "Ball weich abfedern, nicht stoppen wie eine Wand."
+      ],
+      "safety": [
+        "Nur gegen Wände ohne Fenster passen."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/ballkontrolle.svg",
+        "alt": "Piktogramm Annahme an der Wand"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "jonglieren-ein-kontakt",
+      "area": "technik",
+      "category": "jonglieren",
+      "name": "Jonglieren mit Fangen",
+      "description": "Ball hochwerfen, einmal mit dem Fuß spielen, fangen.",
+      "goal": "Grundlage Jonglieren",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Ball aus den Händen fallen lassen.",
+        "Einmal mit dem Spann hochspielen und fangen.",
+        "Rechts und links abwechseln."
+      ],
+      "hints": [
+        "Fußspitze leicht anziehen.",
+        "Ball nicht zu hoch spielen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/jonglieren.svg",
+        "alt": "Piktogramm Jonglieren mit Fangen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "jonglieren-zwei-kontakte",
+      "area": "technik",
+      "category": "jonglieren",
+      "name": "Jonglieren mit Aufsetzen",
+      "description": "Jonglieren und den Ball zwischendurch aufspringen lassen.",
+      "goal": "Jonglieren lernen",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Spiele den Ball mit dem Fuß hoch.",
+        "Lass ihn einmal aufspringen, dann wieder spielen.",
+        "Versuche 2 Kontakte ohne Aufspringen."
+      ],
+      "hints": [
+        "Geduld: Jonglieren braucht viele Wiederholungen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/jonglieren.svg",
+        "alt": "Piktogramm Jonglieren mit Aufsetzen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "jonglieren-oberschenkel",
+      "area": "technik",
+      "category": "jonglieren",
+      "name": "Oberschenkel-Jonglage",
+      "description": "Ball mit dem Oberschenkel in der Luft halten.",
+      "goal": "Ballgefühl mit dem Oberschenkel",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Ball aus der Hand auf den Oberschenkel fallen lassen.",
+        "Oberschenkel waagerecht anheben, Ball senkrecht hochspielen.",
+        "Abwechselnd rechts und links."
+      ],
+      "hints": [
+        "Oberkörper aufrecht."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/jonglieren.svg",
+        "alt": "Piktogramm Oberschenkel-Jonglage"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "dribbling-slalom",
+      "area": "technik",
+      "category": "dribbling",
+      "name": "Slalom-Dribbling",
+      "description": "Dribbeln um 5 Hütchen oder Flaschen.",
+      "goal": "Enge Ballführung",
+      "materials": [
+        "Ball",
+        "5 Hütchen oder Flaschen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Stelle 5 Hütchen mit 1,5 m Abstand auf.",
+        "Dribble im Slalom hin und zurück.",
+        "Nutze Innen- und Außenseite."
+      ],
+      "hints": [
+        "Kleine Schritte, viele Kontakte.",
+        "Tempo erst steigern, wenn es sauber klappt."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/dribbling.svg",
+        "alt": "Piktogramm Slalom-Dribbling"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "dribbling-tempo",
+      "area": "technik",
+      "category": "dribbling",
+      "name": "Tempodribbling",
+      "description": "Kurze Sprints mit Ball und Abbremsen.",
+      "goal": "Dribbling mit Tempo",
+      "materials": [
+        "Ball",
+        "2 Markierungen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Markiere eine Strecke von 10 m.",
+        "Dribble schnell bis zur Markierung, stoppe den Ball mit der Sohle.",
+        "Locker zurück dribbeln, dann wiederholen."
+      ],
+      "hints": [
+        "Beim Tempo den Ball etwas weiter vorlegen."
+      ],
+      "safety": [
+        "Vorher aufwärmen."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/dribbling.svg",
+        "alt": "Piktogramm Tempodribbling"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "dribbling-finten",
+      "area": "technik",
+      "category": "dribbling",
+      "name": "Körpertäuschung",
+      "description": "Gegner antäuschen und auf der anderen Seite vorbei.",
+      "goal": "Finten lernen",
+      "materials": [
+        "Ball",
+        "1 Hütchen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Dribble auf ein Hütchen zu.",
+        "Täusche mit dem Oberkörper nach links an.",
+        "Geh mit der Außenseite rechts vorbei. Dann andersherum."
+      ],
+      "hints": [
+        "Täuschung deutlich zeigen.",
+        "Nach der Finte beschleunigen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/dribbling.svg",
+        "alt": "Piktogramm Körpertäuschung"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "richtungswechsel-innen-aussen",
+      "area": "technik",
+      "category": "richtungswechsel",
+      "name": "Wenden mit Innen- und Außenseite",
+      "description": "Dribbeln und auf Kommando wenden.",
+      "goal": "Schnelle Richtungswechsel",
+      "materials": [
+        "Ball",
+        "2 Markierungen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Dribble zwischen zwei Markierungen (8 m).",
+        "An jeder Markierung wenden: einmal mit der Innenseite, einmal mit der Außenseite."
+      ],
+      "hints": [
+        "Vor dem Wenden kurz abbremsen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/richtungswechsel.svg",
+        "alt": "Piktogramm Wenden mit Innen- und Außenseite"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "richtungswechsel-cruyff",
+      "area": "technik",
+      "category": "richtungswechsel",
+      "name": "Cruyff-Drehung",
+      "description": "Ball hinter dem Standbein vorbei in die andere Richtung spielen.",
+      "goal": "Drehung mit Ball",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 3,
+      "steps": [
+        "Täusche einen Pass an.",
+        "Ziehe den Ball mit der Innenseite hinter dem Standbein vorbei.",
+        "Drehe dich mit und dribble in die neue Richtung."
+      ],
+      "hints": [
+        "Erst langsam ohne Druck üben."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/richtungswechsel.svg",
+        "alt": "Piktogramm Cruyff-Drehung"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "richtungswechsel-sohle",
+      "area": "technik",
+      "category": "richtungswechsel",
+      "name": "Sohlen-Wende",
+      "description": "Ball mit der Sohle stoppen und zurückziehen, umdrehen.",
+      "goal": "Wenden auf engem Raum",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Dribble vorwärts.",
+        "Stoppe den Ball mit der Sohle und ziehe ihn zurück.",
+        "Dreh dich um und dribble zurück."
+      ],
+      "hints": [
+        "Körper zwischen Ball und gedachtem Gegner."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/richtungswechsel.svg",
+        "alt": "Piktogramm Sohlen-Wende"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "passspiel-wand-innenseite",
+      "area": "technik",
+      "category": "passspiel",
+      "name": "Innenseitpass an der Wand",
+      "description": "Flache Pässe mit der Innenseite gegen die Wand.",
+      "goal": "Sauberer Innenseitpass",
+      "materials": [
+        "Ball",
+        "Wand"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Stell dich 4 m vor eine Wand.",
+        "Passe flach mit der Innenseite, nimm an, passe wieder.",
+        "Nach 45 Sekunden den Fuß wechseln."
+      ],
+      "hints": [
+        "Standbein neben den Ball.",
+        "Fuß beim Pass fest halten."
+      ],
+      "safety": [
+        "Nur gegen Wände ohne Fenster passen."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/passspiel.svg",
+        "alt": "Piktogramm Innenseitpass an der Wand"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "passspiel-direkt",
+      "area": "technik",
+      "category": "passspiel",
+      "name": "Direktpass an der Wand",
+      "description": "Ball ohne Annahme direkt zurückspielen.",
+      "goal": "Passen im ersten Kontakt",
+      "materials": [
+        "Ball",
+        "Wand"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Stell dich 3 m vor eine Wand.",
+        "Spiele den Ball direkt zurück, ohne ihn anzunehmen.",
+        "Abwechselnd rechts und links."
+      ],
+      "hints": [
+        "Leicht in den Knien, auf den Fußballen."
+      ],
+      "safety": [
+        "Nur gegen Wände ohne Fenster passen."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/passspiel.svg",
+        "alt": "Piktogramm Direktpass an der Wand"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "passspiel-lang",
+      "area": "technik",
+      "category": "passspiel",
+      "name": "Lange Pässe",
+      "description": "Pässe über 15 m auf ein Ziel.",
+      "goal": "Weite Pässe",
+      "materials": [
+        "Ball",
+        "2 Hütchen"
+      ],
+      "durationSeconds": 120,
+      "repetitions": null,
+      "difficulty": 3,
+      "steps": [
+        "Baue ein Ziel aus zwei Hütchen in 15 m Entfernung.",
+        "Spiele den Ball mit dem Spann halbhoch ins Ziel.",
+        "Ball holen, zurück und wiederholen."
+      ],
+      "hints": [
+        "Mit dem Oberkörper leicht nach hinten lehnen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/passspiel.svg",
+        "alt": "Piktogramm Lange Pässe"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "zielpassen-tor",
+      "area": "technik",
+      "category": "zielpassen",
+      "name": "Ins Mini-Tor passen",
+      "description": "Flach durch ein kleines Tor passen.",
+      "goal": "Genauigkeit",
+      "materials": [
+        "Ball",
+        "2 Hütchen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Baue ein Tor von 1 m Breite.",
+        "Passe aus 6–8 m flach hindurch.",
+        "Zähle deine Treffer."
+      ],
+      "hints": [
+        "Erst auf Genauigkeit, dann auf Tempo achten."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/zielpassen.svg",
+        "alt": "Piktogramm Ins Mini-Tor passen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "zielpassen-dosen",
+      "area": "technik",
+      "category": "zielpassen",
+      "name": "Flaschen treffen",
+      "description": "Mit dem Ball umgestellte Plastikflaschen treffen.",
+      "goal": "Präzision",
+      "materials": [
+        "Ball",
+        "3 Plastikflaschen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Stelle 3 Plastikflaschen nebeneinander auf.",
+        "Versuche aus 6 m, eine Flasche zu treffen.",
+        "Treffer: Flasche wieder aufstellen und weiter."
+      ],
+      "hints": [
+        "Innenseite für Genauigkeit."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/zielpassen.svg",
+        "alt": "Piktogramm Flaschen treffen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "schusstechnik-spann",
+      "area": "technik",
+      "category": "schusstechnik",
+      "name": "Spannstoß",
+      "description": "Schuss mit dem Vollspann gegen eine Wand oder ins Tor.",
+      "goal": "Schusstechnik",
+      "materials": [
+        "Ball",
+        "Wand oder Tor"
+      ],
+      "durationSeconds": 120,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Lege den Ball 10 m vor das Ziel.",
+        "Anlauf leicht schräg, Standbein neben den Ball.",
+        "Triff den Ball mit dem Vollspann, Fußspitze nach unten."
+      ],
+      "hints": [
+        "Oberkörper über dem Ball, dann bleibt der Schuss flach."
+      ],
+      "safety": [
+        "Nur auf freie Flächen schießen, keine Personen in Schussrichtung."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/schusstechnik.svg",
+        "alt": "Piktogramm Spannstoß"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "schusstechnik-innenseite",
+      "area": "technik",
+      "category": "schusstechnik",
+      "name": "Platzierter Schuss",
+      "description": "Mit der Innenseite gezielt in eine Ecke schießen.",
+      "goal": "Genaues Schießen",
+      "materials": [
+        "Ball",
+        "Tor oder 2 Hütchen"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Markiere zwei Ecken im Tor.",
+        "Schieße aus 10 m mit der Innenseite abwechselnd in beide Ecken."
+      ],
+      "hints": [
+        "Genauigkeit vor Kraft."
+      ],
+      "safety": [
+        "Keine Personen in Schussrichtung."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/schusstechnik.svg",
+        "alt": "Piktogramm Platzierter Schuss"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "schusstechnik-volley",
+      "area": "technik",
+      "category": "schusstechnik",
+      "name": "Volley aus der Hand",
+      "description": "Ball aus der Hand fallen lassen und volley schießen.",
+      "goal": "Ballgefühl beim Schuss",
+      "materials": [
+        "Ball",
+        "Wand oder Tor"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 3,
+      "steps": [
+        "Ball aus Hüfthöhe fallen lassen.",
+        "Vor dem Aufspringen mit dem Spann treffen.",
+        "Ziel: flach gegen die Wand."
+      ],
+      "hints": [
+        "Fußspitze gestreckt.",
+        "Nicht mit voller Kraft."
+      ],
+      "safety": [
+        "Keine Personen in Schussrichtung."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/schusstechnik.svg",
+        "alt": "Piktogramm Volley aus der Hand"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "beidfuessig-schwacher-fuss-dribbling",
+      "area": "technik",
+      "category": "beidfuessigkeit",
+      "name": "Dribbeln nur mit dem schwachen Fuß",
+      "description": "Ein Dribbling nur mit dem schwächeren Fuß.",
+      "goal": "Schwachen Fuß stärken",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Dribble frei im Feld.",
+        "Berühre den Ball nur mit deinem schwächeren Fuß."
+      ],
+      "hints": [
+        "Langsam anfangen – sauber ist wichtiger als schnell."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/beidfuessigkeit.svg",
+        "alt": "Piktogramm Dribbeln nur mit dem schwachen Fuß"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "beidfuessig-wechselpass",
+      "area": "technik",
+      "category": "beidfuessigkeit",
+      "name": "Wechselpässe an der Wand",
+      "description": "Abwechselnd mit rechts und links an die Wand passen.",
+      "goal": "Beidfüßiges Passen",
+      "materials": [
+        "Ball",
+        "Wand"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Stell dich 3 m vor eine Wand.",
+        "Rechts annehmen, links passen. Dann umgekehrt."
+      ],
+      "hints": [
+        "Beide Füße gleich oft benutzen."
+      ],
+      "safety": [
+        "Nur gegen Wände ohne Fenster passen."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/beidfuessigkeit.svg",
+        "alt": "Piktogramm Wechselpässe an der Wand"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-ball-acht",
+      "area": "technik",
+      "category": "koordination-ball",
+      "name": "Ball-Acht",
+      "description": "Ball in einer Acht um die Beine führen.",
+      "goal": "Koordination und Ballgefühl",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Grätschstand, Ball in den Händen.",
+        "Führe den Ball in einer Acht um und zwischen den Beinen.",
+        "Nach 30 Sekunden die Richtung wechseln."
+      ],
+      "hints": [
+        "Blick möglichst nach vorne."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koordination-ball.svg",
+        "alt": "Piktogramm Ball-Acht"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-ball-werfen-fangen",
+      "area": "technik",
+      "category": "koordination-ball",
+      "name": "Hochwerfen und Annehmen",
+      "description": "Ball hochwerfen und mit Fuß oder Oberschenkel annehmen.",
+      "goal": "Koordination und Annahme",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 90,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Wirf den Ball über Kopfhöhe.",
+        "Nimm ihn mit dem Fuß, Oberschenkel oder der Brust an.",
+        "Wechsle die Körperteile."
+      ],
+      "hints": [
+        "Ball weich abfedern."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koordination-ball.svg",
+        "alt": "Piktogramm Hochwerfen und Annehmen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-ball-sprungseil",
+      "area": "technik",
+      "category": "koordination-ball",
+      "name": "Hüpfen über den Ball",
+      "description": "Seitlich und vor/zurück über den Ball hüpfen.",
+      "goal": "Schnelle Füße und Rhythmus",
+      "materials": [
+        "Ball"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Ball liegt vor dir.",
+        "Hüpfe beidbeinig seitlich über den Ball, dann vor und zurück."
+      ],
+      "hints": [
+        "Leise landen, auf den Fußballen."
+      ],
+      "safety": [
+        "Ball nicht betreten – Umknickgefahr."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koordination-ball.svg",
+        "alt": "Piktogramm Hüpfen über den Ball"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-einbeinstand",
+      "area": "fitness",
+      "category": "koordination",
+      "name": "Einbeinstand mit Augen zu",
+      "description": "Auf einem Bein stehen, dann Augen schließen.",
+      "goal": "Gleichgewicht",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Stell dich auf ein Bein, Knie leicht gebeugt.",
+        "15 Sekunden mit offenen, 15 Sekunden mit geschlossenen Augen.",
+        "Bein wechseln."
+      ],
+      "hints": [
+        "Neben einer Wand üben, um dich bei Bedarf festzuhalten."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koordination.svg",
+        "alt": "Piktogramm Einbeinstand mit Augen zu"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-hampelmann-varianten",
+      "area": "fitness",
+      "category": "koordination",
+      "name": "Hampelmann-Varianten",
+      "description": "Hampelmann mit wechselnden Arm- und Beinbewegungen.",
+      "goal": "Koordination",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "20 normale Hampelmänner.",
+        "Dann Beine vor/zurück statt seitlich.",
+        "Dann Arme gegengleich."
+      ],
+      "hints": [
+        "Rhythmisch und locker."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koordination.svg",
+        "alt": "Piktogramm Hampelmann-Varianten"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koordination-skippings",
+      "area": "fitness",
+      "category": "koordination",
+      "name": "Skippings",
+      "description": "Schnelle kleine Schritte auf der Stelle mit Richtungsstart.",
+      "goal": "Schnelligkeit und Koordination",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Schnelle kleine Schritte auf der Stelle.",
+        "Auf Klatschen (oder alle 5 Sekunden) 3 Schritte nach vorne sprinten.",
+        "Zurück und wiederholen."
+      ],
+      "hints": [
+        "Auf den Fußballen bleiben."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koordination.svg",
+        "alt": "Piktogramm Skippings"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "stabilitaet-unterarmstuetz",
+      "area": "fitness",
+      "category": "stabilitaet",
+      "name": "Unterarmstütz",
+      "description": "Körper auf Unterarmen und Zehen gerade halten.",
+      "goal": "Rumpfstabilität",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Unterarme unter den Schultern, Körper gestreckt.",
+        "20 Sekunden halten, 10 Sekunden Pause, zweimal wiederholen."
+      ],
+      "hints": [
+        "Kein Hohlkreuz, Po nicht hoch.",
+        "Gleichmäßig atmen."
+      ],
+      "safety": [
+        "Bei Rückenschmerzen sofort aufhören."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/stabilitaet.svg",
+        "alt": "Piktogramm Unterarmstütz"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "stabilitaet-seitstuetz",
+      "area": "fitness",
+      "category": "stabilitaet",
+      "name": "Seitstütz",
+      "description": "Seitlich auf dem Unterarm stützen.",
+      "goal": "Seitliche Rumpfmuskulatur",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Seitlich auf den Unterarm stützen, Beine gestreckt.",
+        "15 Sekunden je Seite, zweimal."
+      ],
+      "hints": [
+        "Hüfte bleibt oben, Körper in einer Linie."
+      ],
+      "safety": [
+        "Bei Schmerzen in Schulter oder Rücken aufhören."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/stabilitaet.svg",
+        "alt": "Piktogramm Seitstütz"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "stabilitaet-vierfuessler",
+      "area": "fitness",
+      "category": "stabilitaet",
+      "name": "Vierfüßlerstand",
+      "description": "Gegengleich Arm und Bein strecken.",
+      "goal": "Rumpfstabilität und Gleichgewicht",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Vierfüßlerstand, Rücken gerade.",
+        "Rechten Arm und linkes Bein strecken, 3 Sekunden halten.",
+        "Seiten abwechseln."
+      ],
+      "hints": [
+        "Rücken bleibt gerade wie ein Tisch."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/stabilitaet.svg",
+        "alt": "Piktogramm Vierfüßlerstand"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "stabilitaet-bruecke",
+      "area": "fitness",
+      "category": "stabilitaet",
+      "name": "Schulterbrücke",
+      "description": "In Rückenlage die Hüfte anheben.",
+      "goal": "Gesäß und unterer Rücken",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Rückenlage, Füße aufgestellt.",
+        "Hüfte anheben, bis Knie, Hüfte und Schultern eine Linie bilden.",
+        "2 Sekunden halten, langsam absenken, 12 Wiederholungen."
+      ],
+      "hints": [
+        "Nicht ins Hohlkreuz drücken."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/stabilitaet.svg",
+        "alt": "Piktogramm Schulterbrücke"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koerperkontrolle-kniebeuge",
+      "area": "fitness",
+      "category": "koerperkontrolle",
+      "name": "Kniebeuge",
+      "description": "Kontrollierte Kniebeugen mit eigenem Körpergewicht.",
+      "goal": "Beinkraft und Körperkontrolle",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Füße schulterbreit, Arme nach vorne.",
+        "Langsam in die Hocke wie auf einen Stuhl.",
+        "Wieder aufrichten. 12 Wiederholungen."
+      ],
+      "hints": [
+        "Knie zeigen in Richtung Fußspitzen.",
+        "Fersen bleiben am Boden."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koerperkontrolle.svg",
+        "alt": "Piktogramm Kniebeuge"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koerperkontrolle-ausfallschritt",
+      "area": "fitness",
+      "category": "koerperkontrolle",
+      "name": "Ausfallschritt",
+      "description": "Ausfallschritte nach vorne, abwechselnd.",
+      "goal": "Beinkraft und Gleichgewicht",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Großer Schritt nach vorne, hinteres Knie Richtung Boden.",
+        "Zurück in den Stand, Bein wechseln. 8 je Seite."
+      ],
+      "hints": [
+        "Vorderes Knie nicht über die Fußspitze schieben.",
+        "Oberkörper aufrecht."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koerperkontrolle.svg",
+        "alt": "Piktogramm Ausfallschritt"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "koerperkontrolle-landung",
+      "area": "fitness",
+      "category": "koerperkontrolle",
+      "name": "Sprung und Landung",
+      "description": "Kleine Sprünge mit sauberer, leiser Landung.",
+      "goal": "Verletzungsvorbeugung",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Kleiner Sprung nach vorne, beidbeinig.",
+        "Weich in den Knien landen und 2 Sekunden stehen bleiben.",
+        "8-mal, dann einbeinig 4-mal je Bein."
+      ],
+      "hints": [
+        "Knie zeigen bei der Landung nach vorne, nicht nach innen."
+      ],
+      "safety": [
+        "Nur auf weichem, ebenem Untergrund."
+      ],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/koerperkontrolle.svg",
+        "alt": "Piktogramm Sprung und Landung"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "beweglichkeit-hueftkreisen",
+      "area": "fitness",
+      "category": "beweglichkeit",
+      "name": "Hüftöffner",
+      "description": "Knie anheben und seitlich nach außen kreisen.",
+      "goal": "Beweglichkeit der Hüfte",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Im Stehen ein Knie anheben.",
+        "Knie nach außen öffnen und wieder abstellen. 8 je Seite.",
+        "Dann von außen nach innen."
+      ],
+      "hints": [
+        "An einer Wand festhalten, wenn nötig."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/beweglichkeit.svg",
+        "alt": "Piktogramm Hüftöffner"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "beweglichkeit-weltgroesste-dehnung",
+      "area": "fitness",
+      "category": "beweglichkeit",
+      "name": "Ausfallschritt mit Drehung",
+      "description": "Ausfallschritt, Hand auf den Boden, Oberkörper aufdrehen.",
+      "goal": "Beweglichkeit von Hüfte und Rücken",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 2,
+      "steps": [
+        "Großer Ausfallschritt nach vorne.",
+        "Die Hand der Gegenseite auf den Boden.",
+        "Anderen Arm zur Decke drehen. 4 je Seite."
+      ],
+      "hints": [
+        "Langsam und kontrolliert, nicht wippen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/beweglichkeit.svg",
+        "alt": "Piktogramm Ausfallschritt mit Drehung"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "mobilisation-fussgelenke",
+      "area": "fitness",
+      "category": "mobilisation",
+      "name": "Fußgelenke mobilisieren",
+      "description": "Fußgelenke kreisen und auf die Zehenspitzen gehen.",
+      "goal": "Bewegliche Sprunggelenke",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Fuß anheben und 10-mal in jede Richtung kreisen.",
+        "Dann 15-mal langsam auf die Zehenspitzen und zurück."
+      ],
+      "hints": [
+        "Ruhig und gleichmäßig."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/mobilisation.svg",
+        "alt": "Piktogramm Fußgelenke mobilisieren"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "mobilisation-schultern",
+      "area": "fitness",
+      "category": "mobilisation",
+      "name": "Armkreisen",
+      "description": "Arme vorwärts und rückwärts kreisen.",
+      "goal": "Bewegliche Schultern",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Arme seitlich ausstrecken.",
+        "Kleine, dann große Kreise vorwärts.",
+        "Dann rückwärts."
+      ],
+      "hints": [
+        "Schultern locker lassen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/mobilisation.svg",
+        "alt": "Piktogramm Armkreisen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "mobilisation-katze-kuh",
+      "area": "fitness",
+      "category": "mobilisation",
+      "name": "Katzenbuckel",
+      "description": "Im Vierfüßlerstand Rücken rund machen und strecken.",
+      "goal": "Beweglicher Rücken",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Vierfüßlerstand.",
+        "Rücken langsam rund machen, Kopf nach unten.",
+        "Dann Rücken leicht durchstrecken, Blick nach vorne. 8-mal."
+      ],
+      "hints": [
+        "Mit dem Atem bewegen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/mobilisation.svg",
+        "alt": "Piktogramm Katzenbuckel"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "regeneration-oberschenkel-vorne",
+      "area": "fitness",
+      "category": "regeneration",
+      "name": "Dehnen vordere Oberschenkel",
+      "description": "Ferse zum Po ziehen.",
+      "goal": "Lockere Oberschenkel",
+      "materials": [],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Auf einem Bein stehen, an der Wand festhalten.",
+        "Ferse sanft Richtung Po ziehen, 20 Sekunden halten.",
+        "Bein wechseln."
+      ],
+      "hints": [
+        "Knie zeigen nach unten.",
+        "Nur leichtes Ziehen, kein Schmerz."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/regeneration.svg",
+        "alt": "Piktogramm Dehnen vordere Oberschenkel"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "regeneration-oberschenkel-hinten",
+      "area": "fitness",
+      "category": "regeneration",
+      "name": "Dehnen hintere Oberschenkel",
+      "description": "Im Sitzen nach vorne zu den Füßen beugen.",
+      "goal": "Lockere Beinrückseite",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Sitzen, ein Bein gestreckt, das andere angewinkelt.",
+        "Mit geradem Rücken nach vorne beugen, 20 Sekunden.",
+        "Bein wechseln."
+      ],
+      "hints": [
+        "Rücken gerade, nicht wippen."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/regeneration.svg",
+        "alt": "Piktogramm Dehnen hintere Oberschenkel"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "regeneration-wade",
+      "area": "fitness",
+      "category": "regeneration",
+      "name": "Wade dehnen",
+      "description": "Schrittstellung an der Wand.",
+      "goal": "Lockere Waden",
+      "materials": [
+        "Wand"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Hände an die Wand, ein Bein nach hinten.",
+        "Hintere Ferse am Boden, 20 Sekunden halten.",
+        "Bein wechseln."
+      ],
+      "hints": [
+        "Hinteres Bein gestreckt."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/regeneration.svg",
+        "alt": "Piktogramm Wade dehnen"
+      },
+      "status": "aktiv"
+    },
+    {
+      "id": "regeneration-atmung",
+      "area": "fitness",
+      "category": "regeneration",
+      "name": "Ruhig atmen",
+      "description": "Hinlegen und bewusst ruhig atmen.",
+      "goal": "Erholung",
+      "materials": [
+        "Matte oder Handtuch"
+      ],
+      "durationSeconds": 60,
+      "repetitions": null,
+      "difficulty": 1,
+      "steps": [
+        "Leg dich auf den Rücken.",
+        "Atme 4 Sekunden ein und 6 Sekunden aus.",
+        "Spüre, wie dein Körper ruhiger wird."
+      ],
+      "hints": [
+        "Augen schließen hilft."
+      ],
+      "safety": [],
+      "media": {
+        "type": "svg",
+        "src": "assets/media/exercises/regeneration.svg",
+        "alt": "Piktogramm Ruhig atmen"
+      },
+      "status": "aktiv"
+    }
+  ]
+}

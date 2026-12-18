@@ -2,6 +2,10 @@
 
 Es werden nur tatsächlich durchgeführte Tests eingetragen.
 
+## Demo-Version – 18.12.2026
+
+Browser-Tests Abschnitt I: 5 von 5 bestanden (Start am 05.01.2027 mit eigener Datenbank `juniorteam-demo` und eigenem Cache `jtdemo-*`; perfekte Woche = 500 SP, Stufe 2; 4 weitere perfekte Wochen = 2.450 SP, Stufe 9; normale Woche; Saison-Pass, Spielerkarte mit Gestaltung und Abzeichen im simulierten Stand; Saisonende und Zurücksetzen). Zusätzlich geprüft: echte App und Testkopie im selben Browser behalten getrennte Daten, Caches und Service Worker. Die echte App wurde nicht geändert (gleiche Precache-Version 0.5.0-5569f0447f); Unit-Tests 58 von 58 erneut bestanden.
+
 ## Phase 7 – 18.12.2026
 
 Umgebung wie bisher (Chrome for Testing 158 headless, Smartphone-Emulation 390 × 844). Alle Tests aus Phase 1–4 erneut ausgeführt und bestanden (Regressionstest; Erwartungen an Anzahl Challenges 7 → 8 und Abzeichen 18 → 19 angepasst). Barrierearmut-Prüfung (G6) zusätzlich auf der Saison-Seite. Inhaltsprüfung bestanden.

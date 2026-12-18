@@ -1,0 +1,60 @@
+/*
+ * Design-Tokens – Mein Fußball · Juniorteam Sechta
+ *
+ * PLATZHALTER: Die Vereinsfarben des Juniorteam Sechta liegen noch nicht vor
+ * und werden laut Lastenheft nicht erfunden. Bis dahin neutrale Grautöne.
+ * Sobald offizielle Farben vorliegen, werden NUR die Werte unter
+ * „Markenfarben“ ersetzt; alle Module übernehmen sie automatisch.
+ */
+:root {
+  /* Markenfarben (Platzhalter) */
+  --brand-primary: #1f2933;
+  --brand-primary-contrast: #ffffff;
+  --brand-accent: #3e4c59;
+
+  /* Neutrale Flächen und Text */
+  --color-bg: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #e4e7eb;
+  --color-border: #cbd2d9;
+  --color-text: #1f2933;
+  --color-text-muted: #52606d;
+
+  /* Funktionsfarben (Rückmeldungen, nicht markenbezogen) */
+  --color-success: #1b7a43;
+  --color-success-bg: #e3f6ea;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fff4d6;
+  --color-danger: #b42318;
+  --color-danger-bg: #fde8e7;
+  --color-info-bg: #e6eef7;
+
+  /* Schrift: Systemschriften, keine externen Fonts */
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-xxl: 1.75rem;
+  --font-weight-bold: 700;
+
+  /* Abstände */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Formen */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 3px rgba(31, 41, 51, 0.12);
+
+  /* Bedienung: Mindestgröße für Touchflächen */
+  --touch-min: 48px;
+  --header-height: 56px;
+  --nav-height: 64px;
+  --content-max: 560px;
+}

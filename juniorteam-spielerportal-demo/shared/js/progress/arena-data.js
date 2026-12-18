@@ -85,7 +85,7 @@ export async function awardBadges(arena = null) {
 }
 
 /** Speichert ein Ergebnis und wertet Rekord, Stufe und Abzeichen aus. */
-export async function saveResult(challenge, { value, variant = null, note = '' }) {
+export async function saveResult(challenge, { value, variant = null, note = '', duel = null }) {
   const before = await loadArena();
   const m = challenge.metric;
   if (typeof value !== 'number' || !Number.isFinite(value) || value < m.min || value > m.max) {
@@ -106,6 +106,7 @@ export async function saveResult(challenge, { value, variant = null, note = '' }
     variant: challenge.variants ? variant : null,
     note: String(note || '').slice(0, 200),
     performedAt: nowIso(),
+    ...(duel ? { duel } : {}),
   });
   const after = await loadArena();
   const levelAfter = challengeLevel(challenge, after.results);

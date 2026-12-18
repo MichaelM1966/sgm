@@ -6,6 +6,7 @@
  */
 import { weekStart } from './training.js';
 import { isBetter } from './stats.js';
+import { scoreDuels } from './duel.js';
 
 export const DEFAULT_RULES = { pointsPerLevel: 250, weekBonus: 50, maxTrainingsPerDay: 2 };
 
@@ -89,7 +90,10 @@ export function seasonActivity(season, { sessions = [], results = [], contributi
     .filter((c) => !c.deleted && inSeason(c.createdAt))
     .map((c) => ({ week: weekKeyOf(c.createdAt) }));
 
-  return { trainings, challengeEvents, team };
+  // Duelle: Punkte je Woche mit den Grenzen aus duel.js
+  const duels = scoreDuels(results.filter((r) => inSeason(r.performedAt)), weekKeyOf, rules.duel);
+
+  return { trainings, challengeEvents, team, duels };
 }
 
 /** Stand einer Aufgabe in einer Woche: { current, target, done }. */
@@ -129,9 +133,10 @@ export function seasonProgress(season, data, { now = new Date(), templates = [],
       return { task, ...p, points: p.done ? task.points : 0 };
     });
     const allDone = tasks.length > 0 && tasks.every((t) => t.done);
-    const total = tasks.reduce((s, t) => s + t.points, 0) + (allDone ? rules.weekBonus : 0);
+    const duel = activity.duels.filter((d) => d.week === week).reduce((s, d) => s + d.points, 0);
+    const total = tasks.reduce((s, t) => s + t.points, 0) + (allDone ? rules.weekBonus : 0) + duel;
     points += total;
-    return { week, tasks, allDone, bonus: allDone ? rules.weekBonus : 0, points: total, past: week < currentWeek, current: week === currentWeek };
+    return { week, tasks, allDone, bonus: allDone ? rules.weekBonus : 0, duel, points: total, past: week < currentWeek, current: week === currentWeek };
   });
   const maxLevel = season.levels || 20;
   const level = Math.min(maxLevel, Math.floor(points / rules.pointsPerLevel));

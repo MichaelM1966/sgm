@@ -1,6 +1,6 @@
 {
   "contentType": "cosmetics",
-  "contentVersion": "2026.4",
+  "contentVersion": "2026.5",
   "items": [
     {
       "id": "rahmen-standard",
@@ -73,37 +73,37 @@
     {
       "id": "titel-neuling",
       "kind": "titel",
-      "name": "Neuling",
+      "name": "Rookie",
       "status": "aktiv"
     },
     {
       "id": "titel-ballzauberer",
       "kind": "titel",
-      "name": "Ballzauberer",
+      "name": "Ballmagier",
       "status": "aktiv"
     },
     {
       "id": "titel-dauerlaeufer",
       "kind": "titel",
-      "name": "Dauerläufer",
+      "name": "Ausdauer-Biest",
       "status": "aktiv"
     },
     {
       "id": "titel-passmaschine",
       "kind": "titel",
-      "name": "Passmaschine",
+      "name": "Pass-Maschine",
       "status": "aktiv"
     },
     {
       "id": "titel-teamplayer",
       "kind": "titel",
-      "name": "Teamplayer",
+      "name": "Leader",
       "status": "aktiv"
     },
     {
       "id": "titel-saisonheld",
       "kind": "titel",
-      "name": "Saisonheld",
+      "name": "Saison-Legende",
       "status": "aktiv"
     },
     {

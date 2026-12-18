@@ -329,3 +329,88 @@ a.card:active { background: var(--color-surface-2); }
 .reward-preview--emoji { font-size: 1.6rem; }
 .reward-preview--frame { background: var(--color-surface); border: 4px solid var(--pc-frame, var(--color-border)); }
 .reward-preview--bg { background: var(--pc-bg, var(--color-surface)); border: 2px solid var(--color-border); }
+
+/* Saison-Pass: dunkles, sportliches Design (Saison-Look, keine Vereinsfarben) */
+body:has(.sp-theme) { background: #070b16; }
+.sp-theme {
+  --sp-accent: #c6ff3d; --sp-accent-2: #38bdf8; --sp-glow: rgba(198, 255, 61, 0.45);
+  --color-bg: #070b16; --color-surface: #111a2e; --color-surface-2: #1e2a44; --color-border: #2c3b5c;
+  --color-text: #f1f5f9; --color-text-muted: #9fb0c9; --color-info-bg: #16233d;
+  --color-success: #c6ff3d; --color-success-bg: rgba(198, 255, 61, 0.14);
+  --brand-primary: #c6ff3d; --brand-accent: #38bdf8;
+  color: var(--color-text);
+}
+.sp-theme .card { background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: none; }
+.sp-theme h1 { font-size: 2rem; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; background: linear-gradient(90deg, var(--sp-accent), var(--sp-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sp-theme a { color: var(--sp-accent-2); }
+.sp-theme .back-link { color: var(--color-text-muted); }
+.sp-theme .btn { background: var(--sp-accent); color: #0b1220; border-color: var(--sp-accent); }
+.sp-theme .btn--secondary { background: transparent; color: var(--sp-accent); }
+.sp-theme .chip { background: var(--color-surface-2); color: var(--color-text); }
+.sp-theme .chip--done { background: var(--color-success-bg); color: var(--sp-accent); }
+.sp-theme .notice--info { background: var(--color-info-bg); color: var(--color-text); }
+.sp-theme .progress__track { height: 14px; background: #0b1324; box-shadow: inset 0 0 0 1px var(--color-border); }
+.sp-theme .progress__bar { background: linear-gradient(90deg, var(--sp-accent-2), var(--sp-accent)); box-shadow: 0 0 12px var(--sp-glow); }
+.sp-theme .hint-box { background: var(--color-info-bg); border-color: var(--sp-accent-2); }
+.sp-theme .hint-details { background: var(--color-surface); }
+.sp-theme .season-how li { background: var(--color-surface); border: 1px solid var(--color-border); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.04em; }
+.sp-hero { background: radial-gradient(120% 90% at 0% 0%, rgba(56, 189, 248, 0.25), transparent 60%), radial-gradient(120% 90% at 100% 100%, rgba(198, 255, 61, 0.18), transparent 60%), var(--color-surface) !important; }
+.sp-hero__top { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); }
+.sp-hero__rank { margin: 0; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--rank-color, var(--sp-accent)); }
+.sp-hero__next-rank { margin: 0; color: var(--color-text-muted); }
+.sp-hero .season-level__value { margin: 0; font-style: italic; font-weight: 800; text-transform: uppercase; }
+.sp-hero__reward { font-weight: 600; }
+.sp-emblem { flex: none; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(from 210deg, var(--rank-color, var(--sp-accent)), #0b1220 40%, var(--rank-color, var(--sp-accent))); box-shadow: 0 0 22px var(--rank-glow, var(--sp-glow)); }
+.sp-emblem__level { width: 66px; height: 66px; border-radius: 50%; background: #0b1220; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; font-style: italic; color: var(--rank-color, var(--sp-accent)); }
+.rank-bronze { --rank-color: #e0995e; --rank-glow: rgba(224, 153, 94, 0.5); }
+.rank-silber { --rank-color: #d7dee8; --rank-glow: rgba(215, 222, 232, 0.45); }
+.rank-gold { --rank-color: #ffd34d; --rank-glow: rgba(255, 211, 77, 0.55); }
+.rank-elite { --rank-color: #b794ff; --rank-glow: rgba(183, 148, 255, 0.55); }
+.rank-legende { --rank-color: #c6ff3d; --rank-glow: rgba(198, 255, 61, 0.6); }
+.sp-stats { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+.sp-stat { background: #0b1324; border: 1px solid var(--color-border); border-radius: 999px; padding: var(--space-1) var(--space-3); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.sp-stat strong { color: var(--color-text); }
+.sp-push { margin: var(--space-3) 0 0; padding: var(--space-3); border-radius: var(--radius-md); background: linear-gradient(90deg, rgba(198, 255, 61, 0.16), rgba(56, 189, 248, 0.12)); border-left: 4px solid var(--sp-accent); font-weight: 700; }
+.sp-countdown { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); font-weight: 700; color: var(--sp-accent-2); text-transform: uppercase; letter-spacing: 0.05em; }
+.sp-theme .season-week .entry__check { border-color: var(--color-border); }
+.sp-theme .entry { border-bottom-color: var(--color-surface-2); }
+/* Pfad im dunklen Design */
+.sp-theme .path-step::before { background: var(--color-surface-2); }
+.sp-theme .path-step--done::before { background: var(--sp-accent); box-shadow: 0 0 8px var(--sp-glow); }
+.sp-theme .path-step__node { background: #0b1220; }
+.sp-theme .path-step--done .path-step__node { background: var(--sp-accent); border-color: var(--sp-accent); color: #0b1220; box-shadow: 0 0 10px var(--sp-glow); }
+.sp-theme .path-step--current .path-step__node { border-color: var(--sp-accent); color: var(--sp-accent); animation: sp-pulse 1.6s ease-in-out infinite; }
+.sp-theme .path-step--current .path-step__body { background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(198, 255, 61, 0.12)); border: 1px solid var(--sp-accent); }
+.sp-theme .path-step--locked .path-step__reward { opacity: 0.55; filter: grayscale(0.6); }
+.sp-theme .path-step__state--ok { color: var(--sp-accent); }
+.path-step--milestone .path-step__node { width: 48px; height: 48px; margin-left: -4px; font-size: 1.3rem; border-color: var(--rank-color); color: var(--rank-color); box-shadow: 0 0 14px var(--rank-glow); }
+.sp-theme .path-step--milestone.path-step--done .path-step__node { background: var(--rank-color); border-color: var(--rank-color); }
+.path-step__rank { margin: 6px 0 2px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rank-color); }
+.sp-theme .reward-preview { background: var(--color-surface-2); }
+@keyframes sp-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--sp-glow); } 50% { box-shadow: 0 0 0 10px rgba(198, 255, 61, 0); } }
+/* Stufe erreicht */
+.levelup { --sp-accent: #c6ff3d; text-align: center; background: radial-gradient(circle at 50% 30%, #1d3b2a, #0b1220 70%); color: #f1f5f9; overflow: hidden; position: relative; }
+.levelup::backdrop { background: rgba(3, 6, 14, 0.8); }
+.levelup__burst { position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(198, 255, 61, 0.14) 0 10deg, transparent 10deg 20deg); animation: sp-spin 12s linear infinite; pointer-events: none; }
+.levelup > :not(.levelup__burst) { position: relative; }
+.levelup__kicker { margin: var(--space-2) 0 0; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.15em; color: var(--sp-accent); animation: sp-pop 0.6s cubic-bezier(.2,1.6,.4,1) both; }
+.levelup__title { font-size: 3rem; font-style: italic; text-transform: uppercase; margin: 0 0 var(--space-3); animation: sp-pop 0.7s 0.1s cubic-bezier(.2,1.6,.4,1) both; }
+.levelup__rank { font-weight: 800; color: var(--rank-color); text-transform: uppercase; letter-spacing: 0.08em; }
+.levelup__rewards { list-style: none; padding: 0; margin: 0 0 var(--space-4); text-align: left; }
+.levelup__rewards li { display: flex; align-items: center; gap: var(--space-3); background: rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); }
+.levelup__rewards li > span:last-child { display: flex; flex-direction: column; }
+.levelup .reward-preview { background: rgba(255, 255, 255, 0.1); }
+.levelup__ok { background: var(--sp-accent); color: #0b1220; border-color: var(--sp-accent); }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+@keyframes sp-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sp-theme .path-step--current .path-step__node, .levelup__burst, .levelup__kicker, .levelup__title { animation: none; }
+}
+/* Saison-Karte auf der Startseite und in der Arena im Saison-Look */
+.season-mini, .season-card { background: linear-gradient(135deg, #0b1220, #14213d) !important; color: #f1f5f9; border: 1px solid #2c3b5c; }
+.season-mini .card__title, .season-card .card__title { color: #c6ff3d; font-style: italic; text-transform: uppercase; }
+.season-mini .card__text, .season-card .card__text, .season-mini .muted { color: #c7d2e3; }
+.season-mini .card__icon, .season-card .card__icon { background: rgba(198, 255, 61, 0.15); color: #c6ff3d; }
+.season-mini__rank { margin: 0; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: #38bdf8; }
+.season-mini .progress__track { background: #0b1324; box-shadow: inset 0 0 0 1px #2c3b5c; }
+.season-mini .progress__bar { background: linear-gradient(90deg, #38bdf8, #c6ff3d); }

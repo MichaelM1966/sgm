@@ -7,7 +7,8 @@ import { appUrl } from '../../../shared/js/paths.js';
 import { loadPlayerState } from '../../../shared/js/progress/season-data.js';
 import { backLink, formatDay } from './common.js';
 import { firstVisitHint } from '../../../shared/js/intro.js';
-import { DEFAULT_RULES } from '../../../shared/js/progress/season.js';
+import { DEFAULT_RULES, seasonRank, perfectStreak } from '../../../shared/js/progress/season.js';
+import { getMeta, setMeta } from '../../../shared/js/storage/repositories.js';
 
 const KIND = { rahmen: 'Rahmen für deine Karte', hintergrund: 'Hintergrund für deine Karte', titel: 'Titel für deine Karte', symbol: 'Symbol für dein Profil' };
 
@@ -41,15 +42,18 @@ function seasonPath(season, progress, state, when) {
     const r = byLevel.get(level);
     const label = r ? rewardLabel(r.reward, state) : null;
     const need = level * progress.perLevel - progress.points;
-    steps.push(h('li', { class: `path-step entry${got ? ' path-step--done entry--unlocked' : current ? ' path-step--current' : ' path-step--locked'}`, 'data-level': level },
-      h('span', { class: 'path-step__node', 'aria-hidden': 'true' }, got ? '✓' : String(level)),
+    const rank = seasonRank(level);
+    const milestone = rank.from === level;
+    steps.push(h('li', { class: `path-step entry${got ? ' path-step--done entry--unlocked' : current ? ' path-step--current' : ' path-step--locked'}${milestone ? ` path-step--milestone rank-${rank.id}` : ''}`, 'data-level': level },
+      h('span', { class: 'path-step__node', 'aria-hidden': 'true' }, got ? '✓' : milestone ? '★' : String(level)),
       h('div', { class: 'path-step__body' },
+        milestone ? h('p', { class: 'path-step__rank' }, `Rang-Aufstieg: ${rank.name}`) : null,
         h('p', { class: 'path-step__head' },
           h('strong', {}, `Stufe ${level}`),
           h('span', { class: 'small muted' }, ` · ab ${(level * progress.perLevel).toLocaleString('de-DE')} Punkten`)),
         label ? h('div', { class: 'path-step__reward' }, label.preview,
           h('span', {}, h('span', { class: 'path-step__name' }, label.name), h('span', { class: 'small muted path-step__kind' }, label.kind))) : null,
-        got ? h('p', { class: 'small path-step__state path-step__state--ok' }, 'Geschafft – freigeschaltet!')
+        got ? h('p', { class: 'small path-step__state path-step__state--ok' }, 'Geschafft – freigeschaltet! ✓')
           : current && when !== 'vorbei' ? h('div', { class: 'path-step__state' },
             h('p', { class: 'small path-step__here' }, when === 'kommt' ? 'Hier startest du.' : `📍 Du bist hier – noch ${need} Punkte`),
             progressBar({ value: progress.inLevel, max: progress.perLevel, label: 'Punkte', valueText: `${progress.inLevel} / ${progress.perLevel}` }))
@@ -61,6 +65,51 @@ function seasonPath(season, progress, state, when) {
     h('ol', { class: 'list-plain path' }, steps));
 }
 
+function countdown(now = new Date()) {
+  const day = (now.getDay() + 6) % 7; // 0 = Montag
+  const left = 7 - day;
+  return left === 1 ? 'Neue Missionen morgen' : `Noch ${left} Tage für diese Missionen`;
+}
+
+/** Ansporn-Zeile: was als Nächstes am meisten bringt. */
+function pushLine({ week, need, level, maxLevel, when }) {
+  let text;
+  if (when === 'kommt') text = '🚀 Bald geht’s los – mach dich schon warm!';
+  else if (when === 'vorbei') text = '🏁 Saison vorbei – stark gespielt!';
+  else if (level >= maxLevel) text = '👑 Du hast alles geholt. Legende!';
+  else if (week) {
+    const open = week.tasks.filter((t) => !t.done);
+    const levelTask = open.find((t) => t.task.points >= need);
+    if (!open.length) text = '🔥 Woche komplett! Am Montag warten neue Missionen.';
+    else if (levelTask) text = `🎯 Schaff „${levelTask.task.text}“ – dann steigst du auf!`;
+    else text = `💪 Noch ${open.length} ${open.length === 1 ? 'Mission' : 'Missionen'} offen – hol dir +${open.reduce((sum, t) => sum + t.task.points, 0)} Punkte!`;
+  } else text = '💪 Weiter so!';
+  return h('p', { class: 'sp-push' }, text);
+}
+
+/** Zeigt „Stufe erreicht!“, wenn die Stufe seit dem letzten Besuch gestiegen ist. */
+async function levelUpCheck(season, progress, state) {
+  const seen = (await getMeta('seasonSeen').catch(() => null)) || {};
+  const before = seen.seasonId === season.id ? seen.level : 0;
+  if (progress.level !== before) await setMeta('seasonSeen', { seasonId: season.id, level: progress.level });
+  if (progress.level <= before || typeof HTMLDialogElement === 'undefined') return null;
+  const rewards = season.rewards.filter((r) => r.level > before && r.level <= progress.level).map((r) => rewardLabel(r.reward, state));
+  const rankUp = seasonRank(progress.level).id !== seasonRank(before).id ? seasonRank(progress.level) : null;
+  const dialog = h('dialog', { class: 'dialog levelup', 'aria-labelledby': 'levelup-title' },
+    h('div', { class: 'levelup__burst', 'aria-hidden': 'true' }),
+    h('p', { class: 'levelup__kicker' }, 'Level up!'),
+    h('h2', { class: 'levelup__title', id: 'levelup-title' }, `Stufe ${progress.level}`),
+    rankUp ? h('p', { class: `levelup__rank rank-${rankUp.id}` }, `Neuer Rang: ${rankUp.name}`) : null,
+    rewards.length ? h('ul', { class: 'levelup__rewards' }, rewards.map((r) => h('li', {}, r.preview, h('span', {}, h('strong', {}, r.name), h('span', { class: 'small' }, r.kind))))) : null,
+    h('button', { type: 'button', class: 'btn btn--block levelup__ok', 'data-action': 'levelup-ok', onclick: () => { dialog.close(); dialog.remove(); } }, 'Weiter geht’s! 🔥'));
+  dialog.addEventListener('cancel', () => dialog.remove());
+  // Öffnen, sobald die Ansicht eingehängt ist
+  let tries = 0;
+  const open = () => { if (dialog.isConnected) dialog.showModal(); else if (tries++ < 50) requestAnimationFrame(open); };
+  requestAnimationFrame(open);
+  return dialog;
+}
+
 export async function seasonView() {
   const state = await loadPlayerState();
   if (!state.season) {
@@ -69,9 +118,9 @@ export async function seasonView() {
   const { season, state: when, progress } = state.season;
   const rules = { ...DEFAULT_RULES, ...((state.arena.seasonContent || {}).rules || {}) };
   const hint = await firstVisitHint('saison', 'So funktioniert der Saison-Pass', [
-    'Jeden Montag gibt es 3 neue Wochenaufgaben, z. B. „Schaffe 2 Trainings“.',
-    `Für jede geschaffte Aufgabe bekommst du Punkte. Schaffst du alle 3, gibt es ${rules.weekBonus} Bonuspunkte.`,
-    `Alle ${rules.pointsPerLevel} Punkte steigst du eine Stufe auf – bis Stufe ${progress.maxLevel}.`,
+    'Jeden Montag gibt es 3 neue Missionen, z. B. „Schaffe 2 Trainings“.',
+    `Für jede geschaffte Mission bekommst du Punkte. Schaffst du alle 3, gibt es ${rules.weekBonus} Bonuspunkte.`,
+    `Alle ${rules.pointsPerLevel} Punkte steigst du eine Stufe auf – bis Stufe ${progress.maxLevel}. Alle 5 Stufen gibt es einen neuen Rang: Bronze, Silber, Gold, Elite, Legende.`,
     'Mit jeder Stufe schaltest du eine Belohnung frei: Rahmen, Hintergründe, Titel oder Symbole für deine Spielerkarte.',
     `Pro Tag zählen höchstens ${rules.maxTrainingsPerDay} Trainings. Deine Punkte sieht nur du.`,
   ]);
@@ -82,26 +131,40 @@ export async function seasonView() {
     : when === 'vorbei' ? notice(`Die ${season.name} ist vorbei. Du hast Stufe ${progress.level} erreicht. Deine Belohnungen bleiben.`, { type: 'info' }) : null;
 
   const howTo = h('ol', { class: 'season-how', 'aria-label': 'So kommst du weiter' },
-    h('li', {}, h('span', { 'aria-hidden': 'true' }, '✅'), 'Aufgaben erledigen'),
-    h('li', {}, h('span', { 'aria-hidden': 'true' }, '⭐'), 'Punkte sammeln'),
-    h('li', {}, h('span', { 'aria-hidden': 'true' }, '🎁'), 'Belohnung freischalten'));
+    h('li', {}, h('span', { 'aria-hidden': 'true' }, '🎯'), 'Missionen erledigen'),
+    h('li', {}, h('span', { 'aria-hidden': 'true' }, '⚡'), 'Punkte sammeln'),
+    h('li', {}, h('span', { 'aria-hidden': 'true' }, '🎁'), 'Belohnung holen'));
 
+  const rank = seasonRank(progress.level);
+  const nextRank = [5, 10, 15, 20].map(seasonRank).find((r) => r.from > progress.level);
   const nextReward = season.rewards.find((r) => r.level === progress.level + 1);
-  const levelCard = h('section', { class: 'card season-level' },
-    h('div', { class: 'season-level__value' }, h('span', {}, 'Stufe '), h('strong', {}, String(progress.level)), h('span', { class: 'muted' }, ` von ${progress.maxLevel}`)),
+  const need = progress.perLevel - progress.inLevel;
+  const week = when === 'laeuft' ? progress.currentWeek : null;
+  const streak = when === 'kommt' ? 0 : perfectStreak(progress.weeks);
+  const levelCard = h('section', { class: `card season-level sp-hero rank-${rank.id}` },
+    h('div', { class: 'sp-hero__top' },
+      h('div', { class: 'sp-emblem', 'aria-hidden': 'true' }, h('span', { class: 'sp-emblem__level' }, String(progress.level))),
+      h('div', { class: 'sp-hero__text' },
+        h('p', { class: 'sp-hero__rank' }, `Rang ${rank.name}`),
+        h('div', { class: 'season-level__value' }, h('span', {}, 'Stufe '), h('strong', {}, String(progress.level)), h('span', { class: 'muted' }, ` von ${progress.maxLevel}`)),
+        nextRank ? h('p', { class: 'small sp-hero__next-rank' }, `${nextRank.name} ab Stufe ${nextRank.from}`) : null)),
     progress.level < progress.maxLevel
       ? [progressBar({ value: progress.inLevel, max: progress.perLevel, label: `Bis Stufe ${progress.level + 1}`, valueText: `${progress.inLevel} / ${progress.perLevel} Punkte` }),
-        nextReward ? h('p', { class: 'card__text' }, `Nächste Belohnung: ${rewardLabel(nextReward.reward, state).name}`) : null]
-      : h('p', { class: 'card__text' }, 'Alle Stufen geschafft – Saisonheld!'),
-    h('p', { class: 'small muted' }, `${progress.points.toLocaleString('de-DE')} Punkte insgesamt`));
+        nextReward ? h('p', { class: 'card__text sp-hero__reward' }, `🎁 Nächste Belohnung: ${rewardLabel(nextReward.reward, state).name}`) : null]
+      : h('p', { class: 'card__text' }, '🏆 Alle Stufen geschafft – Saison-Legende!'),
+    h('div', { class: 'sp-stats' },
+      h('span', { class: 'sp-stat' }, h('strong', {}, progress.points.toLocaleString('de-DE')), ' Punkte'),
+      h('span', { class: 'sp-stat' }, h('strong', {}, `🔥 ${streak}`), streak === 1 ? ' perfekte Woche' : ' perfekte Wochen in Folge')),
+    pushLine({ week, need, level: progress.level, maxLevel: progress.maxLevel, when }));
 
   const firstWeek = progress.weeks[0];
   const weekCard = when === 'laeuft' && progress.currentWeek
-    ? card({ title: `Deine Aufgaben diese Woche (${weekLabel(progress.currentWeek.week)})`, className: 'season-week' },
+    ? card({ title: `Deine Missionen diese Woche (${weekLabel(progress.currentWeek.week)})`, className: 'season-week' },
+      h('p', { class: 'sp-countdown' }, `⏱ ${countdown()}`),
       taskList(progress.currentWeek),
       h('p', { class: 'small muted' }, progress.currentWeek.allDone ? `Alle geschafft – Bonus +${progress.currentWeek.bonus} Punkte!` : `Schaffst du alle 3, gibt es +${rules.weekBonus} Bonuspunkte. Neue Aufgaben jeden Montag.`))
     : when === 'kommt' && firstWeek
-      ? card({ title: 'So sehen die Aufgaben der ersten Woche aus', className: 'season-week' }, taskList(firstWeek))
+      ? card({ title: 'So sehen die Missionen der ersten Woche aus', className: 'season-week' }, taskList(firstWeek))
       : null;
 
   const rewards = seasonPath(season, progress, state, when);
@@ -113,7 +176,9 @@ export async function seasonView() {
       h('span', { class: 'small muted' }, `${w.tasks.filter((t) => t.done).length}/3 Aufgaben · ${w.points} Punkte`)))))
     : null;
 
-  return h('div', { class: 'season-view' },
+  const levelUp = await levelUpCheck(season, progress, state);
+  return h('div', { class: 'season-view sp-theme' },
+    levelUp,
     backLink('#/', 'Challenge-Arena'),
     h('h1', {}, 'Saison-Pass'),
     h('p', { class: 'muted' }, `${season.name} · ${formatDay(season.from)} – ${formatDay(season.to)}`),

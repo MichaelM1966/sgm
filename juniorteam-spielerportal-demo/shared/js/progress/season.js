@@ -152,3 +152,24 @@ export function unlockedCosmetics(cosmetics, seasonLevels, seasons) {
   }
   return ids;
 }
+
+/** Ränge im Saison-Pass (je 5 Stufen ein Rang, Stufe 20 = Legende). */
+export const RANKS = [
+  { id: 'bronze', name: 'Bronze', from: 0 },
+  { id: 'silber', name: 'Silber', from: 5 },
+  { id: 'gold', name: 'Gold', from: 10 },
+  { id: 'elite', name: 'Elite', from: 15 },
+  { id: 'legende', name: 'Legende', from: 20 },
+];
+
+export function seasonRank(level) {
+  return [...RANKS].reverse().find((r) => level >= r.from) || RANKS[0];
+}
+
+/** Wochen in Folge mit allen 3 Aufgaben (bis zur letzten vergangenen bzw. aktuellen, falls fertig). */
+export function perfectStreak(weeks) {
+  const relevant = weeks.filter((w) => w.past || (w.current && w.allDone));
+  let streak = 0;
+  for (let i = relevant.length - 1; i >= 0 && relevant[i].allDone; i -= 1) streak += 1;
+  return streak;
+}

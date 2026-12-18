@@ -37,7 +37,7 @@ export async function achievementsView() {
       : h('p', { class: 'card__text' }, 'Noch keine Rekorde – leg los!'));
 
   return h('div', { class: 'achievements' },
-    backLink('#/', 'Challenge-Arena'),
+    backLink('#/', 'Challenges'),
     h('h1', {}, 'Meine Erfolge'),
     badgeCard,
     recordCard);

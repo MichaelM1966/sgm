@@ -174,8 +174,16 @@ function group(label, ...buttons) {
 }
 
 async function mount() {
-  const fab = button(`🧪 Demo · ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, 'open');
+  // Kleiner runder Knopf: Reagenzglas und simuliertes Datum (Tag.Monat)
+  const today = new Date();
+  const fab = button('', 'open');
   fab.className = 'demo-fab';
+  const date = document.createElement('span');
+  date.className = 'demo-fab__date';
+  date.textContent = today.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  fab.append('🧪', date);
+  fab.setAttribute('aria-label', `Demo-Steuerung, simuliertes Datum ${today.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}`);
+  fab.title = fab.getAttribute('aria-label');
   const sheet = document.createElement('section');
   sheet.className = 'demo-sheet';
   sheet.hidden = true;

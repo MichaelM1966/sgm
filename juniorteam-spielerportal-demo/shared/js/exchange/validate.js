@@ -229,6 +229,6 @@ function validateTeamStatus(envelope, now) {
 
 function kindHint(kind) {
   if (kind === 'team-beitrag') return 'Das ist ein Team-Beitrag eines Spielers. Er wird von der Sammelstelle unter „Beiträge einlesen“ geöffnet.';
-  if (kind === 'team-stand') return 'Das ist ein Teamstand. Bitte in der Challenge-Arena bei der Mannschafts-Challenge unter „Teamstand einlesen“ öffnen.';
-  return 'Das ist eine Sicherung. Bitte unter „Ich“ → „Sicherung einlesen“ öffnen.';
+  if (kind === 'team-stand') return 'Das ist ein Teamstand. Bitte unter „Challenges“ bei der Mannschafts-Challenge unter „Teamstand einlesen“ öffnen.';
+  return 'Das ist eine Sicherung. Bitte beim Zahnrad ⚙️ oben rechts unter „Datensicherung“ → „Sicherung einlesen“ öffnen.';
 }

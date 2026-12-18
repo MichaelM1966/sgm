@@ -1,6 +1,6 @@
 /**
- * Gemeinsamer App-Rahmen für alle Module: Kopf mit Offline-Anzeige,
- * Inhaltsbereich mit Router, untere Navigation, „Ich“-Bereich,
+ * Gemeinsamer App-Rahmen für alle Module: Kopf mit Offline-Punkt und Zahnrad,
+ * Inhaltsbereich mit Router, untere Navigation (5 Reiter), Karte und Einstellungen,
  * Service Worker und Datenbankstart.
  */
 import { h, icon, ICONS } from './dom.js';
@@ -8,18 +8,31 @@ import { appUrl } from './paths.js';
 import { createRouter } from './router.js';
 import { on } from './events.js';
 import { openDb } from './storage/db.js';
-import { getDeviceId, getActiveProfile, requestPersistentStorage, setMeta } from './storage/repositories.js';
+import { getDeviceId, getActiveProfile, requestPersistentStorage, setMeta, getMeta, hasAnyData } from './storage/repositories.js';
 import { registerServiceWorker, onOfflineStatus, describeStatus, applyUpdate } from './offline.js';
-import { meView } from './profile/me-view.js';
+import { meView, settingsView, needsReminder } from './profile/me-view.js';
 import { maybeShowIntro } from './intro.js';
 import './install.js'; // fängt beforeinstallprompt früh ab
 
+/**
+ * Untere Leiste: fünf feste Reiter. „Saison“ ist eine Seite der Challenge-Arena,
+ * „Karte“ (#/ich) gibt es in jedem Modul. Einstellungen hängen am Zahnrad oben.
+ */
 const NAV = [
-  { id: 'portal', label: 'Start', path: '', icon: ICONS.home },
-  { id: 'challenges', label: 'Arena', path: 'modules/challenges/', icon: ICONS.trophy },
-  { id: 'training', label: 'Training', path: 'modules/training/', icon: ICONS.run },
-  { id: 'ich', label: 'Ich', path: null, icon: ICONS.user },
+  { id: 'portal', label: 'Start', module: 'portal', path: '', hash: '/', icon: ICONS.home },
+  { id: 'training', label: 'Training', module: 'training', path: 'modules/training/', hash: '/', icon: ICONS.run },
+  { id: 'saison', label: 'Saison', module: 'challenges', path: 'modules/challenges/', hash: '/saison', icon: ICONS.star },
+  { id: 'challenges', label: 'Challenges', module: 'challenges', path: 'modules/challenges/', hash: '/', icon: ICONS.trophy },
+  { id: 'karte', label: 'Karte', module: null, path: null, hash: '/ich', icon: ICONS.card },
 ];
+
+/** Welcher Reiter gehört zu einer Seite? */
+export function navTabFor(moduleId, path) {
+  if (path.startsWith('/ich')) return 'karte';
+  if (path.startsWith('/einstellungen')) return null;
+  if (moduleId === 'challenges' && path.startsWith('/saison')) return 'saison';
+  return moduleId;
+}
 
 function checkBrowser() {
   const missing = [];
@@ -36,21 +49,37 @@ function fatal(message) {
 }
 
 function buildHeader(title) {
-  const pill = h('span', { class: 'status-pill', role: 'status', 'aria-live': 'polite' }, '…');
+  const text = h('span', { class: 'status-pill__text' }, '…');
+  const pill = h('span', { class: 'status-pill', role: 'status', 'aria-live': 'polite' }, text);
   onOfflineStatus((s) => {
     const d = describeStatus(s);
     pill.dataset.state = d.key;
-    pill.textContent = d.text;
+    pill.title = d.text;
+    text.textContent = d.text;
   });
+  const gear = h('a', { class: 'app-header__settings', href: '#/einstellungen', 'aria-label': 'Einstellungen', 'data-nav': 'einstellungen' },
+    icon(ICONS.gear, { size: 26 }), h('span', { class: 'app-header__badge', hidden: true }));
   return h('header', { class: 'app-header' },
-    h('img', { class: 'app-header__logo', src: appUrl('assets/images/logo-platzhalter.svg'), alt: 'Logo (Platzhalter)' }),
     h('span', { class: 'app-header__title' }, `${title} · DEMO`),
-    pill);
+    pill,
+    gear);
+}
+
+/** Punkt am Zahnrad, wenn eine Sicherung fällig ist. */
+async function updateSettingsBadge() {
+  const badge = document.querySelector('.app-header__badge');
+  if (!badge) return;
+  try {
+    const [anyData, backupMeta] = await Promise.all([hasAnyData(), getMeta('backup')]);
+    const due = needsReminder(anyData, backupMeta);
+    badge.hidden = !due;
+    badge.closest('a').setAttribute('aria-label', due ? 'Einstellungen (Sicherung fällig)' : 'Einstellungen');
+  } catch { badge.hidden = true; }
 }
 
 function buildNav(moduleId) {
   const links = NAV.map((item) => {
-    const href = item.path === null ? '#/ich' : (item.id === moduleId ? '#/' : appUrl(item.path));
+    const href = item.module === null || item.module === moduleId ? `#${item.hash}` : appUrl(item.path + (item.hash === '/' ? '' : `#${item.hash}`));
     return h('a', { class: 'app-nav__item', href, 'data-nav': item.id }, icon(item.icon), h('span', {}, item.label));
   });
   const nav = h('nav', { class: 'app-nav', 'aria-label': 'Hauptnavigation' }, links);
@@ -88,7 +117,7 @@ export async function startApp({ moduleId, title, routes }) {
   const main = h('main', { class: 'app-main', id: 'main', tabindex: '-1' });
   const dbNotice = h('div', { class: 'app-main app-main--notice', hidden: true });
   const { nav, setActive } = buildNav(moduleId);
-  document.body.replaceChildren(buildHeader(title), dbNotice, main, buildUpdateBar(), nav);
+  document.body.replaceChildren(buildHeader('Mein Fußball'), dbNotice, main, buildUpdateBar(), nav);
 
   try {
     await openDb();
@@ -110,10 +139,11 @@ export async function startApp({ moduleId, title, routes }) {
   registerServiceWorker();
   requestPersistentStorage().then((result) => setMeta('storage', { persist: result })).catch(() => {});
 
-  const allRoutes = [...routes, { path: '/ich', view: () => meView() }];
+  const allRoutes = [...routes, { path: '/ich', view: () => meView() }, { path: '/einstellungen', view: () => settingsView() }];
   const router = createRouter(allRoutes, main, {
-    onRoute: ({ path }) => setActive(path.startsWith('/ich') ? 'ich' : moduleId),
+    onRoute: ({ path }) => { setActive(navTabFor(moduleId, path)); updateSettingsBadge(); },
   });
+  on('data-changed', () => updateSettingsBadge());
   await router.render();
   maybeShowIntro({ onDone: (changed) => { if (changed) router.render(); } }).catch((err) => console.error(err));
   return { router };

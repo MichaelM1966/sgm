@@ -11,7 +11,8 @@ import { card, stat } from '../shared/components/card.js';
 import { notice } from '../shared/components/notice.js';
 import { progressBar } from '../shared/components/progress.js';
 import { avatarSymbol } from '../shared/js/profile/me-view.js';
-import { loadArena } from '../shared/js/progress/arena-data.js';
+import { loadPlayerState, chosenLook } from '../shared/js/progress/season-data.js';
+import { playerCardMini } from '../shared/components/player-card.js';
 import { trainingStats, sessionProgress } from '../shared/js/progress/training.js';
 import { getMeta, setMeta } from '../shared/js/storage/repositories.js';
 import { installMode, promptInstall, onInstallChange, INSTALL_TEXT } from '../shared/js/install.js';
@@ -84,13 +85,27 @@ async function installCard(rerender) {
     hide);
 }
 
+function seasonMini(season) {
+  if (!season) return null;
+  const { season: s, state, progress } = season;
+  const href = appUrl('modules/challenges/#/saison');
+  if (state === 'kommt') {
+    const [y, m, d] = s.from.split('-').map(Number);
+    return card({ title: 'Saison-Pass', text: `Die ${s.name} startet am ${new Date(y, m - 1, d).toLocaleDateString('de-DE')}. Schau dir schon die Belohnungen an!`, href, iconPaths: ICONS.check, className: 'season-mini' });
+  }
+  const week = state === 'laeuft' ? progress.currentWeek : null;
+  return card({ title: `Saison-Pass · Stufe ${progress.level}`, href, iconPaths: ICONS.check, className: 'season-mini' },
+    h('p', { class: 'card__text' }, progress.level >= progress.maxLevel ? 'Alle Stufen geschafft!' : `Noch ${progress.perLevel - progress.inLevel} SP bis Stufe ${progress.level + 1}`),
+    week ? h('ul', { class: 'list-plain season-mini__tasks' }, week.tasks.map((t) => h('li', { class: 'small' }, `${t.done ? '✓' : '○'} ${t.task.text}`))) : null);
+}
+
 async function homeView() {
-  const [arena, modules, plans] = await Promise.all([
-    loadArena(),
+  const [player, modules, plans] = await Promise.all([
+    loadPlayerState(),
     activeItems('modules').catch(() => null),
     loadContent('training-plans').then((c) => c.items).catch(() => []),
   ]);
-  const { profile } = arena;
+  const { arena, profile } = player;
   const name = profile.nickname || 'Spieler';
   const s = trainingStats(arena.sessions);
   const root = h('div', { class: 'portal-home' });
@@ -110,6 +125,8 @@ async function homeView() {
         h('h1', { class: 'portal-hello__title' }, `Hallo ${name}!`),
         h('p', { class: 'muted portal-hello__text' }, s.thisWeek ? `Diese Woche schon ${s.thisWeek}× trainiert – stark!` : 'Bereit für dein Training?'))),
     runningTrainingCard(arena.sessions, plans),
+    playerCardMini({ profile, card: player.card, look: chosenLook(profile, player), href: '#/ich' }),
+    seasonMini(player.season),
     ...tiles,
     currentChallengeCard(arena.challenges),
     h('h2', { class: 'section-title' }, 'Dein Fortschritt'),

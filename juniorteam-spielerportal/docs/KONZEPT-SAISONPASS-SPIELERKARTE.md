@@ -1,6 +1,6 @@
 # KONZEPT – Saison-Pass und Spielerkarte
 
-Stand: 18.12.2026 · Status: **Entwurf, wartet auf Michaels Freigabe** (noch nichts gebaut)
+Stand: 18.12.2026 · Status: **freigegeben 18.12.2026, umgesetzt in Version 0.5.0**
 Geplante Version: 0.5.0 (Phase 7)
 
 ## 0. Leitplanken aus dem Lastenheft

@@ -2,7 +2,7 @@
 
 Smartphoneoptimiertes, offlinefähiges Spielerportal (PWA) für Jugendspieler von 11 bis 15 Jahren: Spielerportal, Challenge-Arena und Trainingscoach.
 
-**Stand:** Version 0.4.0 – Spielerportal, Challenge-Arena und Trainingscoach intern fertig und automatisch getestet; Veröffentlichung und Tests auf echten Handys stehen aus. Siehe [docs/ENTWICKLUNGSSTAND.md](docs/ENTWICKLUNGSSTAND.md).
+**Stand:** Version 0.4.0 ist veröffentlicht. Version 0.5.0 (Saison-Pass und Spielerkarte) ist intern fertig und automatisch getestet, aber noch nicht veröffentlicht. Tests auf echten Handys stehen aus. Siehe [docs/ENTWICKLUNGSSTAND.md](docs/ENTWICKLUNGSSTAND.md).
 
 **Adresse nach Veröffentlichung:** https://michaelm1966.github.io/sgm/juniorteam-spielerportal/ (Einrichtung: [docs/INSTALLATION.md](docs/INSTALLATION.md))
 
@@ -50,6 +50,7 @@ Geplant: GitHub Pages aus dem Repository `sgm`, Ordner `juniorteam-spielerportal
 | [docs/ANLEITUNG-SAMMELSTELLE.md](docs/ANLEITUNG-SAMMELSTELLE.md) | Anleitung für den Trainer (Mannschafts-Challenges) |
 | [docs/EINSCHRAENKUNGEN-UND-ERWEITERUNGEN.md](docs/EINSCHRAENKUNGEN-UND-ERWEITERUNGEN.md) | Bekannte Einschränkungen, offene Punkte, Erweiterungen |
 | [docs/TESTPLAN-GERAETE.md](docs/TESTPLAN-GERAETE.md) | Abhakliste für Tests auf echten Handys |
+| [docs/KONZEPT-SAISONPASS-SPIELERKARTE.md](docs/KONZEPT-SAISONPASS-SPIELERKARTE.md) | Konzept Saison-Pass und Spielerkarte (umgesetzt in 0.5.0) |
 | [docs/LASTENHEFT.md](docs/LASTENHEFT.md) | Verbindliches Lastenheft und Entwicklungsauftrag (unverändert) |
 | [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) | Anforderungen, Architektur, Verzeichnisstruktur, Offline-Konzept, Team-Challenge-Ablauf |
 | [docs/DATENMODELL.md](docs/DATENMODELL.md) | Inhaltsdaten, IndexedDB-Schema, Austauschformate, Import-Regeln |

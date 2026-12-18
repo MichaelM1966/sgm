@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Browser-Tests (Chromium, Smartphone-Ansicht), Abschnitte A–G (Phase 1–4).
+ * Browser-Tests (Chromium, Smartphone-Ansicht), Abschnitte A–H (Phase 1–4, 7).
  * Benötigt das Entwicklungspaket playwright-core (npm install) und einen
  * installierten Chrome/Chromium (Pfad über CHROME_PATH, Standard /usr/bin/google-chrome).
  *
@@ -318,10 +318,12 @@ async function main() {
   const errorsF = await trainingTests({ step, launch, base, OUT, shot, waitForPill });
   const { portalTests } = await import('./portal.mjs');
   const errorsG = await portalTests({ step, launch, base, OUT, shot, waitForPill });
+  const { seasonTests } = await import('./season.mjs');
+  const errorsH = await seasonTests({ step, launch, base, OUT, shot, waitForPill });
   await stopServer(server);
 
   await step('Keine Fehler in der Konsole und keine externen Anfragen', async () => {
-    const errors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsF, ...errorsG].filter((e) => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
+    const errors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsF, ...errorsG, ...errorsH].filter((e) => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
     assert.deepEqual(errors, []);
     assert.deepEqual([...externalA, ...externalB], []);
   });

@@ -1,6 +1,6 @@
 {
   "contentType": "badges",
-  "contentVersion": "2026.3",
+  "contentVersion": "2026.4",
   "items": [
     {
       "id": "erste-challenge",
@@ -189,6 +189,18 @@
         "type": "wochen-serie",
         "weeks": 3
       }
+    },
+    {
+      "id": "saison-winter-2027",
+      "name": "Wintersaison 2027 gemeistert",
+      "description": "Stufe 20 im Saison-Pass der Wintersaison 2027 erreicht.",
+      "symbol": "❄️",
+      "rule": {
+        "type": "saison-stufe",
+        "seasonId": "winter-2027",
+        "level": 20
+      },
+      "status": "aktiv"
     }
   ]
 }

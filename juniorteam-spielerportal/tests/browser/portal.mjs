@@ -22,7 +22,7 @@ export async function portalTests({ step, launch, base, OUT, shot, waitForPill }
     await page.getByRole('heading', { name: 'Hallo Spieler!' }).waitFor();
     assert.equal(await statValue('Trainings diese Woche'), '0');
     assert.equal(await statValue('Trainingsminuten'), '0');
-    assert.equal(await statValue('Abzeichen'), '0/18');
+    assert.equal(await statValue('Abzeichen'), '0/19');
     assert.equal(await page.locator('.running-training').count(), 0);
     assert.equal(await page.locator('.recent-badges').count(), 0);
     assert.equal(await page.locator('.team-mini .progress').count(), 3);
@@ -50,7 +50,7 @@ export async function portalTests({ step, launch, base, OUT, shot, waitForPill }
     await page.getByText('Diese Woche schon 1× trainiert – stark!').waitFor();
     assert.equal(await statValue('Trainings diese Woche'), '1');
     assert.equal(await statValue('Trainingsminuten'), '5');
-    assert.equal(await statValue('Abzeichen'), '1/18');
+    assert.equal(await statValue('Abzeichen'), '1/19');
     assert.equal(await statValue('Woche in Folge'), '1');
     await page.locator('.recent-badges').getByText(/Trainingsstart/).waitFor();
     await page.locator('.team-mini').getByText('1 / 50').waitFor();
@@ -95,7 +95,7 @@ export async function portalTests({ step, launch, base, OUT, shot, waitForPill }
     await page.goto(base);
     await page.getByRole('heading', { name: 'Hallo Spieler!' }).waitFor();
     assert.equal(await statValue('Trainingsminuten'), '0');
-    assert.equal(await statValue('Abzeichen'), '0/18');
+    assert.equal(await statValue('Abzeichen'), '0/19');
     await page.locator('.install-hint').waitFor();
   });
 
@@ -107,7 +107,7 @@ export async function portalTests({ step, launch, base, OUT, shot, waitForPill }
     await page.getByText('Sicherung übernommen und zusammengeführt.').waitFor();
     await page.goto(base);
     assert.equal(await statValue('Trainingsminuten'), '5');
-    assert.equal(await statValue('Abzeichen'), '1/18');
+    assert.equal(await statValue('Abzeichen'), '1/19');
   });
 
   await step('Barrierearmut: je Seite genau eine Hauptüberschrift, Bilder mit Alt-Text, Bedienelemente benannt', async () => {
@@ -115,7 +115,7 @@ export async function portalTests({ step, launch, base, OUT, shot, waitForPill }
       base, `${base}#/ich`,
       `${base}modules/challenges/`, `${base}modules/challenges/#/challenge/jonglieren-bestleistung`,
       `${base}modules/challenges/#/challenge/jonglieren-bestleistung/eintragen`, `${base}modules/challenges/#/team/team-1000-ballkontakte`,
-      `${base}modules/challenges/#/erfolge`,
+      `${base}modules/challenges/#/erfolge`, `${base}modules/challenges/#/saison`,
       coach, `${coach}#/bereich/fitness`, `${coach}#/einheit/fitness-mobil-5`, `${coach}#/verlauf`, `${coach}#/bibliothek`,
       `${coach}#/uebung/ballkontrolle-sohle`,
     ];

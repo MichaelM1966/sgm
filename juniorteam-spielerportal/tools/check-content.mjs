@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TYPES = ['modules', 'challenges', 'team-challenges', 'badges', 'exercises', 'training-plans'];
+const TYPES = ['modules', 'challenges', 'team-challenges', 'badges', 'exercises', 'training-plans', 'season', 'cosmetics'];
 const MAX_MEDIA_BYTES = 100 * 1024;
 
 const errors = [];
@@ -132,6 +132,51 @@ for (const b of content.badges || []) {
   if (!b.symbol) fail('badges', `${b.id}: symbol fehlt`);
   if (!b.description) fail('badges', `${b.id}: description fehlt`);
 }
+
+// Optik (Saison-Belohnungen)
+const KINDS = ['rahmen', 'hintergrund', 'titel', 'symbol'];
+const cosmeticIds = idsOf('cosmetics');
+for (const c of content.cosmetics || []) {
+  if (!KINDS.includes(c.kind)) fail('cosmetics', `${c.id}: unbekannte Art „${c.kind}“`);
+  if (c.kind === 'symbol' && !c.value) fail('cosmetics', `${c.id}: Symbol ohne value`);
+}
+for (const kind of ['rahmen', 'hintergrund']) {
+  if (!(content.cosmetics || []).some((c) => c.kind === kind && c.default)) fail('cosmetics', `kein Standard für ${kind}`);
+}
+
+// Saison-Pass
+const { seasonWeeks, TASK_TYPES } = await import('../shared/js/progress/season.js');
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const POINTS = { leicht: 100, mittel: 150, schwer: 200 };
+const checkTask = (where, t) => {
+  if (!t || !SLUG.test(t.id || '')) fail('season', `${where}: Aufgabe ohne gültige id`);
+  if (!TASK_TYPES.includes(t.type)) fail('season', `${where}/${t.id}: unbekannter Aufgabentyp „${t.type}“`);
+  if (POINTS[t.difficulty] !== t.points) fail('season', `${where}/${t.id}: Punkte passen nicht zur Schwierigkeit`);
+  if (!t.text) fail('season', `${where}/${t.id}: text fehlt`);
+  if (t.type === 'challenge' && !challengeIds.has(t.challengeId)) fail('season', `${where}/${t.id}: unbekannte Challenge „${t.challengeId}“`);
+  if (t.type === 'training-bereich' && !['technik', 'fitness'].includes(t.area)) fail('season', `${where}/${t.id}: Bereich fehlt`);
+  if (t.type === 'training-dauer' && ![5, 10, 20].includes(t.duration)) fail('season', `${where}/${t.id}: Dauer muss 5, 10 oder 20 sein`);
+  if (t.type === 'training-minuten' && !(t.minutes > 0)) fail('season', `${where}/${t.id}: minutes fehlt`);
+};
+for (const s of content.season || []) {
+  if (!DAY.test(s.from || '') || !DAY.test(s.to || '') || s.from > s.to) { fail('season', `${s.id}: Zeitraum ungültig`); continue; }
+  if (!(s.levels > 0)) fail('season', `${s.id}: levels fehlt`);
+  const levels = (s.rewards || []).map((r) => r.level);
+  if (new Set(levels).size !== levels.length || levels.some((l) => l < 1 || l > s.levels)) fail('season', `${s.id}: Belohnungsstufen ungültig`);
+  for (const r of s.rewards || []) {
+    if (r.reward.startsWith('badge:')) { if (!badgeIds.has(r.reward.slice(6))) fail('season', `${s.id}: unbekanntes Abzeichen „${r.reward}“`); }
+    else if (!cosmeticIds.has(r.reward)) fail('season', `${s.id}: unbekannte Belohnung „${r.reward}“`);
+  }
+  const weeks = new Set(seasonWeeks(s));
+  for (const [week, tasks] of Object.entries(s.weeks || {})) {
+    if (!weeks.has(week)) fail('season', `${s.id}: Woche ${week} ist kein Montag innerhalb der Saison`);
+    if (!Array.isArray(tasks) || tasks.length !== 3) fail('season', `${s.id}: Woche ${week} braucht genau 3 Aufgaben`);
+    for (const t of tasks || []) checkTask(`${s.id}/${week}`, t);
+  }
+}
+const seasonFile = JSON.parse(await readFile(join(ROOT, 'content', 'season.json'), 'utf8').catch(() => '{}'));
+if (!Array.isArray(seasonFile.templates) || seasonFile.templates.length < 3) fail('season', 'templates: mindestens 3 Vorlagen nötig');
+for (const t of seasonFile.templates || []) checkTask('templates', t);
 
 if (errors.length) {
   console.error(`Inhaltsprüfung: ${errors.length} Fehler\n- ${errors.join('\n- ')}`);

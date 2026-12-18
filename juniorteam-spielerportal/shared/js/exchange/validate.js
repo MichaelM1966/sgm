@@ -49,7 +49,11 @@ export const RECORD_RULES = {
   profiles: (r, now) => syncFieldsOk(r, now, { needsProfile: false })
     && isStr(r.nickname ?? '', 30)
     && isOptional(r.avatar, isSlug)
-    && isOptional(r.teamCode, (v) => isStr(v, 40)),
+    && isOptional(r.teamCode, (v) => isStr(v, 40))
+    && isOptional(r.title, isSlug)
+    && isOptional(r.frame, isSlug)
+    && isOptional(r.background, isSlug)
+    && isOptional(r.position, isSlug),
 
   challengeResults: (r, now) => syncFieldsOk(r, now)
     && isSlug(r.challengeId)

@@ -1,6 +1,6 @@
 # Bekannte Einschränkungen, offene Punkte und Erweiterungen
 
-Stand: Version 0.4.0 · 17.12.2026
+Stand: Version 0.5.0 · 18.12.2026
 
 ## 1. Bekannte Einschränkungen (Version 1)
 

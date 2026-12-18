@@ -11,6 +11,7 @@ import { countdown } from '../../../shared/components/timer.js';
 import { loadTrainingContent, getSession, updateSession, setBlockDone, finishSession, abortSession } from '../../../shared/js/progress/training-data.js';
 import { sessionProgress, nextOpenIndex, formatDuration } from '../../../shared/js/progress/training.js';
 import { activeItems } from '../../../shared/js/content.js';
+import { snapshot, describeChanges } from '../../../shared/js/progress/season-data.js';
 import { CATEGORY, DIFFICULTY, SAFETY_TEXT, backLink, pictogram, formatDate } from './common.js';
 
 /** Ab wie vielen erledigten Übungen ein Training abgeschlossen werden darf. */
@@ -165,8 +166,11 @@ const FEELINGS = [
 
 /** Schließt ab und zeigt Glückwunsch, Gefühl-Auswahl und neue Abzeichen. */
 async function finishFlow(session, content) {
+  const before = await snapshot().catch(() => null);
   const { session: saved, badges } = await finishSession(session);
-  return summaryView(saved, content, { badges, fresh: true });
+  const after = before ? await snapshot().catch(() => null) : null;
+  const progress = before && after ? describeChanges(before, after) : [];
+  return summaryView(saved, content, { badges, fresh: true, progress });
 }
 
 async function trainingTeamChallenge(day) {
@@ -174,7 +178,7 @@ async function trainingTeamChallenge(day) {
   return list.find((tc) => tc.contribution.source === 'trainingseinheiten' && tc.period.from <= day && day <= tc.period.to) || null;
 }
 
-async function summaryView(session, content, { badges = [], fresh = false } = {}) {
+async function summaryView(session, content, { badges = [], fresh = false, progress = [] } = {}) {
   const plan = content.plansById.get(session.planId);
   const p = sessionProgress(session);
   let current = session;
@@ -208,6 +212,7 @@ async function summaryView(session, content, { badges = [], fresh = false } = {}
       h('p', { class: 'muted' }, `${plan ? plan.name : ''} · ${p.done} von ${p.total} Übungen`),
       fresh ? null : h('p', { class: 'small muted' }, formatDate(session.finishedAt || session.startedAt))),
     badges.map((b) => notice(`${b.symbol || '🏅'} Neues Abzeichen: ${b.name}`, { type: 'success' })),
+    progress.map((m) => notice(m.text, { type: m.type })),
     tc ? notice(`Zählt auch für die Mannschafts-Challenge „${tc.name}“. Schick deinen Beitrag in der Challenge-Arena.`, { type: 'info' }) : null,
     card({ title: 'Wie war’s?' },
       h('div', { class: 'feeling-row', role: 'group', 'aria-label': 'Wie war das Training?' }, feelingButtons),

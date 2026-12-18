@@ -15,11 +15,13 @@ import { analyzeBackup, applyBackup, readFileText, ImportError } from '../exchan
 import { onOfflineStatus, describeStatus } from '../offline.js';
 import { APP_VERSION } from '../version.js';
 
-export const AVATARS = [
-  ['ball', '⚽'], ['blitz', '⚡'], ['stern', '⭐'], ['rakete', '🚀'],
-  ['feuer', '🔥'], ['loewe', '🦁'], ['adler', '🦅'], ['wolf', '🐺'],
-];
-export const avatarSymbol = (key) => (AVATARS.find(([k]) => k === key) || AVATARS[0])[1];
+import { AVATARS, SEASON_AVATARS, avatarSymbol } from './avatars.js';
+import { loadPlayerState, chosenLook } from '../progress/season-data.js';
+import { POSITIONS } from '../progress/card.js';
+import { playerCardView } from '../../components/player-card.js';
+import { appUrl } from '../paths.js';
+
+export { AVATARS, avatarSymbol };
 
 const STORE_LABELS = {
   profiles: 'Profil',
@@ -42,8 +44,9 @@ export async function meView() {
 }
 
 async function renderInto(root, flash = null) {
-  const [profile, backupMeta, autoBackup, storageMeta, anyData, deviceId, collectorMeta] = await Promise.all([
+  const [profile, backupMeta, autoBackup, storageMeta, anyData, deviceId, collectorMeta, player] = await Promise.all([
     getActiveProfile(), getMeta('backup'), getMeta('autoBackup'), getMeta('storage'), hasAnyData(), getDeviceId(), getMeta('collector'),
+    loadPlayerState().catch((err) => { console.error(err); return null; }),
   ]);
 
   const rerender = (message) => renderInto(root, message);
@@ -56,7 +59,8 @@ async function renderInto(root, flash = null) {
     h('h1', {}, 'Ich'),
     flash ? notice(flash.text, { type: flash.type }) : null,
     reminder,
-    profileCard(profile, rerender),
+    player ? playerCardSection(profile, player, rerender) : null,
+    profileCard(profile, rerender, player ? player.unlocked : new Set()),
     backupCard(backupMeta, autoBackup, rerender),
     collectorCard(Boolean(collectorMeta && collectorMeta.enabled), rerender),
     installCard(rerender),
@@ -71,15 +75,67 @@ function needsReminder(anyData, backupMeta) {
   return Date.now() - Date.parse(backupMeta.lastExportAt) > REMINDER_DAYS * 24 * 60 * 60 * 1000;
 }
 
+/* ---------- Spielerkarte ---------- */
+
+function choiceGroup(id, label, options, selected, onSelect) {
+  const buttons = options.map((o) => h('button', {
+    type: 'button', class: 'chip-choice', 'aria-pressed': String(o.id === selected), 'data-value': o.id === null ? '' : o.id,
+    onclick: () => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === buttons[options.indexOf(o)]));
+      onSelect(o.id);
+    },
+  }, o.name));
+  return h('div', { class: 'field', 'data-group': id },
+    h('span', { class: 'field__label', id: `${id}-label` }, label),
+    h('div', { class: 'chip-choice-row', role: 'group', 'aria-labelledby': `${id}-label` }, buttons));
+}
+
+function playerCardSection(profile, player, rerender) {
+  const look = chosenLook(profile, player);
+  const choice = { frame: look.frame, background: look.background, title: look.title, position: profile.position || null };
+  const of = (kind) => player.cosmetics.filter((c) => c.kind === kind && player.unlocked.has(c.id));
+  const lockedCount = player.cosmetics.filter((c) => c.kind !== 'symbol' && !player.unlocked.has(c.id)).length;
+
+  const editor = h('div', { class: 'card-editor', hidden: true },
+    choiceGroup('frame', 'Rahmen', of('rahmen'), choice.frame, (v) => { choice.frame = v; }),
+    choiceGroup('background', 'Hintergrund', of('hintergrund'), choice.background, (v) => { choice.background = v; }),
+    choiceGroup('title', 'Titel', [{ id: null, name: 'kein Titel' }, ...of('titel')], choice.title, (v) => { choice.title = v; }),
+    choiceGroup('position', 'Lieblingsposition (freiwillig)', [{ id: null, name: 'keine Angabe' }, ...POSITIONS], choice.position, (v) => { choice.position = v; }),
+    lockedCount ? h('p', { class: 'small muted' }, `${lockedCount} weitere Rahmen, Hintergründe und Titel kannst du im `, h('a', { href: appUrl('modules/challenges/#/saison') }, 'Saison-Pass'), ' freischalten.') : null,
+    h('button', {
+      type: 'button', class: 'btn btn--block', 'data-action': 'save-card',
+      onclick: async () => {
+        await updateProfile({ frame: choice.frame, background: choice.background, title: choice.title, position: choice.position });
+        await rerender({ type: 'success', text: 'Spielerkarte gespeichert.' });
+      },
+    }, 'Karte speichern'));
+
+  const toggle = h('button', {
+    type: 'button', class: 'btn btn--secondary btn--block', 'data-action': 'edit-card', 'aria-expanded': 'false',
+    onclick: () => {
+      editor.hidden = !editor.hidden;
+      toggle.setAttribute('aria-expanded', String(!editor.hidden));
+      toggle.textContent = editor.hidden ? 'Karte gestalten' : 'Gestalten schließen';
+    },
+  }, 'Karte gestalten');
+
+  return h('section', { class: 'card player-card-section' },
+    h('h2', { class: 'card__title' }, 'Meine Spielerkarte'),
+    playerCardView({ profile, card: player.card, look, cosmeticsById: player.cosmeticsById }),
+    toggle,
+    editor);
+}
+
 /* ---------- Profil ---------- */
 
-function profileCard(profile, rerender) {
+function profileCard(profile, rerender, unlocked) {
   let selected = profile.avatar || 'ball';
+  const available = [...AVATARS, ...SEASON_AVATARS.filter(([key]) => unlocked.has(key) || key === selected)];
   const nameInput = h('input', {
     id: 'nickname', class: 'input', type: 'text', maxlength: 20, autocomplete: 'off',
     placeholder: 'Spieler', value: profile.nickname || '',
   });
-  const choices = AVATARS.map(([key, symbol]) => h('button', {
+  const choices = available.map(([key, symbol]) => h('button', {
     type: 'button', class: 'choice', 'aria-pressed': String(key === selected), 'aria-label': `Symbol ${key}`, 'data-avatar': key,
     onclick: () => {
       selected = key;

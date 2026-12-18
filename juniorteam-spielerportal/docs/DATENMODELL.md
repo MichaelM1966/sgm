@@ -190,6 +190,16 @@ Jede Einheit mit Ball beginnt mit einem Aufwärmblock. Das Werkzeug `tools/check
 
 ---
 
+### 2.7 `season.json` und `cosmetics.json` – Saison-Pass (Phase 7)
+
+`season.json`: `rules` (`pointsPerLevel` 250, `weekBonus` 50, `maxTrainingsPerDay` 2), `items` = Saisons (`id`, `name`, `from`, `to`, `levels`, `rewards: [{level, reward}]` mit Optik-ID oder `badge:<id>`, `weeks: {"<Montag JJJJ-MM-TT>": [3 Aufgaben]}`), `templates` = Vorlagen für Wochen ohne Vorgabe. Aufgabe: `{ id, type, difficulty (leicht|mittel|schwer), points (100|150|200), text, count?, area?, duration?, minutes?, challengeId? }`; Typen: `trainings`, `training-bereich`, `training-dauer`, `training-minuten`, `challenge`, `challenge-beliebig`, `team-beitrag`, `rekord`.
+
+`cosmetics.json`: `{ id, kind (rahmen|hintergrund|titel|symbol), name, value? (Emoji bei Symbolen), default? }`. Die Optik je ID steht als CSS-Klasse `pc-<id>` in `components.css`.
+
+Neue Abzeichen-Regel `saison-stufe` `{ seasonId, level }`. Profil (3.3) hat zusätzlich die optionalen Felder `title`, `frame`, `background`, `position` (tor|abwehr|mittelfeld|sturm). Saisonpunkte, Stufen und Kartenwerte werden berechnet, nicht gespeichert.
+
+---
+
 ## 3. Spielerdaten (IndexedDB)
 
 Datenbank: **`juniorteam`**, Schema-Version **1**. Definition zentral in `shared/js/storage/schema.js`; alle Module öffnen dieselbe Datenbank mit derselben Version.

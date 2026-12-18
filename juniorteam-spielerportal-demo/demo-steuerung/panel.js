@@ -3,7 +3,7 @@
  * simulieren, um zu sehen, wie sich Saison-Pass, Spielerkarte und Abzeichen
  * entwickeln. Alle Daten liegen in einer eigenen Demo-Datenbank.
  */
-import { saveRecord, getActiveProfile, clearAllData } from '../shared/js/storage/repositories.js';
+import { saveRecord, getActiveProfile, clearAllData, getMeta, setMeta, updateProfile } from '../shared/js/storage/repositories.js';
 import { activeItems, loadContent } from '../shared/js/content.js';
 import { loadArena, awardBadges, saveResult, addTeamContribution } from '../shared/js/progress/arena-data.js';
 import { personalBest } from '../shared/js/progress/stats.js';
@@ -121,6 +121,49 @@ async function normalWeek() {
   await at(slot(5, 11), () => simulateResult());
 }
 
+/** Aktueller Saisonstand (oder null außerhalb der Saison). */
+async function currentProgress() {
+  const arena = await loadArena();
+  const picked = pickSeason(arena.seasonContent.items);
+  if (!picked || picked.state !== 'laeuft') return null;
+  return { season: picked.season, p: seasonProgress(picked.season, arena, { templates: arena.seasonContent.templates, rules: arena.seasonContent.rules }) };
+}
+
+/**
+ * Springt direkt auf eine Saison-Stufe, ohne alles selbst durchzuspielen:
+ * Demo-Daten neu, dann so viele Wochen bzw. einzelne Missionen simulieren,
+ * bis die Stufe erreicht ist. Spitzname, Kartengestaltung, Foto und
+ * „Einführung gesehen“ bleiben erhalten.
+ */
+async function jumpTo(target) {
+  const profile = await getActiveProfile();
+  const keepMeta = {};
+  for (const key of ['intro', 'photo', 'hints', 'installHint']) keepMeta[key] = await getMeta(key).catch(() => null);
+  await clearAllData();
+  clock.set(new Date(2027, 0, 5, 8, 0, 0).getTime()); // Saisonbeginn wie beim Zurücksetzen
+  await updateProfile({ nickname: profile.nickname || '', avatar: profile.avatar, position: profile.position || null });
+  for (const [key, value] of Object.entries(keepMeta)) if (value) await setMeta(key, value);
+  if (target > 0) {
+    for (let guard = 0; guard < 16; guard++) {
+      const now = await currentProgress();
+      if (!now || now.p.level >= target) break;
+      const need = target * now.p.perLevel - now.p.points;
+      const week = now.p.currentWeek;
+      const open = week ? week.tasks.filter((t) => !t.done).sort((a, b) => a.task.points - b.task.points) : [];
+      if (!open.length) { clock.set(nextMonday()); continue; }
+      // Ganze Woche, wenn sie die Stufe nicht überschießt, sonst Mission für Mission
+      const weekPoints = open.reduce((sum, t) => sum + t.task.points, 0) + 50;
+      if (need >= weekPoints) { await fulfillWeek(); clock.set(nextMonday()); } else await fulfillWeek(open[0].task.id);
+    }
+  }
+  // Kein riesiges „Level up“ über alle Stufen auf einmal
+  const now = await currentProgress();
+  if (now) await setMeta('seasonSeen', { seasonId: now.season.id, level: now.p.level });
+  // Freigeschaltete Belohnungen des neuen Rangs gleich auf die Karte (nur wenn freigeschaltet)
+  const look = { frame: profile.frame || null, background: profile.background || null, title: profile.title || null };
+  await updateProfile(look).catch(() => {});
+}
+
 const nextMonday = () => { const ws = weekStart(new Date()); return new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7, 8).getTime(); };
 
 const ACTIONS = {
@@ -134,6 +177,11 @@ const ACTIONS = {
   'perfect-next': async () => { await fulfillWeek(); clock.set(nextMonday()); },
   'four-weeks': async () => { for (let i = 0; i < 4; i++) { await fulfillWeek(); clock.set(nextMonday()); } },
   'season-end': () => clock.set(new Date(2027, 2, 28, 20).getTime()),
+  'level-0': () => jumpTo(0),
+  'level-5': () => jumpTo(5),
+  'level-10': () => jumpTo(10),
+  'level-15': () => jumpTo(15),
+  'level-20': () => jumpTo(20),
   'reset': async () => {
     if (!window.confirm('Demo zurücksetzen? Alle Demo-Daten werden gelöscht und die Zeit springt auf den 05.01.2027.')) return false;
     await clearAllData();
@@ -200,6 +248,7 @@ async function mount() {
   busy.setAttribute('aria-live', 'polite');
 
   sheet.append(title, info,
+    ...group('Direkt zu Stufe (ohne Freispielen)', button('Alles frei · Stufe 20', 'level-20', true), button('Stufe 15 · Elite', 'level-15'), button('Stufe 10 · Gold', 'level-10'), button('Stufe 5 · Silber', 'level-5'), button('Stufe 0 · Start', 'level-0')),
     ...group('Woche durchspielen', button('Perfekte Woche ➜', 'perfect-next', true), button('Normale Woche ➜', 'normal-next', true), button('4 perfekte Wochen ➜', 'four-weeks'), button('Aufgaben dieser Woche erfüllen', 'fulfill')),
     ...group('Einzeln', button('Training machen', 'training'), button('Challenge-Ergebnis', 'result'), button('Team-Beitrag', 'team')),
     ...group('Zeit', button('+1 Tag', 'day'), button('+1 Woche', 'week'), button('Saisonende (28.03.)', 'season-end'), button('Demo zurücksetzen', 'reset')),

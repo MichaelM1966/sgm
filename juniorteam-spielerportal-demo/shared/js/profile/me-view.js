@@ -18,7 +18,7 @@ import { APP_VERSION } from '../version.js';
 import { AVATARS, SEASON_AVATARS, avatarSymbol } from './avatars.js';
 import { loadPlayerState, chosenLook } from '../progress/season-data.js';
 import { POSITIONS } from '../progress/card.js';
-import { playerCardView } from '../../components/player-card.js';
+import { playerCardView, tierLadder } from '../../components/player-card.js';
 import { appUrl } from '../paths.js';
 import { firstVisitHint, showIntro } from '../intro.js';
 
@@ -66,6 +66,7 @@ async function renderInto(root, flash = null) {
       '„↑ in Form“ heißt: Du hast in den letzten 14 Tagen trainiert. Sonst steht dort „Pause“.',
       'Tippe auf „Karte umdrehen“, um zu sehen, woher deine Werte kommen.',
       'Unter „Karte gestalten“ wählst du Rahmen, Hintergrund und Titel, die du im Saison-Pass freigeschaltet hast.',
+      'Mit dem Saison-Pass wird deine Karte edler: Bronze, ab Stufe 5 Silber, ab 10 Gold, ab 15 Elite und mit Stufe 20 Legende.',
     ]) : null,
     player ? playerCardSection(profile, player, rerender) : null,
     profileCard(profile, rerender, player ? player.unlocked : new Set()),
@@ -101,6 +102,7 @@ function choiceGroup(id, label, options, selected, onSelect) {
 
 function playerCardSection(profile, player, rerender) {
   const look = chosenLook(profile, player);
+  const seasonLevel = player.season ? player.season.progress.level : 0;
   const choice = { frame: look.frame, background: look.background, title: look.title, position: profile.position || null };
   const of = (kind) => player.cosmetics.filter((c) => c.kind === kind && player.unlocked.has(c.id));
   const lockedCount = player.cosmetics.filter((c) => c.kind !== 'symbol' && !player.unlocked.has(c.id)).length;
@@ -130,7 +132,9 @@ function playerCardSection(profile, player, rerender) {
 
   return h('section', { class: 'card player-card-section' },
     h('h2', { class: 'card__title' }, 'Meine Spielerkarte'),
-    playerCardView({ profile, card: player.card, look, cosmeticsById: player.cosmeticsById }),
+    playerCardView({ profile, card: player.card, look, cosmeticsById: player.cosmeticsById, seasonLevel, seasonName: player.season ? player.season.season.name : null }),
+    h('p', { class: 'small muted tier-ladder__intro' }, 'Deine Karte wird mit dem Saison-Pass edler:'),
+    tierLadder(seasonLevel),
     toggle,
     editor);
 }

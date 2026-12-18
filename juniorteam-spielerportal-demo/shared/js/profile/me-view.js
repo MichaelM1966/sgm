@@ -20,6 +20,7 @@ import { loadPlayerState, chosenLook } from '../progress/season-data.js';
 import { POSITIONS } from '../progress/card.js';
 import { playerCardView } from '../../components/player-card.js';
 import { appUrl } from '../paths.js';
+import { firstVisitHint, showIntro } from '../intro.js';
 
 export { AVATARS, avatarSymbol };
 
@@ -59,10 +60,18 @@ async function renderInto(root, flash = null) {
     h('h1', {}, 'Ich'),
     flash ? notice(flash.text, { type: flash.type }) : null,
     reminder,
+    player ? await firstVisitHint('karte', 'So funktioniert deine Spielerkarte', [
+      'Sechs Werte zeigen, worin du gut bist. Alle starten bei 40.',
+      'Machst du z. B. Dribbling-Übungen, steigt Dribbling. Neue Stufen bei Challenges bringen auch Punkte. Werte sinken nie.',
+      '„↑ in Form“ heißt: Du hast in den letzten 14 Tagen trainiert. Sonst steht dort „Pause“.',
+      'Tippe auf „Karte umdrehen“, um zu sehen, woher deine Werte kommen.',
+      'Unter „Karte gestalten“ wählst du Rahmen, Hintergrund und Titel, die du im Saison-Pass freigeschaltet hast.',
+    ]) : null,
     player ? playerCardSection(profile, player, rerender) : null,
     profileCard(profile, rerender, player ? player.unlocked : new Set()),
     backupCard(backupMeta, autoBackup, rerender),
     collectorCard(Boolean(collectorMeta && collectorMeta.enabled), rerender),
+    helpCard(rerender),
     installCard(rerender),
     infoCard(storageMeta, deviceId),
     deleteCard(anyData, rerender),
@@ -124,6 +133,17 @@ function playerCardSection(profile, player, rerender) {
     playerCardView({ profile, card: player.card, look, cosmeticsById: player.cosmeticsById }),
     toggle,
     editor);
+}
+
+/* ---------- Hilfe ---------- */
+
+function helpCard(rerender) {
+  return card({ title: 'Hilfe' },
+    h('p', { class: 'card__text' }, 'Noch mal sehen, wie die App funktioniert?'),
+    h('button', {
+      type: 'button', class: 'btn btn--secondary btn--block', 'data-action': 'show-intro',
+      onclick: () => showIntro({ onDone: () => rerender() }),
+    }, 'Einführung ansehen'));
 }
 
 /* ---------- Profil ---------- */

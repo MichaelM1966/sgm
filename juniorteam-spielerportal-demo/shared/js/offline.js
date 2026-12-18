@@ -37,7 +37,7 @@ export function describeStatus(s = state) {
   }
   if (s.sw === 'preparing') {
     const pct = s.progress && s.progress.total ? Math.floor((s.progress.done / s.progress.total) * 100) : null;
-    return { key: 'preparing', text: pct === null ? 'Offline wird vorbereitet …' : `Offline wird vorbereitet … ${pct} %` };
+    return { key: 'preparing', text: pct === null ? 'Lädt …' : `Lädt … ${pct} %` };
   }
   return s.online
     ? { key: 'ready', text: 'Offline bereit' }

@@ -56,9 +56,9 @@ export function describeChanges(before, after) {
   const s = after.state;
   if (s.season && s.season.state === 'laeuft' && s.season.progress.currentWeek) {
     for (const t of s.season.progress.currentWeek.tasks) {
-      if (t.done && !before.done.has(t.task.id)) messages.push({ type: 'success', text: `✅ Wochenaufgabe geschafft: ${t.task.text} (+${t.task.points} SP)` });
+      if (t.done && !before.done.has(t.task.id)) messages.push({ type: 'success', text: `✅ Wochenaufgabe geschafft: ${t.task.text} (+${t.task.points} Punkte)` });
     }
-    if (after.bonus && !before.bonus) messages.push({ type: 'success', text: `🔥 Alle Wochenaufgaben geschafft! Bonus +${s.season.progress.currentWeek.bonus} SP` });
+    if (after.bonus && !before.bonus) messages.push({ type: 'success', text: `🔥 Alle Wochenaufgaben geschafft! Bonus +${s.season.progress.currentWeek.bonus} Punkte` });
     if (after.level > before.level) {
       const rewards = s.season.season.rewards.filter((r) => r.level > before.level && r.level <= after.level);
       const names = rewards.map((r) => (r.reward.startsWith('badge:') ? 'Saison-Abzeichen' : s.cosmeticsById.get(r.reward)?.name)).filter(Boolean);

@@ -12,7 +12,7 @@ const positionName = (id) => (POSITIONS.find((p) => p.id === id) || {}).name || 
 export function playerCardView({ profile, card, look, cosmeticsById }) {
   const titleName = look.title ? cosmeticsById.get(look.title)?.name : null;
   const name = profile.nickname || 'Spieler';
-  const form = card.form === 'aktiv' ? { symbol: '↑', text: 'in Form' } : { symbol: '→', text: 'ruhig' };
+  const form = card.form === 'aktiv' ? { symbol: '↑', text: 'in Form' } : { symbol: '→', text: 'Pause' };
 
   const front = h('div', { class: 'player-card__face' },
     h('div', { class: 'player-card__top' },
@@ -54,12 +54,18 @@ export function playerCardView({ profile, card, look, cosmeticsById }) {
     flip);
 }
 
+function miniText(card) {
+  const best = [...card.attributes].sort((a, b) => b.value - a.value)[0];
+  if (card.attributes.every((a) => a.value === best.value)) return `Alle Werte bei ${best.value} – trainiere, dann steigen sie!`;
+  return `Deine Stärke: ${best.name} ${best.value}`;
+}
+
 /** Kleine Karte für die Startseite. */
 export function playerCardMini({ profile, card, look, href }) {
   return h('a', { class: `card player-card-mini pc-${look.background}`, href, 'aria-label': `Meine Spielerkarte, Gesamtwert ${card.overall}` },
     h('span', { class: 'player-card-mini__avatar', 'aria-hidden': 'true' }, avatarSymbol(profile.avatar)),
     h('span', { class: 'player-card-mini__main' },
       h('span', { class: 'player-card-mini__title' }, 'Meine Spielerkarte'),
-      h('span', { class: 'player-card-mini__stats' }, card.attributes.map((a) => `${a.short} ${a.value}`).join(' · '))),
+      h('span', { class: 'player-card-mini__stats' }, miniText(card))),
     h('span', { class: 'player-card-mini__overall' }, String(card.overall)));
 }

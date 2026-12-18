@@ -11,6 +11,7 @@ import { openDb } from './storage/db.js';
 import { getDeviceId, getActiveProfile, requestPersistentStorage, setMeta } from './storage/repositories.js';
 import { registerServiceWorker, onOfflineStatus, describeStatus, applyUpdate } from './offline.js';
 import { meView } from './profile/me-view.js';
+import { maybeShowIntro } from './intro.js';
 import './install.js'; // fängt beforeinstallprompt früh ab
 
 const NAV = [
@@ -114,5 +115,6 @@ export async function startApp({ moduleId, title, routes }) {
     onRoute: ({ path }) => setActive(path.startsWith('/ich') ? 'ich' : moduleId),
   });
   await router.render();
+  maybeShowIntro({ onDone: (changed) => { if (changed) router.render(); } }).catch((err) => console.error(err));
   return { router };
 }

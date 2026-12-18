@@ -35,64 +35,164 @@
           "reward": "symbol-tiger"
         },
         {
+          "level": 5,
+          "reward": "effekt-konfetti"
+        },
+        {
           "level": 6,
           "reward": "rahmen-rasen"
+        },
+        {
+          "level": 6,
+          "reward": "titel-turbo"
         },
         {
           "level": 7,
           "reward": "titel-dauerlaeufer"
         },
         {
+          "level": 7,
+          "reward": "symbol-hai"
+        },
+        {
           "level": 8,
           "reward": "hg-sonnenaufgang"
+        },
+        {
+          "level": 8,
+          "reward": "hg-stadion"
         },
         {
           "level": 9,
           "reward": "symbol-drache"
         },
         {
+          "level": 9,
+          "reward": "rahmen-diamant"
+        },
+        {
           "level": 10,
           "reward": "rahmen-flutlicht"
+        },
+        {
+          "level": 10,
+          "reward": "effekt-schnee"
+        },
+        {
+          "level": 10,
+          "reward": "titel-eiskalt"
         },
         {
           "level": 11,
           "reward": "titel-passmaschine"
         },
         {
+          "level": 11,
+          "reward": "rahmen-eis"
+        },
+        {
           "level": 12,
           "reward": "hg-streifen"
+        },
+        {
+          "level": 12,
+          "reward": "hg-galaxie"
+        },
+        {
+          "level": 12,
+          "reward": "symbol-ninja"
         },
         {
           "level": 13,
           "reward": "symbol-krone"
         },
         {
+          "level": 13,
+          "reward": "titel-torfabrik"
+        },
+        {
+          "level": 13,
+          "reward": "rahmen-elektro"
+        },
+        {
           "level": 14,
           "reward": "rahmen-blitz"
+        },
+        {
+          "level": 14,
+          "reward": "hg-neongrid"
+        },
+        {
+          "level": 14,
+          "reward": "titel-die-wand"
         },
         {
           "level": 15,
           "reward": "titel-teamplayer"
         },
         {
+          "level": 15,
+          "reward": "effekt-blitze"
+        },
+        {
+          "level": 15,
+          "reward": "symbol-komet"
+        },
+        {
           "level": 16,
           "reward": "hg-gold"
+        },
+        {
+          "level": 16,
+          "reward": "rahmen-feuer"
+        },
+        {
+          "level": 16,
+          "reward": "titel-unaufhaltsam"
         },
         {
           "level": 17,
           "reward": "symbol-diamant"
         },
         {
+          "level": 17,
+          "reward": "hg-lava"
+        },
+        {
+          "level": 17,
+          "reward": "titel-endgegner"
+        },
+        {
           "level": 18,
           "reward": "rahmen-pokal"
+        },
+        {
+          "level": 18,
+          "reward": "effekt-funken"
         },
         {
           "level": 19,
           "reward": "titel-saisonheld"
         },
         {
+          "level": 19,
+          "reward": "symbol-goat"
+        },
+        {
           "level": 20,
           "reward": "badge:saison-winter-2027"
+        },
+        {
+          "level": 20,
+          "reward": "rahmen-champion"
+        },
+        {
+          "level": 20,
+          "reward": "effekt-aura"
+        },
+        {
+          "level": 20,
+          "reward": "titel-goat"
         }
       ],
       "weeks": {

@@ -1,6 +1,6 @@
 {
   "contentType": "cosmetics",
-  "contentVersion": "2026.5",
+  "contentVersion": "2026.6",
   "items": [
     {
       "id": "rahmen-standard",
@@ -132,6 +132,165 @@
       "kind": "symbol",
       "name": "Diamant",
       "value": "💎",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-diamant",
+      "kind": "rahmen",
+      "name": "Diamant",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-eis",
+      "kind": "rahmen",
+      "name": "Eis",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-elektro",
+      "kind": "rahmen",
+      "name": "Elektro",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-feuer",
+      "kind": "rahmen",
+      "name": "Feuer",
+      "status": "aktiv"
+    },
+    {
+      "id": "rahmen-champion",
+      "kind": "rahmen",
+      "name": "Champion",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-stadion",
+      "kind": "hintergrund",
+      "name": "Stadion bei Nacht",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-galaxie",
+      "kind": "hintergrund",
+      "name": "Galaxie",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-neongrid",
+      "kind": "hintergrund",
+      "name": "Neon-Gitter",
+      "status": "aktiv"
+    },
+    {
+      "id": "hg-lava",
+      "kind": "hintergrund",
+      "name": "Lava",
+      "status": "aktiv"
+    },
+    {
+      "id": "effekt-konfetti",
+      "kind": "effekt",
+      "name": "Konfetti",
+      "value": "🎉",
+      "status": "aktiv"
+    },
+    {
+      "id": "effekt-schnee",
+      "kind": "effekt",
+      "name": "Schneegestöber",
+      "value": "❄️",
+      "status": "aktiv"
+    },
+    {
+      "id": "effekt-blitze",
+      "kind": "effekt",
+      "name": "Blitze",
+      "value": "⚡",
+      "status": "aktiv"
+    },
+    {
+      "id": "effekt-funken",
+      "kind": "effekt",
+      "name": "Funkenregen",
+      "value": "✨",
+      "status": "aktiv"
+    },
+    {
+      "id": "effekt-aura",
+      "kind": "effekt",
+      "name": "Aura",
+      "value": "💫",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-turbo",
+      "kind": "titel",
+      "name": "Turbo",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-eiskalt",
+      "kind": "titel",
+      "name": "Eiskalt",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-torfabrik",
+      "kind": "titel",
+      "name": "Torfabrik",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-die-wand",
+      "kind": "titel",
+      "name": "Die Wand",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-unaufhaltsam",
+      "kind": "titel",
+      "name": "Unaufhaltsam",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-endgegner",
+      "kind": "titel",
+      "name": "Endgegner",
+      "status": "aktiv"
+    },
+    {
+      "id": "titel-goat",
+      "kind": "titel",
+      "name": "GOAT",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-hai",
+      "kind": "symbol",
+      "name": "Hai",
+      "value": "🦈",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-ninja",
+      "kind": "symbol",
+      "name": "Ninja",
+      "value": "🥷",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-komet",
+      "kind": "symbol",
+      "name": "Komet",
+      "value": "☄️",
+      "status": "aktiv"
+    },
+    {
+      "id": "symbol-goat",
+      "kind": "symbol",
+      "name": "GOAT",
+      "value": "🐐",
       "status": "aktiv"
     }
   ]

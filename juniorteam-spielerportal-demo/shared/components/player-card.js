@@ -19,7 +19,7 @@ export function cardTier(seasonLevel = 0) {
 /**
  * Spielerkarte (eigene Gestaltung). Vorderseite: Werte; Rückseite: wie die
  * Werte entstehen und was als Nächstes hilft. Umdrehen per Knopf.
- * @param {{profile, card, look: {frame, background, title}, cosmeticsById}} p
+ * @param {{profile, card, look: {frame, background, title, effect}, cosmeticsById}} p
  */
 export function playerCardView({ profile, card, look, cosmeticsById, seasonLevel = 0, seasonName = null, photo = null }) {
   const tier = cardTier(seasonLevel);
@@ -65,9 +65,11 @@ export function playerCardView({ profile, card, look, cosmeticsById, seasonLevel
   });
 
   return h('div', { class: 'player-card-wrap' },
-    h('section', { class: `player-card tier-${tier.id}`, 'data-tier': tier.id, 'aria-label': `Spielerkarte von ${name}, Stufe ${tier.name}` },
+    h('section', { class: `player-card tier-${tier.id} frame-${look.frame}`, 'data-tier': tier.id, 'data-frame': look.frame, 'aria-label': `Spielerkarte von ${name}, Stufe ${tier.name}` },
       h('span', { class: 'player-card__shine', 'aria-hidden': 'true' }),
-      h('div', { class: `player-card__inner pc-${look.frame} pc-${look.background}` }, front, back)),
+      h('div', { class: `player-card__inner pc-${look.frame} pc-${look.background}` }, front, back),
+      // Effekt (Saison-Belohnung) als Überlagerung: Funken, Schnee, Blitze …
+      look.effect ? h('span', { class: `pc-effekt pc-${look.effect}`, 'aria-hidden': 'true', 'data-effect': look.effect }) : null),
     flip);
 }
 

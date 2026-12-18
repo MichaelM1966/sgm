@@ -9,7 +9,7 @@ import { firstVisitHint } from '../../../shared/js/intro.js';
 import { DEFAULT_RULES, seasonRank, perfectStreak } from '../../../shared/js/progress/season.js';
 import { getMeta, setMeta } from '../../../shared/js/storage/repositories.js';
 
-const KIND = { rahmen: 'Rahmen für deine Karte', hintergrund: 'Hintergrund für deine Karte', titel: 'Titel für deine Karte', symbol: 'Symbol für dein Profil' };
+const KIND = { effekt: 'Effekt für deine Karte', rahmen: 'Rahmen für deine Karte', hintergrund: 'Hintergrund für deine Karte', titel: 'Titel für deine Karte', symbol: 'Symbol für dein Profil' };
 
 export function taskList(week) {
   return h('ul', { class: 'list-plain season-tasks' }, week.tasks.map((t) => h('li', { class: `entry${t.done ? ' entry--done-task' : ''}`, 'data-task': t.task.id, 'data-done': String(t.done) },
@@ -26,20 +26,20 @@ function rewardLabel(reward, state) {
   if (!c) return { name: reward, kind: '', preview: h('span', { class: 'reward-preview reward-preview--emoji' }, '🎁') };
   const preview = c.kind === 'rahmen' ? h('span', { class: `reward-preview reward-preview--frame pc-${c.id}` })
     : c.kind === 'hintergrund' ? h('span', { class: `reward-preview reward-preview--bg pc-${c.id}` })
-      : c.kind === 'symbol' ? h('span', { class: 'reward-preview reward-preview--emoji' }, c.value || '⭐')
+      : c.kind === 'symbol' || c.kind === 'effekt' ? h('span', { class: `reward-preview reward-preview--emoji${c.kind === 'effekt' ? ' reward-preview--effekt' : ''}` }, c.value || '⭐')
         : h('span', { class: 'reward-preview reward-preview--emoji' }, '🏷️');
   return { name: c.kind === 'titel' ? `„${c.name}“` : c.name, kind: KIND[c.kind] || c.kind, preview };
 }
 
 /** Pfad durch die Saison: jede Stufe mit Punkten, Belohnung und Stand. */
 function seasonPath(season, progress, state, when) {
-  const byLevel = new Map(season.rewards.map((r) => [r.level, r]));
+  const byLevel = new Map();
+  for (const r of season.rewards) byLevel.set(r.level, [...(byLevel.get(r.level) || []), r]);
   const steps = [];
   for (let level = 1; level <= progress.maxLevel; level += 1) {
     const got = level <= progress.level;
     const current = !got && level === progress.level + 1;
-    const r = byLevel.get(level);
-    const label = r ? rewardLabel(r.reward, state) : null;
+    const labels = (byLevel.get(level) || []).map((r) => rewardLabel(r.reward, state));
     const need = level * progress.perLevel - progress.points;
     const rank = seasonRank(level);
     const milestone = rank.from === level;
@@ -50,8 +50,8 @@ function seasonPath(season, progress, state, when) {
         h('p', { class: 'path-step__head' },
           h('strong', {}, `Stufe ${level}`),
           h('span', { class: 'small muted' }, ` · ab ${(level * progress.perLevel).toLocaleString('de-DE')} Punkten`)),
-        label ? h('div', { class: 'path-step__reward' }, label.preview,
-          h('span', {}, h('span', { class: 'path-step__name' }, label.name), h('span', { class: 'small muted path-step__kind' }, label.kind))) : null,
+        labels.map((label) => h('div', { class: 'path-step__reward' }, label.preview,
+          h('span', {}, h('span', { class: 'path-step__name' }, label.name), h('span', { class: 'small muted path-step__kind' }, label.kind)))),
         got ? h('p', { class: 'small path-step__state path-step__state--ok' }, 'Geschafft – freigeschaltet! ✓')
           : current && when !== 'vorbei' ? h('div', { class: 'path-step__state' },
             h('p', { class: 'small path-step__here' }, when === 'kommt' ? 'Hier startest du.' : `📍 Du bist hier – noch ${need} Punkte`),
@@ -60,7 +60,7 @@ function seasonPath(season, progress, state, when) {
   }
   return h('section', { class: 'card season-rewards season-path', 'aria-label': 'Dein Weg durch die Saison' },
     h('h2', { class: 'card__title' }, 'Dein Weg durch die Saison'),
-    h('p', { class: 'small muted' }, 'Jede Stufe bringt eine Belohnung. Freigeschaltetes wählst du im Reiter „Karte“ bei „Karte gestalten“.'),
+    h('p', { class: 'small muted' }, 'Jede Stufe bringt eine Belohnung, viele sogar mehrere. Freigeschaltetes wählst du im Reiter „Karte“ bei „Karte gestalten“.'),
     h('ol', { class: 'list-plain path' }, steps));
 }
 
@@ -136,7 +136,7 @@ export async function seasonView() {
 
   const rank = seasonRank(progress.level);
   const nextRank = [5, 10, 15, 20].map(seasonRank).find((r) => r.from > progress.level);
-  const nextReward = season.rewards.find((r) => r.level === progress.level + 1);
+  const nextRewards = season.rewards.filter((r) => r.level === progress.level + 1);
   const need = progress.perLevel - progress.inLevel;
   const week = when === 'laeuft' ? progress.currentWeek : null;
   const streak = when === 'kommt' ? 0 : perfectStreak(progress.weeks);
@@ -149,7 +149,7 @@ export async function seasonView() {
         nextRank ? h('p', { class: 'small sp-hero__next-rank' }, `${nextRank.name} ab Stufe ${nextRank.from}`) : null)),
     progress.level < progress.maxLevel
       ? [progressBar({ value: progress.inLevel, max: progress.perLevel, label: `Bis Stufe ${progress.level + 1}`, valueText: `${progress.inLevel} / ${progress.perLevel} Punkte` }),
-        nextReward ? h('p', { class: 'card__text sp-hero__reward' }, `🎁 Nächste Belohnung: ${rewardLabel(nextReward.reward, state).name}`) : null]
+        nextRewards.length ? h('p', { class: 'card__text sp-hero__reward' }, `🎁 Nächste ${nextRewards.length > 1 ? 'Belohnungen' : 'Belohnung'}: ${nextRewards.map((r) => rewardLabel(r.reward, state).name).join(', ')}`) : null]
       : h('p', { class: 'card__text' }, '🏆 Alle Stufen geschafft – Saison-Legende!'),
     h('div', { class: 'sp-stats' },
       h('span', { class: 'sp-stat' }, h('strong', {}, progress.points.toLocaleString('de-DE')), ' Punkte'),

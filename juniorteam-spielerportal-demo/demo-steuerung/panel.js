@@ -160,7 +160,7 @@ async function jumpTo(target) {
   const now = await currentProgress();
   if (now) await setMeta('seasonSeen', { seasonId: now.season.id, level: now.p.level });
   // Freigeschaltete Belohnungen des neuen Rangs gleich auf die Karte (nur wenn freigeschaltet)
-  const look = { frame: profile.frame || null, background: profile.background || null, title: profile.title || null };
+  const look = { frame: profile.frame || null, background: profile.background || null, title: profile.title || null, effect: profile.effect || null };
   await updateProfile(look).catch(() => {});
 }
 

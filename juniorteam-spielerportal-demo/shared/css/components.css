@@ -588,3 +588,60 @@ a.card--tile::after { content: "›"; flex: none; font-size: 1.75rem; line-heigh
 /* Verlinkte Karten zeigen einen Pfeil */
 a.challenge-card .card__title, a.team-card .card__title { display: flex; justify-content: space-between; gap: var(--space-2); }
 a.challenge-card .card__title::after, a.team-card .card__title::after { content: "›"; font-size: 1.5rem; line-height: 1; color: var(--color-text-muted); }
+
+/* ---------- Saison-Items der Spitzenklasse: Rahmen als Kartenhülle, Hintergründe, Effekte ---------- */
+/* Rahmen: färben die ganze Hülle der Karte (überschreiben den Rang-Look der Hülle) */
+.player-card.frame-rahmen-feuer { background: linear-gradient(0deg, #7f1d1d, #dc2626 25%, #f97316 50%, #facc15 75%, #fff7ad, #f97316); background-size: 100% 220%; box-shadow: 0 0 22px 6px rgba(249, 115, 22, 0.75), 0 -6px 30px rgba(250, 204, 21, 0.6); animation: pc-flame 1.6s ease-in-out infinite alternate; }
+.player-card.frame-rahmen-eis { background: linear-gradient(135deg, #e0f2fe, #7dd3fc 30%, #ffffff 50%, #38bdf8 70%, #e0f2fe); box-shadow: 0 0 22px 5px rgba(125, 211, 252, 0.8); animation: none; }
+.player-card.frame-rahmen-eis .player-card__shine { animation: pc-shine 2.8s ease-in-out infinite; }
+.player-card.frame-rahmen-elektro { background: repeating-linear-gradient(115deg, #0f172a 0 10px, #22d3ee 10px 13px, #0f172a 13px 26px, #a3e635 26px 28px); background-size: 200% 200%; box-shadow: 0 0 0 2px #22d3ee, 0 0 26px 6px rgba(34, 211, 238, 0.8); animation: pc-volt 1.2s linear infinite; }
+.player-card.frame-rahmen-diamant { background: conic-gradient(from 30deg, #ffffff, #c7d2fe, #fbcfe8, #a5f3fc, #ffffff, #ddd6fe, #ffffff); box-shadow: 0 0 0 2px #ffffff, 0 0 26px 6px rgba(199, 210, 254, 0.9); animation: pc-holo 7s linear infinite; }
+.player-card.frame-rahmen-diamant .player-card__shine { animation: pc-shine 2.2s ease-in-out infinite; }
+.player-card.frame-rahmen-champion { background: linear-gradient(135deg, #78350f, #fbbf24 25%, #fff7cc 45%, #f59e0b 60%, #78350f); box-shadow: 0 0 0 3px #fde68a, 0 0 30px 8px rgba(251, 191, 36, 0.75); animation: pc-glow 2.4s ease-in-out infinite alternate; }
+.player-card.frame-rahmen-champion .player-card__shine { animation: pc-shine 2.4s ease-in-out infinite; }
+.player-card.frame-rahmen-champion::after { content: "🏆"; position: absolute; top: -3px; left: 50%; transform: translateX(-50%); z-index: 4; font-size: 26px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); }
+.pc-rahmen-feuer { --pc-frame: #f97316; }
+.pc-rahmen-eis { --pc-frame: #bae6fd; }
+.pc-rahmen-elektro { --pc-frame: #22d3ee; }
+.pc-rahmen-diamant { --pc-frame: #ffffff; }
+.pc-rahmen-champion { --pc-frame: #fde68a; }
+/* Kacheln/Vorschau dieser Rahmen */
+.reward-preview--frame.pc-rahmen-feuer { background: linear-gradient(0deg, #b91c1c, #f97316, #facc15); }
+.reward-preview--frame.pc-rahmen-eis { background: linear-gradient(135deg, #e0f2fe, #7dd3fc, #ffffff, #38bdf8); }
+.reward-preview--frame.pc-rahmen-elektro { background: repeating-linear-gradient(115deg, #0f172a 0 5px, #22d3ee 5px 7px, #0f172a 7px 12px, #a3e635 12px 13px); }
+.reward-preview--frame.pc-rahmen-diamant { background: conic-gradient(#ffffff, #c7d2fe, #fbcfe8, #a5f3fc, #ffffff); }
+.reward-preview--frame.pc-rahmen-champion { background: linear-gradient(135deg, #78350f, #fbbf24, #fff7cc, #f59e0b); }
+.reward-preview--frame:is(.pc-rahmen-feuer, .pc-rahmen-eis, .pc-rahmen-elektro, .pc-rahmen-diamant, .pc-rahmen-champion) { border-color: transparent; }
+
+/* Hintergründe (Innenfläche) */
+.pc-hg-lava { --pc-bg: radial-gradient(ellipse at 50% 110%, #f97316 0%, #b91c1c 25%, #450a0a 55%, #1c0505 100%); --pc-text: #fff7ed; --pc-tile: rgba(249, 115, 22, 0.18); }
+.pc-hg-galaxie { --pc-bg: radial-gradient(1.5px 1.5px at 15% 20%, #fff, transparent), radial-gradient(1px 1px at 70% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 45%, #e0e7ff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 85%, #fff, transparent), radial-gradient(ellipse at 30% 30%, rgba(168, 85, 247, 0.55), transparent 55%), radial-gradient(ellipse at 75% 70%, rgba(56, 189, 248, 0.45), transparent 55%), #070720; --pc-text: #eef2ff; --pc-tile: rgba(165, 180, 252, 0.16); }
+.pc-hg-neongrid { --pc-bg: linear-gradient(transparent 55%, rgba(236, 72, 153, 0.25)), repeating-linear-gradient(0deg, rgba(236, 72, 153, 0.55) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.5) 0 1px, transparent 1px 22px), linear-gradient(180deg, #1e1b4b, #0c0a24); --pc-text: #fdf4ff; --pc-tile: rgba(236, 72, 153, 0.2); }
+.pc-hg-stadion { --pc-bg: conic-gradient(from 200deg at 15% -10%, transparent 0 12deg, rgba(255, 255, 240, 0.35) 14deg 22deg, transparent 24deg), conic-gradient(from 130deg at 85% -10%, transparent 0 12deg, rgba(255, 255, 240, 0.35) 14deg 22deg, transparent 24deg), linear-gradient(180deg, #0b1b33 0%, #102a4c 60%, #14532d 60%, #166534 100%); --pc-text: #f8fafc; --pc-tile: rgba(255, 255, 255, 0.14); }
+
+/* Effekte: Überlagerung über der ganzen Karte, nicht anklickbar */
+.pc-effekt { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; }
+.pc-effekt-funken { background-image: radial-gradient(2.5px 2.5px at 12% 80%, #fde047, transparent), radial-gradient(2px 2px at 25% 40%, #fb923c, transparent), radial-gradient(3px 3px at 80% 75%, #fde047, transparent), radial-gradient(2px 2px at 65% 20%, #f97316, transparent), radial-gradient(2.5px 2.5px at 90% 50%, #fde047, transparent), radial-gradient(2px 2px at 45% 60%, #fb923c, transparent), radial-gradient(2px 2px at 8% 15%, #fde047, transparent); background-size: 100% 160px; animation: pc-rise 2.2s linear infinite, pc-twinkle 0.6s ease-in-out infinite alternate; }
+.pc-effekt-schnee { background-image: radial-gradient(3px 3px at 10% 15%, #fff, transparent), radial-gradient(2px 2px at 30% 55%, #fff, transparent), radial-gradient(3px 3px at 55% 10%, #fff, transparent), radial-gradient(2.5px 2.5px at 75% 40%, #fff, transparent), radial-gradient(2px 2px at 90% 75%, #fff, transparent), radial-gradient(3px 3px at 20% 85%, #fff, transparent), radial-gradient(2px 2px at 65% 90%, #fff, transparent); background-size: 100% 180px; animation: pc-fall 5s linear infinite; filter: drop-shadow(0 0 2px rgba(186, 230, 253, 0.9)); }
+.pc-effekt-blitze::before, .pc-effekt-blitze::after { content: "⚡"; position: absolute; top: 34%; font-size: 44px; filter: drop-shadow(0 0 8px #22d3ee) drop-shadow(0 0 16px #a3e635); animation: pc-zap 2.4s steps(1) infinite; }
+.pc-effekt-blitze::before { left: -6px; transform: rotate(-15deg); }
+.pc-effekt-blitze::after { right: -6px; transform: rotate(15deg) scaleX(-1); animation-delay: 1.2s; }
+.pc-effekt-konfetti { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect x='30' y='20' width='7' height='11' rx='1' fill='%23f472b6' transform='rotate%2820 33 25%29'/%3E%3Crect x='250' y='40' width='7' height='11' rx='1' fill='%23facc15' transform='rotate%28-30 253 45%29'/%3E%3Crect x='140' y='90' width='7' height='11' rx='1' fill='%2338bdf8' transform='rotate%2845 143 95%29'/%3E%3Crect x='60' y='160' width='7' height='11' rx='1' fill='%23a3e635' transform='rotate%28-15 63 165%29'/%3E%3Crect x='210' y='180' width='7' height='11' rx='1' fill='%23a78bfa' transform='rotate%2830 213 185%29'/%3E%3Crect x='110' y='240' width='7' height='11' rx='1' fill='%23facc15' transform='rotate%2860 113 245%29'/%3E%3Crect x='270' y='260' width='7' height='11' rx='1' fill='%23f472b6' transform='rotate%28-45 273 265%29'/%3E%3Crect x='20' y='280' width='7' height='11' rx='1' fill='%2338bdf8' transform='rotate%2810 23 285%29'/%3E%3Crect x='180' y='10' width='7' height='11' rx='1' fill='%23a3e635' transform='rotate%2875 183 15%29'/%3E%3C/svg%3E"); background-size: 300px 300px; animation: pc-confetti 6s linear infinite; }
+.pc-effekt-aura { box-shadow: inset 0 0 40px 8px rgba(198, 255, 61, 0.55); animation: pc-aura 2s ease-in-out infinite alternate; }
+/* Effekt-Kachel in der Auswahl */
+.reward-preview--effekt { background: linear-gradient(135deg, #1e1b4b, #0b1220); }
+
+@keyframes pc-flame { from { background-position: 0 0; filter: brightness(1); } to { background-position: 0 100%; filter: brightness(1.18); } }
+@keyframes pc-volt { to { background-position: 56px 0; } }
+@keyframes pc-glow { from { box-shadow: 0 0 0 3px #fde68a, 0 0 18px 4px rgba(251, 191, 36, 0.55); } to { box-shadow: 0 0 0 3px #fde68a, 0 0 36px 12px rgba(251, 191, 36, 0.9); } }
+@keyframes pc-rise { from { background-position-y: 0; } to { background-position-y: -160px; } }
+@keyframes pc-fall { from { background-position-y: 0; } to { background-position-y: 180px; } }
+@keyframes pc-zap { 0%, 100% { opacity: 0; } 4%, 10% { opacity: 1; } 7% { opacity: 0.3; } 12% { opacity: 0; } }
+@keyframes pc-confetti { from { background-position: 0 0; } to { background-position: 0 300px; } }
+@keyframes pc-aura { from { box-shadow: inset 0 0 24px 4px rgba(198, 255, 61, 0.35); } to { box-shadow: inset 0 0 48px 12px rgba(198, 255, 61, 0.7); } }
+@media (prefers-reduced-motion: reduce) {
+  .player-card[class*="frame-rahmen-"], .player-card .pc-effekt, .player-card .pc-effekt::before, .player-card .pc-effekt::after { animation: none !important; }
+  .pc-effekt-blitze::before, .pc-effekt-blitze::after { opacity: 1; }
+}
+/* Hintergrund-Vorschau auch im dunklen Saison-Look und im Level-up zeigen */
+.reward-preview.reward-preview--bg { background: var(--pc-bg, var(--color-surface)); }

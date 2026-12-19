@@ -9,8 +9,8 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 | 1 | Grundgerüst und Designsystem | freigegeben 19.12.2026 |
 | 2 | Discover und Challenge-Bibliothek (20 Challenges) | freigegeben 19.12.2026 |
 | 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | freigegeben 19.12.2026 |
-| 4 | XP, Level, Skills und Badges | fertig, wartet auf Freigabe |
-| 5 | Progress und Profil | offen |
+| 4 | XP, Level, Skills und Badges | freigegeben 19.12.2026 |
+| 5 | Progress und Profil | fertig, wartet auf Freigabe |
 | 6 | Tests und Optimierung (inkl. Offline nach erstem Laden) | offen |
 
 ## Phase 1 – Ergebnisse
@@ -67,6 +67,19 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Keine Badges für Serien, Uhrzeiten oder Tempo; ein Badge kann nicht verloren gehen.
 - Mit 20 Challenges sind höchstens 810 XP möglich, das ist Level 10. Level 50 (31.821 XP) braucht deutlich mehr Challenges; die Kurve bleibt bewusst einstellbar.
 
+## Phase 5 – Ergebnisse
+- Fortschritt: Level-Karte mit XP bis zum nächsten Level, Kennzahlen, Fortschritt je Kategorie, Skills, Badge-Galerie, „Deine Werte“ und Historie.
+- Badge-Galerie zeigt alle 12 Badges: freigeschaltete zuerst mit Datum, gesperrte mit Schloss und Fortschritt („2 von 6“). Jedes Badge hat dafür ein Ziel `goal: (p) => [erreicht, Ziel]`.
+- Historie: neueste zuerst, Datum, Uhrzeit, Wert, XP oder „Wiederholung“, je 10 Einträge, Tippen öffnet die Challenge.
+- Profil: Vorname oder Spitzname, Farbe für ein Initialen-Bild, Lieblingskategorie, Übersicht (Level, Challenges, Badges, stärkster Skill, zuletzt aktiv), Datenhinweis, Zurücksetzen.
+- Die Lieblingskategorie steht bei den Wochen-Empfehlungen zuerst; Entdecken begrüßt mit Namen.
+
+## Entscheidungen Phase 5
+- Datensparsam laut Vereinskonzept: kein Foto, sondern ein Initial in einer gewählten Farbe; Name nur Buchstaben, Zahlen, Leerzeichen, Punkt, Bindestrich, max. 20 Zeichen (damit keine E-Mail-Adresse hineinrutscht). Mannschaft wird erst mit Variante B gebraucht und deshalb noch nicht gefragt.
+- „Deine Werte“ vergleicht nur mit sich selbst, es gibt keine Rangliste und keinen Vergleich mit anderen.
+- Kein Kalender oder Wochenverlauf, damit keine Serien-Optik entsteht (Leitplanke „keine Streaks“).
+- Schema-Version bleibt 1; fehlende Profilfelder werden beim Laden ergänzt.
+
 ## Bekannte Fehler
 - Keine.
 
@@ -78,4 +91,4 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Challenges und Sicherheitshinweise sind ein Entwurf und sollten vom Trainerteam geprüft werden.
 
 ## Nächster Schritt
-Phase 5: Fortschritt-Seite fertig (Badge-Galerie mit gesperrten Badges, Historie) und Spielerprofil (Name, Übersicht, Zurücksetzen).
+Phase 6: Tests und Optimierung (Offline nach erstem Laden per Service Worker, Abnahmekriterien, Barrierefreiheit, Test auf echten Handys).

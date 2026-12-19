@@ -46,6 +46,23 @@
 | 4.5 | Fortschritt zeigt Skill-Stufen (Bewegung 6, Technik 5, Teamwork 3, Kreativität 2, Neues ausprobieren 1) | bestanden |
 | 4.6 | Phasen-3- und Phasen-2-Tests erneut grün, keine Konsolenfehler | bestanden |
 
+## Phase 5 (19.12.2026, Chromium/Playwright, 25 Prüfungen)
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 5.1 | Neues Profil: Historie leer mit Hinweis, 12 Badges gesperrt | bestanden |
+| 5.2 | Alter Speicherstand ohne neue Profilfelder lädt, Farbe 0, keine Lieblingskategorie | bestanden |
+| 5.3 | Historie zeigt alle Abschlüsse, Wiederholungen markiert | bestanden |
+| 5.4 | „Deine Werte“ zeigt den besten Wert (25 aus 10, 25, 18) | bestanden |
+| 5.5 | Galerie: freigeschaltete = gespeicherte Badges, zuerst; gesperrte zeigen „4 von 5“ | bestanden |
+| 5.6 | Bei 14 Einträgen erst 10 sichtbar, „Mehr zeigen“ zeigt alle | bestanden |
+| 5.7 | Name leer, mit E-Mail oder mit HTML wird abgelehnt, nichts gespeichert | bestanden |
+| 5.8 | Name „Jörg-Luca“, Farbe, Lieblingskategorie Outdoor gespeichert, übersteht Neuladen | bestanden |
+| 5.9 | Entdecken begrüßt mit Namen, erste Empfehlung ist Outdoor | bestanden |
+| 5.10 | Zurücksetzen löscht Name, Historie, Badges, Lieblingskategorie | bestanden |
+| 5.11 | Alle 20 Challenges: 12 Badges freigeschaltet, alle Kategorien voll | bestanden |
+| 5.12 | Keine Konsolenfehler in allen Bereichen, Handy 390×844 und Desktop 1280×800 | bestanden |
+| 5.13 | Fortschritt und Profil bei 320 px Breite ohne seitliches Scrollen | bestanden |
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät.
 - Offline-Test (Phase 6).

@@ -9,9 +9,9 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 
 ## Technik
 - Eine Datei: HTML, CSS und JavaScript, keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
-- Speicherung im LocalStorage unter `reallife.v1`, ein Testprofil, Zurücksetzen unter **Profil**.
+- Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät (Spitzname, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
 - 20 Challenges stehen im Skript unter `CHALLENGES_RAW`.
-- Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Badges unter `BADGES` im Objekt `CONFIG` am Anfang des Skripts.
+- Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Profil-Regeln unter `CONFIG.profile`; Badges unter `BADGES` außerhalb vom Objekt `CONFIG` am Anfang des Skripts.
 - Designsystem zum Ansehen: **Profil → Designsystem ansehen** (`#/design`).
 
 ## Dokumente
@@ -20,4 +20,4 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `TESTPLAN.md` – Prüfschritte und Ergebnisse
 
 ## Stand
-Phase 4 von 6 (XP, Level, Skills, Badges). Phasen 1 bis 3 freigegeben, Phase 4 wartet auf Freigabe.
+Phase 5 von 6 (Fortschritt und Profil). Phasen 1 bis 4 freigegeben, Phase 5 wartet auf Freigabe.

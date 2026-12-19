@@ -20,4 +20,4 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `TESTPLAN.md` – Prüfschritte und Ergebnisse
 
 ## Stand
-Phase 2 von 6 (Discover und Challenge-Bibliothek). Phase 1 freigegeben, Phase 2 wartet auf Freigabe.
+Phase 3 von 6 (Challenge-Ablauf). Phasen 1 und 2 freigegeben, Phase 3 wartet auf Freigabe.

@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.3.0 – 19.12.2026 – Phase 3
+- Neu: Challenge starten, Schritte abhaken, abschließen (erledigt, Anzahl, Minuten) und abbrechen.
+- Neu: Erfolgsseite mit Animation und XP; Wiederholung ohne XP.
+- Neu: „Läuft gerade“-Karte auf Entdecken, laufende Challenge übersteht Neuladen.
+- Neu: Schutz vor doppelten Abschlüssen und vor doppeltem Absenden.
+- Geändert: Detailseite mit „Challenge starten“, „Weitermachen“ oder „Nochmal machen“.
+
 ## 0.2.0 – 19.12.2026 – Phase 2
 - Neu: 20 Challenges in sechs Kategorien mit Schritten und Sicherheitshinweisen.
 - Neu: Entdecken mit Empfehlungen der Woche, „Schnell gemacht“ und Kategorie-Kacheln.

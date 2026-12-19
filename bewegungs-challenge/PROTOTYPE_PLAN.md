@@ -7,8 +7,8 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Grundgerüst und Designsystem | freigegeben 19.12.2026 |
-| 2 | Discover und Challenge-Bibliothek (20 Challenges) | fertig, wartet auf Freigabe |
-| 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | offen |
+| 2 | Discover und Challenge-Bibliothek (20 Challenges) | freigegeben 19.12.2026 |
+| 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | fertig, wartet auf Freigabe |
 | 4 | XP, Level, Skills und Badges | offen |
 | 5 | Progress und Profil | offen |
 | 6 | Tests und Optimierung (inkl. Offline nach erstem Laden) | offen |
@@ -42,6 +42,19 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Abschlussarten: Erledigt bestätigen, Anzahl eintragen, Minuten eintragen.
 - Filter merken sich nur während der Sitzung, nicht im Speicher.
 
+## Phase 3 – Ergebnisse
+- Starten auf der Detailseite, laufende Challenge unter `#/run`: Uhr seit dem Start (nur Orientierung, keine Zeitwertung), Schritte zum Abhaken, Sicherheitshinweis, Abschluss je nach Abschlussart.
+- Abschlussarten: „Erledigt“ per Häkchen (Knopf erst danach aktiv), Anzahl oder Minuten als ganze Zahl mit Prüfung (Anzahl 1–9999, Minuten 1–600) und Fehlermeldung.
+- Abbrechen jederzeit mit Rückfrage, ohne Nachteil.
+- Erfolgsseite `#/done/<id>` mit Animation, „+XP“ und Ergebnis; bei Wiederholung freundlicher Hinweis ohne XP.
+- Eine laufende Challenge zur Zeit; sie bleibt nach Neuladen erhalten und erscheint als „Läuft gerade“ auf Entdecken. Wer eine andere startet, bekommt eine Rückfrage.
+- Doppelte Abschlüsse verhindert: XP nur beim ersten Abschluss (`completed`), der Knopf sperrt sich beim Absenden, und ein Abschluss zählt nur, solange genau diese Challenge läuft.
+
+## Entscheidungen Phase 3
+- Der erste Abschluss bucht die XP schon jetzt aufs Konto, weil der Doppelschutz daran hängt. Level-Aufstieg, Skills und Badges folgen in Phase 4.
+- Wiederholen ist erlaubt (z. B. für eine neue Bestleistung), bringt aber keine XP und steht als Wiederholung in der Historie. Der Wert des ersten Abschlusses bleibt gespeichert.
+- Die Uhr zählt nur hoch und hat kein Ziel, damit keine Hetze entsteht (Leitplanke „keine Maximalbelastung auf Zeit“).
+
 ## Bekannte Fehler
 - Keine.
 
@@ -52,4 +65,4 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Challenges und Sicherheitshinweise sind ein Entwurf und sollten vom Trainerteam geprüft werden.
 
 ## Nächster Schritt
-Phase 3: Challenge-Ablauf – starten, Schritte abhaken, abschließen je nach Abschlussart, abbrechen ohne Nachteil, Doppelabschluss verhindern.
+Phase 4: XP-Konto und Levelaufstieg sichtbar machen, Skill-Werte aus den Challenges berechnen, Badges für ausgewählte Erfolge.

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0e14">
+<meta name="color-scheme" content="dark">
+<title>REAL LIFE – Play to Level Up</title>
+<style>
+/* =========================================================================
+   DESIGNSYSTEM
+   Alle Farben, Abstände, Radien und Schriftgrößen stehen hier als Variablen.
+   Akzentfarben sind neutral gewählt (keine Vereinsfarben).
+   ========================================================================= */
+:root {
+  /* Flächen */
+  --bg: #0b0e14;
+  --surface-1: #131824;
+  --surface-2: #1a2131;
+  --surface-3: #232c40;
+  --line: #2a3448;
+  /* Text */
+  --text: #eef2f8;
+  --text-2: #a7b2c6;
+  --text-3: #6f7b92;
+  /* Akzente: gezielt einsetzen */
+  --accent: #c8f560;          /* Hauptakzent: Aktion, XP */
+  --accent-ink: #10150a;      /* Text auf Hauptakzent */
+  --accent-soft: rgba(200, 245, 96, .14);
+  --info: #5ad1ff;            /* Hinweise, Fortschritt */
+  --info-soft: rgba(90, 209, 255, .14);
+  --warn: #ffb547;            /* Sicherheitshinweise */
+  --warn-soft: rgba(255, 181, 71, .14);
+  --danger: #ff6b6b;
+  /* Schwierigkeitsgrade */
+  --easy: #6ee7a8;
+  --medium: #ffd166;
+  --hard: #ff8a65;
+  /* Skills */
+  --sk-movement: #5ad1ff;
+  --sk-skills: #c8f560;
+  --sk-teamwork: #ffd166;
+  --sk-creativity: #c39bff;
+  --sk-courage: #ff8a65;
+  /* Typo */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-xs: 12px; --fs-s: 14px; --fs-m: 16px; --fs-l: 20px; --fs-xl: 26px; --fs-xxl: 34px;
+  /* Abstände (4er-Raster) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  /* Radien */
+  --r-s: 10px; --r-m: 16px; --r-l: 22px; --r-pill: 999px;
+  /* Bedienelemente: mindestens 48 px hoch */
+  --tap: 48px;
+  --nav-h: 68px;
+  --maxw: 560px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fs-m)/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+a { color: var(--info); }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+/* ---------- App-Rahmen ---------- */
+.app { min-height: 100%; display: flex; flex-direction: column; align-items: center; }
+.topbar {
+  position: sticky; top: 0; z-index: 10; width: 100%;
+  background: linear-gradient(var(--bg) 70%, rgba(11, 14, 20, 0));
+  padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s3);
+  display: flex; justify-content: center;
+}
+.topbar-inner { width: 100%; max-width: var(--maxw); display: flex; align-items: center; gap: var(--s3); }
+.brand { font-weight: 800; letter-spacing: .06em; font-size: var(--fs-s); line-height: 1.1; }
+.brand small { display: block; color: var(--text-3); font-weight: 600; letter-spacing: .12em; font-size: 10px; }
+.brand b { color: var(--accent); }
+.topbar .spacer { flex: 1; }
+
+main.view {
+  width: 100%; max-width: var(--maxw); flex: 1;
+  padding: var(--s2) var(--s4) calc(var(--nav-h) + var(--s8) + env(safe-area-inset-bottom));
+}
+.view-enter { animation: viewIn .28s var(--ease); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Navigation unten ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: rgba(19, 24, 36, .92);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex; justify-content: center;
+}
+.tabbar-inner { width: 100%; max-width: var(--maxw); display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab {
+  height: var(--nav-h); border: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--text-3); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-decoration: none;
+}
+.tab svg { width: 24px; height: 24px; }
+.tab[aria-current="page"] { color: var(--text); }
+.tab[aria-current="page"] svg { color: var(--accent); }
+.tab[aria-current="page"]::after {
+  content: ""; width: 18px; height: 3px; border-radius: 3px; background: var(--accent); margin-top: 2px;
+}
+
+/* ---------- Typografie ---------- */
+.kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0 0 var(--s1); }
+.h1 { font-size: var(--fs-xxl); font-weight: 800; line-height: 1.08; margin: 0 0 var(--s2); letter-spacing: -.01em; }
+.h2 { font-size: var(--fs-l); font-weight: 750; margin: var(--s6) 0 var(--s3); }
+.h3 { font-size: var(--fs-m); font-weight: 700; margin: 0 0 var(--s1); }
+.muted { color: var(--text-2); }
+.small { font-size: var(--fs-s); }
+.accent { color: var(--accent); }
+
+/* ---------- Karten ---------- */
+.card {
+  background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-l);
+  padding: var(--s4); position: relative; overflow: hidden;
+}
+.card + .card { margin-top: var(--s3); }
+.card-hero {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(200, 245, 96, .18), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(90, 209, 255, .14), transparent 60%),
+    var(--surface-1);
+  padding: var(--s5);
+}
+.card-row { display: flex; align-items: center; gap: var(--s3); }
+.card-row .grow { flex: 1; min-width: 0; }
+.card.is-interactive { cursor: pointer; transition: transform .15s var(--ease), border-color .15s; }
+.card.is-interactive:active { transform: scale(.985); }
+.card.is-interactive:hover { border-color: var(--surface-3); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  min-height: var(--tap); padding: 0 var(--s5); border-radius: var(--r-pill); border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  font-weight: 750; font-size: var(--fs-m); letter-spacing: .01em;
+  transition: transform .12s var(--ease), filter .15s, background .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+.btn-ghost { background: none; color: var(--text-2); }
+.btn-danger { background: rgba(255, 107, 107, .14); color: var(--danger); }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn-row { display: flex; gap: var(--s2); flex-wrap: wrap; }
+
+/* ---------- Chips und Plaketten ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--s3);
+  border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2);
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+}
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip-easy { color: var(--easy); background: rgba(110, 231, 168, .12); }
+.chip-medium { color: var(--medium); background: rgba(255, 209, 102, .12); }
+.chip-hard { color: var(--hard); background: rgba(255, 138, 101, .12); }
+.chip-xp { color: var(--accent); background: var(--accent-soft); }
+.chips { display: flex; gap: var(--s2); flex-wrap: wrap; }
+
+/* ---------- Fortschritt ---------- */
+.progress { height: 10px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
+.progress > span {
+  display: block; height: 100%; border-radius: inherit; width: var(--p, 0%);
+  background: linear-gradient(90deg, var(--info), var(--accent));
+  transition: width .6s var(--ease);
+}
+.progress-sm { height: 6px; }
+.level-ring {
+  --p: 0; width: 64px; height: 64px; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0);
+  display: grid; place-items: center;
+}
+.level-ring > b {
+  width: 50px; height: 50px; border-radius: 50%; background: var(--surface-1);
+  display: grid; place-items: center; font-size: var(--fs-l); font-weight: 800;
+}
+.xp-pill {
+  display: inline-flex; align-items: center; gap: var(--s2); height: 36px; padding: 0 var(--s3) 0 var(--s1);
+  border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line);
+  font-size: var(--fs-s); font-weight: 700; text-decoration: none; color: var(--text);
+}
+.xp-pill .lv {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 800;
+}
+
+/* ---------- Hinweise ---------- */
+.notice { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-m); font-size: var(--fs-s); }
+.notice-info { background: var(--info-soft); color: #cdeeff; }
+.notice-warn { background: var(--warn-soft); color: #ffe2b8; }
+.notice svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+
+/* ---------- Listen ---------- */
+.list { display: flex; flex-direction: column; gap: var(--s2); }
+.list-item {
+  display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s2) var(--s3);
+  border-radius: var(--r-m); background: var(--surface-1); border: 1px solid var(--line);
+}
+.icon-tile {
+  width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent);
+}
+.icon-tile svg { width: 22px; height: 22px; }
+
+/* ---------- Platzhalter für spätere Phasen ---------- */
+.placeholder {
+  border: 1px dashed var(--line); border-radius: var(--r-l); padding: var(--s5);
+  color: var(--text-2); text-align: center; font-size: var(--fs-s);
+}
+.placeholder b { display: block; color: var(--text); margin-bottom: var(--s1); font-size: var(--fs-m); }
+
+/* ---------- Farbmuster (Designsystem-Seite) ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); }
+.swatch { border-radius: var(--r-m); border: 1px solid var(--line); overflow: hidden; font-size: 11px; }
+.swatch i { display: block; height: 44px; }
+.swatch span { display: block; padding: 6px 8px; color: var(--text-2); }
+
+/* ---------- Toast und Erfolgsanimation ---------- */
+.toast-host {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--s4) + env(safe-area-inset-bottom));
+  display: flex; justify-content: center; pointer-events: none; z-index: 40; padding: 0 var(--s4);
+}
+.toast {
+  pointer-events: auto; max-width: var(--maxw); width: 100%;
+  background: var(--surface-3); border: 1px solid var(--line); border-radius: var(--r-m);
+  padding: var(--s3) var(--s4); box-shadow: var(--shadow); font-size: var(--fs-s); font-weight: 600;
+  display: flex; align-items: center; gap: var(--s3);
+  animation: toastIn .3s var(--ease);
+}
+.toast.is-success { border-color: rgba(200, 245, 96, .4); }
+.toast.is-leaving { animation: toastOut .25s var(--ease) forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(12px); } }
+
+.burst { animation: burst .6s var(--ease); }
+@keyframes burst {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 245, 96, .5); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); box-shadow: 0 0 0 18px rgba(200, 245, 96, 0); }
+}
+
+/* ---------- Dialog ---------- */
+dialog.sheet {
+  border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface-1); color: var(--text);
+  width: min(92vw, 440px); padding: var(--s5); box-shadow: var(--shadow);
+}
+dialog.sheet::backdrop { background: rgba(5, 7, 10, .7); backdrop-filter: blur(3px); }
+
+/* Ohne Bewegung, wenn das Gerät es so eingestellt hat */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+@media (min-width: 720px) {
+  .h1 { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">REAL <b>LIFE</b><small>PLAY MORE. SCROLL LESS.</small></div>
+      <div class="spacer"></div>
+      <a class="xp-pill" href="#/progress" id="xpPill" aria-label="Fortschritt">
+        <span class="lv" id="xpPillLevel">1</span><span id="xpPillXp">0 XP</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="view" id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <div class="tabbar-inner" id="tabbar"></div>
+  </nav>
+</div>
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   KONFIGURATION
+   Zentrale Stellschrauben. Levelkurve und Skill-Berechnung werden in
+   Phase 4 hier angeschlossen, die Werte stehen schon fest.
+   ========================================================================= */
+const CONFIG = {
+  appVersion: '0.1.0',
+  phase: 1,
+  storageKey: 'reallife.v1',
+  schemaVersion: 1,
+  xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
+  difficulties: {
+    EASY: { label: 'Leicht', css: 'chip-easy' },
+    MEDIUM: { label: 'Mittel', css: 'chip-medium' },
+    HARD: { label: 'Schwer', css: 'chip-hard' },
+  },
+  levels: {
+    max: 50,
+    /* XP, die man braucht, um von Level n auf n+1 zu kommen. Wächst sanft. */
+    base: 60,
+    growth: 1.08,
+  },
+  skills: {
+    MOVEMENT: { label: 'Bewegung', color: 'var(--sk-movement)' },
+    SKILLS: { label: 'Technik', color: 'var(--sk-skills)' },
+    TEAMWORK: { label: 'Teamwork', color: 'var(--sk-teamwork)' },
+    CREATIVITY: { label: 'Kreativität', color: 'var(--sk-creativity)' },
+    /* Laut Vereinskonzept: belohnt nur das Ausprobieren, nie ein Risiko. */
+    COURAGE: { label: 'Neues ausprobieren', color: 'var(--sk-courage)' },
+  },
+  categories: {
+    BEWEGUNG: 'Bewegung',
+    SKILLS: 'Skills',
+    FITNESS: 'Fitness',
+    GESCHICK: 'Geschicklichkeit',
+    OUTDOOR: 'Outdoor',
+    TEAM: 'Kreativität / Team',
+  },
+};
+
+/* Levelkurve (zentral, in Phase 4 genutzt): XP-Schwelle für Level n. */
+function xpForLevel(n) {
+  let total = 0;
+  for (let i = 1; i < n; i++) total += Math.round(CONFIG.levels.base * Math.pow(CONFIG.levels.growth, i - 1));
+  return total;
+}
+function levelFromXp(xp) {
+  let lv = 1;
+  while (lv < CONFIG.levels.max && xp >= xpForLevel(lv + 1)) lv++;
+  const from = xpForLevel(lv);
+  const to = lv < CONFIG.levels.max ? xpForLevel(lv + 1) : from;
+  const pct = to > from ? Math.round(((xp - from) / (to - from)) * 100) : 100;
+  return { level: lv, from, to, pct };
+}
+
+/* =========================================================================
+   SPEICHER (LocalStorage)
+   Ein Testprofil, versioniert, mit Zurücksetzen.
+   ========================================================================= */
+const Store = (() => {
+  function fresh() {
+    return {
+      schemaVersion: CONFIG.schemaVersion,
+      createdAt: new Date().toISOString(),
+      profile: { name: 'Testprofil' },
+      xp: 0,
+      completed: {},   /* challengeId -> { at, xp } (Phase 3/4) */
+      history: [],     /* abgeschlossene Challenges (Phase 4) */
+      badges: {},      /* badgeId -> at (Phase 4) */
+      active: null,    /* laufende Challenge (Phase 3) */
+    };
+  }
+  function migrate(data) {
+    /* Platz für spätere Schema-Versionen. Unbekanntes oder Kaputtes -> neu. */
+    if (!data || typeof data !== 'object' || data.schemaVersion !== CONFIG.schemaVersion) return fresh();
+    return Object.assign(fresh(), data);
+  }
+  let state;
+  let available = true;
+  function load() {
+    try {
+      const raw = localStorage.getItem(CONFIG.storageKey);
+      state = migrate(raw ? JSON.parse(raw) : null);
+    } catch (e) {
+      available = false;
+      state = fresh();
+    }
+    return state;
+  }
+  function save() {
+    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); }
+    catch (e) { available = false; }
+  }
+  return {
+    get: () => state || load(),
+    update(fn) { fn(state || load()); save(); Bus.emit('change'); },
+    reset() { state = fresh(); save(); Bus.emit('change'); },
+    isAvailable: () => available,
+  };
+})();
+
+/* Kleiner Ereignis-Bus */
+const Bus = (() => {
+  const map = {};
+  return {
+    on(ev, fn) { (map[ev] = map[ev] || []).push(fn); },
+    emit(ev, data) { (map[ev] || []).forEach((fn) => fn(data)); },
+  };
+})();
+
+/* =========================================================================
+   HILFEN
+   ========================================================================= */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const ICONS = {
+  discover: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  challenges: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  progress: '<path d="M4 19V11"/><path d="M10 19V6"/><path d="M16 19v-5"/><path d="M21 19H3"/>',
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/>',
+  shield: '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
+};
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+function toast(text, kind) {
+  const host = document.getElementById('toastHost');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind === 'success' ? ' is-success' : '');
+  el.innerHTML = (kind === 'success' ? `<span class="accent">${icon('check')}</span>` : '') + `<span>${esc(text)}</span>`;
+  el.querySelector('svg') && (el.querySelector('svg').style.width = '20px');
+  host.replaceChildren(el);
+  setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 260); }, 2400);
+}
+function confirmDialog({ title, text, ok, danger }) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'sheet';
+    d.innerHTML = `<p class="h3">${esc(title)}</p><p class="muted small">${esc(text)}</p>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:16px">
+        <button class="btn btn-ghost" value="no">Abbrechen</button>
+        <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" value="yes">${esc(ok)}</button>
+      </div>`;
+    d.addEventListener('click', (e) => {
+      const v = e.target.closest('button')?.value;
+      if (v) { d.close(); resolve(v === 'yes'); }
+    });
+    d.addEventListener('cancel', () => resolve(false));
+    d.addEventListener('close', () => d.remove());
+    document.body.appendChild(d);
+    d.showModal();
+  });
+}
+
+/* =========================================================================
+   ROUTER und BEREICHE
+   ========================================================================= */
+const TABS = [
+  { id: 'discover', label: 'Entdecken', icon: 'discover' },
+  { id: 'challenges', label: 'Challenges', icon: 'challenges' },
+  { id: 'progress', label: 'Fortschritt', icon: 'progress' },
+  { id: 'profile', label: 'Profil', icon: 'profile' },
+];
+
+function placeholder(title, phase, text) {
+  return `<div class="placeholder"><b>${esc(title)}</b>${esc(text)}<br><span class="chip" style="margin-top:12px">kommt in Phase ${phase}</span></div>`;
+}
+
+const Views = {
+  discover() {
+    const s = Store.get();
+    const lv = levelFromXp(s.xp);
+    return `
+      <p class="kicker">Discover</p>
+      <h1 class="h1">Raus aus dem Feed.<br><span class="accent">Rein ins Leben.</span></h1>
+      <p class="muted">Challenges für draußen, für den Ball und für dich. Jede echte Aktion bringt XP.</p>
+      <div class="card card-hero" style="margin-top:20px">
+        <div class="card-row">
+          <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
+          <div class="grow">
+            <p class="kicker" style="margin:0">Dein Level</p>
+            <p class="h3" style="margin:2px 0 8px">${s.xp} XP gesamt</p>
+            <div class="progress progress-sm"><span style="--p:${lv.pct}%"></span></div>
+            <p class="small muted" style="margin:6px 0 0">Noch ${lv.to - s.xp} XP bis Level ${Math.min(lv.level + 1, CONFIG.levels.max)}</p>
+          </div>
+        </div>
+      </div>
+      <h2 class="h2">Für dich empfohlen</h2>
+      ${placeholder('Challenge-Empfehlungen', 2, 'Hier erscheinen passende Challenges aus der Bibliothek.')}
+    `;
+  },
+  challenges() {
+    return `
+      <p class="kicker">Challenges</p>
+      <h1 class="h1">Bibliothek</h1>
+      <p class="muted">20 Challenges in sechs Kategorien.</p>
+      <div class="chips" style="margin:16px 0">
+        ${Object.values(CONFIG.categories).map((c) => `<span class="chip">${esc(c)}</span>`).join('')}
+      </div>
+      ${placeholder('Challenge-Bibliothek und Ablauf', '2 und 3', 'Liste, Filter, Detailseite, Starten und Abschließen.')}
+    `;
+  },
+  progress() {
+    const s = Store.get();
+    const lv = levelFromXp(s.xp);
+    return `
+      <p class="kicker">Progress</p>
+      <h1 class="h1">Fortschritt</h1>
+      <div class="card">
+        <div class="card-row">
+          <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
+          <div class="grow">
+            <p class="h3">Level ${lv.level} von ${CONFIG.levels.max}</p>
+            <div class="progress"><span style="--p:${lv.pct}%"></span></div>
+          </div>
+        </div>
+      </div>
+      <h2 class="h2">Skills</h2>
+      <div class="list">
+        ${Object.values(CONFIG.skills).map((sk) => `
+          <div class="list-item">
+            <span class="icon-tile" style="color:${sk.color}">${icon('star')}</span>
+            <div style="flex:1"><p class="h3" style="margin:0 0 6px">${esc(sk.label)}</p>
+            <div class="progress progress-sm"><span style="--p:0%;background:${sk.color}"></span></div></div>
+          </div>`).join('')}
+      </div>
+      <h2 class="h2">Badges und Historie</h2>
+      ${placeholder('XP, Skills, Badges, Historie', '4 und 5', 'Skill-Werte, freigeschaltete Badges und erledigte Challenges.')}
+    `;
+  },
+  profile() {
+    const s = Store.get();
+    return `
+      <p class="kicker">Profile</p>
+      <h1 class="h1">${esc(s.profile.name)}</h1>
+      <p class="muted">Nur auf diesem Gerät gespeichert. Keine Anmeldung, kein öffentliches Profil.</p>
+      ${Store.isAvailable() ? '' : `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dieser Browser erlaubt keine dauerhafte Speicherung. Fortschritt geht beim Schließen verloren.</span></div>`}
+      <h2 class="h2">Profil</h2>
+      ${placeholder('Spielerprofil', 5, 'Name, Lieblingskategorie und Übersicht.')}
+      <h2 class="h2">Testprofil</h2>
+      <div class="list">
+        <a class="list-item" href="#/design" style="text-decoration:none;color:inherit">
+          <span class="icon-tile">${icon('bolt')}</span>
+          <div style="flex:1"><p class="h3" style="margin:0">Designsystem ansehen</p><p class="small muted" style="margin:0">Farben, Karten, Buttons, Animationen</p></div>
+        </a>
+      </div>
+      <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
+      <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
+    `;
+  },
+  design() {
+    const sw = (name, v) => `<div class="swatch"><i style="background:var(${v})"></i><span>${name}</span></div>`;
+    return `
+      <p class="kicker">Phase 1</p>
+      <h1 class="h1">Designsystem</h1>
+      <p class="muted">Alle Bausteine des Prototyps an einer Stelle.</p>
+
+      <h2 class="h2">Farben</h2>
+      <div class="swatches">
+        ${sw('Hintergrund', '--bg')}${sw('Fläche 1', '--surface-1')}${sw('Fläche 2', '--surface-2')}${sw('Fläche 3', '--surface-3')}
+        ${sw('Akzent', '--accent')}${sw('Info', '--info')}${sw('Hinweis', '--warn')}${sw('Fehler', '--danger')}
+        ${sw('Leicht', '--easy')}${sw('Mittel', '--medium')}${sw('Schwer', '--hard')}
+      </div>
+
+      <h2 class="h2">Skills</h2>
+      <div class="chips">${Object.values(CONFIG.skills).map((sk) => `<span class="chip" style="color:${sk.color}"><span class="dot"></span>${esc(sk.label)}</span>`).join('')}</div>
+
+      <h2 class="h2">Schrift</h2>
+      <div class="card">
+        <p class="kicker">Kicker</p>
+        <p class="h1" style="margin:0">Überschrift 1</p>
+        <p class="h2" style="margin:8px 0">Überschrift 2</p>
+        <p class="h3">Überschrift 3</p>
+        <p style="margin:0">Fließtext für Anleitungen und Beschreibungen.</p>
+        <p class="small muted" style="margin:4px 0 0">Kleiner Text für Zusatzinfos.</p>
+      </div>
+
+      <h2 class="h2">Buttons</h2>
+      <div class="btn-row">
+        <button class="btn btn-primary">Challenge starten</button>
+        <button class="btn btn-secondary">Details</button>
+        <button class="btn btn-ghost">Abbrechen</button>
+        <button class="btn btn-primary" disabled>Schon erledigt</button>
+      </div>
+
+      <h2 class="h2">Challenge-Karte (Muster)</h2>
+      <div class="card is-interactive" id="demoCard">
+        <div class="chips" style="margin-bottom:12px">
+          <span class="chip chip-medium"><span class="dot"></span>${CONFIG.difficulties.MEDIUM.label}</span>
+          <span class="chip">${icon('clock').replace('<svg', '<svg style="width:14px;height:14px"')} 15 Min.</span>
+          <span class="chip chip-xp">+${CONFIG.xpByDifficulty.MEDIUM} XP</span>
+        </div>
+        <p class="h3" style="font-size:18px">Wandpässe mit links</p>
+        <p class="muted small" style="margin:0 0 12px">Mustertext. Die echten Challenges kommen in Phase 2.</p>
+        <div class="chips"><span class="chip" style="color:var(--sk-skills)"><span class="dot"></span>Technik</span></div>
+      </div>
+
+      <h2 class="h2">Hinweise</h2>
+      <div class="notice notice-info">${icon('info')}<span>Info: Kurz aufwärmen, dann geht's los.</span></div>
+      <div class="notice notice-warn" style="margin-top:8px">${icon('shield')}<span>Sicherheit: Bei Schmerzen sofort aufhören. Abbrechen hat keinen Nachteil.</span></div>
+
+      <h2 class="h2">Fortschritt</h2>
+      <div class="card">
+        <div class="card-row">
+          <div class="level-ring" style="--p:65"><b>7</b></div>
+          <div class="grow"><div class="progress"><span style="--p:65%"></span></div></div>
+        </div>
+      </div>
+
+      <h2 class="h2">Erfolgs-Animation</h2>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="demoBurst">Animation zeigen</button>
+        <button class="btn btn-secondary" id="demoToast">Meldung zeigen</button>
+        <button class="btn btn-secondary" id="demoDialog">Dialog zeigen</button>
+      </div>
+      <p style="margin-top:24px"><a href="#/profile">Zurück zum Profil</a></p>
+    `;
+  },
+};
+
+/* Nach dem Zeichnen: Ereignisse je Bereich */
+const AfterRender = {
+  profile(root) {
+    root.querySelector('#resetBtn').addEventListener('click', async () => {
+      const ok = await confirmDialog({
+        title: 'Testprofil zurücksetzen?',
+        text: 'XP, Level, Badges und erledigte Challenges werden auf diesem Gerät gelöscht.',
+        ok: 'Zurücksetzen', danger: true,
+      });
+      if (ok) { Store.reset(); toast('Testprofil zurückgesetzt.'); }
+    });
+  },
+  design(root) {
+    root.querySelector('#demoBurst').addEventListener('click', () => {
+      const c = root.querySelector('#demoCard');
+      c.classList.remove('burst'); void c.offsetWidth; c.classList.add('burst');
+    });
+    root.querySelector('#demoToast').addEventListener('click', () => toast(`Challenge geschafft! +${CONFIG.xpByDifficulty.MEDIUM} XP`, 'success'));
+    root.querySelector('#demoDialog').addEventListener('click', () => confirmDialog({ title: 'Challenge abbrechen?', text: 'Abbrechen hat keinen Nachteil. Du kannst jederzeit neu starten.', ok: 'Abbrechen' }));
+  },
+};
+
+function currentRoute() {
+  const r = (location.hash.replace(/^#\/?/, '') || 'discover').split('/')[0];
+  return Views[r] ? r : 'discover';
+}
+function renderTabs(route) {
+  const active = route === 'design' ? 'profile' : route;
+  document.getElementById('tabbar').innerHTML = TABS.map((t) =>
+    `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
+  ).join('');
+}
+function renderHeader() {
+  const s = Store.get();
+  document.getElementById('xpPillLevel').textContent = levelFromXp(s.xp).level;
+  document.getElementById('xpPillXp').textContent = `${s.xp} XP`;
+}
+let lastRoute = null;
+function render() {
+  const route = currentRoute();
+  const view = document.getElementById('view');
+  view.innerHTML = Views[route]();
+  if (route !== lastRoute) {
+    view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
+    window.scrollTo(0, 0);
+    lastRoute = route;
+  }
+  if (AfterRender[route]) AfterRender[route](view);
+  renderTabs(route);
+  renderHeader();
+}
+
+window.addEventListener('hashchange', render);
+Bus.on('change', render);
+Store.get();
+render();
+</script>
+</body>
+</html>

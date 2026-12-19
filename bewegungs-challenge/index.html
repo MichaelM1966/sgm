@@ -311,6 +311,14 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .xp-gain { font-size: 40px; font-weight: 900; color: var(--accent); margin: var(--s2) 0; animation: rise .6s .15s var(--ease) both; }
 @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 
+
+/* ---------- Level, Skills, Badges (Phase 4) ---------- */
+.levelup { margin-top: var(--s3); border-color: rgba(200,245,96,.45); background: linear-gradient(90deg, rgba(200,245,96,.16), var(--surface-1)); animation: rise .5s .3s var(--ease) both; }
+.levelup .icon-tile { background: var(--accent); color: var(--accent-ink); }
+.badge-new { margin-top: var(--s3); animation: rise .5s .45s var(--ease) both; }
+.badge-icon { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(135deg, #ffd166, #ff8a65); color: #2a1300; }
+.badge-icon svg { width: 22px; height: 22px; fill: currentColor; }
+
 /* Ohne Bewegung, wenn das Gerät es so eingestellt hat */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -348,8 +356,8 @@ a.card { display: block; color: inherit; text-decoration: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.3.0',
-  phase: 3,
+  appVersion: '0.4.0',
+  phase: 4,
   storageKey: 'reallife.v1',
   schemaVersion: 1,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -371,6 +379,13 @@ const CONFIG = {
     CREATIVITY: { label: 'Kreativität', color: 'var(--sk-creativity)' },
     /* Laut Vereinskonzept: belohnt nur das Ausprobieren, nie ein Risiko. */
     COURAGE: { label: 'Neues ausprobieren', color: 'var(--sk-courage)' },
+  },
+  /* Skill-Berechnung: Jede zugeordnete Skill bekommt beim ersten Abschluss
+     XP × Gewicht. Gewicht nach Position in der Skill-Liste der Challenge. */
+  skillRules: {
+    weights: [1, 0.5, 0.5],
+    pointsPerLevel: 60,
+    maxLevel: 10,
   },
   categories: {
     BEWEGUNG: 'Bewegung',
@@ -395,6 +410,64 @@ function levelFromXp(xp) {
   const to = lv < CONFIG.levels.max ? xpForLevel(lv + 1) : from;
   const pct = to > from ? Math.round(((xp - from) / (to - from)) * 100) : 100;
   return { level: lv, from, to, pct };
+}
+
+
+/* Skill-Punkte und -Stufen aus den Erstabschlüssen berechnen (zentral). */
+function skillPointsFor(c) {
+  const out = {};
+  c.skills.forEach((id, i) => {
+    const w = CONFIG.skillRules.weights[Math.min(i, CONFIG.skillRules.weights.length - 1)];
+    out[id] = Math.round(c.xp * w);
+  });
+  return out;
+}
+function skillLevel(points) {
+  const r = CONFIG.skillRules;
+  const level = Math.min(r.maxLevel, Math.floor(points / r.pointsPerLevel));
+  const pct = level >= r.maxLevel ? 100 : Math.round(((points % r.pointsPerLevel) / r.pointsPerLevel) * 100);
+  return { level, pct };
+}
+
+/* =========================================================================
+   BADGES
+   Nur für echte Aktivität. Keine Serien, keine Zeitdruck-Badges, nichts,
+   was man verlieren kann.
+   ========================================================================= */
+const BADGES = [
+  { id: 'erster-schritt', title: 'Erster Schritt', text: 'Deine erste Challenge geschafft.', test: (p) => p.count >= 1 },
+  { id: 'dranbleiber', title: 'Dranbleiber', text: '5 verschiedene Challenges geschafft.', test: (p) => p.count >= 5 },
+  { id: 'echt-aktiv', title: 'Echt aktiv', text: '10 verschiedene Challenges geschafft.', test: (p) => p.count >= 10 },
+  { id: 'komplett', title: 'Komplett', text: 'Alle Challenges der Bibliothek geschafft.', test: (p) => p.count >= CHALLENGES.length },
+  { id: 'allrounder', title: 'Allrounder', text: 'In jeder Kategorie mindestens eine Challenge.', test: (p) => Object.keys(CONFIG.categories).every((k) => p.byCategory[k] > 0) },
+  { id: 'grosse-nummer', title: 'Große Nummer', text: 'Deine erste schwere Challenge.', test: (p) => p.byDifficulty.HARD > 0 },
+  { id: 'entdecker', title: 'Entdecker', text: '3 Challenges, bei denen du Neues ausprobierst.', test: (p) => (p.skillCount.COURAGE || 0) >= 3 },
+  { id: 'teamplayer', title: 'Teamplayer', text: '2 Team-Challenges mit anderen geschafft.', test: (p) => (p.byCategory.TEAM || 0) >= 2 },
+  { id: 'draussen-zuhause', title: 'Draußen zuhause', text: 'Alle Outdoor-Challenges geschafft.', test: (p) => p.byCategory.OUTDOOR >= CHALLENGES.filter((c) => c.category === 'OUTDOOR').length },
+  { id: 'nochmal', title: 'Nochmal!', text: 'Eine Challenge wiederholt. Übung macht stark.', test: (p) => p.repeats >= 1 },
+  { id: 'level-5', title: 'Level 5', text: 'Level 5 erreicht.', test: (p) => p.level.level >= 5 },
+  { id: 'level-10', title: 'Level 10', text: 'Level 10 erreicht.', test: (p) => p.level.level >= 10 },
+];
+
+/* Gesamtstand aus den gespeicherten Abschlüssen. XP werden daraus
+   nachgerechnet, damit Konto und Abschlüsse nie auseinanderlaufen. */
+function computeProgress(state) {
+  const ids = Object.keys(state.completed).filter((id) => CHALLENGE_BY_ID[id]);
+  const xp = ids.reduce((sum, id) => sum + (state.completed[id].xp || 0), 0);
+  const skills = {};
+  const skillCount = {};
+  Object.keys(CONFIG.skills).forEach((k) => { skills[k] = 0; });
+  const byCategory = {}; Object.keys(CONFIG.categories).forEach((k) => { byCategory[k] = 0; });
+  const byDifficulty = { EASY: 0, MEDIUM: 0, HARD: 0 };
+  ids.forEach((id) => {
+    const c = CHALLENGE_BY_ID[id];
+    const pts = skillPointsFor(c);
+    Object.entries(pts).forEach(([k, v]) => { skills[k] += v; skillCount[k] = (skillCount[k] || 0) + 1; });
+    byCategory[c.category]++;
+    byDifficulty[c.difficulty]++;
+  });
+  const repeats = (state.history || []).filter((h) => h.repeat).length;
+  return { xp, level: levelFromXp(xp), count: ids.length, skills, skillCount, byCategory, byDifficulty, repeats };
 }
 
 /* =========================================================================
@@ -641,9 +714,18 @@ const Run = {
       const first = !s.completed[id];
       const xp = first ? c.xp : 0;
       const at = new Date().toISOString();
+      const before = computeProgress(s);
       const entry = { id, at, value, xp, repeat: !first };
-      if (first) { s.completed[id] = { at, xp, value }; s.xp += xp; }
+      if (first) s.completed[id] = { at, xp, value };
       s.history.unshift(entry);
+      const after = computeProgress(s);
+      s.xp = after.xp;
+      const newBadges = BADGES.filter((b) => !s.badges[b.id] && b.test(after)).map((b) => b.id);
+      newBadges.forEach((b) => { s.badges[b] = at; });
+      entry.levelBefore = before.level.level;
+      entry.levelAfter = after.level.level;
+      entry.skillGains = first ? skillPointsFor(c) : {};
+      entry.newBadges = newBadges;
       s.active = null;
       s.lastResult = entry;
       result = entry;
@@ -920,7 +1002,18 @@ const Views = {
           ? `<p class="muted">Stark, dass du dranbleibst! XP gab es für diese Challenge schon beim ersten Mal.</p>`
           : `<p class="xp-gain">+${r.xp} XP</p>`}
         <p class="small muted">Ergebnis: ${esc(valueText(c, r.value))}</p>
+        ${Object.keys(r.skillGains || {}).length ? `<div class="chips" style="justify-content:center;margin-top:12px">${Object.entries(r.skillGains).map(([k, v]) => `<span class="chip" style="color:${CONFIG.skills[k].color}"><span class="dot"></span>${esc(CONFIG.skills[k].label)} +${v}</span>`).join('')}</div>` : ''}
       </div>
+      ${r.levelAfter > r.levelBefore ? `
+      <div class="card levelup">
+        <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
+        <div class="grow"><p class="kicker" style="margin:0">Level-Up</p><p class="h3" style="margin:0;font-size:20px">Du bist jetzt Level ${r.levelAfter}!</p></div></div>
+      </div>` : ''}
+      ${(r.newBadges || []).map((id) => { const b = BADGES.find((x) => x.id === id); return b ? `
+      <div class="card badge-new">
+        <div class="card-row"><span class="badge-icon">${icon('star')}</span>
+        <div class="grow"><p class="kicker" style="margin:0">Neues Badge</p><p class="h3" style="margin:0">${esc(b.title)}</p><p class="small muted" style="margin:0">${esc(b.text)}</p></div></div>
+      </div>` : ''; }).join('')}
       <div class="card" style="margin-top:16px">
         <div class="card-row">
           <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
@@ -935,7 +1028,8 @@ const Views = {
   },
   progress() {
     const s = Store.get();
-    const lv = levelFromXp(s.xp);
+    const pr = computeProgress(s);
+    const lv = pr.level;
     return `
       <p class="kicker">Progress</p>
       <h1 class="h1">Fortschritt</h1>
@@ -950,15 +1044,18 @@ const Views = {
       </div>
       <h2 class="h2">Skills</h2>
       <div class="list">
-        ${Object.values(CONFIG.skills).map((sk) => `
+        ${Object.entries(CONFIG.skills).map(([k, sk]) => { const sl = skillLevel(pr.skills[k]); return `
           <div class="list-item">
             <span class="icon-tile" style="color:${sk.color}">${icon('star')}</span>
-            <div style="flex:1"><p class="h3" style="margin:0 0 6px">${esc(sk.label)}</p>
-            <div class="progress progress-sm"><span style="--p:0%;background:${sk.color}"></span></div></div>
-          </div>`).join('')}
+            <div style="flex:1"><div class="card-row" style="gap:8px;margin-bottom:6px"><p class="h3 grow" style="margin:0">${esc(sk.label)}</p><span class="small muted">Stufe ${sl.level}/${CONFIG.skillRules.maxLevel} · ${pr.skills[k]} P.</span></div>
+            <div class="progress progress-sm"><span style="--p:${sl.pct}%;background:${sk.color}"></span></div></div>
+          </div>`; }).join('')}
       </div>
-      <h2 class="h2">Badges und Historie</h2>
-      ${placeholder('XP, Skills, Badges, Historie', '4 und 5', 'Skill-Werte, freigeschaltete Badges und erledigte Challenges.')}
+      <h2 class="h2">Badges <span class="small muted" style="font-weight:600">${Object.keys(s.badges).length}/${BADGES.length}</span></h2>
+      <div class="list">${BADGES.filter((b) => s.badges[b.id]).map((b) => `
+        <div class="list-item"><span class="badge-icon">${icon('star')}</span><div><p class="h3" style="margin:0">${esc(b.title)}</p><p class="small muted" style="margin:0">${esc(b.text)}</p></div></div>`).join('') || '<p class="small muted">Noch keine Badges. Schließ deine erste Challenge ab!</p>'}</div>
+      <h2 class="h2">Historie</h2>
+      ${placeholder('Badge-Galerie und Historie', 5, 'Alle Badges mit Fortschritt und die Liste deiner erledigten Challenges.')}
     `;
   },
   profile() {
@@ -1154,7 +1251,7 @@ function renderTabs(route) {
 }
 function renderHeader() {
   const s = Store.get();
-  document.getElementById('xpPillLevel').textContent = levelFromXp(s.xp).level;
+  document.getElementById('xpPillLevel').textContent = computeProgress(s).level.level;
   document.getElementById('xpPillXp').textContent = `${s.xp} XP`;
 }
 /* Eingabe merken, wenn die Ansicht neu gezeichnet wird (z. B. Schritt abhaken) */

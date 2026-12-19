@@ -176,5 +176,16 @@ Festgelegt von Michael am 19.12.2026:
 - „Geschafft!“ zählt beim Absender nur als Name in der Liste, nicht als XP oder Badge, damit niemand Antworten sammelt oder fälscht, um Punkte zu bekommen (ohne Server ist ein Antwort-Link nicht fälschungssicher).
 - Eine Antwort gilt, egal in welcher Stufe der Empfänger es geschafft hat; die Stufe wird angezeigt.
 
+## Phase 11 – Ergebnisse
+- Gruppen-Code 6 Zeichen aus 32 Zeichen (rund 1 Milliarde Möglichkeiten). Wochenchallenge = FNV-1a-Hash aus Code und ISO-Woche über die 20 Challenges, bei Gleichheit mit der Vorwoche die nächste.
+- Links: `#/join/…` `{ v, g, m, n }`, `#/wall/…` `{ v, r, g, m, w, c, s, n, t }`, Base64url-JSON.
+- Spielstand-Version 6; Version 0.11.0, Cache `reallife-v0.11.0`, 110 Prüfungen bestanden, `index.html` 161 KB.
+
+## Entscheidungen Phase 11
+- Die Wochenchallenge hängt von der Reihenfolge der Challenge-Liste ab: Alle in einer Gruppe brauchen dieselbe App-Version. Passt eine Meldung nicht, sagt die App „bitte neu laden“.
+- Der eigene Erfolg wird nicht gespeichert, sondern aus der eigenen Historie gezeigt („Du“).
+- Keine XP und keine Badges für Gruppenmeldungen (wie bei Herausforderungen, ohne Server nicht fälschungssicher).
+- Gruppen stehen auf Entdecken, nicht in einem eigenen Tab, damit die Leiste bei vier Bereichen bleibt.
+
 ## Offene Punkte Prototyp 1.5
 - Stufen-Texte sind ein Entwurf; leichte Stufe in einfacher Sprache für Erstleser prüfen.

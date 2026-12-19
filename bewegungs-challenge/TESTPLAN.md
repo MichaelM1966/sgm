@@ -170,6 +170,31 @@ Zwei getrennte Browser-Profile spielen Absender und Empfänger.
 
 Nicht automatisch prüfbar: WhatsApp-Vorschau des Links, Öffnen aus WhatsApp in der installierten App.
 
+## Phase 11 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 110 von 110 bestanden)
+
+Drei getrennte Browser-Profile (Elternteil, Kind, Fremder).
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 11.1 | Gruppe gründen: Name nötig, Code 6 Zeichen ohne 0/O/1/I | bestanden |
+| 11.2 | Wochenchallenge gleich in der Woche, wechselt, nie zweimal hintereinander, ISO-Wochen (2026-W53) | bestanden |
+| 11.3 | Einladungs-Link mit Code und Gruppennamen | bestanden |
+| 11.4 | Beitreten per Link: gleiche Wochenchallenge auf beiden Handys | bestanden |
+| 11.5 | Beitreten per Code, falscher Code gibt Hinweis, keine doppelte Gruppe | bestanden |
+| 11.6 | „Der Gruppe melden“ auf Erfolgsseite und Gruppe, braucht Spitzname, eigener Eintrag als „Du“ | bestanden |
+| 11.7 | Wand-Link trägt den Namen auf der Gruppenwand ein | bestanden |
+| 11.8 | Gleiche Meldung zählt nur einmal | bestanden |
+| 11.9 | Eigene Meldung wird nicht doppelt gezählt | bestanden |
+| 11.10 | Entdecken zeigt Gruppe mit Wochenchallenge und Anzahl | bestanden |
+| 11.11 | Wand-Link ohne Gruppe: erst beitreten, dann Eintrag | bestanden |
+| 11.12 | Falsche Challenge, alte Woche, HTML im Namen, kaputte Links werden abgewiesen | bestanden |
+| 11.13 | Gruppen und Wand in der Sicherung | bestanden |
+| 11.14 | Gruppe verlassen | bestanden |
+| 11.15 | Version 5 wird übernommen | bestanden |
+| 11.16 | Keine Konsolenfehler | bestanden |
+
+Prüfung 6.8: Größengrenze von 150 auf 200 KB angehoben, `index.html` hat jetzt 161 KB.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

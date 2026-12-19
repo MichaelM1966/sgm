@@ -21,6 +21,21 @@
 | 2.6 | Detailseite öffnet, Reiter „Challenges“ bleibt markiert, unbekannte ID zeigt Hinweis | bestanden |
 | 2.7 | Keine Konsolenfehler in allen Bereichen, Handy 390×844 und Desktop 1280×800 | bestanden |
 
+## Phase 3 (19.12.2026, Chromium/Playwright)
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 3.1 | Starten → `#/run`, Schritte abhaken, Stand übersteht Neuladen | bestanden |
+| 3.2 | Eingabe „abc“ und „0“ → verständliche Fehlermeldung, kein Abschluss | bestanden |
+| 3.3 | Eingetippter Wert bleibt beim Abhaken eines Schritts erhalten | bestanden |
+| 3.4 | Zweimal schnell absenden → nur ein Abschluss, 40 XP, 1 Historieneintrag | bestanden |
+| 3.5 | Wiederholung → XP bleiben 40, Historie 2, Eintrag als Wiederholung markiert | bestanden |
+| 3.6 | „Erledigt“-Challenge: Abschließen erst nach Häkchen möglich | bestanden |
+| 3.7 | Andere Challenge starten → Rückfrage, danach läuft die neue | bestanden |
+| 3.8 | Abbrechen → keine laufende Challenge, XP unverändert | bestanden |
+| 3.9 | `#/run` ohne laufende Challenge und veraltete `#/done`-Adresse zeigen Hinweis | bestanden |
+| 3.10 | Zurücksetzen löscht XP, Historie und Abschlüsse | bestanden |
+| 3.11 | Keine Konsolenfehler | bestanden |
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät.
 - Offline-Test (Phase 6).

@@ -151,6 +151,7 @@ main.view {
   transition: transform .12s var(--ease), filter .15s, background .15s;
 }
 .btn:active { transform: scale(.97); }
+a.btn { text-decoration: none; }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { filter: brightness(1.05); }
 .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
@@ -282,6 +283,34 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .steps li::before { content: counter(st); position: absolute; left: 0; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: var(--fs-s); }
 .sticky-cta { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s2)); margin-top: var(--s6); padding-top: var(--s3); background: linear-gradient(rgba(11,14,20,0), var(--bg) 30%); }
 
+
+/* ---------- Ablauf (Phase 3) ---------- */
+.active-banner { margin-bottom: var(--s4); border-color: rgba(200, 245, 96, .35); }
+.pulse-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex: none; animation: pulse 1.6s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,245,96,.6); } 100% { box-shadow: 0 0 0 12px rgba(200,245,96,0); } }
+.run-clock { margin-top: var(--s3); }
+.clock { font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; margin: 0; }
+.step-toggle { width: 100%; cursor: pointer; text-align: left; font-size: var(--fs-m); }
+.step-toggle[aria-pressed="true"] { border-color: rgba(200,245,96,.35); color: var(--text-2); }
+.step-toggle[aria-pressed="true"] span:last-child { text-decoration: line-through; }
+.check-box { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; color: var(--accent-ink); }
+.step-toggle[aria-pressed="true"] .check-box { background: var(--accent); border-color: var(--accent); }
+.check-box svg { width: 18px; height: 18px; }
+.confirm-row { display: flex; gap: var(--s3); align-items: center; min-height: var(--tap); font-weight: 600; cursor: pointer; }
+.confirm-row input { width: 24px; height: 24px; accent-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: var(--s2); }
+.input-row { display: flex; align-items: center; gap: var(--s3); }
+.input-row input { flex: 1; min-height: 56px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: 700 var(--fs-xl) var(--font); padding: 0 var(--s4); }
+.input-row input[aria-invalid="true"] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: var(--fs-s); min-height: 1.2em; margin: var(--s2) 0; }
+.done-hero { text-align: center; padding: var(--s8) var(--s4) var(--s5); border-radius: var(--r-l); background: radial-gradient(80% 70% at 50% 0%, rgba(200,245,96,.2), transparent 70%), var(--surface-1); border: 1px solid var(--line); }
+.done-badge { width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.done-badge svg { width: 44px; height: 44px; stroke-width: 3; }
+.done-hero.is-new .done-badge { animation: pop .5s var(--ease); }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+.xp-gain { font-size: 40px; font-weight: 900; color: var(--accent); margin: var(--s2) 0; animation: rise .6s .15s var(--ease) both; }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
 /* Ohne Bewegung, wenn das Gerät es so eingestellt hat */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -319,8 +348,8 @@ a.card { display: block; color: inherit; text-decoration: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.2.0',
-  phase: 2,
+  appVersion: '0.3.0',
+  phase: 3,
   storageKey: 'reallife.v1',
   schemaVersion: 1,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -541,7 +570,8 @@ const Store = (() => {
       completed: {},   /* challengeId -> { at, xp } (Phase 3/4) */
       history: [],     /* abgeschlossene Challenges (Phase 4) */
       badges: {},      /* badgeId -> at (Phase 4) */
-      active: null,    /* laufende Challenge (Phase 3) */
+      active: null,    /* laufende Challenge { id, startedAt, stepsDone } */
+      lastResult: null, /* letzter Abschluss für die Erfolgsseite */
     };
   }
   function migrate(data) {
@@ -572,6 +602,55 @@ const Store = (() => {
     isAvailable: () => available,
   };
 })();
+
+/* =========================================================================
+   CHALLENGE-ABLAUF (Phase 3)
+   Eine laufende Challenge zur Zeit. XP gibt es nur beim ersten Abschluss,
+   Wiederholungen werden ohne XP in der Historie vermerkt.
+   ========================================================================= */
+const VALUE_LIMITS = { COUNT: { min: 1, max: 9999 }, MINUTES: { min: 1, max: 600 } };
+const Run = {
+  start(id) {
+    Store.update((s) => { s.active = { id, startedAt: new Date().toISOString(), stepsDone: [] }; });
+  },
+  toggleStep(i) {
+    Store.update((s) => {
+      if (!s.active) return;
+      const set = new Set(s.active.stepsDone);
+      set.has(i) ? set.delete(i) : set.add(i);
+      s.active.stepsDone = [...set].sort((a, b) => a - b);
+    });
+  },
+  cancel() { Store.update((s) => { s.active = null; }); },
+  /* Prüft den eingetragenen Wert. Gibt { ok, value, error } zurück. */
+  validate(c, raw) {
+    if (c.completion === 'CONFIRM') return { ok: true, value: null };
+    const lim = VALUE_LIMITS[c.completion];
+    const txt = String(raw ?? '').trim();
+    if (!/^\d+$/.test(txt)) return { ok: false, error: 'Bitte eine ganze Zahl eintragen.' };
+    const v = Number(txt);
+    if (v < lim.min || v > lim.max) return { ok: false, error: `Bitte eine Zahl von ${lim.min} bis ${lim.max} eintragen.` };
+    return { ok: true, value: v };
+  },
+  /* Schließt die laufende Challenge ab. Gibt das Ergebnis zurück oder null. */
+  complete(id, value) {
+    let result = null;
+    Store.update((s) => {
+      if (!s.active || s.active.id !== id) return;   /* schützt vor Doppelklick und altem Tab */
+      const c = CHALLENGE_BY_ID[id];
+      const first = !s.completed[id];
+      const xp = first ? c.xp : 0;
+      const at = new Date().toISOString();
+      const entry = { id, at, value, xp, repeat: !first };
+      if (first) { s.completed[id] = { at, xp, value }; s.xp += xp; }
+      s.history.unshift(entry);
+      s.active = null;
+      s.lastResult = entry;
+      result = entry;
+    });
+    return result;
+  },
+};
 
 /* Kleiner Ereignis-Bus */
 const Bus = (() => {
@@ -676,6 +755,21 @@ function challengeCard(c, state) {
     </div>
   </a>`;
 }
+function elapsedText(fromIso) {
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(fromIso).getTime()) / 1000));
+  const m = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+  return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+function valueText(c, v) { return v == null ? 'erledigt' : `${v} ${c.unit || ''}`.trim(); }
+function activeBanner(s) {
+  if (!s.active) return '';
+  const c = CHALLENGE_BY_ID[s.active.id];
+  if (!c) return '';
+  return `<a class="card is-interactive active-banner" href="#/run">
+    <div class="card-row"><span class="pulse-dot" aria-hidden="true"></span>
+    <div class="grow"><p class="kicker" style="margin:0">Läuft gerade</p><p class="h3" style="margin:0">${esc(c.title)}</p></div>
+    <span class="chip chip-xp">Weiter</span></div></a>`;
+}
 /* Filter der Bibliothek (nur für diese Sitzung) */
 const LibFilter = { category: 'ALL', difficulty: 'ALL' };
 
@@ -684,6 +778,7 @@ const Views = {
     const s = Store.get();
     const lv = levelFromXp(s.xp);
     return `
+      ${activeBanner(s)}
       <p class="kicker">Discover</p>
       <h1 class="h1">Raus aus dem Feed.<br><span class="accent">Rein ins Leben.</span></h1>
       <p class="muted">Challenges für draußen, für den Ball und für dich. Jede echte Aktion bringt XP.</p>
@@ -762,8 +857,79 @@ const Views = {
         <div class="list-item"><span class="icon-tile">${icon('check')}</span><div><p class="h3" style="margin:0">Abschluss</p><p class="small muted" style="margin:0">${esc(COMPLETION_TYPES[c.completion].label)}${c.unit ? ` (${esc(c.unit)})` : ''}</p></div></div>
       </div>
       <div class="sticky-cta">
-        <button class="btn btn-primary btn-block" disabled>${done ? 'Schon erledigt' : 'Challenge starten'}</button>
-        <p class="small muted" style="text-align:center;margin:6px 0 0">Starten und Abschließen kommt in Phase 3.</p>
+        ${s.active && s.active.id === c.id
+          ? `<a class="btn btn-primary btn-block" href="#/run">Weitermachen</a>`
+          : `<button class="btn ${done ? 'btn-secondary' : 'btn-primary'} btn-block" id="startBtn">${done ? 'Nochmal machen' : 'Challenge starten'}</button>`}
+        <p class="small muted" style="text-align:center;margin:6px 0 0">${done ? `Erledigt am ${new Date(done.at).toLocaleDateString('de-DE')}. Wiederholen bringt keine XP mehr.` : `Beim ersten Abschluss gibt es ${c.xp} XP.`}</p>
+      </div>
+    `;
+  },
+  run() {
+    const s = Store.get();
+    if (!s.active || !CHALLENGE_BY_ID[s.active.id]) {
+      return `<div class="placeholder"><b>Gerade läuft keine Challenge</b>Such dir eine aus der Bibliothek aus.<br><a class="btn btn-primary" style="margin-top:12px" href="#/challenges">Zur Bibliothek</a></div>`;
+    }
+    const c = CHALLENGE_BY_ID[s.active.id];
+    const done = new Set(s.active.stepsDone);
+    const lim = VALUE_LIMITS[c.completion];
+    return `
+      <p class="kicker">Läuft · ${esc(CONFIG.categories[c.category])}</p>
+      <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
+      <div class="card run-clock">
+        <div class="card-row">
+          <span class="icon-tile">${icon('clock')}</span>
+          <div class="grow"><p class="small muted" style="margin:0">Seit dem Start</p><p class="clock" id="clock">${elapsedText(s.active.startedAt)}</p></div>
+          <span class="chip">Richtwert ${c.durationMin} Min.</span>
+        </div>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Die Uhr ist nur zur Orientierung. Es gibt keine Zeitwertung.</p>
+      <h2 class="h2">Schritte <span class="small muted" style="font-weight:600">${done.size}/${c.steps.length}</span></h2>
+      <div class="list">${c.steps.map((st, i) => `
+        <button class="list-item step-toggle" data-i="${i}" aria-pressed="${done.has(i)}">
+          <span class="check-box">${done.has(i) ? icon('check') : ''}</span>
+          <span style="flex:1;text-align:left">${esc(st)}</span>
+        </button>`).join('')}</div>
+      ${c.safety ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(c.safety)}</span></div>` : ''}
+      <h2 class="h2">Abschließen</h2>
+      <form class="card" id="finishForm" novalidate>
+        ${c.completion === 'CONFIRM'
+          ? `<label class="confirm-row"><input type="checkbox" id="confirmBox"> <span>Ich habe die Challenge geschafft.</span></label>`
+          : `<label class="field"><span class="h3">${c.completion === 'MINUTES' ? 'Wie viele Minuten?' : 'Dein Ergebnis'}</span>
+              <div class="input-row"><input id="valueInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="z. B. ${c.completion === 'MINUTES' ? c.durationMin : 20}" aria-describedby="valueHint">
+              <span class="muted">${esc(c.unit)}</span></div>
+              <span class="small muted" id="valueHint">${lim.min} bis ${lim.max}</span></label>`}
+        <p class="field-error" id="finishError" role="alert"></p>
+        <button class="btn btn-primary btn-block" id="finishBtn" type="submit" ${c.completion === 'CONFIRM' ? 'disabled' : ''}>Abschließen</button>
+      </form>
+      <button class="btn btn-ghost btn-block" id="cancelBtn" style="margin-top:8px">Abbrechen</button>
+      <p class="small muted" style="text-align:center">Abbrechen hat keinen Nachteil.</p>
+    `;
+  },
+  done(id) {
+    const s = Store.get();
+    const r = s.lastResult;
+    const c = CHALLENGE_BY_ID[id];
+    if (!c || !r || r.id !== id) return `<div class="placeholder"><b>Nichts zu zeigen</b><a href="#/discover">Zur Startseite</a></div>`;
+    const lv = levelFromXp(s.xp);
+    return `
+      <div class="done-hero ${r.repeat ? '' : 'is-new'}">
+        <div class="done-badge">${icon('check')}</div>
+        <p class="kicker" style="margin-top:16px">${r.repeat ? 'Wiederholt' : 'Challenge geschafft'}</p>
+        <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
+        ${r.repeat
+          ? `<p class="muted">Stark, dass du dranbleibst! XP gab es für diese Challenge schon beim ersten Mal.</p>`
+          : `<p class="xp-gain">+${r.xp} XP</p>`}
+        <p class="small muted">Ergebnis: ${esc(valueText(c, r.value))}</p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-row">
+          <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
+          <div class="grow"><p class="h3">${s.xp} XP gesamt</p><div class="progress progress-sm"><span style="--p:${lv.pct}%"></span></div></div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary btn-block" href="#/discover">Nächste Challenge finden</a>
+        <a class="btn btn-secondary btn-block" href="#/challenge/${c.id}">Zur Challenge</a>
       </div>
     `;
   },
@@ -887,6 +1053,63 @@ const Views = {
 
 /* Nach dem Zeichnen: Ereignisse je Bereich */
 const AfterRender = {
+  challenge(root, id) {
+    const btn = root.querySelector('#startBtn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const s = Store.get();
+      if (s.active && s.active.id !== id) {
+        const other = CHALLENGE_BY_ID[s.active.id];
+        const ok = await confirmDialog({
+          title: 'Andere Challenge läuft noch',
+          text: `„${other ? other.title : 'Unbekannt'}“ wird abgebrochen. Das hat keinen Nachteil.`,
+          ok: 'Neue starten',
+        });
+        if (!ok) return;
+      }
+      Run.start(id);
+      location.hash = '#/run';
+    });
+  },
+  run(root) {
+    const s = Store.get();
+    if (!s.active) return;
+    const c = CHALLENGE_BY_ID[s.active.id];
+    const clock = root.querySelector('#clock');
+    RunTimer.set(setInterval(() => { if (clock.isConnected) clock.textContent = elapsedText(s.active.startedAt); }, 1000));
+    root.querySelectorAll('.step-toggle').forEach((b) => b.addEventListener('click', () => Run.toggleStep(Number(b.dataset.i))));
+    const form = root.querySelector('#finishForm');
+    const err = root.querySelector('#finishError');
+    const finishBtn = root.querySelector('#finishBtn');
+    const box = root.querySelector('#confirmBox');
+    if (box) box.addEventListener('change', () => { finishBtn.disabled = !box.checked; });
+    const input = root.querySelector('#valueInput');
+    if (input) {
+      if (RunDraft.id === c.id) input.value = RunDraft.value;
+      input.addEventListener('input', () => { RunDraft.id = c.id; RunDraft.value = input.value; err.textContent = ''; input.removeAttribute('aria-invalid'); });
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (finishBtn.disabled) return;
+      const v = Run.validate(c, input ? input.value : null);
+      if (!v.ok) { err.textContent = v.error; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      finishBtn.disabled = true;
+      RunDraft.id = null; RunDraft.value = '';
+      const r = Run.complete(c.id, v.value);
+      if (r) location.hash = `#/done/${c.id}`;
+    });
+    root.querySelector('#cancelBtn').addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Challenge abbrechen?', text: 'Kein Problem. Du kannst sie jederzeit neu starten, es geht nichts verloren.', ok: 'Abbrechen' });
+      if (ok) { RunDraft.id = null; RunDraft.value = ''; Run.cancel(); toast('Abgebrochen. Kein Nachteil.'); location.hash = `#/challenge/${c.id}`; }
+    });
+  },
+  done(root) {
+    const hero = root.querySelector('.done-hero.is-new');
+    if (hero && !hero.dataset.played) {
+      hero.dataset.played = '1';
+      hero.classList.add('burst');
+    }
+  },
   discover(root) {
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
       LibFilter.category = a.dataset.cat; LibFilter.difficulty = 'ALL';
@@ -924,7 +1147,7 @@ function parseRoute() {
   return { name, param: parts[1] ? decodeURIComponent(parts[1]) : undefined, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' ? 'profile' : route === 'challenge' ? 'challenges' : route;
+  const active = route === 'design' ? 'profile' : ['challenge', 'run', 'done'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -934,9 +1157,13 @@ function renderHeader() {
   document.getElementById('xpPillLevel').textContent = levelFromXp(s.xp).level;
   document.getElementById('xpPillXp').textContent = `${s.xp} XP`;
 }
+/* Eingabe merken, wenn die Ansicht neu gezeichnet wird (z. B. Schritt abhaken) */
+const RunDraft = { id: null, value: '' };
+const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
 function render() {
   const { name: route, param, key } = parseRoute();
+  RunTimer.clear();
   const view = document.getElementById('view');
   view.innerHTML = Views[route](param);
   if (key !== lastRoute) {

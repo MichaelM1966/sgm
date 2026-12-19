@@ -139,8 +139,8 @@ function choiceGroup(id, label, options, selected, onSelect, locked = []) {
       onSelect(o.id);
     },
   }, o.swatch || null, o.name));
-  const lockedTiles = locked.map((o) => h('span', { class: `tile-locked${o.swatch ? ' tile-choice' : ''}`, title: `Ab Saison-Stufe ${o.level}` },
-    o.swatch || null, h('span', {}, o.name), h('span', { class: 'tile-locked__level' }, `🔒 Stufe ${o.level}`)));
+  const lockedTiles = locked.map((o) => h('span', { class: `tile-locked${o.swatch ? ' tile-choice' : ''}`, title: o.hint || `Ab Saison-Stufe ${o.level}` },
+    o.swatch || null, h('span', {}, o.name), h('span', { class: 'tile-locked__level' }, o.lockText || `🔒 Stufe ${o.level}`)));
   return h('div', { class: 'field', 'data-group': id },
     h('span', { class: 'field__label', id: `${id}-label` }, label),
     h('div', { class: 'chip-choice-row', role: 'group', 'aria-labelledby': `${id}-label` }, buttons, lockedTiles));
@@ -157,8 +157,10 @@ function playerCardSection(profile, player, rerender) {
   const rewardLevel = new Map(player.season ? player.season.season.rewards.map((r) => [r.reward, r.level]) : []);
   const choice = { nickname: profile.nickname || '', frame: look.frame, background: look.background, title: look.title, effect: look.effect, position: profile.position || null, avatar: profile.avatar || 'ball', photo: player.photo };
   const of = (kind) => player.cosmetics.filter((c) => c.kind === kind && player.unlocked.has(c.id)).map((c) => ({ id: c.id, name: c.name, swatch: swatchFor(c) }));
-  const lockedOf = (kind) => player.cosmetics.filter((c) => c.kind === kind && !player.unlocked.has(c.id) && rewardLevel.has(c.id))
-    .map((c) => ({ id: c.id, name: c.name, level: rewardLevel.get(c.id), swatch: swatchFor(c) }));
+  const lockedOf = (kind) => player.cosmetics.filter((c) => c.kind === kind && !player.unlocked.has(c.id) && (rewardLevel.has(c.id) || c.unlock === 'duell'))
+    .map((c) => (c.unlock === 'duell'
+      ? { id: c.id, name: c.name, lockText: '🔒 3 Duell-Siege gegen Stärkere', hint: 'Gewinne 3 Duelle gegen Stärkere', swatch: swatchFor(c) }
+      : { id: c.id, name: c.name, level: rewardLevel.get(c.id), swatch: swatchFor(c) }));
 
   const preview = h('div', { class: 'card-preview' });
   function renderPreview() {

@@ -1,6 +1,6 @@
 /* Automatisch erzeugt von tools/build-precache.mjs – nicht von Hand bearbeiten. */
 self.__PRECACHE = {
-  "version": "0.5.0-2fc4c558a0",
+  "version": "0.5.0-260d446498",
   "files": [
     "assets/icons/apple-touch-icon.png",
     "assets/icons/icon-192.png",
@@ -42,6 +42,7 @@ self.__PRECACHE = {
     "modules/challenges/views/achievements.js",
     "modules/challenges/views/challenge.js",
     "modules/challenges/views/common.js",
+    "modules/challenges/views/duel.js",
     "modules/challenges/views/overview.js",
     "modules/challenges/views/season.js",
     "modules/challenges/views/team.js",
@@ -92,6 +93,7 @@ self.__PRECACHE = {
     "shared/js/progress/arena-data.js",
     "shared/js/progress/badges.js",
     "shared/js/progress/card.js",
+    "shared/js/progress/duel.js",
     "shared/js/progress/season-data.js",
     "shared/js/progress/season.js",
     "shared/js/progress/stats.js",

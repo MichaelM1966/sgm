@@ -41,6 +41,16 @@ function syncFieldsOk(r, now, { needsProfile = true } = {}) {
     && isBool(r.deleted);
 }
 
+/** Duell-Angaben an einem Challenge-Ergebnis (siehe progress/duel.js). */
+const isDuel = (d) => d && typeof d === 'object'
+  && d.opponent && typeof d.opponent === 'object'
+  && typeof d.opponent.nick === 'string' && /^[A-Z0-9]{1,12}$/.test(d.opponent.nick)
+  && isSlug(d.opponent.avatar)
+  && isInt(d.opponent.ovr, 40, 99)
+  && isInt(d.myOvr, 40, 99)
+  && isNum(d.opponentValue, 0, 1_000_000)
+  && ['sieg', 'niederlage', 'unentschieden'].includes(d.outcome);
+
 const UNITS = ['anzahl', 'sekunden', 'treffer', 'prozent'];
 const SESSION_STATUS = ['laufend', 'abgeschlossen', 'abgebrochen'];
 
@@ -63,7 +73,8 @@ export const RECORD_RULES = {
     && isPlausibleDate(r.performedAt, now)
     && isOptional(r.level, (v) => isInt(v, 1, 10))
     && isOptional(r.variant, isSlug)
-    && isOptional(r.note, (v) => isStr(v, 200)),
+    && isOptional(r.note, (v) => isStr(v, 200))
+    && isOptional(r.duel, isDuel),
 
   teamContributions: (r, now) => syncFieldsOk(r, now)
     && isSlug(r.teamChallengeId)

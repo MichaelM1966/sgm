@@ -9,6 +9,7 @@ import { challengeView, enterView } from './views/challenge.js';
 import { teamView } from './views/team.js';
 import { achievementsView } from './views/achievements.js';
 import { seasonView } from './views/season.js';
+import { duelsView, duelNewView, duelView, duelRulesView } from './views/duel.js';
 
 const app = await startApp({
   moduleId: 'challenges',
@@ -20,6 +21,10 @@ const app = await startApp({
     { path: '/team/:id', view: (params) => teamView(params) },
     { path: '/erfolge', view: achievementsView },
     { path: '/saison', view: seasonView },
+    { path: '/duelle', view: duelsView },
+    { path: '/duelle/neu', view: duelNewView },
+    { path: '/duelle/regel', view: duelRulesView },
+    { path: '/duell/:code', view: duelView },
   ],
 });
 
@@ -27,5 +32,5 @@ const app = await startApp({
 on('data-changed', (detail) => {
   if (!detail.remote || !app) return;
   const current = app.router.current();
-  if (current && ['/', '/erfolge', '/saison'].includes(current.route.path)) app.router.render();
+  if (current && ['/', '/erfolge', '/saison', '/duelle'].includes(current.route.path)) app.router.render();
 });

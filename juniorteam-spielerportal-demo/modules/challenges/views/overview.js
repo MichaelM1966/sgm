@@ -46,6 +46,7 @@ export async function overviewView() {
 
   return h('div', { class: 'arena-overview' },
     h('h1', {}, 'Challenges'),
+    card({ title: '⚔️ Duelle', text: 'Fordere Mitspieler heraus – gegen Stärkere gibt es mehr Punkte.', href: '#/duelle', className: 'duel-entry' }),
     h('h2', { class: 'section-title' }, 'Deine Challenges'),
     individual,
     h('h2', { class: 'section-title' }, 'Mit der Mannschaft'),

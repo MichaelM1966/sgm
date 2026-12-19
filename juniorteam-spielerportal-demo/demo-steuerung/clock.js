@@ -33,3 +33,13 @@
     reset: function () { window.localStorage.removeItem(KEY); },
   };
 })();
+
+/* Demo-Mitspieler für Challenge-Duelle (Kartenwert relativ zum eigenen Wert). */
+window.JT_DEMO_TEAMMATES = [
+  { nick: 'BOMBER', avatar: 'rakete', delta: 9 },
+  { nick: 'KOBRA', avatar: 'symbol-hai', delta: 5 },
+  { nick: 'NINJA', avatar: 'symbol-ninja', delta: 2 },
+  { nick: 'FLITZER', avatar: 'symbol-komet', delta: 0 },
+  { nick: 'WAND', avatar: 'symbol-drache', delta: -4 },
+  { nick: 'DIAMANT', avatar: 'symbol-diamant', delta: -7 },
+];

@@ -1,6 +1,6 @@
 {
   "contentType": "cosmetics",
-  "contentVersion": "2026.6",
+  "contentVersion": "2026.7",
   "items": [
     {
       "id": "rahmen-standard",
@@ -222,6 +222,13 @@
       "name": "Aura",
       "value": "💫",
       "status": "aktiv"
+    },
+    {
+      "id": "titel-riesentoeter",
+      "kind": "titel",
+      "name": "Riesentöter",
+      "status": "aktiv",
+      "unlock": "duell"
     },
     {
       "id": "titel-turbo",

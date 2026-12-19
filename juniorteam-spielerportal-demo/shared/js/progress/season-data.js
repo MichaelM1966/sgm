@@ -7,6 +7,7 @@ import { loadArena } from './arena-data.js';
 import { pickSeason, seasonProgress, unlockedCosmetics } from './season.js';
 import { playerCard, cardChanges } from './card.js';
 import { getPhoto } from '../profile/photo.js';
+import { DUEL_RULES, GIANT_SLAYER_TITLE, giantSlayerWins } from './duel.js';
 
 export async function loadPlayerState() {
   const [arena, exercises, cosmeticsFile, photo] = await Promise.all([
@@ -25,6 +26,7 @@ export async function loadPlayerState() {
     ? { ...picked, progress: seasonProgress(picked.season, arena, { templates: seasonContent.templates, rules: seasonContent.rules }) }
     : null;
   const unlocked = unlockedCosmetics(cosmetics, arena.seasonLevels, seasons);
+  if (giantSlayerWins(arena.results) >= DUEL_RULES.giantSlayerWins && cosmeticsById.has(GIANT_SLAYER_TITLE)) unlocked.add(GIANT_SLAYER_TITLE);
   const card = playerCard({ sessions: arena.sessions, results: arena.results, challenges: arena.challenges, exercisesById });
   return { arena, profile: arena.profile, season, card, cosmetics, cosmeticsById, unlocked, photo };
 }

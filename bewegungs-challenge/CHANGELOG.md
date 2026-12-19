@@ -1,5 +1,15 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.9.0 – 19.12.2026 – Phase 9 (Sicherung)
+- Neu: Profil-Bereich „Sicherung“ mit „Sicherungs-Link senden“ (Teilen-Menü, z. B. WhatsApp an die Eltern; ohne Teilen-Menü wird der Link kopiert), „Link kopieren“ und „Sicherungsdatei“ (Teilen-Menü mit Datei, sonst Herunterladen).
+- Neu: Der Sicherungs-Link trägt den ganzen Spielstand gepackt nach dem `#` (`#/restore/…`), dieser Teil erreicht nie einen Server. Rund 4 KB bei 300 erledigten Challenges.
+- Neu: Wiederherstellen durch Öffnen des Links oder über „Aus Sicherungsdatei wiederherstellen“: Vorschau mit Name, Level, XP und Datum; gibt es schon einen Stand, warnt die App und fragt nach. Danach verschwindet der Link aus der Adresszeile.
+- Neu: Feld „Sicherungs-Link einfügen“ im Profil, weil ein Link aus WhatsApp auf dem iPhone im Browser statt in der App vom Startbildschirm aufgeht (getrennter Speicher).
+- Neu: Erinnerung „Fortschritt sichern“ auf der Erfolgsseite, sobald seit der letzten Sicherung ein Level dazukam. Das Profil zeigt die letzte Sicherung.
+- Sicherheit: Alles aus Link oder Datei wird geprüft und neu aufgebaut (Name wie im Profil, nur bekannte Challenges, Stufen und Badges, XP neu berechnet, Größengrenzen). Kaputte Links und Sicherungen aus neueren Versionen ergeben einen Hinweis.
+- Neu: Spielstand-Version 4 (`backup`: letzte Sicherung, Level dabei).
+- Tests: 16 neue Prüfungen (9.1–9.16), insgesamt 80.
+
 ## 0.8.0 – 19.12.2026 – Phase 8 (Challenge-Stufen)
 - Neu: Jede der 20 Challenges gibt es in drei Stufen: leicht, mittel, schwer. Die Stufe wählt man auf der Detailseite vor dem Start; das Ziel der Stufe steht darunter, im Lauf und auf der Erfolgsseite.
 - Neu: Jede Stufe bringt gleich viele XP (nur beim ersten Abschluss). Geschaffte Stufen werden je Challenge gemerkt und mit ✓ markiert; die Historie zeigt die Stufe.

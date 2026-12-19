@@ -152,5 +152,19 @@ Festgelegt von Michael am 19.12.2026:
 - Eine schwerere Stufe später bringt keine zusätzlichen XP, wird aber gemerkt und zählt für „Große Nummer“.
 - Titel mit festen Zahlen wurden umbenannt, weil die Zahl je Stufe verschieden ist.
 
+## Phase 9 – Ergebnisse
+- Sicherungs-Link `#/restore/1z…`: Spielstand ohne Gerätedaten als JSON, mit `deflate-raw` gepackt (CompressionStream, Safari ab 16.4), Base64url. Ohne Packen `1j…`.
+- Senden über `navigator.share` (WhatsApp, Mail, Notizen), sonst Zwischenablage. Sicherungsdatei `reallife-sicherung-<name>-<datum>.json` über das Teilen-Menü mit Datei, sonst Herunterladen.
+- Wiederherstellen mit Vorschau und Rückfrage, Link wird danach aus der Adresszeile entfernt. Eingaben werden vollständig neu aufgebaut, XP neu berechnet.
+- Erinnerung nach jedem neuen Level seit der letzten Sicherung (Erfolgsseite), Status im Profil.
+- Spielstand-Version 4; Version 0.9.0, Cache `reallife-v0.9.0`, 80 Prüfungen bestanden.
+
+## Entscheidungen Phase 9
+- Erinnerung nur auf der Erfolgsseite nach einem Level-Up, kein Pop-up und keine Mitteilung.
+- „Gesichert“ zählt, sobald der Link geteilt oder kopiert bzw. die Datei erstellt wurde; ob er wirklich ankam, kann die App nicht wissen.
+- Ein laufender Versuch und die letzte Erfolgsseite werden nicht mitgesichert.
+- Feld zum Einfügen des Links, weil iPhone-Apps vom Startbildschirm einen eigenen Speicher haben und Links aus WhatsApp im Browser öffnen.
+- Der Hinweis im Link-Text bittet, ihn nicht weiterzuleiten, weil er Spitzname und Fortschritt enthält.
+
 ## Offene Punkte Prototyp 1.5
 - Stufen-Texte sind ein Entwurf; leichte Stufe in einfacher Sprache für Erstleser prüfen.

@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–8).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–9).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -194,7 +194,7 @@ function check(id, name, ok, detail) {
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
   await pg.reload(); await pg.waitForSelector('#view > *');
   const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false }; });
-  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 3 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
+  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 4 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
   await pg.evaluate(() => Profile.save({ name: 'Alt7', color: 2, favoriteCategory: null }));
   check('7.2', 'Gespeichert wird als aktuelle Version', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === CONFIG.schemaVersion));
   const future = JSON.stringify({ schemaVersion: 99, xp: 5000, history: [] });
@@ -281,6 +281,106 @@ function check(id, name, ok, detail) {
   const m8 = await pg.evaluate(() => { const s = Store.get(); return { st: Object.keys(s.completed['bw-draussen-30'].stages).join(), h: s.history[0].stage, xp: s.xp, dev: s.device.installHintHidden }; });
   check('8.11', 'Version 2 wird übernommen: Stufe Mittel, XP und Gerätedaten bleiben', m8.st === 'MEDIUM' && m8.h === 'MEDIUM' && m8.xp === 20 && m8.dev === true, JSON.stringify(m8));
   check('8.12', 'Keine Fehler in der Konsole (Phase 8)', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
+
+  /* ---------- Phase 9: Sicherung ---------- */
+  await fresh();
+  const ids9 = await pg.evaluate(() => CHALLENGES.slice(0, 6).map((c) => c.id));
+  for (const id of ids9) await finish(id, null);
+  await pg.evaluate(() => Profile.save({ name: 'Mia', color: 2, favoriteCategory: 'OUTDOOR' }));
+  const src9 = await pg.evaluate(() => { const s = Store.get(); return { xp: s.xp, n: Object.keys(s.completed).length, h: s.history.length, b: Object.keys(s.badges).length }; });
+  const link9 = await pg.evaluate(() => Backup.link(Store.get()));
+  const rt9 = await pg.evaluate(async (l) => { const r = await Backup.decode(l.split('#/restore/')[1]); return r.ok ? { xp: r.state.xp, n: Object.keys(r.state.completed).length, h: r.state.history.length, b: Object.keys(r.state.badges).length, name: r.state.profile.name } : r; }, link9);
+  check('9.1', 'Sicherungs-Link (gepackt) enthält den ganzen Stand', link9.includes('#/restore/1z') && rt9.xp === src9.xp && rt9.n === src9.n && rt9.h === src9.h && rt9.b === src9.b && rt9.name === 'Mia', `${link9.length} Zeichen`);
+  check('9.2', 'Daten stehen nur nach dem # (gehen an keinen Server)', link9.split('#')[0] === BASE && !link9.split('#')[0].includes('Mia'));
+  const plain9 = await pg.evaluate(() => '1j' + btoa(unescape(encodeURIComponent(JSON.stringify(Backup.envelope(Store.get()))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+  check('9.3', 'Ungepackter Link geht auch', await pg.evaluate(async (c) => (await Backup.decode(c)).ok, plain9));
+
+  /* Neues Handy: Link öffnen und wiederherstellen */
+  const ctx9 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pg9 = await ctx9.newPage();
+  const err9 = [];
+  pg9.on('pageerror', (e) => err9.push(e.message));
+  await pg9.goto(link9); await pg9.waitForSelector('#restorePreview');
+  const prev9 = await pg9.locator('#restorePreview').innerText();
+  check('9.4', 'Neues Handy: Vorschau zeigt Name und Level, keine Ersetzen-Warnung', prev9.includes('Mia') && prev9.includes('Level') && (await pg9.locator('#restoreReplace').count()) === 0);
+  await pg9.click('#restoreBtn'); await pg9.waitForSelector('#profileForm');
+  const got9 = await pg9.evaluate(() => { const s = Store.get(); return { xp: s.xp, n: Object.keys(s.completed).length, name: s.profile.name, hash: location.hash, saved: JSON.parse(localStorage.getItem('reallife.v1')).xp }; });
+  check('9.5', 'Wiederhergestellt und gespeichert, Link verschwindet aus der Adresse', got9.xp === src9.xp && got9.n === src9.n && got9.name === 'Mia' && got9.hash === '#/profile' && got9.saved === src9.xp, JSON.stringify(got9));
+  check('9.6', 'Nach dem Wiederherstellen gilt der Stand als gesichert', (await pg9.locator('#backupStatus').innerText()).includes('Letzte Sicherung'));
+
+  /* Handy mit eigenem Stand: Warnung, Abbrechen behält, Ersetzen übernimmt */
+  await pg9.evaluate(() => { localStorage.clear(); Store.reset(); Profile.save({ name: 'Ben', color: 0, favoriteCategory: null }); Run.start(CHALLENGES[10].id); Run.complete(CHALLENGES[10].id, null); });
+  await pg9.goto(link9); await pg9.waitForSelector('#restorePreview');
+  const warn9 = await pg9.locator('#restoreReplace').innerText();
+  await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="no"]');
+  const kept9 = await pg9.evaluate(() => Store.get().profile.name);
+  await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="yes"]'); await pg9.waitForSelector('#profileForm');
+  const repl9 = await pg9.evaluate(() => Store.get().profile.name);
+  check('9.7', 'Vorhandener Stand: Warnung, Abbrechen behält, Ersetzen übernimmt', warn9.includes('Ben') && kept9 === 'Ben' && repl9 === 'Mia', `${kept9}/${repl9}`);
+
+  /* Manipulierte und kaputte Links */
+  const enc = (o) => '1j' + Buffer.from(JSON.stringify(o)).toString('base64url');
+  const evil = { app: 'reallife', format: 1, at: '2026-12-01T10:00:00.000Z', data: { schemaVersion: 4, profile: { name: '<img src=x onerror="window.__xss=1">', color: 99, favoriteCategory: 'HACK' }, xp: 999999,
+    completed: { 'gibt-es-nicht': { at: '2026-12-01T10:00:00.000Z' }, 'bw-draussen-30': { at: '2026-12-01T10:00:00.000Z', xp: 5000, value: 'x', stages: { GOTT: '2026-12-01T10:00:00.000Z' } } },
+    history: [{ id: 'bw-draussen-30', at: '2026-12-01T10:00:00.000Z', xp: 5000, stage: '<b>', value: 1e12 }, { id: 'nope', at: 'x' }], badges: { fake: '2026-12-01T10:00:00.000Z' } } };
+  await pg9.goto(BASE + '#/restore/' + enc(evil)); await pg9.waitForSelector('#restorePreview');
+  const ev9 = await pg9.evaluate(async (c) => { const r = await Backup.decode(c); const s = r.state; return { name: s.profile.name, color: s.profile.color, fav: s.profile.favoriteCategory, xp: s.xp, ids: Object.keys(s.completed).join(), st: Object.keys(s.completed['bw-draussen-30'].stages).join(), h: s.history.length, hst: s.history[0].stage, hv: s.history[0].value, b: Object.keys(s.badges).length, img: document.querySelectorAll('#view img').length, xss: !!window.__xss }; }, enc(evil));
+  check('9.8', 'Manipulierter Link: Name, Farbe, XP, Challenges, Stufen und Badges werden bereinigt', ev9.name === 'Testprofil' && ev9.color === 0 && ev9.fav === null && ev9.xp === 20 && ev9.ids === 'bw-draussen-30' && ev9.st === 'MEDIUM' && ev9.h === 1 && ev9.hst === 'MEDIUM' && ev9.hv === null && ev9.b === 0 && ev9.img === 0 && !ev9.xss, JSON.stringify(ev9));
+  await pg9.goto(BASE + '#/restore/1zKAPUTT!!'); await pg9.waitForSelector('#restoreError');
+  const broken9 = await pg9.locator('#restoreError').innerText();
+  await pg9.goto(BASE + '#/restore/' + enc({ app: 'reallife', format: 1, data: { schemaVersion: 99 } })); await pg9.waitForSelector('#restoreError');
+  const newer9 = await pg9.locator('#restoreError').innerText();
+  check('9.9', 'Kaputter Link und Link aus neuerer Version: verständlicher Hinweis', broken9.includes('beschädigt') && newer9.includes('neueren Version'));
+  await ctx9.close();
+
+  /* Erinnerung nach Level-Up, Senden (ohne Teilen-Menü: Zwischenablage) */
+  const ctxC = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctxC.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const pgC = await ctxC.newPage();
+  await pgC.goto(BASE + '#/discover'); await pgC.waitForSelector('#view > *');
+  const upId = await pgC.evaluate(() => { for (const c of CHALLENGES) { Run.start(c.id); const r = Run.complete(c.id, c.completion === 'CONFIRM' ? null : 1); if (r.levelAfter > r.levelBefore) return c.id; } return null; });
+  await pgC.goto(BASE + '#/done/' + upId); await pgC.waitForSelector('.done-hero');
+  const rem9 = await pgC.locator('#backupReminder').count();
+  await pgC.evaluate(() => { delete navigator.share; });
+  await pgC.click('#backupReminder #sendBackup');
+  await pgC.waitForFunction(() => Store.get().backup.lastAt);
+  const clip9 = await pgC.evaluate(() => navigator.clipboard.readText());
+  const rem9b = await pgC.locator('#backupReminder').count();
+  check('9.10', 'Level-Up: Erinnerung, Senden kopiert den Link, Erinnerung verschwindet', upId && rem9 === 1 && clip9.includes('#/restore/1') && rem9b === 0, `${rem9}/${rem9b}`);
+
+  /* Sicherungsdatei */
+  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#backupCard');
+  const dl = pgC.waitForEvent('download');
+  await pgC.click('#fileBackup');
+  const file9 = await dl;
+  const fpath = await file9.path();
+  const fjson = JSON.parse(fs.readFileSync(fpath, 'utf8'));
+  check('9.11', 'Sicherungsdatei: JSON mit Spielstand, ohne Gerätedaten', /^reallife-sicherung-.*\.json$/.test(file9.suggestedFilename()) && fjson.app === 'reallife' && fjson.data.xp > 0 && !fjson.data.device);
+  const xpC = await pgC.evaluate(() => Store.get().xp);
+  await pgC.evaluate(() => { localStorage.clear(); Store.reset(); });
+  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#backupCard');
+  await pgC.setInputFiles('#restoreFile', fpath);
+  await pgC.waitForSelector('#restorePreview');
+  await pgC.click('#restoreBtn'); await pgC.waitForSelector('#profileForm');
+  check('9.12', 'Aus Sicherungsdatei wiederherstellen', await pgC.evaluate(() => Store.get().xp) === xpC);
+  await pgC.fill('#pasteInput', 'Hier: ' + clip9 + ' danke');
+  await pgC.click('#pasteForm button[type="submit"]');
+  await pgC.waitForSelector('#restorePreview');
+  const pasteOk = await pgC.locator('#restoreReplace').count() === 1;
+  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#pasteForm');
+  await pgC.fill('#pasteInput', 'https://example.org/');
+  await pgC.click('#pasteForm button[type="submit"]');
+  check('9.16', 'Eingefügter Sicherungs-Link öffnet die Vorschau, anderer Text gibt Hinweis', pasteOk && (await pgC.locator('#pasteError').innerText()).includes('kein Sicherungs-Link'));
+  await pgC.setInputFiles('#restoreFile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hallo":1}') });
+  await pgC.waitForSelector('#restoreError');
+  check('9.13', 'Falsche Datei: Hinweis, nichts geändert', await pgC.evaluate(() => Store.get().xp) === xpC);
+  await ctxC.close();
+
+  const v3 = { schemaVersion: 3, profile: { name: 'Alt9' }, xp: 20, completed: { 'bw-draussen-30': { at: '2026-12-01T11:00:00.000Z', xp: 20, value: null, stages: { HARD: '2026-12-01T11:00:00.000Z' } } }, history: [{ id: 'bw-draussen-30', at: '2026-12-01T11:00:00.000Z', value: null, xp: 20, repeat: false, stage: 'HARD' }], badges: {}, active: null, lastResult: null };
+  await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v3);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  check('9.14', 'Version 3 wird übernommen, Sicherung noch offen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 4 && s.backup.lastAt === null && s.xp === 20 && s.completed['bw-draussen-30'].stages.HARD; }));
+  check('9.15', 'Keine Fehler in der Konsole (Phase 9)', errors.concat(err9).filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.concat(err9).join(' | '));
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

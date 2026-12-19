@@ -7,8 +7,18 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 `index.html` direkt im Browser öffnen (Doppelklick genügt) oder über GitHub Pages:
 `https://michaelm1966.github.io/sgm/bewegungs-challenge/`
 
+## Offline und als App
+- Über GitHub Pages einmal mit Internet öffnen, danach läuft die App auch ohne Netz (Service Worker `sw.js`).
+- Im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen, dann startet REAL LIFE wie eine App (`manifest.webmanifest`, Icons).
+- Beim Doppelklick auf die Datei gibt es keinen Offline-Speicher, die App funktioniert aber normal.
+- Neue Version: `CONFIG.appVersion` in `index.html` und `CACHE` in `sw.js` gemeinsam hochzählen.
+
+## Tests
+`node tests/e2e.js` im Ordner `bewegungs-challenge` prüft alle Phasen in Chromium, auch den Offline-Betrieb
+(braucht Node 18+ und Playwright: `npm i -D playwright && npx playwright install chromium`).
+
 ## Technik
-- Eine Datei: HTML, CSS und JavaScript, keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
+- Eine Datei für die App (HTML, CSS, JavaScript), dazu Service Worker, Manifest und Icons. Keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
 - Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät (Spitzname, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
 - 20 Challenges stehen im Skript unter `CHALLENGES_RAW`.
 - Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Profil-Regeln unter `CONFIG.profile`; Badges unter `BADGES` außerhalb vom Objekt `CONFIG` am Anfang des Skripts.
@@ -20,4 +30,4 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `TESTPLAN.md` – Prüfschritte und Ergebnisse
 
 ## Stand
-Phase 5 von 6 (Fortschritt und Profil). Phasen 1 bis 4 freigegeben, Phase 5 wartet auf Freigabe.
+Phase 6 von 6 (Tests und Optimierung). Phasen 1 bis 5 freigegeben, Phase 6 wartet auf Freigabe. Danach ist Prototyp 1 fertig.

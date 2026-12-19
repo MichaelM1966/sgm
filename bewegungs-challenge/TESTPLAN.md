@@ -63,7 +63,30 @@
 | 5.12 | Keine Konsolenfehler in allen Bereichen, Handy 390×844 und Desktop 1280×800 | bestanden |
 | 5.13 | Fortschritt und Profil bei 320 px Breite ohne seitliches Scrollen | bestanden |
 
+## Phase 6 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 41 von 41 bestanden)
+Die Testsuite wiederholt die Kernprüfungen der Phasen 1–5 (1.1–5.5) und prüft zusätzlich:
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 6.1 | Kaputter Speicher → frisches Profil statt Absturz | bestanden |
+| 6.2 | Unbekannte Challenge-IDs im Speicher werden ignoriert (auch eine laufende) | bestanden |
+| 6.3 | Seitentitel wechselt mit dem Bereich | bestanden |
+| 6.4 | Fokus springt beim Bereichswechsel an den Inhalt | bestanden |
+| 6.5 | Alle Buttons, Links und Felder haben einen Namen | bestanden |
+| 6.6 | Bedienelemente mindestens 44 px hoch | bestanden |
+| 6.7 | Kein seitliches Scrollen bei 320×640, 390×844, 1280×800 | bestanden |
+| 6.8 | Ladezeit lokal unter 1 s, Datei unter 150 KB (gemessen 14 ms, 87 KB) | bestanden |
+| 6.9 | Manifest gültig, alle Icons erreichbar, maskable Icon vorhanden | bestanden |
+| 6.10 | Service Worker steuert die Seite nach dem ersten Laden | bestanden |
+| 6.11 | Ohne Netz: App lädt | bestanden |
+| 6.12 | Ohne Netz: Anzeige „Offline“ sichtbar | bestanden |
+| 6.13 | Ohne Netz: Challenge starten, Fortschritt bleibt | bestanden |
+| 6.14 | Wieder online: Anzeige verschwindet | bestanden |
+| 6.15 | Nur eigener Cache „reallife-…“, andere Apps unberührt | bestanden |
+| 6.16 | Keine Konsolenfehler | bestanden |
+
+Gefunden und behoben: Eine laufende Challenge mit unbekannter ID löste auf `#/run` einen Skriptfehler aus.
+
 ## Noch offen
-- Test auf echtem Android- und iPhone-Gerät.
-- Offline-Test (Phase 6).
-- Abnahmekriterien aus dem Auftrag (Phasen 3–6).
+- Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
+- Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

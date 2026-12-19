@@ -10,8 +10,8 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 | 2 | Discover und Challenge-Bibliothek (20 Challenges) | freigegeben 19.12.2026 |
 | 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | freigegeben 19.12.2026 |
 | 4 | XP, Level, Skills und Badges | freigegeben 19.12.2026 |
-| 5 | Progress und Profil | fertig, wartet auf Freigabe |
-| 6 | Tests und Optimierung (inkl. Offline nach erstem Laden) | offen |
+| 5 | Progress und Profil | freigegeben 19.12.2026 |
+| 6 | Tests und Optimierung (inkl. Offline nach erstem Laden) | fertig, wartet auf Freigabe |
 
 ## Phase 1 – Ergebnisse
 - App-Rahmen mit Kopfzeile (Level + XP), vier Bereichen in der unteren Navigation: Entdecken, Challenges, Fortschritt, Profil.
@@ -80,15 +80,30 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Kein Kalender oder Wochenverlauf, damit keine Serien-Optik entsteht (Leitplanke „keine Streaks“).
 - Schema-Version bleibt 1; fehlende Profilfelder werden beim Laden ergänzt.
 
+## Phase 6 – Ergebnisse
+- Offline nach erstem Laden: `sw.js` nach dem Muster von matchday (Netz zuerst, 4 s Zeitlimit, dann Zwischenspeicher). Registriert nur über http(s), nicht bei Doppelklick auf die Datei.
+- Installierbar: `manifest.webmanifest` mit Icons in 192 und 512 px, maskable und Apple-Icon.
+- Kopfzeile zeigt „Offline“, solange keine Verbindung besteht. Alles funktioniert offline, weil nichts vom Server kommt.
+- Barrierefreiheit: Sprunglink, Fokus und Seitentitel je Bereich, Kontrast der grauen Schrift auf mind. 4,5:1 angehoben, alle Bedienelemente mind. 44 px hoch und mit Namen.
+- Robustheit: kaputter Speicher, unbekannte Challenge-IDs und eine verschwundene laufende Challenge führen nicht mehr zu Fehlern; ein zweiter Tab überschreibt nichts.
+- Testsuite `tests/e2e.js`: 41 Prüfungen über alle Phasen, startet selbst einen kleinen Webserver und prüft auch Offline und Cache.
+- Messwerte: `index.html` 87 KB, lokale Ladezeit unter 50 ms, keine externen Dateien.
+
+## Entscheidungen Phase 6
+- Die App bleibt eine Datei; Service Worker, Manifest und Icons liegen daneben, wie bei matchday.
+- Der Service Worker löscht nur eigene alte Caches (`reallife-…`), damit Portal, matchday und Trainingsplaner unter derselben Adresse unberührt bleiben.
+- Keine Benachrichtigungen (Push), weil das Erinnerungsdruck und Streak-Gefühl erzeugen würde.
+
 ## Bekannte Fehler
 - Keine.
 
 ## Offene Punkte
 - Welche Grundlage gilt: ChatGPT-Auftrag wortgetreu oder mit Vereinsregeln (Entscheidungskarte im Projekt)?
+- Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository; geprüft wurde gegen diesen Plan und das Vereinskonzept.
 - Wann kommen Mannschaftsmission und Trainersicht aus dem Vereinskonzept dazu?
 - Auf echten Handys noch nicht getestet.
 - Levelkurve: Soll Level 50 mit der jetzigen Bibliothek erreichbar sein? Dann müsste die Kurve flacher werden.
 - Challenges und Sicherheitshinweise sind ein Entwurf und sollten vom Trainerteam geprüft werden.
 
 ## Nächster Schritt
-Phase 6: Tests und Optimierung (Offline nach erstem Laden per Service Worker, Abnahmekriterien, Barrierefreiheit, Test auf echten Handys).
+Prototyp 1 ist mit Phase 6 fertig. Vorschlag: auf zwei echten Handys (Android, iPhone) testen und die Challenges vom Trainerteam prüfen lassen, danach über Mannschaftsmission und Trainersicht (Variante B) entscheiden.

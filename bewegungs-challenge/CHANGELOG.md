@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.6.0 – 19.12.2026 – Phase 6
+- Neu: Offline nach erstem Laden über Service Worker `sw.js` (Seite zuerst aus dem Netz, sonst aus dem Zwischenspeicher, nur eigener Cache `reallife-…`).
+- Neu: Installierbar als App: `manifest.webmanifest`, Icons (SVG, 192, 512, maskable, Apple).
+- Neu: Anzeige „Offline“ in der Kopfzeile, Hinweis „Als App nutzen“ im Profil.
+- Neu: Wiederholbare Testsuite `tests/e2e.js` mit 41 Prüfungen über alle Phasen, inklusive Offline.
+- Barrierefreiheit: Link „Zum Inhalt springen“, Fokus und Seitentitel wechseln mit dem Bereich, grauer Text kontrastreicher (mind. 4,5:1), Filter-Chips 48 px hoch.
+- Behoben: Eine laufende Challenge, die es nicht mehr gibt, führte auf `#/run` zu einem Skriptfehler; sie wird jetzt beim Laden verworfen.
+- Neu: Änderungen aus einem zweiten Tab werden übernommen statt überschrieben.
+
 ## 0.5.0 – 19.12.2026 – Phase 5
 - Neu: Fortschritt mit Level-Karte, Kennzahlen (Challenges, Badges, Wiederholungen) und Fortschritt je Kategorie.
 - Neu: Badge-Galerie mit allen 12 Badges; gesperrte zeigen, wie weit man ist („4 von 5“), freigeschaltete das Datum.

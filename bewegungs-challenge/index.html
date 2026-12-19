@@ -403,16 +403,26 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.7.0',
-  phase: 7,
+  appVersion: '0.8.0',
+  phase: 8,
   storageKey: 'reallife.v1',
-  schemaVersion: 2,
+  schemaVersion: 3,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
+  /* Aufwand einer Challenge (bestimmt die XP). Ab Phase 8 heißt das „Aufwand“,
+     damit es nicht mit den Stufen verwechselt wird, die jeder selbst wählt. */
   difficulties: {
-    EASY: { label: 'Leicht', css: 'chip-easy' },
-    MEDIUM: { label: 'Mittel', css: 'chip-medium' },
-    HARD: { label: 'Schwer', css: 'chip-hard' },
+    EASY: { label: 'Kleiner Aufwand', short: 'Klein', css: 'chip-easy' },
+    MEDIUM: { label: 'Mittlerer Aufwand', short: 'Mittel', css: 'chip-medium' },
+    HARD: { label: 'Großer Aufwand', short: 'Groß', css: 'chip-hard' },
   },
+  /* Stufen (Phase 8): jede Challenge gibt es leicht, mittel und schwer. Jeder wählt selbst,
+     jede Stufe bringt gleich viele XP, damit sich niemand für Punkte überfordert. */
+  stages: {
+    EASY: { label: 'Leicht', hint: 'Für Jüngere und zum Einstieg' },
+    MEDIUM: { label: 'Mittel', hint: 'Die normale Challenge' },
+    HARD: { label: 'Schwer', hint: 'Für Ältere und Geübte' },
+  },
+  defaultStage: 'MEDIUM',
   levels: {
     max: 50,
     /* XP, die man braucht, um von Level n auf n+1 zu kommen. Wächst sanft. */
@@ -493,7 +503,7 @@ const BADGES = [
   { id: 'echt-aktiv', title: 'Echt aktiv', text: '10 verschiedene Challenges geschafft.', goal: (p) => [p.count, 10] },
   { id: 'komplett', title: 'Komplett', text: 'Alle Challenges der Bibliothek geschafft.', goal: (p) => [p.count, CHALLENGES.length] },
   { id: 'allrounder', title: 'Allrounder', text: 'In jeder Kategorie mindestens eine Challenge.', goal: (p) => [Object.keys(CONFIG.categories).filter((k) => p.byCategory[k] > 0).length, Object.keys(CONFIG.categories).length] },
-  { id: 'grosse-nummer', title: 'Große Nummer', text: 'Deine erste schwere Challenge.', goal: (p) => [p.byDifficulty.HARD, 1] },
+  { id: 'grosse-nummer', title: 'Große Nummer', text: 'Deine erste Challenge in der Stufe Schwer.', goal: (p) => [p.byStage.HARD, 1] },
   { id: 'entdecker', title: 'Entdecker', text: '3 Challenges, bei denen du Neues ausprobierst.', goal: (p) => [p.skillCount.COURAGE || 0, 3] },
   { id: 'teamplayer', title: 'Teamplayer', text: '2 Team-Challenges mit anderen geschafft.', goal: (p) => [p.byCategory.TEAM || 0, 2] },
   { id: 'draussen-zuhause', title: 'Draußen zuhause', text: 'Alle Outdoor-Challenges geschafft.', goal: (p) => [p.byCategory.OUTDOOR, CHALLENGES.filter((c) => c.category === 'OUTDOOR').length] },
@@ -518,7 +528,9 @@ function computeProgress(state) {
   Object.keys(CONFIG.skills).forEach((k) => { skills[k] = 0; });
   const byCategory = {}; Object.keys(CONFIG.categories).forEach((k) => { byCategory[k] = 0; });
   const byDifficulty = { EASY: 0, MEDIUM: 0, HARD: 0 };
+  const byStage = { EASY: 0, MEDIUM: 0, HARD: 0 };   /* Challenges, die in dieser Stufe geschafft wurden */
   ids.forEach((id) => {
+    Object.keys(state.completed[id].stages || {}).forEach((st) => { if (st in byStage) byStage[st]++; });
     const c = CHALLENGE_BY_ID[id];
     const pts = skillPointsFor(c);
     Object.entries(pts).forEach(([k, v]) => { skills[k] += v; skillCount[k] = (skillCount[k] || 0) + 1; });
@@ -526,7 +538,7 @@ function computeProgress(state) {
     byDifficulty[c.difficulty]++;
   });
   const repeats = (state.history || []).filter((h) => h.repeat).length;
-  return { xp, level: levelFromXp(xp), count: ids.length, skills, skillCount, byCategory, byDifficulty, repeats };
+  return { xp, level: levelFromXp(xp), count: ids.length, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
 }
 
 /* =========================================================================
@@ -545,20 +557,23 @@ const COMPLETION_TYPES = {
 };
 const CHALLENGES_RAW = [
   /* --- Bewegung --- */
-  { id: 'bw-draussen-30', title: '30 Minuten draußen', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 30,
+  { id: 'bw-draussen-30', title: 'Ab nach draußen', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 30,
     skills: ['MOVEMENT'], completion: 'CONFIRM',
     description: 'Handy in die Tasche, raus an die frische Luft. Gehen, Roller, Ball – Hauptsache in Bewegung.',
-    steps: ['Sag zu Hause Bescheid, wohin du gehst.', 'Sei 30 Minuten am Stück draußen unterwegs.', 'Komm zurück und hake die Challenge ab.'],
+    steps: ['Sag zu Hause Bescheid, wohin du gehst.', 'Bleib so lange draußen, wie deine Stufe sagt.', 'Komm zurück und hake die Challenge ab.'],
+    stages: { EASY: '15 Minuten draußen spielen, mit einem Erwachsenen.', MEDIUM: '30 Minuten am Stück draußen unterwegs.', HARD: '60 Minuten draußen, davon 15 Minuten ohne Pause in Bewegung.' },
     safety: null },
   { id: 'bw-lauf-20', title: 'Lockerer Lauf', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 20,
     skills: ['MOVEMENT'], completion: 'MINUTES', unit: 'Minuten',
-    description: '20 Minuten in deinem Tempo laufen. Kein Rennen, keine Bestzeit – einfach dranbleiben.',
+    description: 'Locker laufen in deinem Tempo. Kein Rennen, keine Bestzeit – einfach dranbleiben.',
     steps: ['5 Minuten zügig gehen zum Aufwärmen.', 'Locker laufen, so dass du dich noch unterhalten könntest.', 'Gehpausen sind erlaubt.', 'Trage ein, wie viele Minuten du gelaufen bist.'],
+    stages: { EASY: '10 Minuten abwechselnd gehen und locker laufen.', MEDIUM: '20 Minuten locker laufen, Gehpausen erlaubt.', HARD: '30 Minuten locker laufen, so dass du noch reden kannst.' },
     safety: 'Lauf auf Wegen ohne Autoverkehr. Bei Seitenstechen oder Schmerzen gehen oder aufhören.' },
-  { id: 'bw-drei-songs', title: 'Drei Songs in Bewegung', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
+  { id: 'bw-drei-songs', title: 'Songs in Bewegung', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
     skills: ['MOVEMENT', 'CREATIVITY'], completion: 'CONFIRM',
-    description: 'Drei Lieder lang nicht stillstehen: tanzen, Schattenboxen, Ball am Fuß – du entscheidest.',
-    steps: ['Such dir drei Lieder aus.', 'Bleib die ganze Zeit in Bewegung.', 'Bei jedem Lied eine andere Bewegung.'],
+    description: 'Ein paar Lieder lang nicht stillstehen: tanzen, Schattenboxen, Ball am Fuß – du entscheidest.',
+    steps: ['Such dir deine Lieder aus.', 'Bleib die ganze Zeit in Bewegung.', 'Bei jedem Lied eine andere Bewegung.'],
+    stages: { EASY: 'Ein Lied lang tanzen.', MEDIUM: 'Drei Lieder, jedes mit einer anderen Bewegung.', HARD: 'Fünf Lieder: eigene Bewegungsfolge ausdenken und vorführen.' },
     safety: null },
 
   /* --- Skills (Ball) --- */
@@ -566,94 +581,111 @@ const CHALLENGES_RAW = [
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Kontakte',
     description: 'Halte den Ball so lange wie möglich in der Luft. Fuß, Oberschenkel, Kopf – alles zählt.',
     steps: ['Kurz aufwärmen: 20 Ballkontakte am Boden.', 'Mehrere Versuche, dein bester zählt.', 'Trage deine höchste Zahl ein.'],
+    stages: { EASY: 'Ball fallen lassen, einmal hochspielen, fangen: 10-mal.', MEDIUM: 'Ball so lange wie möglich in der Luft halten, bester Versuch zählt.', HARD: 'Jonglieren nur mit dem schwachen Fuß und dem Oberschenkel.' },
     safety: null },
   { id: 'sk-wand-schwach', title: 'Wandpässe mit dem schwachen Fuß', category: 'SKILLS', difficulty: 'MEDIUM', durationMin: 15,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Pässe',
     description: 'Spiel den Ball nur mit deinem schwächeren Fuß gegen eine Wand und nimm ihn wieder an.',
-    steps: ['Abstand zur Wand: 3 bis 5 Meter.', 'Nur der schwache Fuß passt und nimmt an.', 'Zähle saubere Pässe in 10 Minuten.'],
+    steps: ['Abstand zur Wand so, wie deine Stufe sagt.', 'Nur der schwache Fuß spielt.', 'Zähle deine sauberen Pässe.'],
+    stages: { EASY: '20 Pässe mit dem schwachen Fuß, der Ball darf liegen bleiben.', MEDIUM: 'Saubere Pässe in 10 Minuten zählen, Abstand 3 bis 5 Meter.', HARD: 'Direkt zurückspielen ohne Annahme, Abstand 5 bis 8 Meter.' },
     safety: 'Nur an einer Wand, an der du spielen darfst. Keine Fenster, keine Autos in der Nähe.' },
-  { id: 'sk-hundert-kontakte', title: '100 Ballkontakte', category: 'SKILLS', difficulty: 'EASY', durationMin: 10,
+  { id: 'sk-hundert-kontakte', title: 'Ballkontakte', category: 'SKILLS', difficulty: 'EASY', durationMin: 10,
     skills: ['SKILLS'], completion: 'CONFIRM',
-    description: 'Sohle, Innenseite, Außenseite: 100 Ballkontakte im Stand und in kleinen Schritten.',
-    steps: ['25 Kontakte Sohle abwechselnd.', '25 Kontakte Innenseite hin und her.', '25 Kontakte Außenseite.', '25 Kontakte frei.'],
+    description: 'Sohle, Innenseite, Außenseite: Ballkontakte im Stand und in kleinen Schritten.',
+    steps: ['Abwechselnd mit der Sohle.', 'Mit der Innenseite hin und her.', 'Mit der Außenseite.', 'Zähl mit, bis du die Zahl deiner Stufe geschafft hast.'],
+    stages: { EASY: '40 Kontakte mit Sohle und Innenseite.', MEDIUM: '100 Kontakte: Sohle, innen, außen, frei.', HARD: '200 Kontakte, davon 50 mit Blick nach vorn statt auf den Ball.' },
     safety: null },
-  { id: 'sk-drei-moves', title: 'Drei neue Moves', category: 'SKILLS', difficulty: 'HARD', durationMin: 20,
+  { id: 'sk-drei-moves', title: 'Neue Moves', category: 'SKILLS', difficulty: 'HARD', durationMin: 20,
     skills: ['SKILLS', 'COURAGE'], completion: 'CONFIRM',
-    description: 'Lerne drei Tricks, die du noch nicht kannst – zum Beispiel Übersteiger, Sohlenzieher, Cruyff-Drehung.',
-    steps: ['Wähle drei Moves aus.', 'Jeden Move erst langsam, dann schneller üben.', 'Geschafft, wenn du jeden Move fünfmal sauber kannst.'],
+    description: 'Lerne Tricks, die du noch nicht kannst – zum Beispiel Übersteiger, Sohlenzieher, Cruyff-Drehung.',
+    steps: ['Wähle deine Moves aus.', 'Jeden Move erst langsam, dann schneller üben.', 'Geschafft, wenn du jeden Move fünfmal sauber kannst.'],
+    stages: { EASY: 'Einen neuen Move langsam lernen.', MEDIUM: 'Zwei neue Moves, je fünfmal sauber.', HARD: 'Drei neue Moves, je fünfmal sauber, dann im Dribbling verbinden.' },
     safety: null },
 
   /* --- Fitness --- */
   { id: 'fi-plank-leiter', title: 'Plank-Leiter', category: 'FITNESS', difficulty: 'MEDIUM', durationMin: 10,
     skills: ['MOVEMENT'], completion: 'CONFIRM',
-    description: 'Unterarmstütz in drei Stufen: 20, 30 und 40 Sekunden mit Pausen dazwischen.',
-    steps: ['Kurz aufwärmen: Arme kreisen, auf der Stelle gehen.', '20 Sekunden halten, 30 Sekunden Pause.', '30 Sekunden halten, 30 Sekunden Pause.', '40 Sekunden halten.'],
+    description: 'Unterarmstütz in Runden, mit Pausen dazwischen.',
+    steps: ['Kurz aufwärmen: Arme kreisen, auf der Stelle gehen.', 'Unterarmstütz so lange halten, wie deine Stufe sagt.', 'Zwischen den Runden 30 Sekunden Pause.'],
+    stages: { EASY: 'Dreimal 10 Sekunden Unterarmstütz auf den Knien.', MEDIUM: '20, 30 und 40 Sekunden mit Pausen.', HARD: '30, 40 und 50 Sekunden, dazu Seitstütz 20 Sekunden je Seite.' },
     safety: 'Rücken gerade, Po nicht nach oben. Bei Schmerzen im Rücken sofort aufhören.' },
   { id: 'fi-kniebeugen', title: 'Kniebeugen-Serie', category: 'FITNESS', difficulty: 'EASY', durationMin: 10,
     skills: ['MOVEMENT'], completion: 'COUNT', unit: 'Kniebeugen',
-    description: 'Saubere Kniebeugen in drei Runden. Technik vor Tempo.',
-    steps: ['Füße schulterbreit, Knie zeigen nach außen.', 'Drei Runden mit je 10 bis 15 Wiederholungen.', '1 Minute Pause zwischen den Runden.', 'Trage die Gesamtzahl ein.'],
+    description: 'Saubere Kniebeugen in Runden. Technik vor Tempo.',
+    steps: ['Füße schulterbreit, Knie zeigen nach außen.', 'Runden und Wiederholungen wie in deiner Stufe.', '1 Minute Pause zwischen den Runden.', 'Trage die Gesamtzahl ein.'],
+    stages: { EASY: 'Zwei Runden mit je 8 Kniebeugen, Festhalten am Stuhl erlaubt.', MEDIUM: 'Drei Runden mit je 10 bis 15.', HARD: 'Drei Runden mit je 15, langsam: 3 Sekunden nach unten.' },
     safety: 'Langsam und kontrolliert. Knie nicht nach innen knicken lassen.' },
   { id: 'fi-seilspringen', title: 'Seilspringen in Runden', category: 'FITNESS', difficulty: 'MEDIUM', durationMin: 15,
     skills: ['MOVEMENT', 'SKILLS'], completion: 'CONFIRM',
-    description: 'Fünf Runden à 1 Minute Seilspringen, flach und locker aus dem Fußgelenk.',
-    steps: ['Auf ebenem, festem Boden springen.', '1 Minute springen, 1 Minute Pause.', 'Fünf Runden schaffen.'],
+    description: 'Seilspringen in Runden, flach und locker aus dem Fußgelenk.',
+    steps: ['Auf ebenem, festem Boden springen.', 'Runden wie in deiner Stufe, mit Pausen dazwischen.', 'Alle Runden schaffen.'],
+    stages: { EASY: 'Drei Runden mit je 30 Sekunden, Pausen nach Bedarf.', MEDIUM: 'Fünf Runden mit je 1 Minute.', HARD: 'Sechs Runden mit je 1 Minute, abwechselnd beidbeinig und im Laufschritt, immer flach.' },
     safety: 'Nur flache, kleine Sprünge. Kein Kunststück, keine Höhe.' },
   { id: 'fi-beweglichkeit', title: 'Beweglich bleiben', category: 'FITNESS', difficulty: 'EASY', durationMin: 10,
     skills: ['MOVEMENT'], completion: 'CONFIRM',
-    description: 'Zehn Minuten Dehnen und Mobilisieren – ideal nach dem Training oder am Abend.',
-    steps: ['Oberschenkel vorne und hinten, je 30 Sekunden pro Seite.', 'Hüfte kreisen und Ausfallschritt halten.', 'Waden und Rücken lockern.'],
+    description: 'Dehnen und Mobilisieren – ideal nach dem Training oder am Abend.',
+    steps: ['Oberschenkel, Hüfte, Waden und Rücken lockern.', 'Jede Position ruhig halten und weiteratmen.', 'So lange, wie deine Stufe sagt.'],
+    stages: { EASY: '5 Minuten Tierbewegungen: Katze, Bär, Flamingo.', MEDIUM: '10 Minuten Dehnen und Mobilisieren.', HARD: '15 Minuten eigene Mobility-Routine zusammenstellen.' },
     safety: 'Dehnen soll ziehen, nicht wehtun.' },
 
   /* --- Geschicklichkeit --- */
   { id: 'ge-einbein-ball', title: 'Einbeinstand mit Ball', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
     skills: ['SKILLS'], completion: 'CONFIRM',
     description: 'Auf einem Bein stehen und den Ball mit dem anderen Fuß auf der Sohle rollen.',
-    steps: ['30 Sekunden pro Bein, dreimal.', 'Für Profis: Augen kurz schließen.', 'Abwechselnd links und rechts.'],
+    steps: ['Zeit pro Bein wie in deiner Stufe, dreimal.', 'Abwechselnd links und rechts.', 'Festhalten ist jederzeit erlaubt.'],
+    stages: { EASY: 'Auf einem Bein stehen, 10 Sekunden pro Bein, ohne Ball.', MEDIUM: '30 Sekunden pro Bein und dabei den Ball rollen.', HARD: '45 Sekunden pro Bein mit Ball, kurz die Augen schließen.' },
     safety: 'Mach das neben einer Wand oder einem Stuhl zum Festhalten.' },
   { id: 'ge-zielpaesse', title: 'Zielpässe ins Tor', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
-    skills: ['SKILLS'], completion: 'COUNT', unit: 'Treffer von 20',
-    description: 'Baue ein Mini-Tor aus zwei Flaschen oder Schuhen und triff es aus 8 Metern.',
-    steps: ['Tor etwa einen Meter breit.', '20 Pässe, abwechselnd links und rechts.', 'Zähle deine Treffer.'],
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Treffer',
+    description: 'Baue ein Mini-Tor aus zwei Flaschen oder Schuhen und triff es.',
+    steps: ['Tor bauen, Breite wie in deiner Stufe.', 'Abstand und Anzahl Pässe wie in deiner Stufe, abwechselnd links und rechts.', 'Zähle deine Treffer.'],
+    stages: { EASY: 'Tor 2 Meter breit, aus 4 Metern, 10 Pässe.', MEDIUM: 'Tor 1 Meter breit, aus 8 Metern, 20 Pässe.', HARD: 'Tor 1 Meter breit, aus 10 Metern, 20 Pässe, jeder zweite mit dem schwachen Fuß.' },
     safety: null },
   { id: 'ge-koordination', title: 'Koordinationsparcours', category: 'GESCHICK', difficulty: 'HARD', durationMin: 20,
     skills: ['MOVEMENT', 'SKILLS', 'CREATIVITY'], completion: 'CONFIRM',
-    description: 'Lege mit Kreide oder Gegenständen eine Leiter und einen Slalom und erfinde drei Laufmuster.',
-    steps: ['Leiter mit 8 Feldern aufmalen oder legen.', 'Drei Laufmuster ausdenken, je fünf Durchgänge.', 'Zum Schluss alles einmal mit Ball.'],
+    description: 'Lege mit Kreide oder Gegenständen eine Leiter und erfinde Laufmuster.',
+    steps: ['Leiter aufmalen oder legen, Felder wie in deiner Stufe.', 'Laufmuster wie in deiner Stufe, je fünf Durchgänge.', 'Technik vor Tempo.'],
+    stages: { EASY: 'Leiter mit 5 Feldern, zwei vorgemachte Laufmuster.', MEDIUM: 'Leiter mit 8 Feldern, zwei eigene Laufmuster.', HARD: 'Leiter und Slalom, drei eigene Laufmuster, zum Schluss mit Ball.' },
     safety: 'Ebener Boden, genug Platz. Technik vor Tempo.' },
 
   /* --- Outdoor --- */
   { id: 'ou-neuer-bolzplatz', title: 'Neuer Bolzplatz', category: 'OUTDOOR', difficulty: 'MEDIUM', durationMin: 45,
     skills: ['MOVEMENT', 'COURAGE'], completion: 'CONFIRM',
     description: 'Spiel an einem Ort, an dem du noch nie gekickt hast: anderer Bolzplatz, Park oder Wiese.',
-    steps: ['Sag zu Hause Bescheid, wohin du gehst.', 'Mindestens 30 Minuten dort spielen oder üben.', 'Merk dir, was dir dort gefallen hat.'],
+    steps: ['Sag zu Hause Bescheid, wohin du gehst.', 'Am neuen Ort spielen oder üben, so lange deine Stufe sagt.', 'Merk dir, was dir dort gefallen hat.'],
+    stages: { EASY: 'Mit einem Erwachsenen 20 Minuten an einem neuen Spielort.', MEDIUM: 'Neuer Ort, mindestens 30 Minuten spielen.', HARD: 'Neuen Ort finden, Freunde einladen und dort ein Spiel organisieren.' },
     safety: 'Nur Orte, die du sicher erreichen kannst. Keine Baustellen, keine Gleise, kein Wasser.' },
   { id: 'ou-naturrunde', title: 'Naturrunde', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 30,
     skills: ['MOVEMENT', 'CREATIVITY'], completion: 'CONFIRM',
-    description: 'Eine Runde durch Feld oder Wald. Entdecke unterwegs fünf Dinge, die dir sonst nicht auffallen.',
-    steps: ['Mindestens 30 Minuten unterwegs sein.', 'Fünf Dinge entdecken und dir merken.', 'Erzähl jemandem davon.'],
+    description: 'Eine Runde durch Feld oder Wald. Entdecke unterwegs Dinge, die dir sonst nicht auffallen.',
+    steps: ['So lange unterwegs sein, wie deine Stufe sagt.', 'Unterwegs Dinge entdecken und dir merken.', 'Erzähl jemandem davon.'],
+    stages: { EASY: '20 Minuten unterwegs, drei Dinge entdecken.', MEDIUM: '30 Minuten, fünf Dinge entdecken.', HARD: '60 Minuten, Weg selbst planen, fünf Dinge entdecken und davon erzählen.' },
     safety: 'Bleib auf Wegen und sag zu Hause Bescheid.' },
   { id: 'ou-wanderung', title: 'Große Wanderung', category: 'OUTDOOR', difficulty: 'HARD', durationMin: 120,
     skills: ['MOVEMENT', 'TEAMWORK'], completion: 'MINUTES', unit: 'Minuten',
-    description: 'Zwei Stunden unterwegs mit Familie oder Freunden. Ziel aussuchen, Weg planen, losgehen.',
+    description: 'Lange unterwegs mit Familie oder Freunden. Ziel aussuchen, Weg planen, losgehen.',
     steps: ['Ziel und Weg gemeinsam aussuchen.', 'Wasser und etwas zu essen mitnehmen.', 'Trage ein, wie lange ihr unterwegs wart.'],
+    stages: { EASY: '1 Stunde mit der Familie.', MEDIUM: '2 Stunden mit Familie oder Freunden.', HARD: '3 Stunden, Weg selbst planen, mit Erlaubnis.' },
     safety: 'Nur mit Erwachsenen oder mit Erlaubnis. Wetter prüfen, genug trinken.' },
 
   /* --- Kreativität / Team --- */
-  { id: 'tm-zu-dritt', title: 'Kicken zu dritt', category: 'TEAM', difficulty: 'MEDIUM', durationMin: 45,
+  { id: 'tm-zu-dritt', title: 'Zusammen kicken', category: 'TEAM', difficulty: 'MEDIUM', durationMin: 45,
     skills: ['TEAMWORK'], completion: 'CONFIRM',
-    description: 'Verabrede dich mit zwei anderen und spielt zusammen – egal ob Mitspieler, Freunde oder Geschwister.',
-    steps: ['Zwei Leute fragen und Treffpunkt ausmachen.', 'Mindestens 30 Minuten zusammen spielen.', 'Jeder darf einmal das Spiel aussuchen.'],
+    description: 'Verabrede dich mit anderen und spielt zusammen – egal ob Mitspieler, Freunde oder Geschwister.',
+    steps: ['Leute fragen und Treffpunkt ausmachen.', 'So lange zusammen spielen, wie deine Stufe sagt.', 'Jeder darf einmal das Spiel aussuchen.'],
+    stages: { EASY: 'Mit einer Person 20 Minuten spielen.', MEDIUM: 'Zu dritt 30 Minuten spielen.', HARD: 'Zu fünft oder mehr, Spiel selbst organisieren, 45 Minuten.' },
     safety: null },
-  { id: 'tm-fuenfzig-paesse', title: '50 Pässe ohne Fehler', category: 'TEAM', difficulty: 'HARD', durationMin: 20,
+  { id: 'tm-fuenfzig-paesse', title: 'Pässe ohne Fehler', category: 'TEAM', difficulty: 'HARD', durationMin: 20,
     skills: ['TEAMWORK', 'SKILLS'], completion: 'CONFIRM',
-    description: 'Mit einem Mitspieler 50 Pässe hintereinander, ohne dass der Ball wegspringt.',
-    steps: ['Abstand 5 bis 8 Meter.', 'Annahme mit einem Kontakt, dann Pass.', 'Bei einem Fehler wieder bei null anfangen.'],
+    description: 'Mit einem Mitspieler Pässe hintereinander, ohne dass der Ball wegspringt.',
+    steps: ['Abstand wie in deiner Stufe.', 'Annahme, dann Pass.', 'Bei einem Fehler wieder bei null anfangen.'],
+    stages: { EASY: '20 Pässe hintereinander, Abstand 3 Meter.', MEDIUM: '30 Pässe hintereinander, Abstand 5 Meter.', HARD: '50 Pässe hintereinander, Abstand 5 bis 8 Meter.' },
     safety: null },
   { id: 'tm-spiel-erfinden', title: 'Eigenes Ballspiel erfinden', category: 'TEAM', difficulty: 'HARD', durationMin: 30,
     skills: ['CREATIVITY', 'TEAMWORK', 'COURAGE'], completion: 'CONFIRM',
     description: 'Denk dir mit anderen ein neues Spiel mit Ball aus: Regeln, Feld, Punkte. Dann spielt es.',
-    steps: ['Mindestens zwei Regeln, die es so noch nicht gibt.', 'Feld mit Gegenständen abstecken.', 'Mindestens 20 Minuten spielen und Regeln verbessern.'],
+    steps: ['Regeln ausdenken, so viele wie deine Stufe sagt.', 'Feld mit Gegenständen abstecken.', 'Spielen und die Regeln verbessern.'],
+    stages: { EASY: 'Eine neue Regel für ein bekanntes Spiel, 10 Minuten spielen.', MEDIUM: 'Neues Spiel mit zwei eigenen Regeln, 20 Minuten.', HARD: 'Neues Spiel mit Feld, Punkten und drei Regeln, anderen erklären, 30 Minuten.' },
     safety: null },
 ];
 const CHALLENGES = CHALLENGES_RAW.map((c) => Object.freeze(Object.assign({}, c, { xp: CONFIG.xpByDifficulty[c.difficulty] })));
@@ -702,6 +734,15 @@ function recommendations(state, count, today) {
 const MIGRATIONS = {
   /* 1 -> 2 (Phase 7): Gerätedaten (Speicherschutz, Hinweis Startbildschirm) kommen dazu, Werte über fresh() */
   1: (d) => Object.assign({}, d, { schemaVersion: 2 }),
+  /* 2 -> 3 (Phase 8): Stufen. Alles bisher Geschaffte zählt als Stufe Mittel (die alte Challenge). */
+  2: (d) => {
+    const completed = {};
+    Object.entries(d.completed || {}).forEach(([id, v]) => { completed[id] = Object.assign({}, v, { stages: (v && v.stages) || { MEDIUM: v && v.at } }); });
+    const history = (d.history || []).map((h) => Object.assign({ stage: 'MEDIUM' }, h));
+    const active = d.active ? Object.assign({ stage: 'MEDIUM' }, d.active) : null;
+    const lastResult = d.lastResult ? Object.assign({ stage: 'MEDIUM' }, d.lastResult) : null;
+    return Object.assign({}, d, { schemaVersion: 3, completed, history, active, lastResult });
+  },
 };
 const Store = (() => {
   function fresh() {
@@ -710,10 +751,10 @@ const Store = (() => {
       createdAt: new Date().toISOString(),
       profile: { name: 'Testprofil', color: 0, favoriteCategory: null },
       xp: 0,
-      completed: {},   /* challengeId -> { at, xp } (Phase 3/4) */
+      completed: {},   /* challengeId -> { at, xp, value, stages: { EASY|MEDIUM|HARD: at } } (Phase 3/4/8) */
       history: [],     /* abgeschlossene Challenges (Phase 4) */
       badges: {},      /* badgeId -> at (Phase 4) */
-      active: null,    /* laufende Challenge { id, startedAt, stepsDone } */
+      active: null,    /* laufende Challenge { id, stage, startedAt, stepsDone } */
       lastResult: null, /* letzter Abschluss für die Erfolgsseite */
       /* Gerät (Phase 7): ob dauerhafter Speicher erfragt/gewährt wurde, Startbildschirm-Hinweis ausgeblendet */
       device: { persistAsked: false, persisted: null, installHintHidden: false },
@@ -771,8 +812,9 @@ const Store = (() => {
    ========================================================================= */
 const VALUE_LIMITS = { COUNT: { min: 1, max: 9999 }, MINUTES: { min: 1, max: 600 } };
 const Run = {
-  start(id) {
-    Store.update((s) => { s.active = { id, startedAt: new Date().toISOString(), stepsDone: [] }; });
+  start(id, stage) {
+    const st = CONFIG.stages[stage] ? stage : CONFIG.defaultStage;
+    Store.update((s) => { s.active = { id, stage: st, startedAt: new Date().toISOString(), stepsDone: [] }; });
   },
   toggleStep(i) {
     Store.update((s) => {
@@ -803,8 +845,11 @@ const Run = {
       const xp = first ? c.xp : 0;
       const at = new Date().toISOString();
       const before = computeProgress(s);
-      const entry = { id, at, value, xp, repeat: !first };
-      if (first) s.completed[id] = { at, xp, value };
+      const stage = CONFIG.stages[s.active.stage] ? s.active.stage : CONFIG.defaultStage;
+      const entry = { id, at, value, xp, repeat: !first, stage };
+      if (first) s.completed[id] = { at, xp, value, stages: {} };
+      if (!s.completed[id].stages) s.completed[id].stages = {};
+      if (!s.completed[id].stages[stage]) s.completed[id].stages[stage] = at;
       s.history.unshift(entry);
       const after = computeProgress(s);
       s.xp = after.xp;
@@ -1036,6 +1081,10 @@ function diffChip(d) {
   const x = CONFIG.difficulties[d];
   return `<span class="chip ${x.css}"><span class="dot"></span>${x.label}</span>`;
 }
+function stageLabel(st) { return (CONFIG.stages[st] || CONFIG.stages[CONFIG.defaultStage]).label; }
+function stageText(c, st) { return (c.stages && c.stages[st]) || c.description; }
+/* Gewählte Stufe je Challenge, nur für diese Sitzung */
+const StageChoice = {};
 function durationChip(min) {
   const txt = min >= 60 ? `${Math.floor(min / 60)} Std.${min % 60 ? ' ' + (min % 60) + ' Min.' : ''}` : `${min} Min.`;
   return `<span class="chip">${icon('clock').replace('<svg', '<svg style="width:14px;height:14px"')} ${txt}</span>`;
@@ -1128,8 +1177,8 @@ const Views = {
       <div class="filter-row" role="group" aria-label="Kategorie">
         ${fchip('category', 'ALL', 'Alle')}${Object.entries(CONFIG.categories).map(([id, l]) => fchip('category', id, l)).join('')}
       </div>
-      <div class="filter-row" role="group" aria-label="Schwierigkeit">
-        ${fchip('difficulty', 'ALL', 'Jede Stufe')}${Object.entries(CONFIG.difficulties).map(([id, d]) => fchip('difficulty', id, `${d.label} · ${CONFIG.xpByDifficulty[id]} XP`)).join('')}
+      <div class="filter-row" role="group" aria-label="Aufwand">
+        ${fchip('difficulty', 'ALL', 'Jeder Aufwand')}${Object.entries(CONFIG.difficulties).map(([id, d]) => fchip('difficulty', id, `${d.short} · ${CONFIG.xpByDifficulty[id]} XP`)).join('')}
       </div>
       <p class="small muted" style="margin:4px 0 12px">${list.length} ${list.length === 1 ? 'Challenge' : 'Challenges'}</p>
       <div class="cards">${list.map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Nichts gefunden</b>Probier einen anderen Filter.</div>'}</div>
@@ -1140,6 +1189,9 @@ const Views = {
     if (!c) return `<div class="placeholder"><b>Challenge nicht gefunden</b><a href="#/challenges">Zur Bibliothek</a></div>`;
     const s = Store.get();
     const done = s.completed[c.id];
+    const running = s.active && s.active.id === c.id;
+    const stage = running ? s.active.stage : (StageChoice[c.id] || CONFIG.defaultStage);
+    const doneStages = (done && done.stages) || {};
     return `
       <a class="btn btn-ghost back" href="#/challenges">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Bibliothek</a>
       <div class="card card-hero" style="margin-top:8px">
@@ -1148,6 +1200,14 @@ const Views = {
         <div class="chips" style="margin:12px 0">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
         <p style="margin:0">${esc(c.description)}</p>
       </div>
+      <h2 class="h2" id="stageLbl">Deine Stufe</h2>
+      ${running ? '' : `<div class="chips-wrap" role="radiogroup" aria-labelledby="stageLbl">${Object.entries(CONFIG.stages).map(([k, st]) => `
+        <label class="chip chip-filter stage-opt"><input class="sr-only" type="radio" name="stage" value="${k}" ${k === stage ? 'checked' : ''}>${esc(st.label)}${doneStages[k] ? ' ✓' : ''}</label>`).join('')}</div>`}
+      <div class="card stage-goal" style="margin-top:12px">
+        <p class="kicker" style="margin:0" id="stageKicker">Stufe ${esc(stageLabel(stage))}${running ? ' · läuft' : ''}</p>
+        <p class="h3" style="margin:4px 0 0" id="stageGoal">${esc(stageText(c, stage))}</p>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Jede Stufe bringt gleich viele XP. Nimm die, die zu dir passt.</p>
       <h2 class="h2">So geht's</h2>
       <div class="notice notice-info">${icon('info')}<span>Wärm dich kurz auf, bevor du loslegst.</span></div>
       <ol class="steps">${c.steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
@@ -1155,7 +1215,7 @@ const Views = {
       <div class="notice notice-warn" style="margin-top:8px;background:var(--surface-1);color:var(--text-2)">${icon('shield')}<span>Abbrechen geht jederzeit und ohne Nachteil. Bei Schmerzen sofort aufhören.</span></div>
       <h2 class="h2">Das bringt's</h2>
       <div class="list">
-        <div class="list-item"><span class="icon-tile">${icon('bolt')}</span><div><p class="h3" style="margin:0">+${c.xp} XP</p><p class="small muted" style="margin:0">Einmalig beim ersten Abschluss</p></div></div>
+        <div class="list-item"><span class="icon-tile">${icon('bolt')}</span><div><p class="h3" style="margin:0">+${c.xp} XP</p><p class="small muted" style="margin:0">Einmalig beim ersten Abschluss, gleich in jeder Stufe</p></div></div>
         <div class="list-item"><span class="icon-tile">${icon('star')}</span><div><p class="h3" style="margin:0 0 6px">Skills</p><div class="chips">${c.skills.map(skillChip).join('')}</div></div></div>
         <div class="list-item"><span class="icon-tile">${icon('check')}</span><div><p class="h3" style="margin:0">Abschluss</p><p class="small muted" style="margin:0">${esc(COMPLETION_TYPES[c.completion].label)}${c.unit ? ` (${esc(c.unit)})` : ''}</p></div></div>
       </div>
@@ -1176,8 +1236,9 @@ const Views = {
     const done = new Set(s.active.stepsDone);
     const lim = VALUE_LIMITS[c.completion];
     return `
-      <p class="kicker">Läuft · ${esc(CONFIG.categories[c.category])}</p>
+      <p class="kicker">Läuft · ${esc(CONFIG.categories[c.category])} · Stufe ${esc(stageLabel(s.active.stage))}</p>
       <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
+      <div class="card stage-goal" style="margin-bottom:12px"><p class="kicker" style="margin:0">Dein Ziel</p><p class="h3" style="margin:4px 0 0" id="runGoal">${esc(stageText(c, s.active.stage))}</p></div>
       <div class="card run-clock">
         <div class="card-row">
           <span class="icon-tile">${icon('clock')}</span>
@@ -1222,7 +1283,7 @@ const Views = {
         ${r.repeat
           ? `<p class="muted">Stark, dass du dranbleibst! XP gab es für diese Challenge schon beim ersten Mal.</p>`
           : `<p class="xp-gain">+${r.xp} XP</p>`}
-        <p class="small muted">Ergebnis: ${esc(valueText(c, r.value))}</p>
+        <p class="small muted">Stufe ${esc(stageLabel(r.stage))} · Ergebnis: ${esc(valueText(c, r.value))}</p>
         ${Object.keys(r.skillGains || {}).length ? `<div class="chips" style="justify-content:center;margin-top:12px">${Object.entries(r.skillGains).map(([k, v]) => `<span class="chip" style="color:${CONFIG.skills[k].color}"><span class="dot"></span>${esc(CONFIG.skills[k].label)} +${v}</span>`).join('')}</div>` : ''}
       </div>
       ${r.levelAfter > r.levelBefore ? `
@@ -1323,7 +1384,7 @@ const Views = {
       ${hist.length ? `<div class="list" id="histList">${shown.map((h) => { const c = CHALLENGE_BY_ID[h.id]; return `
         <a class="list-item hist-item" href="#/challenge/${c.id}">
           <span class="icon-tile">${icon(h.repeat ? 'repeat' : 'check')}</span>
-          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(valueText(c, h.value))}</p></div>
+          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(stageLabel(h.stage))} · ${esc(valueText(c, h.value))}</p></div>
           ${h.repeat ? '<span class="chip">Wiederholung</span>' : `<span class="chip chip-xp">+${h.xp} XP</span>`}
         </a>`; }).join('')}</div>
       ${hist.length > shown.length ? `<button class="btn btn-secondary btn-block" id="moreHist" style="margin-top:12px">Mehr zeigen (${hist.length - shown.length} weitere)</button>` : ''}`
@@ -1476,6 +1537,13 @@ const Views = {
 /* Nach dem Zeichnen: Ereignisse je Bereich */
 const AfterRender = {
   challenge(root, id) {
+    const c = CHALLENGE_BY_ID[id];
+    root.querySelectorAll('input[name="stage"]').forEach((r) => r.addEventListener('change', () => {
+      if (!r.checked || !c) return;
+      StageChoice[id] = r.value;
+      root.querySelector('#stageKicker').textContent = `Stufe ${stageLabel(r.value)}`;
+      root.querySelector('#stageGoal').textContent = stageText(c, r.value);
+    }));
     const btn = root.querySelector('#startBtn');
     if (!btn) return;
     btn.addEventListener('click', async () => {
@@ -1489,7 +1557,7 @@ const AfterRender = {
         });
         if (!ok) return;
       }
-      Run.start(id);
+      Run.start(id, StageChoice[id] || CONFIG.defaultStage);
       location.hash = '#/run';
     });
   },

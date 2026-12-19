@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–7).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–8).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -40,7 +40,8 @@ function check(id, name, ok, detail) {
   pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const go = async (hash) => { await pg.goto(BASE + (hash || '')); await pg.waitForSelector('#view > *'); };
   const fresh = async () => { await go(); await pg.evaluate(() => { localStorage.clear(); }); await pg.reload(); await pg.waitForSelector('#view > *'); };
-  const finish = (id, val) => pg.evaluate(([id, val]) => { Run.start(id); return Run.complete(id, val); }, [id, val]);
+  /* Stufe = Aufwand der Challenge, damit „Große Nummer“ wie vor Phase 8 erreichbar bleibt */
+  const finish = (id, val, stage) => pg.evaluate(([id, val, stage]) => { Run.start(id, stage || CHALLENGE_BY_ID[id].difficulty); return Run.complete(id, val); }, [id, val, stage]);
 
   /* ---------- Phase 1: Rahmen ---------- */
   await fresh();
@@ -193,9 +194,9 @@ function check(id, name, ok, detail) {
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
   await pg.reload(); await pg.waitForSelector('#view > *');
   const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false }; });
-  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 2 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
+  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 3 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
   await pg.evaluate(() => Profile.save({ name: 'Alt7', color: 2, favoriteCategory: null }));
-  check('7.2', 'Gespeichert wird als Version 2', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === 2));
+  check('7.2', 'Gespeichert wird als aktuelle Version', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === CONFIG.schemaVersion));
   const future = JSON.stringify({ schemaVersion: 99, xp: 5000, history: [] });
   await pg.evaluate((f) => localStorage.setItem('reallife.v1', f), future);
   await pg.reload(); await pg.waitForSelector('#view > *');
@@ -244,6 +245,42 @@ function check(id, name, ok, detail) {
   check('7.10', 'Profil zeigt „Speicher geschützt“', (await pgSt.locator('#storageStatus').innerText()).includes('geschützt') && stErr.length === 0, stErr.join(' | '));
   await ctxSt.close();
   check('7.11', 'Keine Fehler in der Konsole (Phase 7)', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
+
+  /* ---------- Phase 8: Challenge-Stufen ---------- */
+  check('8.1', 'Jede Challenge hat Texte für leicht, mittel und schwer', await pg.evaluate(() => CHALLENGES.every((c) => ['EASY', 'MEDIUM', 'HARD'].every((k) => typeof c.stages[k] === 'string' && c.stages[k].length > 5) && new Set(Object.values(c.stages)).size === 3)));
+  await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  check('8.2', 'Version 1 über alle Schritte: Geschafftes zählt als Stufe Mittel', await pg.evaluate(() => { const s = Store.get(); return s.completed['bw-draussen-30'].stages.MEDIUM && s.history[0].stage === 'MEDIUM' && s.xp === 20; }));
+  await fresh();
+  const sid = await pg.evaluate(() => CHALLENGES.find((c) => c.completion === 'CONFIRM' && c.difficulty === 'EASY').id);
+  await go('#/challenge/' + sid);
+  const opts = await pg.locator('input[name="stage"]').count();
+  const def = await pg.evaluate(() => document.querySelector('input[name="stage"]:checked').value);
+  const midText = await pg.locator('#stageGoal').innerText();
+  await pg.click('label.stage-opt:has-text("Leicht")');
+  const easyText = await pg.locator('#stageGoal').innerText();
+  const expEasy = await pg.evaluate((id) => CHALLENGE_BY_ID[id].stages.EASY, sid);
+  check('8.3', 'Detailseite: 3 Stufen, Mittel vorgewählt, Ziel wechselt mit der Stufe', opts === 3 && def === 'MEDIUM' && midText !== easyText && easyText === expEasy, `${opts}/${def}`);
+  await pg.click('#startBtn'); await pg.waitForSelector('#runGoal');
+  check('8.4', 'Start mit Stufe Leicht: Lauf zeigt das leichte Ziel', await pg.evaluate(() => Store.get().active.stage === 'EASY') && (await pg.locator('#runGoal').innerText()) === expEasy);
+  await pg.click('#confirmBox'); await pg.click('#finishBtn'); await pg.waitForSelector('.done-hero');
+  const r8 = await pg.evaluate((id) => { const s = Store.get(); return { xp: s.xp, cxp: CHALLENGE_BY_ID[id].xp, st: s.history[0].stage }; }, sid);
+  check('8.5', 'Leicht geschafft: volle XP, Stufe in der Historie', r8.xp === r8.cxp && r8.st === 'EASY', JSON.stringify(r8));
+  check('8.6', 'Erfolgsseite nennt die Stufe', (await pg.locator('.done-hero').innerText()).includes('Stufe Leicht'));
+  await finish(sid, null, 'HARD');
+  const r8b = await pg.evaluate((id) => { const s = Store.get(); return { xp: s.xp, st: Object.keys(s.completed[id].stages).sort().join(','), big: !!s.badges['grosse-nummer'] }; }, sid);
+  check('8.7', 'Nochmal in Schwer: keine XP, beide Stufen gemerkt, Badge „Große Nummer“', r8b.xp === r8.cxp && r8b.st === 'EASY,HARD' && r8b.big, JSON.stringify(r8b));
+  await go('#/challenge/' + sid);
+  check('8.8', 'Geschaffte Stufen sind markiert', (await pg.locator('label.stage-opt:has-text("✓")').count()) === 2);
+  check('8.9', 'Unbekannte Stufe wird zu Mittel', await pg.evaluate((id) => { Run.start(id, 'QUATSCH'); const ok = Store.get().active.stage === 'MEDIUM'; Run.cancel(); return ok; }, sid));
+  await go('#/challenges');
+  check('8.10', 'Bibliothek spricht von Aufwand statt Schwierigkeit', (await pg.locator('.filter-row[aria-label="Aufwand"]').count()) === 1);
+  const v2 = { schemaVersion: 2, profile: { name: 'Alt8' }, xp: 20, completed: { 'bw-draussen-30': { at: '2026-12-01T11:00:00.000Z', xp: 20, value: null } }, history: [{ id: 'bw-draussen-30', at: '2026-12-01T11:00:00.000Z', value: null, xp: 20, repeat: false }], badges: {}, active: null, lastResult: null, device: { persistAsked: true, persisted: true, installHintHidden: true } };
+  await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v2);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  const m8 = await pg.evaluate(() => { const s = Store.get(); return { st: Object.keys(s.completed['bw-draussen-30'].stages).join(), h: s.history[0].stage, xp: s.xp, dev: s.device.installHintHidden }; });
+  check('8.11', 'Version 2 wird übernommen: Stufe Mittel, XP und Gerätedaten bleiben', m8.st === 'MEDIUM' && m8.h === 'MEDIUM' && m8.xp === 20 && m8.dev === true, JSON.stringify(m8));
+  check('8.12', 'Keine Fehler in der Konsole (Phase 8)', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

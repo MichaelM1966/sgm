@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.8.0 – 19.12.2026 – Phase 8 (Challenge-Stufen)
+- Neu: Jede der 20 Challenges gibt es in drei Stufen: leicht, mittel, schwer. Die Stufe wählt man auf der Detailseite vor dem Start; das Ziel der Stufe steht darunter, im Lauf und auf der Erfolgsseite.
+- Neu: Jede Stufe bringt gleich viele XP (nur beim ersten Abschluss). Geschaffte Stufen werden je Challenge gemerkt und mit ✓ markiert; die Historie zeigt die Stufe.
+- Geändert: Badge „Große Nummer“ gibt es für die erste Challenge in der Stufe Schwer.
+- Geändert: Die bisherige Schwierigkeit heißt jetzt „Aufwand“ (klein, mittel, groß) und bestimmt weiter die XP, damit sie nicht mit den Stufen verwechselt wird.
+- Geändert: Titel, Beschreibungen und Schritte, die feste Zahlen enthielten, sind allgemein formuliert; die Zahlen stehen in den Stufen. Neue Titel: „Ab nach draußen“, „Songs in Bewegung“, „Ballkontakte“, „Neue Moves“, „Zusammen kicken“, „Pässe ohne Fehler“.
+- Neu: Spielstand-Version 3. Bisher Geschafftes zählt als Stufe Mittel.
+- Tests: 12 neue Prüfungen (8.1–8.12), insgesamt 64.
+
 ## 0.7.0 – 19.12.2026 – Phase 7 (Prototyp 1.5, ohne Server)
 - Neu: Spielstand-Format Version 2. Ältere Stände werden Schritt für Schritt übernommen (`MIGRATIONS`) statt verworfen; XP, Historie und Profil bleiben erhalten.
 - Neu: Ein Spielstand aus einer neueren App-Version wird nie überschrieben; das Profil zeigt dann einen Hinweis.

@@ -105,6 +105,25 @@ Gefunden und behoben: Eine laufende Challenge mit unbekannter ID löste auf `#/r
 
 Nicht automatisch prüfbar: ob Safari und Chrome auf echten Handys den dauerhaften Speicher gewähren und wie der Knopf „App installieren“ auf Android erscheint.
 
+## Phase 8 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 64 von 64 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 8.1 | Jede Challenge hat drei verschiedene Stufen-Texte | bestanden |
+| 8.2 | Version 1 über alle Schritte übernommen, Geschafftes zählt als Stufe Mittel | bestanden |
+| 8.3 | Detailseite: 3 Stufen, Mittel vorgewählt, Ziel wechselt mit der Stufe | bestanden |
+| 8.4 | Start mit Stufe Leicht: Lauf zeigt das leichte Ziel | bestanden |
+| 8.5 | Leicht geschafft: volle XP, Stufe in der Historie | bestanden |
+| 8.6 | Erfolgsseite nennt die Stufe | bestanden |
+| 8.7 | Nochmal in Schwer: keine XP, beide Stufen gemerkt, Badge „Große Nummer“ | bestanden |
+| 8.8 | Geschaffte Stufen sind auf der Detailseite markiert | bestanden |
+| 8.9 | Unbekannte Stufe wird zu Mittel | bestanden |
+| 8.10 | Bibliothek filtert nach Aufwand | bestanden |
+| 8.11 | Version 2 wird übernommen: Stufe Mittel, XP und Gerätedaten bleiben | bestanden |
+| 8.12 | Keine Konsolenfehler | bestanden |
+
+Die Testhilfe `finish()` startet eine Challenge jetzt in der Stufe ihres Aufwands, damit Prüfung 4.1 (12 Badges) gleich bleibt.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

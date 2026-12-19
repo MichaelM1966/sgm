@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–6).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–7).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -184,6 +184,66 @@ function check(id, name, ok, detail) {
   check('6.15', 'Nur eigener Cache „reallife-…“ angelegt', keys.length >= 1 && keys.every((k) => k.startsWith('reallife-')), keys.join(','));
 
   check('6.16', 'Keine Fehler in der Konsole', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
+
+  /* ---------- Phase 7: Grundlage für Prototyp 1.5 ---------- */
+  const v1 = { schemaVersion: 1, createdAt: '2026-12-01T10:00:00.000Z', profile: { name: 'Alt7', color: 2, favoriteCategory: null }, xp: 20,
+    completed: { 'bw-draussen-30': { at: '2026-12-01T11:00:00.000Z', xp: 20, value: null } },
+    history: [{ id: 'bw-draussen-30', at: '2026-12-01T11:00:00.000Z', value: null, xp: 20, repeat: false }], badges: { 'erster-schritt': '2026-12-01T11:00:00.000Z' }, active: null, lastResult: null };
+  await go('#/discover');
+  await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false }; });
+  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 2 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
+  await pg.evaluate(() => Profile.save({ name: 'Alt7', color: 2, favoriteCategory: null }));
+  check('7.2', 'Gespeichert wird als Version 2', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === 2));
+  const future = JSON.stringify({ schemaVersion: 99, xp: 5000, history: [] });
+  await pg.evaluate((f) => localStorage.setItem('reallife.v1', f), future);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  await pg.evaluate(() => Profile.save({ name: 'Neu', color: 0, favoriteCategory: null }));
+  check('7.3', 'Stand aus neuerer Version wird nicht überschrieben', await pg.evaluate((f) => localStorage.getItem('reallife.v1') === f, future));
+  await fresh();
+  check('7.4', 'Hinweis Startbildschirm auf Entdecken sichtbar', await pg.locator('#installCard').count() === 1);
+  await pg.click('#hideInstall'); await pg.reload(); await pg.waitForSelector('#view > *');
+  check('7.5', '„Später“ blendet den Hinweis dauerhaft aus', await pg.locator('#installCard').count() === 0);
+  await go('#/profile');
+  check('7.6', 'Im Profil bleibt der Hinweis erreichbar', await pg.locator('#installCard').count() === 1);
+
+  /* Eigene Kontexte: Startbildschirm-App, iPhone, Speicherschutz */
+  const ctxApp = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctxApp.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q)); });
+  const pgApp = await ctxApp.newPage();
+  await pgApp.goto(BASE + '#/discover'); await pgApp.waitForSelector('#view > *');
+  const appDisc = await pgApp.locator('#installCard').count();
+  await pgApp.goto(BASE + '#/profile'); await pgApp.waitForSelector('#view > *');
+  check('7.7', 'Als App gestartet: kein Hinweis, Profil sagt „als App“', appDisc === 0 && await pgApp.locator('#installCard').count() === 0 && await pgApp.locator('#standaloneNote').count() === 1);
+  await ctxApp.close();
+
+  const ctxIos = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+  const pgIos = await ctxIos.newPage();
+  await pgIos.goto(BASE + '#/discover'); await pgIos.waitForSelector('#view > *');
+  check('7.8', 'iPhone: Anleitung „Zum Home-Bildschirm“', (await pgIos.locator('#installCard').innerText()).includes('Zum Home-Bildschirm'));
+  await ctxIos.close();
+
+  const ctxSt = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctxSt.addInitScript(() => {
+    let granted = false; window.__persistCalls = 0;
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => granted, persist: async () => { window.__persistCalls++; granted = true; return true; }, estimate: async () => ({}) } });
+  });
+  const pgSt = await ctxSt.newPage();
+  const stErr = [];
+  pgSt.on('pageerror', (e) => stErr.push(e.message));
+  await pgSt.goto(BASE + '#/discover'); await pgSt.waitForSelector('#view > *');
+  const before7 = await pgSt.evaluate(() => window.__persistCalls);
+  await pgSt.evaluate(() => { Run.start(CHALLENGES[0].id); Run.complete(CHALLENGES[0].id, null); });
+  await pgSt.waitForFunction(() => Store.get().device.persisted === true);
+  await pgSt.evaluate(() => { Run.start(CHALLENGES[1].id); Run.complete(CHALLENGES[1].id, null); });
+  await pgSt.waitForTimeout(100);
+  const st7 = await pgSt.evaluate(() => ({ calls: window.__persistCalls, asked: Store.get().device.persistAsked }));
+  check('7.9', 'Dauerhafter Speicher erst nach der ersten Challenge, nur einmal erfragt', before7 === 0 && st7.calls === 1 && st7.asked, JSON.stringify(st7));
+  await pgSt.goto(BASE + '#/profile'); await pgSt.waitForSelector('#view > *');
+  check('7.10', 'Profil zeigt „Speicher geschützt“', (await pgSt.locator('#storageStatus').innerText()).includes('geschützt') && stErr.length === 0, stErr.join(' | '));
+  await ctxSt.close();
+  check('7.11', 'Keine Fehler in der Konsole (Phase 7)', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

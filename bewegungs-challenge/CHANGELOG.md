@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.7.0 – 19.12.2026 – Phase 7 (Prototyp 1.5, ohne Server)
+- Neu: Spielstand-Format Version 2. Ältere Stände werden Schritt für Schritt übernommen (`MIGRATIONS`) statt verworfen; XP, Historie und Profil bleiben erhalten.
+- Neu: Ein Spielstand aus einer neueren App-Version wird nie überschrieben; das Profil zeigt dann einen Hinweis.
+- Neu: Nach der ersten geschafften Challenge fragt die App einmal nach dauerhaftem Speicher (`navigator.storage.persist`); das Profil zeigt, ob der Speicher geschützt ist.
+- Neu: Karte „REAL LIFE auf den Startbildschirm“ auf Entdecken (mit „Später“ ausblendbar) und im Profil, mit Anleitung für iPhone, Android und andere Browser; wo der Browser es anbietet, ein Knopf „App installieren“.
+- Geändert: Als App vom Startbildschirm gestartet, erscheint kein Installationshinweis.
+- Tests: 11 neue Prüfungen (7.1–7.11), insgesamt 52.
+
 ## 0.6.0 – 19.12.2026 – Phase 6
 - Neu: Offline nach erstem Laden über Service Worker `sw.js` (Seite zuerst aus dem Netz, sonst aus dem Zwischenspeicher, nur eigener Cache `reallife-…`).
 - Neu: Installierbar als App: `manifest.webmanifest`, Icons (SVG, 192, 512, maskable, Apple).

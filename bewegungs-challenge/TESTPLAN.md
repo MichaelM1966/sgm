@@ -87,6 +87,24 @@ Die Testsuite wiederholt die Kernprüfungen der Phasen 1–5 (1.1–5.5) und pr�
 
 Gefunden und behoben: Eine laufende Challenge mit unbekannter ID löste auf `#/run` einen Skriptfehler aus.
 
+## Phase 7 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 52 von 52 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 7.1 | Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben) | bestanden |
+| 7.2 | Gespeichert wird als Version 2 | bestanden |
+| 7.3 | Stand aus einer neueren Version wird nicht überschrieben | bestanden |
+| 7.4 | Hinweis Startbildschirm auf Entdecken sichtbar | bestanden |
+| 7.5 | „Später“ blendet den Hinweis dauerhaft aus | bestanden |
+| 7.6 | Im Profil bleibt der Hinweis erreichbar | bestanden |
+| 7.7 | Als App gestartet: kein Hinweis, Profil sagt „als App“ | bestanden |
+| 7.8 | iPhone: Anleitung „Zum Home-Bildschirm“ | bestanden |
+| 7.9 | Dauerhafter Speicher erst nach der ersten Challenge, nur einmal erfragt | bestanden |
+| 7.10 | Profil zeigt „Speicher geschützt“ | bestanden |
+| 7.11 | Keine Konsolenfehler | bestanden |
+
+Nicht automatisch prüfbar: ob Safari und Chrome auf echten Handys den dauerhaften Speicher gewähren und wie der Knopf „App installieren“ auf Android erscheint.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

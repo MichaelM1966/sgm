@@ -107,3 +107,35 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 
 ## Nächster Schritt
 Prototyp 1 ist mit Phase 6 fertig. Vorschlag: auf zwei echten Handys (Android, iPhone) testen und die Challenges vom Trainerteam prüfen lassen, danach über Mannschaftsmission und Trainersicht (Variante B) entscheiden.
+
+# Prototyp 1.5 – ohne Server (ab 19.12.2026)
+
+Ziel: der ganze Verein mit Familien und selbst gebauten Teams, weiterhin ohne Server, ohne Konten und ohne Trainerfunktion. Alles, was geteilt wird, steckt im Link hinter dem `#` und erreicht nie einen Server. Konzept und Entscheidungen: Vorstandsdokument „REAL LIFE – Vereinsweiter Launch“ (Claude-Doc), Tab „Challenge-Stufen“.
+
+Festgelegt von Michael am 19.12.2026:
+- Sicherung: Sicherungs-Link an die Eltern mit Erinnerung nach jedem Level als Standard, Sicherungsdatei über das Teilen-Menü als Zusatz.
+- Ein Profil pro Handy.
+- Herausfordern per WhatsApp: Link mit Challenge, Stufe und Spitzname; Antwort-Link „Geschafft!“ zählt beim Absender.
+- Eine Gruppen-Funktion für Familie, Freunde und Teams: Gruppen-Code, gemeinsame Wochenchallenge aus Code und Kalenderwoche, Gruppenwand aus Antwort-Links.
+- Keine Trainerfunktion, keine Mannschaftsmission.
+- Jede Challenge in drei Stufen (leicht, mittel, schwer), jeder wählt selbst.
+
+| Phase | Inhalt |
+|---|---|
+| 7 | Grundlage: Spielstand-Version 2 mit Übernahme alter Stände, dauerhafter Speicher, Startbildschirm-Hinweis |
+| 8 | Challenge-Stufen: Auswahl vor dem Start, Texte, XP- und Badge-Regeln |
+| 9 | Sicherung: Sicherungs-Link, Wiederherstellen, Erinnerung, Sicherungsdatei |
+| 10 | Herausfordern: Einladungs-Link, Empfangsseite, Antwort-Link |
+| 11 | Gruppen: Gruppen-Code, Wochenchallenge, Gruppenwand |
+| 12 | Abschluss: Datenschutzinfo in der App, Offline und Barrierefreiheit der neuen Seiten, Tests, Test auf Android und iPhone |
+
+## Phase 7 – Ergebnisse
+- Spielstand-Format Version 2 mit Gerätedaten (`device`: Speicherschutz erfragt/gewährt, Hinweis ausgeblendet). `MIGRATIONS` hebt alte Stände Schritt für Schritt an; vorher wurde ein Stand mit anderer Version verworfen.
+- Ein Stand aus einer neueren Version wird nicht überschrieben (Schutz, falls ein Handy kurz eine alte App-Version aus dem Zwischenspeicher lädt).
+- Dauerhafter Speicher wird erst nach der ersten geschafften Challenge und nur einmal erfragt; der Browser entscheidet selbst, ob er ihn gewährt.
+- Startbildschirm-Hinweis je Plattform; wo der Browser es anbietet, erscheint der Knopf „App installieren“.
+- Version 0.7.0, Cache `reallife-v0.7.0`, 52 Prüfungen bestanden, `index.html` 93 KB.
+
+## Entscheidungen Phase 7
+- Nach dauerhaftem Speicher wird nicht beim ersten Öffnen gefragt, damit Kinder nicht sofort eine Rückfrage sehen.
+- Der Hinweis auf Entdecken ist mit „Später“ dauerhaft ausblendbar, bleibt aber im Profil erreichbar.

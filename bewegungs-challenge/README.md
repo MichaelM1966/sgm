@@ -30,4 +30,4 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `TESTPLAN.md` – Prüfschritte und Ergebnisse
 
 ## Stand
-Phase 6 von 6 (Tests und Optimierung). Phasen 1 bis 5 freigegeben, Phase 6 wartet auf Freigabe. Danach ist Prototyp 1 fertig.
+Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phase 7 (Grundlage: Spielstand-Version 2, dauerhafter Speicher, Startbildschirm-Hinweis) wartet auf Freigabe. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.

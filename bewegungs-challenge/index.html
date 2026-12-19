@@ -213,6 +213,8 @@ a.btn { text-decoration: none; }
 .notice-info { background: var(--info-soft); color: #cdeeff; }
 .notice-warn { background: var(--warn-soft); color: #ffe2b8; }
 .notice svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.install-steps { margin: 10px 0 0; padding-left: 20px; }
+.install-steps li { margin: 4px 0; }
 
 /* ---------- Listen ---------- */
 .list { display: flex; flex-direction: column; gap: var(--s2); }
@@ -401,10 +403,10 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.6.0',
-  phase: 6,
+  appVersion: '0.7.0',
+  phase: 7,
   storageKey: 'reallife.v1',
-  schemaVersion: 1,
+  schemaVersion: 2,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
   difficulties: {
     EASY: { label: 'Leicht', css: 'chip-easy' },
@@ -692,7 +694,15 @@ function recommendations(state, count, today) {
 /* =========================================================================
    SPEICHER (LocalStorage)
    Ein Testprofil, versioniert, mit Zurücksetzen.
+   Ab Phase 7 werden ältere Speicherstände Schritt für Schritt übernommen
+   (MIGRATIONS), statt sie zu verwerfen. Ein Stand aus einer neueren
+   App-Version wird nie überschrieben.
    ========================================================================= */
+/* Jede Funktion hebt einen Stand um genau eine Version an. */
+const MIGRATIONS = {
+  /* 1 -> 2 (Phase 7): Gerätedaten (Speicherschutz, Hinweis Startbildschirm) kommen dazu, Werte über fresh() */
+  1: (d) => Object.assign({}, d, { schemaVersion: 2 }),
+};
 const Store = (() => {
   function fresh() {
     return {
@@ -705,19 +715,30 @@ const Store = (() => {
       badges: {},      /* badgeId -> at (Phase 4) */
       active: null,    /* laufende Challenge { id, startedAt, stepsDone } */
       lastResult: null, /* letzter Abschluss für die Erfolgsseite */
+      /* Gerät (Phase 7): ob dauerhafter Speicher erfragt/gewährt wurde, Startbildschirm-Hinweis ausgeblendet */
+      device: { persistAsked: false, persisted: null, installHintHidden: false },
     };
   }
   function migrate(data) {
-    /* Platz für spätere Schema-Versionen. Unbekanntes oder Kaputtes -> neu. */
-    if (!data || typeof data !== 'object' || data.schemaVersion !== CONFIG.schemaVersion) return fresh();
+    /* Kaputtes oder ohne Version -> neu. Ältere Versionen werden angehoben. */
+    if (!data || typeof data !== 'object' || !Number.isInteger(data.schemaVersion) || data.schemaVersion < 1) return fresh();
+    if (data.schemaVersion > CONFIG.schemaVersion) { newer = true; return fresh(); }
+    while (data.schemaVersion < CONFIG.schemaVersion) {
+      const step = MIGRATIONS[data.schemaVersion];
+      if (!step) return fresh();
+      data = step(data);
+    }
     const out = Object.assign(fresh(), data);
     out.profile = Object.assign(fresh().profile, data.profile || {});   /* neue Profilfelder ab Phase 5 */
+    out.device = Object.assign(fresh().device, data.device || {});      /* Gerätedaten ab Phase 7 */
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
   let state;
   let available = true;
+  let newer = false;   /* Stand stammt aus einer neueren App-Version: nicht überschreiben */
   function load() {
+    newer = false;
     try {
       const raw = localStorage.getItem(CONFIG.storageKey);
       state = migrate(raw ? JSON.parse(raw) : null);
@@ -728,6 +749,7 @@ const Store = (() => {
     return state;
   }
   function save() {
+    if (newer) return;
     try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); }
     catch (e) { available = false; }
   }
@@ -738,6 +760,7 @@ const Store = (() => {
     /* Anderer Tab hat gespeichert: neu laden statt überschreiben */
     reload() { load(); Bus.emit('change'); },
     isAvailable: () => available,
+    isNewer: () => newer,
   };
 })();
 
@@ -795,9 +818,94 @@ const Run = {
       s.lastResult = entry;
       result = entry;
     });
+    if (result) Device.checkStorage();
     return result;
   },
 };
+
+/* =========================================================================
+   GERÄT (Phase 7)
+   Dauerhaften Speicher anfordern, damit der Browser den Fortschritt nicht
+   von selbst löscht, und Hilfe zum Ablegen auf dem Startbildschirm.
+   Erst nach der ersten Challenge fragen: Manche Browser zeigen dafür eine
+   Rückfrage, und Chrome entscheidet nach Nutzung der Seite.
+   ========================================================================= */
+const Device = (() => {
+  let installEvent = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; Bus.emit('change'); });
+  window.addEventListener('appinstalled', () => { installEvent = null; Bus.emit('change'); });
+  const isStandalone = () => (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function platform() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/.test(ua)) return 'android';
+    return 'other';
+  }
+  let checking = false;
+  async function checkStorage() {
+    const st = navigator.storage;
+    if (checking || !st || typeof st.persisted !== 'function' || typeof st.persist !== 'function') return;
+    checking = true;
+    try {
+      let ok = await st.persisted().catch(() => false);
+      const s = Store.get();
+      if (!ok && !s.device.persistAsked && s.history.length > 0) {
+        ok = await st.persist().catch(() => false);
+        Store.update((x) => { x.device.persistAsked = true; x.device.persisted = !!ok; });
+      } else if (s.device.persisted !== !!ok) {
+        Store.update((x) => { x.device.persisted = !!ok; });
+      }
+    } finally { checking = false; }
+  }
+  async function install() {
+    const e = installEvent;
+    if (!e) return false;
+    installEvent = null;
+    e.prompt();
+    const r = await e.userChoice.catch(() => null);
+    Bus.emit('change');
+    return !!r && r.outcome === 'accepted';
+  }
+  return {
+    isStandalone, platform, checkStorage, install,
+    canPrompt: () => !!installEvent,
+    hideHint() { Store.update((s) => { s.device.installHintHidden = true; }); },
+  };
+})();
+
+/* Karte „Auf den Startbildschirm“. where = 'discover' (ausblendbar) oder 'profile' (immer). */
+function installCard(s, where) {
+  if (Device.isStandalone()) return '';
+  if (where === 'discover' && s.device.installHintHidden) return '';
+  const pf = Device.platform();
+  let how;
+  if (Device.canPrompt()) {
+    how = `<button class="btn btn-primary btn-block" id="installBtn" type="button" style="margin-top:12px">App installieren</button>`;
+  } else if (pf === 'ios') {
+    how = `<ol class="install-steps small"><li>In Safari unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>Zum Home-Bildschirm</b> wählen.</li><li>Oben rechts auf <b>Hinzufügen</b> tippen.</li></ol>`;
+  } else if (pf === 'android') {
+    how = `<ol class="install-steps small"><li>In Chrome oben rechts das Menü <b>⋮</b> öffnen.</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.</li></ol>`;
+  } else {
+    how = `<p class="small" style="margin:8px 0 0">Im Browser-Menü <b>Installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.</p>`;
+  }
+  return `<div class="card install-card" id="installCard" style="margin-top:12px">
+    <p class="h3" style="margin:0">REAL LIFE auf den Startbildschirm</p>
+    <p class="small muted" style="margin:6px 0 0">Dann startet REAL LIFE wie eine App, läuft offline, und dein Fortschritt ist besser vor dem Löschen geschützt.</p>
+    ${how}
+    ${where === 'discover' ? `<button class="btn btn-secondary btn-block" id="hideInstall" type="button" style="margin-top:12px">Später</button>` : ''}
+  </div>`;
+}
+function bindInstall(root) {
+  const b = root.querySelector('#installBtn');
+  if (b) b.addEventListener('click', async () => { if (await Device.install()) toast('REAL LIFE ist installiert.', 'success'); });
+  const h = root.querySelector('#hideInstall');
+  if (h) h.addEventListener('click', () => { Device.hideHint(); toast('Hinweis ausgeblendet. Du findest ihn im Profil.'); });
+}
+function storageStatus(s) {
+  if (s.device.persisted === true) return `<p class="small muted" id="storageStatus" style="margin:8px 0 0">Speicher geschützt: Der Browser löscht deinen Fortschritt nicht von selbst.</p>`;
+  if (s.device.persisted === false) return `<p class="small muted" id="storageStatus" style="margin:8px 0 0">Speicher nicht dauerhaft geschützt. Leg REAL LIFE auf den Startbildschirm, dann ist dein Fortschritt sicherer.</p>`;
+  return '';
+}
 
 /* =========================================================================
    PROFIL (Phase 5)
@@ -987,6 +1095,7 @@ const Views = {
           </div>
         </div>
       </div>
+      ${installCard(s, 'discover')}
       <h2 class="h2">Für dich diese Woche</h2>
       <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
       <h2 class="h2">Schnell gemacht</h2>
@@ -1275,9 +1384,13 @@ const Views = {
 
       <h2 class="h2">Deine Daten</h2>
       <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail.</span></div>
+      ${storageStatus(s)}
+      ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dein Spielstand stammt aus einer neueren Version von REAL LIFE. Bitte die Seite neu laden; bis dahin wird nichts gespeichert.</span></div>` : ''}
 
       <h2 class="h2">Als App nutzen</h2>
-      <div class="notice notice-info">${icon('info')}<span>Einmal mit Internet öffnen, dann geht es auch offline. Im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen, dann startet REAL LIFE wie eine App.</span></div>
+      ${Device.isStandalone()
+        ? `<div class="notice notice-info" id="standaloneNote">${icon('check')}<span>Du nutzt REAL LIFE als App vom Startbildschirm. Nach dem ersten Laden geht es auch offline.</span></div>`
+        : `<div class="notice notice-info">${icon('info')}<span>Einmal mit Internet öffnen, dann geht es auch offline.</span></div>${installCard(s, 'profile')}`}
 
       <h2 class="h2">Testprofil</h2>
       <div class="list">
@@ -1420,6 +1533,7 @@ const AfterRender = {
     }
   },
   discover(root) {
+    bindInstall(root);
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
       LibFilter.category = a.dataset.cat; LibFilter.difficulty = 'ALL';
     }));
@@ -1435,6 +1549,7 @@ const AfterRender = {
     if (more) more.addEventListener('click', () => { HistView.limit += HistView.step; render(); });
   },
   profile(root) {
+    bindInstall(root);
     const form = root.querySelector('#profileForm');
     const input = root.querySelector('#nameInput');
     const err = root.querySelector('#nameError');
@@ -1521,6 +1636,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 Bus.on('change', render);
 Store.get();
 render();
+Device.checkStorage();
 </script>
 </body>
 </html>

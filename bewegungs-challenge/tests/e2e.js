@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–9).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–10).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -194,7 +194,7 @@ function check(id, name, ok, detail) {
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
   await pg.reload(); await pg.waitForSelector('#view > *');
   const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false }; });
-  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 4 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
+  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 5 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
   await pg.evaluate(() => Profile.save({ name: 'Alt7', color: 2, favoriteCategory: null }));
   check('7.2', 'Gespeichert wird als aktuelle Version', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === CONFIG.schemaVersion));
   const future = JSON.stringify({ schemaVersion: 99, xp: 5000, history: [] });
@@ -379,8 +379,88 @@ function check(id, name, ok, detail) {
   const v3 = { schemaVersion: 3, profile: { name: 'Alt9' }, xp: 20, completed: { 'bw-draussen-30': { at: '2026-12-01T11:00:00.000Z', xp: 20, value: null, stages: { HARD: '2026-12-01T11:00:00.000Z' } } }, history: [{ id: 'bw-draussen-30', at: '2026-12-01T11:00:00.000Z', value: null, xp: 20, repeat: false, stage: 'HARD' }], badges: {}, active: null, lastResult: null };
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v3);
   await pg.reload(); await pg.waitForSelector('#view > *');
-  check('9.14', 'Version 3 wird übernommen, Sicherung noch offen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 4 && s.backup.lastAt === null && s.xp === 20 && s.completed['bw-draussen-30'].stages.HARD; }));
+  check('9.14', 'Version 3 wird übernommen, Sicherung noch offen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === CONFIG.schemaVersion && s.backup.lastAt === null && s.xp === 20 && s.completed['bw-draussen-30'].stages.HARD; }));
   check('9.15', 'Keine Fehler in der Konsole (Phase 9)', errors.concat(err9).filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.concat(err9).join(' | '));
+
+  /* ---------- Phase 10: Herausfordern ---------- */
+  const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctxA.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctxB.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const pA = await ctxA.newPage(); const pB = await ctxB.newPage();
+  const err10 = [];
+  [pA, pB].forEach((p) => p.on('pageerror', (e) => err10.push(e.message)));
+  const noShare = () => { try { delete Navigator.prototype.share; } catch (e) {} };
+  await pA.addInitScript(noShare); await pB.addInitScript(noShare);
+  const cid = 'bw-draussen-30';
+  await pA.goto(BASE + '#/challenge/' + cid); await pA.waitForSelector('#inviteBtn');
+  await pA.click('#inviteBtn');
+  await pA.waitForTimeout(150);
+  const noName = await pA.evaluate(() => Object.keys(Store.get().invites.sent).length);
+  check('10.1', 'Ohne Spitzname wird keine Herausforderung verschickt', noName === 0);
+  await pA.evaluate(() => Profile.save({ name: 'Mia', color: 1, favoriteCategory: null }));
+  await pA.goto(BASE + '#/challenge/' + cid); await pA.waitForSelector('#inviteBtn');
+  await pA.click('label.stage-opt:has-text("Schwer")');
+  await pA.click('#inviteBtn');
+  await pA.waitForFunction(() => Object.keys(Store.get().invites.sent).length === 1);
+  const invText = await pA.evaluate(() => navigator.clipboard.readText());
+  const invUrl = invText.slice(invText.indexOf('http'));
+  const sentA = await pA.evaluate(() => Object.values(Store.get().invites.sent)[0]);
+  check('10.2', 'Herausforderung: Link mit Challenge, Stufe Schwer und Spitzname, beim Absender gemerkt', invUrl.includes('#/invite/') && invText.startsWith('Mia fordert dich heraus') && sentA.id === cid && sentA.stage === 'HARD' && invUrl.split('#')[0] === BASE, invText.slice(0, 60));
+
+  await pB.goto(invUrl); await pB.waitForSelector('#invitePreview');
+  const prevB = await pB.locator('#view').innerText();
+  check('10.3', 'Empfangsseite zeigt Absender, Challenge und Stufe', /mia fordert dich heraus/i.test(prevB) && /stufe schwer/i.test(prevB));
+  const hasNameField = await pB.locator('#inviteName').count();
+  await pB.click('#acceptBtn'); await pB.waitForSelector('#runGoal');
+  const actB = await pB.evaluate(() => ({ st: Store.get().active.stage, id: Store.get().active.id, rec: Object.values(Store.get().invites.received)[0] }));
+  check('10.4', 'Annehmen startet die Challenge in der Stufe und merkt die Herausforderung (Spitzname-Feld ist freiwillig)', hasNameField === 1 && actB.id === cid && actB.st === 'HARD' && actB.rec.from === 'Mia' && !actB.rec.answeredAt, JSON.stringify(actB));
+  await pB.click('#confirmBox'); await pB.click('#finishBtn'); await pB.waitForSelector('.invite-answer');
+  await pB.click('.invite-answer [data-answer]');
+  await pB.waitForTimeout(150);
+  const noNameB = await pB.evaluate(() => Object.values(Store.get().invites.received)[0].answeredAt);
+  await pB.evaluate(() => Profile.save({ name: 'Ben', color: 0, favoriteCategory: null }));
+  await pB.goto(BASE + '#/progress'); await pB.waitForSelector('#recList');
+  await pB.click('#recList [data-answer]');
+  await pB.waitForFunction(() => Object.values(Store.get().invites.received)[0].answeredAt);
+  const repText = await pB.evaluate(() => navigator.clipboard.readText());
+  const repUrl = repText.slice(repText.indexOf('http'));
+  check('10.5', 'Erfolgsseite bietet Antwort an; ohne Spitzname nicht, mit Spitzname Antwort-Link', noNameB === null && repText.startsWith('Geschafft! Ben') && repUrl.includes('#/reply/'));
+
+  await pA.goto(repUrl); await pA.waitForSelector('#replyStatus');
+  const st10 = await pA.locator('#replyStatus').getAttribute('data-status');
+  const repA = await pA.evaluate(() => Object.values(Store.get().invites.sent)[0].replies);
+  check('10.6', 'Antwort-Link zählt beim Absender', st10 === 'added' && repA.length === 1 && repA[0].name === 'Ben' && repA[0].stage === 'HARD', JSON.stringify(repA));
+  await pA.goto(BASE + '#/discover'); await pA.goto(repUrl); await pA.waitForSelector('#replyStatus');
+  await pA.reload(); await pA.waitForSelector('#replyStatus');
+  check('10.7', 'Dieselbe Antwort zählt nur einmal', await pA.evaluate(() => Object.values(Store.get().invites.sent)[0].replies.length) === 1);
+  await pA.goto(BASE + '#/progress'); await pA.waitForSelector('#sentList');
+  check('10.8', 'Fortschritt zeigt verschickte Herausforderungen mit „geschafft: Ben“, ohne Rangliste', (await pA.locator('#sentList').innerText()).includes('geschafft: Ben'));
+  await pB.goto(repUrl); await pB.waitForSelector('#replyStatus');
+  check('10.9', 'Antwort auf fremdem Handy wird nicht eingetragen', await pB.locator('#replyStatus').getAttribute('data-status') === 'foreign');
+
+  await pB.evaluate(() => { localStorage.clear(); Store.reset(); });
+  await pB.goto(invUrl); await pB.waitForSelector('#inviteName');
+  await pB.fill('#inviteName', 'Lea'); await pB.click('#acceptBtn'); await pB.waitForSelector('#runGoal');
+  check('10.14', 'Spitzname auf der Empfangsseite wird ins Profil übernommen', await pB.evaluate(() => Store.get().profile.name) === 'Lea');
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  await pB.goto(BASE + '#/invite/' + b64({ v: 1, i: 'abcd1234', c: cid, s: 'HARD', n: '<img src=x onerror="window.__x=1">' })); await pB.waitForSelector('#inviteError');
+  const e1 = await pB.evaluate(() => ({ img: document.querySelectorAll('#view img').length, x: !!window.__x }));
+  await pB.goto(BASE + '#/invite/' + b64({ v: 1, i: 'abcd1234', c: 'gibt-es-nicht', s: 'HARD', n: 'Eve' })); await pB.waitForSelector('#inviteError');
+  await pB.goto(BASE + '#/invite/%%%kaputt'); await pB.waitForSelector('#inviteError');
+  await pB.goto(BASE + '#/reply/' + b64({ v: 1, r: 1, i: 'x', c: cid, s: 'HARD', n: 'Eve' })); await pB.waitForSelector('#replyError');
+  check('10.10', 'Manipulierte oder kaputte Links: Hinweis, kein HTML aus dem Link', e1.img === 0 && !e1.x);
+
+  const link10 = await pA.evaluate(() => Backup.link(Store.get()));
+  const bk10 = await pA.evaluate(async (l) => { const r = await Backup.decode(l.split('#/restore/')[1]); return r.ok && Object.values(r.state.invites.sent)[0].replies[0].name; }, link10);
+  check('10.11', 'Herausforderungen sind in der Sicherung enthalten', bk10 === 'Ben');
+  await ctxA.close(); await ctxB.close();
+
+  const v4 = { schemaVersion: 4, profile: { name: 'Alt10' }, xp: 20, completed: { 'bw-draussen-30': { at: '2026-12-01T11:00:00.000Z', xp: 20, value: null, stages: { MEDIUM: '2026-12-01T11:00:00.000Z' } } }, history: [], badges: {}, active: null, lastResult: null, backup: { lastAt: '2026-12-02T11:00:00.000Z', lastLevel: 1 } };
+  await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v4);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  check('10.12', 'Version 4 wird übernommen, Sicherungsdatum bleibt', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 5 && s.backup.lastLevel === 1 && Object.keys(s.invites.sent).length === 0; }));
+  check('10.13', 'Keine Fehler in der Konsole (Phase 10)', err10.length === 0 && errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, err10.concat(errors).join(' | '));
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

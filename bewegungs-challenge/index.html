@@ -403,10 +403,10 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.9.0',
-  phase: 9,
+  appVersion: '0.10.0',
+  phase: 10,
   storageKey: 'reallife.v1',
-  schemaVersion: 4,
+  schemaVersion: 5,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
   /* Aufwand einer Challenge (bestimmt die XP). Ab Phase 8 heißt das „Aufwand“,
      damit es nicht mit den Stufen verwechselt wird, die jeder selbst wählt. */
@@ -745,6 +745,8 @@ const MIGRATIONS = {
   },
   /* 3 -> 4 (Phase 9): Sicherung merken (wann, bei welchem Level) */
   3: (d) => Object.assign({}, d, { schemaVersion: 4, backup: (d.backup && typeof d.backup === 'object') ? d.backup : { lastAt: null, lastLevel: null } }),
+  /* 4 -> 5 (Phase 10): Herausforderungen (gesendet, erhalten) */
+  4: (d) => Object.assign({}, d, { schemaVersion: 5, invites: (d.invites && typeof d.invites === 'object') ? d.invites : { sent: {}, received: {} } }),
 };
 const Store = (() => {
   function fresh() {
@@ -762,6 +764,9 @@ const Store = (() => {
       device: { persistAsked: false, persisted: null, installHintHidden: false },
       /* Sicherung (Phase 9): letzte Sicherung, Level dabei */
       backup: { lastAt: null, lastLevel: null },
+      /* Herausforderungen (Phase 10): gesendet inviteId -> { id, stage, at, replies:[{name, stage, at}] },
+         erhalten inviteId -> { id, stage, from, at, answeredAt } */
+      invites: { sent: {}, received: {} },
     };
   }
   function migrate(data) {
@@ -777,6 +782,7 @@ const Store = (() => {
     out.profile = Object.assign(fresh().profile, data.profile || {});   /* neue Profilfelder ab Phase 5 */
     out.device = Object.assign(fresh().device, data.device || {});      /* Gerätedaten ab Phase 7 */
     out.backup = Object.assign(fresh().backup, data.backup || {});      /* Sicherung ab Phase 9 */
+    out.invites = Object.assign(fresh().invites, data.invites || {});   /* Herausforderungen ab Phase 10 */
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
@@ -1084,6 +1090,7 @@ const Backup = (() => {
       createdAt: isDate(d.createdAt) ? d.createdAt : now,
       profile, xp: 0, completed, history, badges, active: null, lastResult: null,
     };
+    clean.invites = Invite.cleanAll(d.invites);
     const pr = computeProgress(clean);
     clean.xp = pr.xp;
     const at = isDate(env.at) ? env.at : now;
@@ -1182,6 +1189,191 @@ const Backup = (() => {
   };
 })();
 
+/* =========================================================================
+   HERAUSFORDERN (Phase 10)
+   Einladungs-Link #/invite/<code> mit Challenge, Stufe und Spitzname.
+   Wer sie schafft, schickt einen Antwort-Link #/reply/<code> zurück; der
+   zählt auf dem Handy, das die Herausforderung verschickt hat. Kein Server,
+   keine Rangliste: gezeigt wird nur, wer es geschafft hat.
+   ========================================================================= */
+const Invite = (() => {
+  const V = 1;
+  const MAX = { sent: 50, received: 50, replies: 30, code: 2000 };
+  const ID_RE = /^[a-z0-9]{8}$/;
+  const isDate = (v) => typeof v === 'string' && v.length <= 40 && !isNaN(Date.parse(v));
+  const known = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(CHALLENGE_BY_ID, id);
+  const stageOk = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.stages, k);
+  const nameOf = (v) => { const r = Profile.validateName(v); return r.ok ? r.value : null; };
+  function newId() {
+    const a = new Uint8Array(8);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 256); });
+    return Array.from(a, (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  }
+  function enc(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function dec(code) {
+    if (typeof code !== 'string' || !code || code.length > MAX.code || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+    try {
+      let b = code.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      const bin = atob(b);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      const o = JSON.parse(new TextDecoder().decode(out));
+      return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+    } catch (e) { return null; }
+  }
+  const base = () => location.href.split('#')[0];
+
+  /* Einladung prüfen: { ok, inv: { i, c, s, n, t } } */
+  function readInvite(code) {
+    const o = dec(code);
+    if (!o || o.v !== V || !ID_RE.test(o.i) || !known(o.c) || !stageOk(o.s)) return { ok: false, error: 'Diese Herausforderung ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
+    const n = nameOf(o.n);
+    if (!n) return { ok: false, error: 'Diese Herausforderung ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
+    return { ok: true, inv: { i: o.i, c: o.c, s: o.s, n, t: isDate(o.t) ? o.t : null } };
+  }
+  function readReply(code) {
+    const o = dec(code);
+    if (!o || o.v !== V || o.r !== 1 || !ID_RE.test(o.i) || !known(o.c) || !stageOk(o.s)) return { ok: false, error: 'Diese Antwort ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
+    const n = nameOf(o.n);
+    if (!n) return { ok: false, error: 'Diese Antwort ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
+    return { ok: true, rep: { i: o.i, c: o.c, s: o.s, n, t: isDate(o.t) ? o.t : new Date().toISOString() } };
+  }
+
+  /* Teilen-Menü, sonst Zwischenablage */
+  async function share(title, text, url) {
+    if (navigator.share) {
+      try { await navigator.share({ title, text, url }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); return 'copied'; }
+    catch (e) { return 'failed'; }
+  }
+  function trim(obj, max) {
+    const keys = Object.keys(obj).sort((a, b) => String(obj[b].at).localeCompare(String(obj[a].at)));
+    keys.slice(max).forEach((k) => { delete obj[k]; });
+  }
+
+  /* Herausforderung verschicken */
+  async function send(id, stage) {
+    const s = Store.get();
+    const c = CHALLENGE_BY_ID[id];
+    if (!c || !Profile.isCustom(s)) return 'noname';
+    const st = stageOk(stage) ? stage : CONFIG.defaultStage;
+    const i = newId();
+    const at = new Date().toISOString();
+    const url = `${base()}#/invite/${enc({ v: V, i, c: id, s: st, n: s.profile.name, t: at })}`;
+    const text = `${s.profile.name} fordert dich heraus: „${c.title}“, Stufe ${stageLabel(st)}. Schaffst du das?`;
+    const r = await share('REAL LIFE Herausforderung', text, url);
+    if (r === 'shared' || r === 'copied') {
+      Store.update((x) => { x.invites.sent[i] = { id, stage: st, at, replies: [] }; trim(x.invites.sent, MAX.sent); });
+    }
+    return r;
+  }
+  /* Einladung annehmen: merken und Challenge in der Stufe starten */
+  function accept(inv) {
+    Store.update((x) => {
+      if (!x.invites.received[inv.i]) x.invites.received[inv.i] = { id: inv.c, stage: inv.s, from: inv.n, at: new Date().toISOString(), answeredAt: null };
+      trim(x.invites.received, MAX.received);
+    });
+    Run.start(inv.c, inv.s);
+  }
+  /* Offene erhaltene Herausforderungen zu einer Challenge */
+  function openFor(s, id) {
+    return Object.entries(s.invites.received).filter(([, r]) => r.id === id && !r.answeredAt).map(([i, r]) => Object.assign({ i }, r));
+  }
+  /* Antwort „Geschafft!“ schicken */
+  async function answer(i) {
+    const s = Store.get();
+    const r = s.invites.received[i];
+    if (!r) return 'failed';
+    if (!Profile.isCustom(s)) return 'noname';
+    const done = s.completed[r.id];
+    const stage = done && done.stages && done.stages[r.stage] ? r.stage : (s.history.find((h) => h.id === r.id) || {}).stage || r.stage;
+    const url = `${base()}#/reply/${enc({ v: V, r: 1, i, c: r.id, s: stage, n: s.profile.name, t: new Date().toISOString() })}`;
+    const c = CHALLENGE_BY_ID[r.id];
+    const res = await share('REAL LIFE: Geschafft!', `Geschafft! ${s.profile.name} hat deine Herausforderung „${c.title}“ gemeistert. Tippe auf den Link, dann zählt es bei dir:`, url);
+    if (res === 'shared' || res === 'copied') Store.update((x) => { if (x.invites.received[i]) x.invites.received[i].answeredAt = new Date().toISOString(); });
+    return res;
+  }
+  /* Antwort beim Absender eintragen. Ergebnis: 'added' | 'known' | 'foreign' */
+  function receiveReply(rep) {
+    let out = 'foreign';
+    Store.update((x) => {
+      const sent = x.invites.sent[rep.i];
+      if (!sent || sent.id !== rep.c) return;
+      if (sent.replies.some((r) => r.name.toLowerCase() === rep.n.toLowerCase())) { out = 'known'; return; }
+      if (sent.replies.length >= MAX.replies) { out = 'known'; return; }
+      sent.replies.push({ name: rep.n, stage: rep.s, at: rep.t });
+      out = 'added';
+    });
+    return out;
+  }
+  /* Für Sicherung und Laden: nur gültige Einträge behalten */
+  function cleanAll(raw) {
+    const out = { sent: {}, received: {} };
+    if (!raw || typeof raw !== 'object') return out;
+    const sent = raw.sent && typeof raw.sent === 'object' ? raw.sent : {};
+    Object.keys(sent).slice(0, MAX.sent * 2).forEach((i) => {
+      const v = sent[i];
+      if (!ID_RE.test(i) || !v || !known(v.id) || !isDate(v.at)) return;
+      const replies = (Array.isArray(v.replies) ? v.replies : []).slice(0, MAX.replies).map((r) => r && nameOf(r.name) && isDate(r.at) ? { name: nameOf(r.name), stage: stageOk(r.stage) ? r.stage : CONFIG.defaultStage, at: r.at } : null).filter(Boolean);
+      out.sent[i] = { id: v.id, stage: stageOk(v.stage) ? v.stage : CONFIG.defaultStage, at: v.at, replies };
+    });
+    const rec = raw.received && typeof raw.received === 'object' ? raw.received : {};
+    Object.keys(rec).slice(0, MAX.received * 2).forEach((i) => {
+      const v = rec[i];
+      if (!ID_RE.test(i) || !v || !known(v.id) || !isDate(v.at) || !nameOf(v.from)) return;
+      out.received[i] = { id: v.id, stage: stageOk(v.stage) ? v.stage : CONFIG.defaultStage, from: nameOf(v.from), at: v.at, answeredAt: isDate(v.answeredAt) ? v.answeredAt : null };
+    });
+    trim(out.sent, MAX.sent); trim(out.received, MAX.received);
+    return out;
+  }
+  return { send, accept, answer, readInvite, readReply, receiveReply, openFor, cleanAll, enc };
+})();
+
+function shareToast(r, what) {
+  if (r === 'shared') toast(`${what} verschickt.`, 'success');
+  else if (r === 'copied') toast(`${what} kopiert. Jetzt z. B. in WhatsApp einfügen.`, 'success');
+  else if (r === 'noname') toast('Trag zuerst im Profil deinen Spitznamen ein, damit man weiß, von wem es kommt.');
+  else if (r === 'failed') toast('Teilen ging nicht. Bitte nochmal versuchen.');
+}
+function bindAnswer(root) {
+  root.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const r = await Invite.answer(b.dataset.answer);
+    b.disabled = false;
+    shareToast(r, 'Antwort');
+  }));
+}
+/* Liste „Herausforderungen“ im Fortschritt */
+function invitesSection(s) {
+  const sent = Object.entries(s.invites.sent).sort((a, b) => b[1].at.localeCompare(a[1].at));
+  const rec = Object.entries(s.invites.received).sort((a, b) => b[1].at.localeCompare(a[1].at));
+  if (!sent.length && !rec.length) return '';
+  const done = sent.reduce((n, [, v]) => n + v.replies.length, 0);
+  return `
+      <h2 class="h2" id="invitesHead">Herausforderungen</h2>
+      ${sent.length ? `<p class="small muted" style="margin:0 0 8px">Verschickt: ${sent.length} · geschafft gemeldet: ${done}</p>
+      <div class="list" id="sentList">${sent.map(([, v]) => { const c = CHALLENGE_BY_ID[v.id]; return `
+        <a class="list-item" href="#/challenge/${c.id}">
+          <span class="icon-tile">${icon('bolt')}</span>
+          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">Stufe ${esc(stageLabel(v.stage))} · ${dateText(v.at)}${v.replies.length ? ` · geschafft: ${v.replies.map((r) => esc(r.name)).join(', ')}` : ' · noch keine Antwort'}</p></div>
+          ${v.replies.length ? `<span class="chip chip-xp">${v.replies.length} ✓</span>` : ''}
+        </a>`; }).join('')}</div>` : ''}
+      ${rec.length ? `<div class="list" id="recList" style="margin-top:8px">${rec.map(([i, v]) => { const c = CHALLENGE_BY_ID[v.id]; const ok = !!s.completed[v.id]; return `
+        <div class="list-item">
+          <span class="icon-tile">${icon('star')}</span>
+          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">Von ${esc(v.from)} · Stufe ${esc(stageLabel(v.stage))}${v.answeredAt ? ' · Antwort geschickt' : ok ? '' : ' · noch offen'}</p></div>
+          ${!v.answeredAt && ok ? `<button class="btn btn-secondary" type="button" data-answer="${esc(i)}">Antworten</button>` : ''}
+        </div>`; }).join('')}</div>` : ''}`;
+}
+
 function backupStatus(s) {
   const b = s.backup;
   if (!b.lastAt) return `<p class="small muted" id="backupStatus" style="margin:8px 0 0">Noch keine Sicherung.</p>`;
@@ -1272,6 +1464,8 @@ function personalBests(state) {
 }
 /* Wie viele Historieneinträge sichtbar sind (nur für diese Sitzung) */
 const HistView = { limit: 10, step: 10 };
+/* Schon verarbeitete Antwort-Links dieser Sitzung (damit Neuzeichnen nichts doppelt zählt) */
+const ReplySeen = {};
 
 /* Kleiner Ereignis-Bus */
 const Bus = (() => {
@@ -1481,6 +1675,8 @@ const Views = {
         <p class="h3" style="margin:4px 0 0" id="stageGoal">${esc(stageText(c, stage))}</p>
       </div>
       <p class="small muted" style="margin:8px 0 0">Jede Stufe bringt gleich viele XP. Nimm die, die zu dir passt.</p>
+      <button class="btn btn-secondary btn-block" id="inviteBtn" type="button" style="margin-top:12px">${icon('bolt').replace('<svg', '<svg style="width:18px;height:18px"')} Jemanden herausfordern</button>
+      <p class="small muted" style="margin:6px 0 0">Schickt einen Link mit dieser Challenge, deiner Stufe und deinem Spitznamen, z. B. per WhatsApp.</p>
       <h2 class="h2">So geht's</h2>
       <div class="notice notice-info">${icon('info')}<span>Wärm dich kurz auf, bevor du loslegst.</span></div>
       <ol class="steps">${c.steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
@@ -1564,6 +1760,12 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
         <div class="grow"><p class="kicker" style="margin:0">Level-Up</p><p class="h3" style="margin:0;font-size:20px">Du bist jetzt Level ${r.levelAfter}!</p></div></div>
       </div>` : ''}
+      ${Invite.openFor(s, c.id).slice(0, 3).map((o) => `
+      <div class="card invite-answer" style="margin-top:12px">
+        <div class="card-row"><span class="icon-tile">${icon('star')}</span>
+        <div class="grow"><p class="h3" style="margin:0">${esc(o.from)} hat dich herausgefordert</p><p class="small muted" style="margin:0">Schick ${esc(o.from)} die Antwort „Geschafft!“. Dann zählt es auch dort.</p></div></div>
+        <button class="btn btn-primary btn-block" type="button" data-answer="${esc(o.i)}" style="margin-top:12px">„Geschafft!“ an ${esc(o.from)} schicken</button>
+      </div>`).join('')}
       ${Backup.due(s) ? `
       <div class="card" id="backupReminder" style="margin-top:12px">
         <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
@@ -1659,6 +1861,8 @@ const Views = {
           <span class="chip chip-xp">${esc(valueText(o.c, o.best))}</span>
         </a>`).join('')}</div>` : ''}
 
+      ${invitesSection(s)}
+
       <h2 class="h2">Historie <span class="small muted" style="font-weight:600">${hist.length}</span></h2>
       ${hist.length ? `<div class="list" id="histList">${shown.map((h) => { const c = CHALLENGE_BY_ID[h.id]; return `
         <a class="list-item hist-item" href="#/challenge/${c.id}">
@@ -1723,7 +1927,7 @@ const Views = {
       </form>
 
       <h2 class="h2">Deine Daten</h2>
-      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link oder eine Sicherungsdatei verschickst, verlässt dein Stand das Handy.</span></div>
+      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung oder eine Antwort verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
       ${storageStatus(s)}
 
       <h2 class="h2" id="backupHead">Sicherung</h2>
@@ -1762,6 +1966,45 @@ const Views = {
       </div>
       <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
       <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
+    `;
+  },
+  /* Herausforderung empfangen (#/invite/<code>) */
+  invite(code) {
+    const res = Invite.readInvite(code);
+    if (!res.ok) return `<p class="kicker">Herausforderung</p><h1 class="h1">Ups</h1><div class="notice notice-warn" id="inviteError">${icon('info')}<span>${esc(res.error)}</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/discover">Zur Startseite</a>`;
+    const { inv } = res;
+    const c = CHALLENGE_BY_ID[inv.c];
+    const s = Store.get();
+    const other = s.active && s.active.id !== c.id ? CHALLENGE_BY_ID[s.active.id] : null;
+    return `
+      <p class="kicker">Herausforderung</p>
+      <h1 class="h1" id="inviteFrom" style="overflow-wrap:anywhere">${esc(inv.n)} fordert dich heraus!</h1>
+      <div class="card card-hero" id="invitePreview">
+        <p class="kicker">${esc(CONFIG.categories[c.category])} · Stufe ${esc(stageLabel(inv.s))}</p>
+        <h2 class="h1" style="font-size:26px;margin:0">${esc(c.title)}</h2>
+        <p style="margin:8px 0 0">${esc(stageText(c, inv.s))}</p>
+        <div class="chips" style="margin-top:12px">${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
+      </div>
+      ${c.safety ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(c.safety)}</span></div>` : ''}
+      ${other ? `<p class="small muted" style="margin:12px 0 0">„${esc(other.title)}“ läuft gerade und wird abgebrochen. Das hat keinen Nachteil.</p>` : ''}
+      ${Profile.isCustom(s) ? '' : `
+      <label class="field-label" for="inviteName">Dein Spitzname (für die Antwort an ${esc(inv.n)})</label>
+      <input class="text-input" id="inviteName" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" aria-describedby="inviteNameError">
+      <p class="field-error" id="inviteNameError" role="alert"></p>`}
+      <button class="btn btn-primary btn-block" id="acceptBtn" type="button" style="margin-top:16px">Annehmen und starten</button>
+      <a class="btn btn-secondary btn-block" href="#/challenge/${c.id}" style="margin-top:8px">Erst ansehen</a>
+      <p class="small muted" style="margin:12px 0 0">Wenn du es geschafft hast, kannst du ${esc(inv.n)} mit einem Link „Geschafft!“ antworten. Es gibt keine Rangliste.</p>
+    `;
+  },
+  /* Antwort „Geschafft!“ empfangen (#/reply/<code>) */
+  reply(code) {
+    const res = Invite.readReply(code);
+    if (!res.ok) return `<p class="kicker">Antwort</p><h1 class="h1">Ups</h1><div class="notice notice-warn" id="replyError">${icon('info')}<span>${esc(res.error)}</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/discover">Zur Startseite</a>`;
+    return `
+      <p class="kicker">Antwort</p>
+      <h1 class="h1" style="overflow-wrap:anywhere">${esc(res.rep.n)} hat es geschafft!</h1>
+      <div id="replyBox" aria-live="polite"></div>
+      <a class="btn btn-primary btn-block" href="#/progress" style="margin-top:16px">Zu deinen Herausforderungen</a>
     `;
   },
   /* Wiederherstellen aus Link (#/restore/<code>) oder Datei (#/restore) */
@@ -1852,6 +2095,14 @@ const AfterRender = {
       root.querySelector('#stageKicker').textContent = `Stufe ${stageLabel(r.value)}`;
       root.querySelector('#stageGoal').textContent = stageText(c, r.value);
     }));
+    const inv = root.querySelector('#inviteBtn');
+    if (inv) inv.addEventListener('click', async () => {
+      inv.disabled = true;
+      const st = Store.get().active && Store.get().active.id === id ? Store.get().active.stage : (StageChoice[id] || CONFIG.defaultStage);
+      const r = await Invite.send(id, st);
+      inv.disabled = false;
+      shareToast(r, 'Herausforderung');
+    });
     const btn = root.querySelector('#startBtn');
     if (!btn) return;
     btn.addEventListener('click', async () => {
@@ -1903,6 +2154,7 @@ const AfterRender = {
   },
   done(root) {
     bindBackup(root);
+    bindAnswer(root);
     const hero = root.querySelector('.done-hero.is-new');
     if (hero && !hero.dataset.played) {
       hero.dataset.played = '1';
@@ -1922,6 +2174,7 @@ const AfterRender = {
     }));
   },
   progress(root) {
+    bindAnswer(root);
     const more = root.querySelector('#moreHist');
     if (more) more.addEventListener('click', () => { HistView.limit += HistView.step; render(); });
   },
@@ -1948,6 +2201,43 @@ const AfterRender = {
       });
       if (ok) { HistView.limit = HistView.step; Store.reset(); toast('Testprofil zurückgesetzt.'); }
     });
+  },
+  invite(root, code) {
+    const b = root.querySelector('#acceptBtn');
+    if (!b) return;
+    b.addEventListener('click', () => {
+      const res = Invite.readInvite(code);
+      if (!res.ok) return;
+      const nameIn = root.querySelector('#inviteName');
+      if (nameIn && nameIn.value.trim()) {
+        const v = Profile.validateName(nameIn.value);
+        if (!v.ok) { root.querySelector('#inviteNameError').textContent = v.error; nameIn.setAttribute('aria-invalid', 'true'); nameIn.focus(); return; }
+        const p = Store.get().profile;
+        Profile.save({ name: v.value, color: p.color, favoriteCategory: p.favoriteCategory });
+      }
+      Invite.accept(res.inv);
+      location.hash = '#/run';
+    });
+  },
+  reply(root, code) {
+    const box = root.querySelector('#replyBox');
+    if (!box) return;
+    if (ReplySeen[code] === 'pending') return;   /* wird gerade eingetragen */
+    if (!ReplySeen[code]) {
+      ReplySeen[code] = 'pending';
+      const res = Invite.readReply(code);
+      ReplySeen[code] = res.ok ? Invite.receiveReply(res.rep) : 'foreign';
+      render();   /* jetzt mit Ergebnis zeichnen */
+      return;
+    }
+    const res = Invite.readReply(code);
+    const c = CHALLENGE_BY_ID[res.rep.c];
+    const msg = {
+      added: `„${c.title}“ in der Stufe ${stageLabel(res.rep.s)}. Das steht jetzt bei deinen Herausforderungen.`,
+      known: `Diese Antwort ist schon eingetragen.`,
+      foreign: `Diese Antwort gehört zu einer Herausforderung, die nicht von diesem Handy verschickt wurde. Sie wird hier nicht eingetragen.`,
+    }[ReplySeen[code]];
+    box.innerHTML = `<div class="notice ${ReplySeen[code] === 'foreign' ? 'notice-warn' : 'notice-info'}" id="replyStatus" data-status="${ReplySeen[code]}">${icon(ReplySeen[code] === 'foreign' ? 'info' : 'check')}<span>${esc(msg)}</span></div>`;
   },
   restore(root, code) {
     const box = root.querySelector('#restoreBox');
@@ -2009,10 +2299,12 @@ const AfterRender = {
 function parseRoute() {
   const parts = (location.hash.replace(/^#\/?/, '') || 'discover').split('/');
   const name = Views[parts[0]] ? parts[0] : 'discover';
-  return { name, param: parts[1] ? decodeURIComponent(parts[1]) : undefined, key: location.hash };
+  let param;
+  try { param = parts[1] ? decodeURIComponent(parts[1]) : undefined; } catch (e) { param = parts[1]; }   /* kaputte %-Zeichen */
+  return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' ? 'profile' : ['challenge', 'run', 'done'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' ? 'profile' : route === 'reply' ? 'progress' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -2026,7 +2318,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', design: 'Designsystem' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', design: 'Designsystem' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

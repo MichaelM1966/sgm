@@ -8,8 +8,8 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 |---|---|---|
 | 1 | Grundgerüst und Designsystem | freigegeben 19.12.2026 |
 | 2 | Discover und Challenge-Bibliothek (20 Challenges) | freigegeben 19.12.2026 |
-| 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | fertig, wartet auf Freigabe |
-| 4 | XP, Level, Skills und Badges | offen |
+| 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | freigegeben 19.12.2026 |
+| 4 | XP, Level, Skills und Badges | fertig, wartet auf Freigabe |
 | 5 | Progress und Profil | offen |
 | 6 | Tests und Optimierung (inkl. Offline nach erstem Laden) | offen |
 
@@ -55,6 +55,18 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Wiederholen ist erlaubt (z. B. für eine neue Bestleistung), bringt aber keine XP und steht als Wiederholung in der Historie. Der Wert des ersten Abschlusses bleibt gespeichert.
 - Die Uhr zählt nur hoch und hat kein Ziel, damit keine Hetze entsteht (Leitplanke „keine Maximalbelastung auf Zeit“).
 
+## Phase 4 – Ergebnisse
+- XP-Konto wird aus den Erstabschlüssen berechnet (`computeProgress`), damit Konto und Abschlüsse nie auseinanderlaufen.
+- Levelsystem mit 50 Leveln, Kurve zentral in `CONFIG.levels` (Basis 60 XP, +8 % je Level). Level-Up erscheint auf der Erfolgsseite.
+- Skills: Jede zugeordnete Skill bekommt beim ersten Abschluss XP × Gewicht (1. Skill 100 %, weitere 50 %). 60 Punkte = eine Skill-Stufe, höchstens 10. Alles in `CONFIG.skillRules`.
+- 12 Badges für Erfolge (u. a. Erster Schritt, Dranbleiber, Allrounder, Große Nummer, Entdecker, Teamplayer, Level 5/10). Neue Badges erscheinen auf der Erfolgsseite.
+- Fortschritt zeigt jetzt echte Level-, Skill- und Badge-Werte. Badge-Galerie mit Fortschritt und Historie folgen in Phase 5.
+
+## Entscheidungen Phase 4
+- Wiederholungen bringen keine XP und keine Skill-Punkte, nur das Badge „Nochmal!“.
+- Keine Badges für Serien, Uhrzeiten oder Tempo; ein Badge kann nicht verloren gehen.
+- Mit 20 Challenges sind höchstens 810 XP möglich, das ist Level 10. Level 50 (31.821 XP) braucht deutlich mehr Challenges; die Kurve bleibt bewusst einstellbar.
+
 ## Bekannte Fehler
 - Keine.
 
@@ -62,7 +74,8 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Welche Grundlage gilt: ChatGPT-Auftrag wortgetreu oder mit Vereinsregeln (Entscheidungskarte im Projekt)?
 - Wann kommen Mannschaftsmission und Trainersicht aus dem Vereinskonzept dazu?
 - Auf echten Handys noch nicht getestet.
+- Levelkurve: Soll Level 50 mit der jetzigen Bibliothek erreichbar sein? Dann müsste die Kurve flacher werden.
 - Challenges und Sicherheitshinweise sind ein Entwurf und sollten vom Trainerteam geprüft werden.
 
 ## Nächster Schritt
-Phase 4: XP-Konto und Levelaufstieg sichtbar machen, Skill-Werte aus den Challenges berechnen, Badges für ausgewählte Erfolge.
+Phase 5: Fortschritt-Seite fertig (Badge-Galerie mit gesperrten Badges, Historie) und Spielerprofil (Name, Übersicht, Zurücksetzen).

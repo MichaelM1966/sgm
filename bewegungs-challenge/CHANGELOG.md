@@ -1,5 +1,11 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.4.0 – 19.12.2026 – Phase 4
+- Neu: XP-Konto aus den Abschlüssen berechnet, Level-Up auf der Erfolgsseite.
+- Neu: Skill-Punkte und Skill-Stufen je Skill, einstellbar in `CONFIG.skillRules`.
+- Neu: 12 Badges, neue Badges auf der Erfolgsseite.
+- Geändert: Fortschritt zeigt echte Skill-Werte und freigeschaltete Badges.
+
 ## 0.3.0 – 19.12.2026 – Phase 3
 - Neu: Challenge starten, Schritte abhaken, abschließen (erledigt, Anzahl, Minuten) und abbrechen.
 - Neu: Erfolgsseite mit Animation und XP; Wiederholung ohne XP.

@@ -36,6 +36,16 @@
 | 3.10 | Zurücksetzen löscht XP, Historie und Abschlüsse | bestanden |
 | 3.11 | Keine Konsolenfehler | bestanden |
 
+## Phase 4 (19.12.2026, Chromium/Playwright)
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 4.1 | Erste Challenge (Leicht) → +20 XP, Technik +20, Badge „Erster Schritt“, kein Level-Up | bestanden |
+| 4.2 | Schwere Challenge mit 2 Skills → +70 XP, Technik +70, Neues ausprobieren +35, Level 1 → 2, Badge „Große Nummer“ | bestanden |
+| 4.3 | Wiederholung → 0 XP, keine Skill-Punkte, Badge „Nochmal!“ | bestanden |
+| 4.4 | Alle 20 Challenges → 810 XP, Level 10, alle 12 Badges, berechnete XP = gespeicherte XP | bestanden |
+| 4.5 | Fortschritt zeigt Skill-Stufen (Bewegung 6, Technik 5, Teamwork 3, Kreativität 2, Neues ausprobieren 1) | bestanden |
+| 4.6 | Phasen-3- und Phasen-2-Tests erneut grün, keine Konsolenfehler | bestanden |
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät.
 - Offline-Test (Phase 6).

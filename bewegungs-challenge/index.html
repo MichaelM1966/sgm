@@ -403,10 +403,10 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.8.0',
-  phase: 8,
+  appVersion: '0.9.0',
+  phase: 9,
   storageKey: 'reallife.v1',
-  schemaVersion: 3,
+  schemaVersion: 4,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
   /* Aufwand einer Challenge (bestimmt die XP). Ab Phase 8 heißt das „Aufwand“,
      damit es nicht mit den Stufen verwechselt wird, die jeder selbst wählt. */
@@ -743,6 +743,8 @@ const MIGRATIONS = {
     const lastResult = d.lastResult ? Object.assign({ stage: 'MEDIUM' }, d.lastResult) : null;
     return Object.assign({}, d, { schemaVersion: 3, completed, history, active, lastResult });
   },
+  /* 3 -> 4 (Phase 9): Sicherung merken (wann, bei welchem Level) */
+  3: (d) => Object.assign({}, d, { schemaVersion: 4, backup: (d.backup && typeof d.backup === 'object') ? d.backup : { lastAt: null, lastLevel: null } }),
 };
 const Store = (() => {
   function fresh() {
@@ -758,6 +760,8 @@ const Store = (() => {
       lastResult: null, /* letzter Abschluss für die Erfolgsseite */
       /* Gerät (Phase 7): ob dauerhafter Speicher erfragt/gewährt wurde, Startbildschirm-Hinweis ausgeblendet */
       device: { persistAsked: false, persisted: null, installHintHidden: false },
+      /* Sicherung (Phase 9): letzte Sicherung, Level dabei */
+      backup: { lastAt: null, lastLevel: null },
     };
   }
   function migrate(data) {
@@ -772,6 +776,7 @@ const Store = (() => {
     const out = Object.assign(fresh(), data);
     out.profile = Object.assign(fresh().profile, data.profile || {});   /* neue Profilfelder ab Phase 5 */
     out.device = Object.assign(fresh().device, data.device || {});      /* Gerätedaten ab Phase 7 */
+    out.backup = Object.assign(fresh().backup, data.backup || {});      /* Sicherung ab Phase 9 */
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
@@ -798,6 +803,12 @@ const Store = (() => {
     get: () => state || load(),
     update(fn) { fn(state || load()); save(); Bus.emit('change'); },
     reset() { state = fresh(); save(); Bus.emit('change'); },
+    /* Sicherung übernehmen (Phase 9). Gerätedaten bleiben die von diesem Gerät. */
+    replace(clean) {
+      const dev = (state || load()).device;
+      state = Object.assign(fresh(), clean, { device: dev });
+      save(); Bus.emit('change');
+    },
     /* Anderer Tab hat gespeichert: neu laden statt überschreiben */
     reload() { load(); Bus.emit('change'); },
     isAvailable: () => available,
@@ -950,6 +961,268 @@ function storageStatus(s) {
   if (s.device.persisted === true) return `<p class="small muted" id="storageStatus" style="margin:8px 0 0">Speicher geschützt: Der Browser löscht deinen Fortschritt nicht von selbst.</p>`;
   if (s.device.persisted === false) return `<p class="small muted" id="storageStatus" style="margin:8px 0 0">Speicher nicht dauerhaft geschützt. Leg REAL LIFE auf den Startbildschirm, dann ist dein Fortschritt sicherer.</p>`;
   return '';
+}
+
+/* =========================================================================
+   SICHERUNG (Phase 9)
+   Ohne Server: Der ganze Spielstand steckt im Sicherungs-Link nach dem #.
+   Dieser Teil einer Adresse wird nie an einen Server geschickt. Zusätzlich
+   eine Sicherungsdatei über das Teilen-Menü. Alles, was aus einem Link oder
+   einer Datei kommt, wird geprüft und neu aufgebaut, bevor es gespeichert wird.
+   ========================================================================= */
+const Backup = (() => {
+  const APP = 'reallife';
+  const FORMAT = 1;
+  const LIMITS = { link: 200000, file: 2000000, json: 2000000, history: 5000 };
+  const PREFIX = { deflate: '1z', plain: '1j' };
+  /* Wartet auf Wiederherstellung (aus Link oder Datei) */
+  let pending = null;
+
+  const isDate = (v) => typeof v === 'string' && v.length <= 40 && !isNaN(Date.parse(v));
+  const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+  const toB64 = (bytes) => {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64 = (str) => {
+    if (!/^[A-Za-z0-9_-]*$/.test(str)) throw new Error('chars');
+    let b = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    const bin = atob(b);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const canZip = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+  async function pipe(bytes, stream, max) {
+    const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+    const parts = []; let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > max) { reader.cancel().catch(() => {}); throw new Error('too big'); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(size); let o = 0;
+    parts.forEach((p) => { out.set(p, o); o += p.length; });
+    return out;
+  }
+
+  /* Was gesichert wird: der Spielstand ohne Gerätedaten */
+  function envelope(s) {
+    const data = JSON.parse(JSON.stringify(s));
+    delete data.device;
+    delete data.backup;
+    data.active = null;
+    data.lastResult = null;
+    return { app: APP, format: FORMAT, at: new Date().toISOString(), version: CONFIG.appVersion, data };
+  }
+
+  /* Prüft eine Sicherung und baut daraus einen sauberen Spielstand.
+     Gibt { ok, state, at } oder { ok:false, error } zurück. */
+  function sanitize(env) {
+    const bad = { ok: false, error: 'Das ist keine gültige REAL LIFE Sicherung.' };
+    if (!env || typeof env !== 'object' || env.app !== APP || env.format !== FORMAT) return bad;
+    let d = env.data;
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !Number.isInteger(d.schemaVersion) || d.schemaVersion < 1) return bad;
+    if (d.schemaVersion > CONFIG.schemaVersion) return { ok: false, error: 'Diese Sicherung stammt aus einer neueren Version von REAL LIFE. Bitte die App neu laden und dann den Link noch einmal öffnen.' };
+    try {
+      while (d.schemaVersion < CONFIG.schemaVersion) {
+        const step = MIGRATIONS[d.schemaVersion];
+        if (!step) return bad;
+        d = step(d);
+      }
+    } catch (e) { return bad; }
+
+    const now = new Date().toISOString();
+    const pIn = d.profile && typeof d.profile === 'object' ? d.profile : {};
+    const nameCheck = Profile.validateName(pIn.name);
+    const profile = {
+      name: nameCheck.ok ? nameCheck.value : 'Testprofil',
+      color: Number.isInteger(pIn.color) && CONFIG.profile.colors[pIn.color] ? pIn.color : 0,
+      favoriteCategory: typeof pIn.favoriteCategory === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.categories, pIn.favoriteCategory) ? pIn.favoriteCategory : null,
+    };
+    const stageOk = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.stages, k);
+    const known = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(CHALLENGE_BY_ID, id);
+    const value = (v) => (isNum(v) && v >= 0 && v <= 100000 ? Math.round(v) : null);
+
+    const completed = {};
+    const cIn = d.completed && typeof d.completed === 'object' ? d.completed : {};
+    Object.keys(cIn).forEach((id) => {
+      const v = cIn[id];
+      if (!known(id) || !v || typeof v !== 'object' || !isDate(v.at)) return;
+      const stages = {};
+      if (v.stages && typeof v.stages === 'object') Object.keys(v.stages).forEach((k) => { if (stageOk(k) && isDate(v.stages[k])) stages[k] = v.stages[k]; });
+      if (!Object.keys(stages).length) stages[CONFIG.defaultStage] = v.at;
+      completed[id] = { at: v.at, xp: CHALLENGE_BY_ID[id].xp, value: value(v.value), stages };
+    });
+
+    const badgeIds = new Set(BADGES.map((b) => b.id));
+    const history = (Array.isArray(d.history) ? d.history : []).slice(0, LIMITS.history).filter((h) => h && known(h.id) && isDate(h.at)).map((h) => {
+      const e = {
+        id: h.id, at: h.at, value: value(h.value),
+        xp: h.repeat ? 0 : CHALLENGE_BY_ID[h.id].xp,
+        repeat: !!h.repeat,
+        stage: stageOk(h.stage) ? h.stage : CONFIG.defaultStage,
+      };
+      if (Number.isInteger(h.levelBefore)) e.levelBefore = h.levelBefore;
+      if (Number.isInteger(h.levelAfter)) e.levelAfter = h.levelAfter;
+      e.newBadges = Array.isArray(h.newBadges) ? h.newBadges.filter((b) => badgeIds.has(b)) : [];
+      e.skillGains = {};
+      if (h.skillGains && typeof h.skillGains === 'object') Object.keys(h.skillGains).forEach((k) => { if (Object.prototype.hasOwnProperty.call(CONFIG.skills, k) && isNum(h.skillGains[k])) e.skillGains[k] = h.skillGains[k]; });
+      return e;
+    });
+
+    const badges = {};
+    const bIn = d.badges && typeof d.badges === 'object' ? d.badges : {};
+    Object.keys(bIn).forEach((id) => { if (badgeIds.has(id) && isDate(bIn[id])) badges[id] = bIn[id]; });
+
+    const clean = {
+      schemaVersion: CONFIG.schemaVersion,
+      createdAt: isDate(d.createdAt) ? d.createdAt : now,
+      profile, xp: 0, completed, history, badges, active: null, lastResult: null,
+    };
+    const pr = computeProgress(clean);
+    clean.xp = pr.xp;
+    const at = isDate(env.at) ? env.at : now;
+    clean.backup = { lastAt: at, lastLevel: pr.level.level };
+    return { ok: true, state: clean, at };
+  }
+
+  async function encode(s) {
+    const bytes = new TextEncoder().encode(JSON.stringify(envelope(s)));
+    if (canZip()) {
+      try { return PREFIX.deflate + toB64(await pipe(bytes, new CompressionStream('deflate-raw'), LIMITS.json)); } catch (e) { /* weiter ohne Packen */ }
+    }
+    return PREFIX.plain + toB64(bytes);
+  }
+  async function decode(code) {
+    const bad = { ok: false, error: 'Der Sicherungs-Link ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
+    if (typeof code !== 'string' || code.length < 3 || code.length > LIMITS.link) return bad;
+    try {
+      const kind = code.slice(0, 2);
+      let bytes = fromB64(code.slice(2));
+      if (kind === PREFIX.deflate) {
+        if (!canZip()) return { ok: false, error: 'Dieser Browser kann den Sicherungs-Link nicht öffnen. Bitte einen aktuellen Browser nutzen.' };
+        bytes = await pipe(bytes, new DecompressionStream('deflate-raw'), LIMITS.json);
+      } else if (kind !== PREFIX.plain) return bad;
+      if (bytes.length > LIMITS.json) return bad;
+      return sanitize(JSON.parse(new TextDecoder().decode(bytes)));
+    } catch (e) { return bad; }
+  }
+  /* Adresse der App ohne # (funktioniert auch unter index.html) */
+  const base = () => location.href.split('#')[0];
+  async function link(s) { return `${base()}#/restore/${await encode(s)}`; }
+
+  function markDone() {
+    Store.update((x) => { x.backup.lastAt = new Date().toISOString(); x.backup.lastLevel = computeProgress(x).level.level; });
+  }
+  /* Sicherungs-Link senden: Teilen-Menü, sonst in die Zwischenablage */
+  async function sendLink() {
+    const s = Store.get();
+    const url = await link(s);
+    const text = `REAL LIFE Sicherung von ${s.profile.name} (Level ${computeProgress(s).level.level}). Gut aufheben und nicht weiterleiten. Zum Wiederherstellen den Link auf dem Handy öffnen:`;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'REAL LIFE Sicherung', text, url }); markDone(); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
+    }
+    try { await navigator.clipboard.writeText(url); markDone(); return 'copied'; }
+    catch (e) { return 'failed'; }
+  }
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(await link(Store.get())); markDone(); return true; }
+    catch (e) { return false; }
+  }
+  function fileName(s) {
+    const n = String(s.profile.name || 'profil').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-').replace(/^-|-$/g, '') || 'profil';
+    return `reallife-sicherung-${n}-${new Date().toISOString().slice(0, 10)}.json`;
+  }
+  /* Sicherungsdatei: Teilen-Menü mit Datei, sonst Herunterladen */
+  async function saveFile() {
+    const s = Store.get();
+    const json = JSON.stringify(envelope(s), null, 1);
+    const name = fileName(s);
+    let file = null;
+    try { file = new File([json], name, { type: 'application/json' }); } catch (e) { /* alter Browser */ }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'REAL LIFE Sicherung' }); markDone(); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    markDone();
+    return 'downloaded';
+  }
+  async function readFile(file) {
+    if (!file) return { ok: false, error: 'Keine Datei gewählt.' };
+    if (file.size > LIMITS.file) return { ok: false, error: 'Die Datei ist zu groß für eine REAL LIFE Sicherung.' };
+    try { return sanitize(JSON.parse(await file.text())); }
+    catch (e) { return { ok: false, error: 'Das ist keine gültige REAL LIFE Sicherung.' }; }
+  }
+  function restore(res) {
+    if (!res || !res.ok || Store.isNewer()) return false;
+    Store.replace(res.state);
+    pending = null;
+    return true;
+  }
+  /* Erinnern, wenn seit der letzten Sicherung ein Level dazukam */
+  function due(s) {
+    if (!s.history.length) return false;
+    const lv = computeProgress(s).level.level;
+    return s.backup.lastLevel == null ? lv > 1 : lv > s.backup.lastLevel;
+  }
+  return {
+    encode, decode, sanitize, envelope, link, sendLink, copyLink, saveFile, readFile, restore, due, markDone,
+    setPending(r) { pending = r; }, getPending: () => pending,
+  };
+})();
+
+function backupStatus(s) {
+  const b = s.backup;
+  if (!b.lastAt) return `<p class="small muted" id="backupStatus" style="margin:8px 0 0">Noch keine Sicherung.</p>`;
+  return `<p class="small muted" id="backupStatus" style="margin:8px 0 0">Letzte Sicherung: ${dateText(b.lastAt)} bei Level ${b.lastLevel}.</p>`;
+}
+function bindBackup(root) {
+  const send = root.querySelector('#sendBackup');
+  if (send) send.addEventListener('click', async () => {
+    send.disabled = true;
+    const r = await Backup.sendLink();
+    send.disabled = false;
+    if (r === 'shared') toast('Sicherung verschickt.', 'success');
+    else if (r === 'copied') toast('Sicherungs-Link kopiert. Jetzt z. B. in WhatsApp an deine Eltern einfügen.', 'success');
+    else if (r === 'failed') toast('Teilen ging nicht. Bitte „Link kopieren“ oder die Sicherungsdatei nutzen.');
+  });
+  const copy = root.querySelector('#copyBackup');
+  if (copy) copy.addEventListener('click', async () => {
+    toast(await Backup.copyLink() ? 'Sicherungs-Link kopiert.' : 'Kopieren ging nicht. Bitte die Sicherungsdatei nutzen.', 'success');
+  });
+  const file = root.querySelector('#fileBackup');
+  if (file) file.addEventListener('click', async () => {
+    const r = await Backup.saveFile();
+    if (r === 'shared' || r === 'downloaded') toast('Sicherungsdatei erstellt.', 'success');
+  });
+  const paste = root.querySelector('#pasteForm');
+  if (paste) paste.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = root.querySelector('#pasteInput');
+    const m = /#\/restore\/([A-Za-z0-9_-]+)/.exec(inp.value || '');
+    if (!m) { root.querySelector('#pasteError').textContent = 'Das ist kein Sicherungs-Link.'; inp.setAttribute('aria-invalid', 'true'); return; }
+    location.hash = '#/restore/' + m[1];
+  });
+  const pickBtn = root.querySelector('#pickRestore');
+  const pick = root.querySelector('#restoreFile');
+  if (pickBtn && pick) pickBtn.addEventListener('click', () => pick.click());
+  if (pick) pick.addEventListener('change', async () => {
+    const res = await Backup.readFile(pick.files && pick.files[0]);
+    pick.value = '';
+    Backup.setPending(res);
+    location.hash = '#/restore';
+  });
 }
 
 /* =========================================================================
@@ -1291,6 +1564,12 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
         <div class="grow"><p class="kicker" style="margin:0">Level-Up</p><p class="h3" style="margin:0;font-size:20px">Du bist jetzt Level ${r.levelAfter}!</p></div></div>
       </div>` : ''}
+      ${Backup.due(s) ? `
+      <div class="card" id="backupReminder" style="margin-top:12px">
+        <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
+        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Neues Level, neue Sicherung: Schick deinen Eltern den Sicherungs-Link. Dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
+        <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
+      </div>` : ''}
       ${(r.newBadges || []).map((id) => { const b = BADGES.find((x) => x.id === id); return b ? `
       <div class="card badge-new">
         <div class="card-row"><span class="badge-icon">${icon('star')}</span>
@@ -1444,8 +1723,29 @@ const Views = {
       </form>
 
       <h2 class="h2">Deine Daten</h2>
-      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail.</span></div>
+      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link oder eine Sicherungsdatei verschickst, verlässt dein Stand das Handy.</span></div>
       ${storageStatus(s)}
+
+      <h2 class="h2" id="backupHead">Sicherung</h2>
+      <div class="card" id="backupCard">
+        <p class="small" style="margin:0">Dein Fortschritt ist nur auf diesem Handy. Schick dir oder deinen Eltern einen <b>Sicherungs-Link</b>. Wer ihn auf einem Handy öffnet, kann deinen Stand dort wiederherstellen.</p>
+        ${backupStatus(s)}
+        <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn btn-secondary" id="copyBackup" type="button">Link kopieren</button>
+          <button class="btn btn-secondary" id="fileBackup" type="button">Sicherungsdatei</button>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">Der Link enthält deinen Namen und deinen Fortschritt. Nur an deine Eltern oder an dich selbst schicken, nicht in Gruppen. Er wird nicht auf einem Server gespeichert.</p>
+        <form id="pasteForm" novalidate style="margin-top:12px">
+          <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
+          <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
+          <p class="small muted" id="pasteHint" style="margin:6px 0 0">Für die App vom Startbildschirm: Ein Link aus WhatsApp öffnet sich oft im Browser statt in der App. Dann den Link kopieren und hier einfügen.</p>
+          <p class="field-error" id="pasteError" role="alert"></p>
+          <button class="btn btn-secondary btn-block" type="submit">Link öffnen</button>
+        </form>
+        <button class="btn btn-ghost btn-block" id="pickRestore" type="button" style="margin-top:8px">Aus Sicherungsdatei wiederherstellen</button>
+        <input type="file" id="restoreFile" accept="application/json,.json" aria-label="Sicherungsdatei wählen" hidden>
+      </div>
       ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dein Spielstand stammt aus einer neueren Version von REAL LIFE. Bitte die Seite neu laden; bis dahin wird nichts gespeichert.</span></div>` : ''}
 
       <h2 class="h2">Als App nutzen</h2>
@@ -1462,6 +1762,14 @@ const Views = {
       </div>
       <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
       <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
+    `;
+  },
+  /* Wiederherstellen aus Link (#/restore/<code>) oder Datei (#/restore) */
+  restore() {
+    return `
+      <p class="kicker">Sicherung</p>
+      <h1 class="h1">Fortschritt wiederherstellen</h1>
+      <div id="restoreBox" aria-live="polite"><div class="placeholder"><b>Sicherung wird geprüft …</b></div></div>
     `;
   },
   design() {
@@ -1594,6 +1902,7 @@ const AfterRender = {
     });
   },
   done(root) {
+    bindBackup(root);
     const hero = root.querySelector('.done-hero.is-new');
     if (hero && !hero.dataset.played) {
       hero.dataset.played = '1';
@@ -1618,6 +1927,7 @@ const AfterRender = {
   },
   profile(root) {
     bindInstall(root);
+    bindBackup(root);
     const form = root.querySelector('#profileForm');
     const input = root.querySelector('#nameInput');
     const err = root.querySelector('#nameError');
@@ -1639,6 +1949,53 @@ const AfterRender = {
       if (ok) { HistView.limit = HistView.step; Store.reset(); toast('Testprofil zurückgesetzt.'); }
     });
   },
+  restore(root, code) {
+    const box = root.querySelector('#restoreBox');
+    const show = (res) => {
+      if (!box.isConnected) return;
+      if (!res) {
+        box.innerHTML = `<div class="placeholder"><b>Keine Sicherung gefunden</b>Öffne den Sicherungs-Link oder wähle im Profil eine Sicherungsdatei.<br><a class="btn btn-primary" style="margin-top:12px" href="#/profile">Zum Profil</a></div>`;
+        return;
+      }
+      if (!res.ok) {
+        box.innerHTML = `<div class="notice notice-warn" id="restoreError">${icon('info')}<span>${esc(res.error)}</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/discover">Zur Startseite</a>`;
+        return;
+      }
+      Backup.setPending(res);
+      const n = res.state;
+      const np = computeProgress(n);
+      const cur = Store.get();
+      const cp = computeProgress(cur);
+      const has = cur.history.length > 0;
+      box.innerHTML = `
+        <div class="card card-hero" id="restorePreview">
+          <div class="card-row">${avatar(n)}
+            <div class="grow"><p class="h3" style="margin:0;overflow-wrap:anywhere">${esc(n.profile.name)}</p>
+            <p class="small muted" style="margin:2px 0 0">Level ${np.level.level} · ${np.xp} XP · ${np.count} Challenges</p>
+            <p class="small muted" style="margin:2px 0 0">Gesichert am ${dateText(res.at, true)}</p></div>
+          </div>
+        </div>
+        ${has ? `<div class="notice notice-warn" id="restoreReplace" style="margin-top:12px">${icon('info')}<span>Auf diesem Handy gibt es schon einen Stand (${esc(cur.profile.name)}, Level ${cp.level.level}, ${cp.count} Challenges). Er wird ersetzt.</span></div>` : ''}
+        ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Bitte erst die Seite neu laden.</span></div>` : ''}
+        <button class="btn btn-primary btn-block" id="restoreBtn" type="button" style="margin-top:16px" ${Store.isNewer() ? 'disabled' : ''}>Wiederherstellen</button>
+        <a class="btn btn-secondary btn-block" id="restoreCancel" href="#/discover" style="margin-top:8px">Nicht übernehmen</a>`;
+      box.querySelector('#restoreBtn').addEventListener('click', async () => {
+        if (has) {
+          const ok = await confirmDialog({ title: 'Stand ersetzen?', text: 'Der jetzige Fortschritt auf diesem Handy wird durch die Sicherung ersetzt.', ok: 'Ersetzen', danger: true });
+          if (!ok) return;
+        }
+        if (Backup.restore(Backup.getPending())) {
+          HistView.limit = HistView.step;
+          /* Link mit Daten nicht in der Adresszeile lassen */
+          history.replaceState(null, '', location.href.split('#')[0] + '#/profile');
+          render();
+          toast('Fortschritt wiederhergestellt.', 'success');
+        }
+      });
+    };
+    if (code) Backup.decode(code).then(show);
+    else show(Backup.getPending());
+  },
   design(root) {
     root.querySelector('#demoBurst').addEventListener('click', () => {
       const c = root.querySelector('#demoCard');
@@ -1655,7 +2012,7 @@ function parseRoute() {
   return { name, param: parts[1] ? decodeURIComponent(parts[1]) : undefined, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' ? 'profile' : ['challenge', 'run', 'done'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' ? 'profile' : ['challenge', 'run', 'done'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -1669,7 +2026,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', design: 'Designsystem' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', design: 'Designsystem' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

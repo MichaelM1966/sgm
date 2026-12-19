@@ -124,6 +124,29 @@ Nicht automatisch prüfbar: ob Safari und Chrome auf echten Handys den dauerhaft
 
 Die Testhilfe `finish()` startet eine Challenge jetzt in der Stufe ihres Aufwands, damit Prüfung 4.1 (12 Badges) gleich bleibt.
 
+## Phase 9 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 80 von 80 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 9.1 | Gepackter Sicherungs-Link enthält den ganzen Stand | bestanden |
+| 9.2 | Daten stehen nur nach dem # | bestanden |
+| 9.3 | Ungepackter Link geht auch | bestanden |
+| 9.4 | Neues Handy: Vorschau mit Name und Level, keine Ersetzen-Warnung | bestanden |
+| 9.5 | Wiederhergestellt und gespeichert, Link verschwindet aus der Adresse | bestanden |
+| 9.6 | Nach dem Wiederherstellen gilt der Stand als gesichert | bestanden |
+| 9.7 | Vorhandener Stand: Warnung, Abbrechen behält, Ersetzen übernimmt | bestanden |
+| 9.8 | Manipulierter Link wird bereinigt (Name mit HTML, XP, unbekannte Challenges, Stufen, Badges) | bestanden |
+| 9.9 | Kaputter Link und Link aus neuerer Version: Hinweis | bestanden |
+| 9.10 | Level-Up: Erinnerung, Senden kopiert den Link, Erinnerung verschwindet | bestanden |
+| 9.11 | Sicherungsdatei als JSON ohne Gerätedaten | bestanden |
+| 9.12 | Aus Sicherungsdatei wiederherstellen | bestanden |
+| 9.13 | Falsche Datei: Hinweis, nichts geändert | bestanden |
+| 9.14 | Version 3 wird übernommen, Sicherung noch offen | bestanden |
+| 9.15 | Keine Konsolenfehler | bestanden |
+| 9.16 | Eingefügter Sicherungs-Link öffnet die Vorschau, anderer Text gibt Hinweis | bestanden |
+
+Nicht automatisch prüfbar: Teilen-Menü auf iPhone und Android (WhatsApp, Datei teilen), Öffnen des Links aus WhatsApp in der installierten App statt im Browser.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

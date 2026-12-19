@@ -213,3 +213,15 @@ Festgelegt von Michael am 19.12.2026:
 - Gerätetest nach `GERAETETEST.md` mit einem Android-Handy und einem iPhone.
 - Ansprechpartner für Datenschutz im Verein eintragen; Datenschutzseite vom Vorstand prüfen lassen.
 - Stufen-Texte sind ein Entwurf; leichte Stufe in einfacher Sprache für Erstleser prüfen.
+
+## Phase 14 – Challenges für alle Sportarten (Wunsch Michael, 19.12.2026)
+- Ziel: Die App passt für den ganzen Verein, nicht nur für Fußball. Grundlage ist die Challenge-Übersicht (Claude-Doc) mit Michaels Entscheidungen.
+- Kern (15) für alle sportartneutral, Extra-Challenges je Sportart nur bei Wahl im Profil, Schnupper-Challenges für Randsportarten für alle.
+
+## Entscheidungen Phase 14
+- Kern neutral, Sportarten als Extra; beliebig viele Sportarten im Profil.
+- Erste Sportarten: Fußball, Tennis, Turnen, Basketball, Tanzen, Gymnastik, dazu Laufen und Radfahren. Je 5 Extra-Challenges (2 kleiner, 2 mittlerer, 1 großer Aufwand; Fußball behält seine bisherigen 5).
+- Randsportarten als je eine Schnupper-Challenge: Skateboard, Inliner, Badminton, Tischtennis, Frisbee. Schwimmen bewusst nicht.
+- Altersgruppe im Profil statt Geburtsdatum. Radfahren auf Radwegen und Straßen sowie Laufdistanzen bis Marathon nur für Erwachsene; Kinder fahren nur auf Plätzen ohne Verkehr. Keine Sprünge, keine Rampen. Jede Stufe bringt weiter gleich viele XP, auch bei der Langstrecke.
+- Gruppen-Wochenchallenge nur aus dem Kern.
+- Offen: Prüfung der Texte (Michael prüft alles am Ende), Level 50 bleibt mit 2.240 XP außer Reichweite, Kartenstufen in `CONFIG.cardTiers` evtl. strecken.

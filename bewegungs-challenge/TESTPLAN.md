@@ -231,6 +231,30 @@ Test auf echten Handys: Abhakliste in `GERAETETEST.md`.
 | 13.16 | Version 0.13.0 und Cache passen zusammen | bestanden |
 | 13.17 | Keine Konsolenfehler | bestanden |
 
+## Phase 14 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 151 von 151 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 14.1 | Bibliothek: 15 Kern, 8 Sportarten mit je 5 (alle Aufwände), 5 Schnupper, 3 nur für Erwachsene | bestanden |
+| 14.2 | Neues Profil sieht 20 Challenges, keine Sportart-Extras | bestanden |
+| 14.3 | Entdecken lädt zum Wählen der Sportarten ein | bestanden |
+| 14.4 | #/profile/sport springt zu den Sportarten | bestanden |
+| 14.5 | Profil speichert mehrere Sportarten und die Altersgruppe | bestanden |
+| 14.6 | Jugend mit Tennis und Laufen: 29 Challenges ohne Langstrecke; Filter Tennis = 5 mit Chip | bestanden |
+| 14.7 | Erwachsen sieht die Langstrecke | bestanden |
+| 14.8 | Kind mit Radfahren nur ohne Verkehr; ohne Altersgruppe nichts nur für Erwachsene | bestanden |
+| 14.9 | Sportart abgewählt: Geschafftes bleibt sichtbar und zählt | bestanden |
+| 14.10 | Badges Komplett und Draußen zuhause zählen nur Passendes | bestanden |
+| 14.11 | Empfehlungen nur aus passenden Challenges | bestanden |
+| 14.12 | Gruppen-Wochenchallenge immer aus dem Kern | bestanden |
+| 14.13 | Version 6 wird übernommen, Fußball vorgewählt bei Fußball-Fortschritt | bestanden |
+| 14.14 | Sicherung: Sportarten und Altersgruppe bleiben, falsche Werte verworfen | bestanden |
+| 14.15 | Kein seitliches Scrollen bei 320 px, Wahl-Knöpfe mind. 44 px | bestanden |
+| 14.16 | Version 0.14.0, Spielstand 7 und Cache passen zusammen | bestanden |
+| 14.17 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 2.1 (60 Challenges), 4.1 (2.240 XP, Level 18), 6.8 (Grenze 260 KB), 7.1, 11.15 und 13.16 ohne feste Versionsnummer.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

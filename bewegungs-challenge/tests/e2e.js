@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–13).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–14).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -68,7 +68,7 @@ function check(id, name, ok, detail) {
     return { n: CHALLENGES.length, unique: ids.size === CHALLENGES.length, valid,
       cats: new Set(CHALLENGES.map((c) => c.category)).size, diffs: new Set(CHALLENGES.map((c) => c.difficulty)).size };
   });
-  check('2.1', '20 Challenges, Pflichtfelder gültig, IDs eindeutig', lib.n === 20 && lib.unique && lib.valid, JSON.stringify(lib));
+  check('2.1', '60 Challenges (ab Phase 14), Pflichtfelder gültig, IDs eindeutig', lib.n === 60 && lib.unique && lib.valid, JSON.stringify(lib));
   check('2.2', 'Alle 6 Kategorien und 3 Stufen', lib.cats === 6 && lib.diffs === 3);
   check('2.3', 'Empfehlungen: 3 verschiedene Kategorien, ohne Zufall', await pg.evaluate(() => {
     const s = Store.get(); const a = recommendations(s, 3, new Date('2027-01-05')); const b = recommendations(s, 3, new Date('2027-01-05'));
@@ -111,7 +111,7 @@ function check(id, name, ok, detail) {
   for (const [id, t] of all) await finish(id, t === 'CONFIRM' ? null : 10);
   await finish(all[0][0], null);
   const p4 = await pg.evaluate(() => { const p = computeProgress(Store.get()); return { xp: p.xp, stored: Store.get().xp, lv: p.level.level, badges: Object.keys(Store.get().badges).length }; });
-  check('4.1', 'Alle 20 Challenges = 810 XP, Level 10, 12 Badges', p4.xp === 810 && p4.stored === 810 && p4.lv === 10 && p4.badges === 12, JSON.stringify(p4));
+  check('4.1', 'Alle 60 Challenges = 2240 XP, Level 18, 12 Badges', p4.xp === 2240 && p4.stored === 2240 && p4.lv === 18 && p4.badges === 12, JSON.stringify(p4));
 
   /* ---------- Phase 5: Fortschritt und Profil ---------- */
   await go('#/progress');
@@ -169,7 +169,7 @@ function check(id, name, ok, detail) {
   const t0 = Date.now(); await pg.goto(BASE + '#/discover'); await pg.waitForSelector('#view h1');
   const loadMs = Date.now() - t0;
   const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
-  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 200 KB', loadMs < 1000 && bytes < 200 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
+  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 260 KB (ab Phase 14: 60 Challenges)', loadMs < 1000 && bytes < 260 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
 
   const man = await (await pg.request.get(BASE.replace('index.html', 'manifest.webmanifest'))).json();
   const iconsOk = await Promise.all(man.icons.map(async (i) => (await pg.request.get(BASE.replace('index.html', i.src))).ok()));
@@ -201,8 +201,8 @@ function check(id, name, ok, detail) {
   await go('#/discover');
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
   await pg.reload(); await pg.waitForSelector('#view > *');
-  const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false }; });
-  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 6 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
+  const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false, cur: CONFIG.schemaVersion }; });
+  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === m7.cur && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
   await pg.evaluate(() => Profile.save({ name: 'Alt7', color: 2, favoriteCategory: null }));
   check('7.2', 'Gespeichert wird als aktuelle Version', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === CONFIG.schemaVersion));
   const future = JSON.stringify({ schemaVersion: 99, xp: 5000, history: [] });
@@ -561,7 +561,7 @@ function check(id, name, ok, detail) {
   const v5 = { schemaVersion: 5, profile: { name: 'Alt11' }, xp: 0, completed: {}, history: [], badges: {}, active: null, lastResult: null, invites: { sent: {}, received: {} } };
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v5);
   await pg.reload(); await pg.waitForSelector('#view > *');
-  check('11.15', 'Version 5 wird übernommen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 6 && s.profile.name === 'Alt11' && typeof s.groups === 'object'; }));
+  check('11.15', 'Version 5 wird übernommen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === CONFIG.schemaVersion && s.profile.name === 'Alt11' && typeof s.groups === 'object'; }));
   check('11.16', 'Keine Fehler in der Konsole (Phase 11)', err11.length === 0 && errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, err11.concat(errors).join(' | '));
 
   /* ---------- Phase 12: Abschluss ---------- */
@@ -715,9 +715,87 @@ function check(id, name, ok, detail) {
   await p13.setViewportSize({ width: 320, height: 700 });
   const over13 = await p13.evaluate(async (routes) => { const bad = []; for (const r of routes) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 100)); if (document.documentElement.scrollWidth > innerWidth) bad.push(r); } return bad; }, routes13);
   check('13.15', 'Neue Seiten: eine Überschrift, Bedienelemente mit Namen und mind. 44 px, kein seitliches Scrollen bei 320 px', !a13.noName.length && !a13.small.length && !a13.h1.length && !over13.length, JSON.stringify(a13) + over13.join());
-  check('13.16', 'Version 0.13.0 und Cache passen zusammen', await p13.evaluate(() => CONFIG.appVersion === '0.13.0') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.13.0'"));
+  check('13.16', 'Version und Cache passen zusammen', fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p13.evaluate(() => CONFIG.appVersion)}'`));
   check('13.17', 'Keine Fehler in der Konsole (Phase 13)', err13.length === 0, err13.join(' | '));
   await c13.close();
+
+  /* ---------- Phase 14: Sportarten und Altersgruppe ---------- */
+  const c14 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p14 = await c14.newPage();
+  const err14 = [];
+  p14.on('pageerror', (e) => err14.push(e.message));
+  p14.on('console', (m) => { if (m.type() === 'error') err14.push(m.text()); });
+  const go14 = async (hash) => { await p14.goto(BASE + (hash || '')); await p14.waitForSelector('#view > *'); };
+  await go14(); await p14.evaluate(() => localStorage.clear()); await p14.reload(); await p14.waitForSelector('#view > *');
+  const lib14 = await p14.evaluate(() => {
+    const per = {}; CHALLENGES.filter((c) => c.sport).forEach((c) => { per[c.sport] = (per[c.sport] || []).concat(c.difficulty); });
+    const mix = Object.values(per).every((d) => d.length === 5 && d.includes('EASY') && d.includes('MEDIUM') && d.includes('HARD'));
+    return { core: CORE.length, sports: Object.keys(per).length, all8: Object.keys(per).every((k) => CONFIG.sports[k]), mix, schn: CHALLENGES.filter((c) => c.schnupper).length,
+      schnCourage: CHALLENGES.filter((c) => c.schnupper).every((c) => c.skills[0] === 'COURAGE' && !c.sport && !c.ages),
+      adult: CHALLENGES.filter((c) => c.ages).map((c) => c.id + ':' + c.ages.join()).sort().join() };
+  });
+  check('14.1', 'Bibliothek: 15 Kern, 8 Sportarten mit je 5 (alle Aufwände), 5 Schnupper, 3 nur für Erwachsene',
+    lib14.core === 15 && lib14.sports === 8 && lib14.all8 && lib14.mix && lib14.schn === 5 && lib14.schnCourage && lib14.adult === 'la-langstrecke:ERWACHSEN,ra-statt-auto:ERWACHSEN,ra-tour:ERWACHSEN', JSON.stringify(lib14));
+  await go14('#/challenges');
+  const n14a = await p14.locator('.challenge-card').count();
+  check('14.2', 'Neues Profil: 20 Challenges (Kern und Schnupper), keine Sportart-Extras', n14a === 20 && await p14.evaluate(() => visibleChallenges(Store.get()).every((c) => !c.sport)), n14a);
+  await go14('#/discover');
+  check('14.3', 'Entdecken lädt zum Wählen der Sportarten ein', await p14.locator('#sportTeaser').count() === 1);
+  await p14.click('#sportTeaser');
+  await p14.waitForSelector('#sportGrid');
+  const inView = await p14.evaluate(() => { const r = document.querySelector('#sportLbl').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
+  check('14.4', '#/profile/sport springt zu den Sportarten', inView && p14.url().endsWith('#/profile/sport'));
+  await p14.fill('#nameInput', 'Sportler');
+  await p14.click('#sportGrid label:has(input[value="TENNIS"])');
+  await p14.click('#sportGrid label:has(input[value="LAUFEN"])');
+  await p14.click('#ageGrid label:has(input[value="JUGEND"])');
+  await p14.click('#saveProfile');
+  const prof14 = await p14.evaluate(() => Store.get().profile);
+  check('14.5', 'Profil speichert mehrere Sportarten und die Altersgruppe', prof14.sports.join() === 'TENNIS,LAUFEN' && prof14.ageGroup === 'JUGEND', JSON.stringify(prof14));
+  await go14('#/challenges');
+  const n14b = await p14.locator('.challenge-card').count();
+  const hasLang = await p14.locator('.challenge-card[data-id="la-langstrecke"]').count();
+  await p14.click('.chip-filter[data-group="sport"][data-val="TENNIS"]');
+  const nTen = await p14.locator('.challenge-card').count();
+  const chipTen = await p14.locator('.challenge-card .chip-sport', { hasText: 'Tennis' }).count();
+  check('14.6', 'Jugend mit Tennis und Laufen: 29 Challenges, ohne Langstrecke; Filter Tennis = 5 mit Sportart-Chip', n14b === 29 && hasLang === 0 && nTen === 5 && chipTen === 5, `${n14b},${hasLang},${nTen},${chipTen}`);
+  await p14.click('.chip-filter[data-group="sport"][data-val="ALL"]');
+  await p14.evaluate(() => Profile.save({ name: 'Sportler', color: 0, favoriteCategory: null, ageGroup: 'ERWACHSEN' }));
+  check('14.7', 'Erwachsen sieht die Langstrecke', await p14.evaluate(() => visibleChallenges(Store.get()).some((c) => c.id === 'la-langstrecke') && visibleChallenges(Store.get()).length === 30));
+  const kid = await p14.evaluate(() => visibleChallenges({ completed: {}, profile: { sports: ['RADFAHREN'], ageGroup: 'KIND' } }).filter((c) => c.sport === 'RADFAHREN').map((c) => c.id).join());
+  const none = await p14.evaluate(() => visibleChallenges({ completed: {}, profile: { sports: Object.keys(CONFIG.sports), ageGroup: null } }).some((c) => c.ages));
+  check('14.8', 'Kind mit Radfahren: nur Rad-Check, Parcours und Runden; ohne Altersgruppe nichts nur für Erwachsene', kid === 'ra-check,ra-parcours,ra-runden' && !none, kid);
+  await p14.evaluate(() => { Run.start('te-ball-tippen', 'EASY'); Run.complete('te-ball-tippen', 12); Profile.save({ name: 'Sportler', color: 0, favoriteCategory: null, sports: ['LAUFEN'] }); });
+  const keep = await p14.evaluate(() => ({ vis: visibleChallenges(Store.get()).some((c) => c.id === 'te-ball-tippen'), other: visibleChallenges(Store.get()).some((c) => c.id === 'te-wandschlaege'), xp: Store.get().xp }));
+  check('14.9', 'Sportart abgewählt: Geschafftes bleibt sichtbar und zählt, der Rest verschwindet', keep.vis && !keep.other && keep.xp === 20, JSON.stringify(keep));
+  const badge14 = await p14.evaluate(() => { const s = Store.get(); const p = computeProgress(s); const b = BADGES.find((x) => x.id === 'komplett'); return { total: p.total, target: badgeProgress(b, p).target, out: p.outdoorTotal }; });
+  check('14.10', 'Badge Komplett und Draußen zuhause zählen nur, was zum Profil passt', badge14.total === badge14.target && badge14.total === 26 && badge14.out === 6, JSON.stringify(badge14));
+  const rec14 = await p14.evaluate(() => { const s = Store.get(); return recommendations(s, 3, new Date('2027-01-05')).every((c) => visibleChallenges(s).includes(c)); });
+  check('14.11', 'Empfehlungen nur aus passenden Challenges', rec14);
+  const wk14 = await p14.evaluate(() => { let ok = true; for (let i = 0; i < 300; i++) { const c = Group.weekChallenge('G' + i + 'XYZ', new Date(2027, 0, 1 + i)); if (!isCore(c)) ok = false; } return ok; });
+  check('14.12', 'Gruppen-Wochenchallenge kommt immer aus dem Kern', wk14);
+  const v6a = { schemaVersion: 6, profile: { name: 'Alt14' }, xp: 40, completed: { 'sk-jonglier-rekord': { at: '2026-12-01T11:00:00.000Z', xp: 40, value: 5, stages: { MEDIUM: '2026-12-01T11:00:00.000Z' } } }, history: [], badges: {}, active: null, lastResult: null, groups: {} };
+  await p14.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v6a);
+  await p14.reload(); await p14.waitForSelector('#view > *');
+  const m14a = await p14.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion === CONFIG.schemaVersion, sp: s.profile.sports.join(), age: s.profile.ageGroup, xp: s.xp }; });
+  const v6b = Object.assign({}, v6a, { completed: {}, xp: 0 });
+  await p14.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v6b);
+  await p14.reload(); await p14.waitForSelector('#view > *');
+  const m14b = await p14.evaluate(() => Store.get().profile.sports.length);
+  check('14.13', 'Version 6 wird übernommen: mit Fußball-Fortschritt ist Fußball vorgewählt, sonst nichts', m14a.v && m14a.sp === 'FUSSBALL' && m14a.age === null && m14a.xp === 40 && m14b === 0, JSON.stringify(m14a) + m14b);
+  const san14 = await p14.evaluate(() => {
+    const ok = Backup.sanitize({ app: 'reallife', format: 1, data: { schemaVersion: 7, profile: { name: 'Neu', sports: ['TENNIS', 'HACK', '<b>'], ageGroup: 'ERWACHSEN' }, completed: {}, history: [], badges: {} } });
+    const bad = Backup.sanitize({ app: 'reallife', format: 1, data: { schemaVersion: 7, profile: { name: 'Neu', sports: 'TENNIS', ageGroup: 'ALT' }, completed: {}, history: [], badges: {} } });
+    return { a: ok.state.profile.sports.join(), b: ok.state.profile.ageGroup, c: bad.state.profile.sports.length, d: bad.state.profile.ageGroup };
+  });
+  check('14.14', 'Sicherung: Sportarten und Altersgruppe bleiben, falsche Werte werden verworfen', san14.a === 'TENNIS' && san14.b === 'ERWACHSEN' && san14.c === 0 && san14.d === null, JSON.stringify(san14));
+  await p14.setViewportSize({ width: 320, height: 700 });
+  const over14 = await p14.evaluate(async () => { const bad = []; for (const r of ['challenges', 'profile/sport', 'discover']) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 100)); if (document.documentElement.scrollWidth > innerWidth) bad.push(r); } return bad; });
+  const small14 = await p14.evaluate(() => { location.hash = '#/profile'; return new Promise((res) => setTimeout(() => res([...document.querySelectorAll('#sportGrid label, #ageGrid label, .filter-row button')].filter((e) => e.getBoundingClientRect().height < 44).length), 100)); });
+  check('14.15', 'Kein seitliches Scrollen bei 320 px, Sportart- und Alterswahl mind. 44 px', !over14.length && small14 === 0, over14.join() + ' klein:' + small14);
+  check('14.16', 'Version 0.14.0 und Cache passen zusammen', await p14.evaluate(() => CONFIG.appVersion === '0.14.0' && CONFIG.schemaVersion === 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.14.0'"));
+  check('14.17', 'Keine Fehler in der Konsole (Phase 14)', err14.length === 0, err14.join(' | '));
+  await c14.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

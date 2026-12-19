@@ -1,5 +1,15 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.14.0 – 19.12.2026 – Phase 14 (Challenges für alle Sportarten)
+- Neu: 60 statt 20 Challenges. Kern für alle (15), je 5 Extra-Challenges für Fußball, Tennis, Turnen, Basketball, Tanzen, Gymnastik, Laufen und Radfahren (40), dazu 5 Schnupper-Challenges für Skateboard, Inliner, Badminton, Tischtennis und Frisbee (für alle sichtbar, Skill „Neues ausprobieren“). Texte sind ein Entwurf.
+- Geändert: 5 bisher fußballbezogene Kern-Challenges sind sportartneutral (Zusammen spielen, Neuer Spielort, Zuspiel ohne Fehler, Einbeinstand, Koordinationsparcours). IDs bleiben gleich, Fortschritt bleibt erhalten. Jonglier-Rekord, Wandpässe, Ballkontakte, Neue Moves und Zielpässe sind jetzt Fußball-Extras.
+- Neu im Profil: „Deine Sportarten“ (beliebig viele) und „Altersgruppe“ (Kind, Jugend, Erwachsen, keine Angabe). Extra-Challenges sieht nur, wer die Sportart gewählt hat. Langstrecke (10 km bis Marathon), Rad statt Auto und Radtour auf Straßen nur für Erwachsene; ohne Altersgruppe gilt das Vorsichtigste. Was schon geschafft ist, bleibt immer sichtbar.
+- Neu: Sportart-Filter in der Bibliothek (Alle, Für alle, gewählte Sportarten, Schnupper), Sportart-Chip auf der Karte, Hinweis „Deine Sportarten wählen“ auf Entdecken, Link `#/profile/sport`.
+- Geändert: Empfehlungen, „Schnell gemacht“, Kategorien-Zahlen, Fortschritt sowie die Badges „Komplett“ und „Draußen zuhause“ zählen nur, was zum Profil passt. Die Gruppen-Wochenchallenge kommt nur noch aus dem Kern, damit jede Gruppe sie machen kann (laufende Wochenchallenge kann sich mit dem Update einmal ändern).
+- Neu: Spielstand-Version 7 (`profile.sports`, `profile.ageGroup`). Wer schon Fußball-Challenges geschafft hat, bekommt Fußball vorgewählt. Sicherungen prüfen beide Felder.
+- Mit allen 60 Challenges sind 2.240 XP möglich (Level 18), mit Kern, Schnupper und einer Sportart rund 890 XP (Level 11).
+- Tests: 17 neue Prüfungen (14.1–14.17), insgesamt 151. Angepasst: 2.1 (60 Challenges), 4.1 (2.240 XP, Level 18), 6.8 (Grenze 260 KB, jetzt 220 KB), 7.1/11.15/13.16 ohne feste Versionsnummer.
+
 ## 0.13.0 – 19.12.2026 – Phase 13 (Klick-Tutorial, Avatare, Spielerkarte)
 - Neu: Klick-Tutorial (`#/tutorial/1` bis `/8`) mit 8 Schritten: Willkommen, Challenge aussuchen, Stufe wählen, Starten und Abhaken, XP/Level/Badges, Spielerkarte, Herausfordern und Gruppen, Daten. Weiter/Zurück, Wischen und Pfeiltasten, „Überspringen“. Kommt beim ersten Start von selbst, aber nicht, wenn die App über einen Link geöffnet wird (Herausforderung, Gruppe, Sicherung). Wieder aufrufbar unter **Profil → Tutorial noch mal ansehen**. Ob es gezeigt wurde, steht im eigenen Schlüssel `reallife.tour`, nicht in der Sicherung.
 - Neu: Avatare im Profil: Anfangsbuchstabe oder eine von 18 Figuren (`CONFIG.avatars`), keine Fotos. 12 sofort, 6 ab Level 3, 4, 5, 6, 8 und 10 (fest, nie per Zufall). Die Karte zeigt die Wahl sofort, gespeichert wird mit „Speichern“. Der Avatar steckt in der Sicherung und wird beim Wiederherstellen geprüft.

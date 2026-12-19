@@ -20,7 +20,7 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 ## Technik
 - Eine Datei für die App (HTML, CSS, JavaScript), dazu Service Worker, Manifest und Icons. Keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
 - Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät (Spitzname, Avatar, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
-- 20 Challenges stehen im Skript unter `CHALLENGES_RAW`.
+- 60 Challenges stehen im Skript unter `CHALLENGES_RAW`: Kern für alle, Extra-Challenges je Sportart (`sport`), Schnupper-Challenges (`schnupper`), manche nur für bestimmte Altersgruppen (`ages`). Sportarten und Altersgruppen in `CONFIG.sports` und `CONFIG.ageGroups`.
 - Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Profil-Regeln unter `CONFIG.profile`; Badges unter `BADGES` außerhalb vom Objekt `CONFIG` am Anfang des Skripts.
 - Designsystem zum Ansehen: **Profil → Designsystem ansehen** (`#/design`).
 
@@ -33,4 +33,4 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 ## Stand
 Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 11 (Grundlage, Stufen, Sicherung, Herausfordern, Gruppen) freigegeben, Phase 12 (Datenschutzseite, Prüfung der neuen Seiten, Gerätetest-Liste) wartet auf Freigabe. Danach fehlt nur noch der Test auf echten Handys nach `GERAETETEST.md`. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.
 
-Phase 13 (Klick-Tutorial, Avatare, Spielerkarte, Version 0.13.0) wartet auf Freigabe. Tutorial: beim ersten Start oder **Profil → Tutorial noch mal ansehen**. Alle Kartenstufen: **Profil → Alle Karten ansehen** (`#/cards`).
+Phase 13 (Klick-Tutorial, Avatare, Spielerkarte, Version 0.13.0) wartet auf Freigabe. Phase 14 (Challenges für alle Sportarten, Version 0.14.0) baut darauf auf und wartet ebenfalls auf Freigabe; Sportarten wählen unter **Profil → Deine Sportarten**. Tutorial: beim ersten Start oder **Profil → Tutorial noch mal ansehen**. Alle Kartenstufen: **Profil → Alle Karten ansehen** (`#/cards`).

@@ -6,8 +6,8 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 ## Phasen
 | Phase | Inhalt | Status |
 |---|---|---|
-| 1 | Grundgerüst und Designsystem | fertig, wartet auf Freigabe |
-| 2 | Discover und Challenge-Bibliothek (20 Challenges) | offen |
+| 1 | Grundgerüst und Designsystem | freigegeben 19.12.2026 |
+| 2 | Discover und Challenge-Bibliothek (20 Challenges) | fertig, wartet auf Freigabe |
 | 3 | Challenge-Ablauf (starten, absolvieren, abschließen) | offen |
 | 4 | XP, Level, Skills und Badges | offen |
 | 5 | Progress und Profil | offen |
@@ -27,6 +27,21 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Keine Vereinsfarben oder Logos, neutrale Akzentfarben.
 - Offline nach erstem Laden braucht einen Service Worker in einer zweiten kleinen Datei; kommt in Phase 6. Die App selbst bleibt eine Datei.
 
+## Phase 2 – Ergebnisse
+- 20 Challenges im Skript (`CHALLENGES_RAW`) mit allen Pflichtfeldern: ID, Titel, Beschreibung, Kategorie, Schwierigkeit, Dauer, XP, Skills, Abschlussart, Sicherheitshinweis (wo nötig), dazu Schritte und bei Werten die Einheit.
+- Verteilung: Bewegung 3, Skills 4, Fitness 4, Geschicklichkeit 3, Outdoor 3, Kreativität/Team 3; Leicht 7, Mittel 8, Schwer 5.
+- XP werden nicht je Challenge eingetippt, sondern aus `CONFIG.xpByDifficulty` gezogen (20/40/70), damit es nur eine Quelle gibt.
+- Entdecken: Level-Karte, drei Empfehlungen der Woche, „Schnell gemacht“ (bis 10 Min.), Kategorie-Kacheln (springen gefiltert in die Bibliothek).
+- Bibliothek: Filter nach Kategorie und Schwierigkeit, Trefferzahl, Karten mit Stufe, Dauer, XP und „Erledigt“-Marke.
+- Detailseite: Beschreibung, Aufwärmhinweis, Schritte, Sicherheitshinweis, allgemeiner Abbruch-Hinweis, XP, Skills, Abschlussart. Der Start-Knopf ist bis Phase 3 gesperrt.
+
+## Entscheidungen Phase 2
+- Empfehlungen ohne Zufall: Sie wechseln jede Kalenderwoche nach fester Regel, je Kategorie eine offene Challenge, erledigte fallen raus.
+- Challenge-Regeln aus dem Vereinskonzept: allein oder mit Freunden machbar, höchstens ein Ball, keine Sprung-, Höhen-, Verkehrs- oder Mutproben-Aufgaben, keine Maximalbelastung auf Zeit. Seilspringen nur flach.
+- COURAGE („Neues ausprobieren“) gibt es nur bei Challenges, die etwas Neues verlangen (neue Moves, neuer Bolzplatz, eigenes Spiel).
+- Abschlussarten: Erledigt bestätigen, Anzahl eintragen, Minuten eintragen.
+- Filter merken sich nur während der Sitzung, nicht im Speicher.
+
 ## Bekannte Fehler
 - Keine.
 
@@ -34,6 +49,7 @@ Grundlage: Entwicklungsauftrag „REAL LIFE – Prototyp 1, Phase 1 bis 6“ und
 - Welche Grundlage gilt: ChatGPT-Auftrag wortgetreu oder mit Vereinsregeln (Entscheidungskarte im Projekt)?
 - Wann kommen Mannschaftsmission und Trainersicht aus dem Vereinskonzept dazu?
 - Auf echten Handys noch nicht getestet.
+- Challenges und Sicherheitshinweise sind ein Entwurf und sollten vom Trainerteam geprüft werden.
 
 ## Nächster Schritt
-Phase 2: 20 Challenges als Datenliste, Discover mit Empfehlungen, Bibliothek mit Filter nach Kategorie und Schwierigkeit, Detailseite.
+Phase 3: Challenge-Ablauf – starten, Schritte abhaken, abschließen je nach Abschlussart, abbrechen ohne Nachteil, Doppelabschluss verhindern.

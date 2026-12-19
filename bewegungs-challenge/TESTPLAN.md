@@ -147,6 +147,29 @@ Die Testhilfe `finish()` startet eine Challenge jetzt in der Stufe ihres Aufwand
 
 Nicht automatisch prüfbar: Teilen-Menü auf iPhone und Android (WhatsApp, Datei teilen), Öffnen des Links aus WhatsApp in der installierten App statt im Browser.
 
+## Phase 10 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 94 von 94 bestanden)
+
+Zwei getrennte Browser-Profile spielen Absender und Empfänger.
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 10.1 | Ohne Spitzname wird keine Herausforderung verschickt | bestanden |
+| 10.2 | Link mit Challenge, Stufe und Spitzname; beim Absender gemerkt | bestanden |
+| 10.3 | Empfangsseite zeigt Absender, Challenge und Stufe | bestanden |
+| 10.4 | Annehmen startet in der Stufe und merkt die Herausforderung | bestanden |
+| 10.5 | Erfolgsseite bietet Antwort an; Antwort braucht Spitzname | bestanden |
+| 10.6 | Antwort-Link zählt beim Absender | bestanden |
+| 10.7 | Dieselbe Antwort zählt nur einmal | bestanden |
+| 10.8 | Fortschritt zeigt verschickte Herausforderungen mit „geschafft: …“ | bestanden |
+| 10.9 | Antwort auf fremdem Handy wird nicht eingetragen | bestanden |
+| 10.10 | Manipulierte oder kaputte Links: Hinweis, kein HTML aus dem Link | bestanden |
+| 10.11 | Herausforderungen sind in der Sicherung enthalten | bestanden |
+| 10.12 | Version 4 wird übernommen | bestanden |
+| 10.13 | Keine Konsolenfehler | bestanden |
+| 10.14 | Spitzname auf der Empfangsseite wird ins Profil übernommen | bestanden |
+
+Nicht automatisch prüfbar: WhatsApp-Vorschau des Links, Öffnen aus WhatsApp in der installierten App.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

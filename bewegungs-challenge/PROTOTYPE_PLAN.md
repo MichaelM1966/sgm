@@ -166,5 +166,15 @@ Festgelegt von Michael am 19.12.2026:
 - Feld zum Einfügen des Links, weil iPhone-Apps vom Startbildschirm einen eigenen Speicher haben und Links aus WhatsApp im Browser öffnen.
 - Der Hinweis im Link-Text bittet, ihn nicht weiterzuleiten, weil er Spitzname und Fortschritt enthält.
 
+## Phase 10 – Ergebnisse
+- Einladungs-Link `#/invite/<code>`: Base64url-JSON `{ v, i, c, s, n, t }` (zufällige ID, Challenge, Stufe, Spitzname, Zeit), etwa 200 Zeichen. Antwort-Link `#/reply/<code>` mit `r: 1` und dem Namen des Antwortenden.
+- Absender merkt verschickte Herausforderungen (`invites.sent`, höchstens 50), Empfänger erhaltene (`invites.received`); Antworten höchstens 30 je Herausforderung, je Name einmal.
+- Spielstand-Version 5; Version 0.10.0, Cache `reallife-v0.10.0`, 94 Prüfungen bestanden.
+
+## Entscheidungen Phase 10
+- Herausfordern braucht einen eigenen Spitznamen, damit der Empfänger weiß, von wem es kommt. Der Empfänger kann seinen auf der Empfangsseite eintragen.
+- „Geschafft!“ zählt beim Absender nur als Name in der Liste, nicht als XP oder Badge, damit niemand Antworten sammelt oder fälscht, um Punkte zu bekommen (ohne Server ist ein Antwort-Link nicht fälschungssicher).
+- Eine Antwort gilt, egal in welcher Stufe der Empfänger es geschafft hat; die Stufe wird angezeigt.
+
 ## Offene Punkte Prototyp 1.5
 - Stufen-Texte sind ein Entwurf; leichte Stufe in einfacher Sprache für Erstleser prüfen.

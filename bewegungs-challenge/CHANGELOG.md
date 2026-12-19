@@ -1,5 +1,15 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.10.0 – 19.12.2026 – Phase 10 (Herausfordern)
+- Neu: Knopf „Jemanden herausfordern“ auf jeder Challenge. Er verschickt über das Teilen-Menü (z. B. WhatsApp) einen Link mit Challenge, gewählter Stufe und Spitznamen; ohne Teilen-Menü wird er kopiert. Ohne eigenen Spitznamen geht es nicht.
+- Neu: Empfangsseite `#/invite/…`: „Mia fordert dich heraus!“ mit Challenge, Stufe, Ziel und Sicherheitshinweis, „Annehmen und starten“ startet direkt in der Stufe. Wer noch keinen Spitznamen hat, kann ihn dort freiwillig eintragen.
+- Neu: Nach dem Schaffen bietet die Erfolgsseite „Geschafft!“ an den Absender an (Antwort-Link `#/reply/…`). Öffnet der Absender ihn, steht der Name bei seinen Herausforderungen. Jede Person zählt je Herausforderung nur einmal; Antworten zu Herausforderungen von einem anderen Handy werden nicht eingetragen.
+- Neu: Abschnitt „Herausforderungen“ im Fortschritt: verschickte (mit „geschafft: …“) und erhaltene (mit „Antworten“). Keine Rangliste, keine Punkte für den Absender.
+- Sicherheit: Links werden geprüft (bekannte Challenge und Stufe, Spitzname nach Profilregeln, Längengrenzen); Herausforderungen sind in der Sicherung enthalten und werden dort ebenso geprüft.
+- Behoben: Eine Adresse mit kaputten %-Zeichen führte zu einem Skriptfehler.
+- Neu: Spielstand-Version 5 (`invites`).
+- Tests: 14 neue Prüfungen (10.1–10.14), insgesamt 94.
+
 ## 0.9.0 – 19.12.2026 – Phase 9 (Sicherung)
 - Neu: Profil-Bereich „Sicherung“ mit „Sicherungs-Link senden“ (Teilen-Menü, z. B. WhatsApp an die Eltern; ohne Teilen-Menü wird der Link kopiert), „Link kopieren“ und „Sicherungsdatei“ (Teilen-Menü mit Datei, sonst Herunterladen).
 - Neu: Der Sicherungs-Link trägt den ganzen Spielstand gepackt nach dem `#` (`#/restore/…`), dieser Teil erreicht nie einen Server. Rund 4 KB bei 300 erledigten Challenges.

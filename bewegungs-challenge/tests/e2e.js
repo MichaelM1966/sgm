@@ -1,0 +1,193 @@
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–6).
+   Start im Ordner bewegungs-challenge:  node tests/e2e.js
+   Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
+   Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8' };
+
+function serve() {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (p.endsWith('/')) p += 'index.html';
+      const file = path.join(ROOT, p);
+      if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); return res.end('nicht gefunden'); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    }).listen(0, '127.0.0.1', () => resolve(srv));
+  });
+}
+
+const results = [];
+function check(id, name, ok, detail) {
+  results.push({ id, name, ok: !!ok, detail: detail == null ? '' : String(detail) });
+}
+
+(async () => {
+  const srv = await serve();
+  const BASE = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pg = await ctx.newPage();
+  const errors = [];
+  pg.on('pageerror', (e) => errors.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const go = async (hash) => { await pg.goto(BASE + (hash || '')); await pg.waitForSelector('#view > *'); };
+  const fresh = async () => { await go(); await pg.evaluate(() => { localStorage.clear(); }); await pg.reload(); await pg.waitForSelector('#view > *'); };
+  const finish = (id, val) => pg.evaluate(([id, val]) => { Run.start(id); return Run.complete(id, val); }, [id, val]);
+
+  /* ---------- Phase 1: Rahmen ---------- */
+  await fresh();
+  for (const r of ['discover', 'challenges', 'progress', 'profile', 'design']) {
+    await go('#/' + r);
+    check('1.1', `Bereich ${r} öffnet`, await pg.locator('#view h1').count() > 0);
+  }
+  check('1.2', 'Levelkurve: 130 XP = Level 3, 50 Level', await pg.evaluate(() => levelFromXp(130).level === 3 && levelFromXp(1e9).level === CONFIG.levels.max));
+
+  /* ---------- Phase 2: Bibliothek ---------- */
+  const lib = await pg.evaluate(() => {
+    const ids = new Set(CHALLENGES.map((c) => c.id));
+    const valid = CHALLENGES.every((c) => c.id && c.title && c.description && CONFIG.categories[c.category] && CONFIG.difficulties[c.difficulty]
+      && c.durationMin > 0 && c.xp === CONFIG.xpByDifficulty[c.difficulty] && c.skills.length && c.skills.every((s) => CONFIG.skills[s])
+      && COMPLETION_TYPES[c.completion] && c.steps.length && (c.completion === 'CONFIRM' || c.unit));
+    return { n: CHALLENGES.length, unique: ids.size === CHALLENGES.length, valid,
+      cats: new Set(CHALLENGES.map((c) => c.category)).size, diffs: new Set(CHALLENGES.map((c) => c.difficulty)).size };
+  });
+  check('2.1', '20 Challenges, Pflichtfelder gültig, IDs eindeutig', lib.n === 20 && lib.unique && lib.valid, JSON.stringify(lib));
+  check('2.2', 'Alle 6 Kategorien und 3 Stufen', lib.cats === 6 && lib.diffs === 3);
+  check('2.3', 'Empfehlungen: 3 verschiedene Kategorien, ohne Zufall', await pg.evaluate(() => {
+    const s = Store.get(); const a = recommendations(s, 3, new Date('2027-01-05')); const b = recommendations(s, 3, new Date('2027-01-05'));
+    return a.length === 3 && new Set(a.map((c) => c.category)).size === 3 && a.every((c, i) => c === b[i]);
+  }));
+  await go('#/challenges');
+  await pg.click('.chip-filter[data-val="OUTDOOR"]');
+  await pg.click('.chip-filter[data-val="HARD"]');
+  check('2.4', 'Filter Outdoor + Schwer = 1 Treffer', await pg.locator('.challenge-card').count() === 1);
+  await go('#/challenge/gibtsnicht');
+  check('2.5', 'Unbekannte Challenge zeigt Hinweis', await pg.locator('text=Challenge nicht gefunden').count() === 1);
+
+  /* ---------- Phase 3: Ablauf über die Oberfläche ---------- */
+  await fresh();
+  const countId = await pg.evaluate(() => CHALLENGES.find((c) => c.completion === 'COUNT' && c.difficulty === 'MEDIUM').id);
+  await go('#/challenge/' + countId);
+  await pg.click('#startBtn');
+  await pg.waitForSelector('#finishForm');
+  check('3.1', 'Starten führt zu #/run', pg.url().endsWith('#/run'));
+  await pg.click('.step-toggle >> nth=0');
+  await pg.reload(); await pg.waitForSelector('#finishForm');
+  check('3.2', 'Abgehakter Schritt übersteht Neuladen', await pg.locator('.step-toggle[aria-pressed="true"]').count() === 1);
+  await pg.fill('#valueInput', 'abc'); await pg.click('#finishBtn');
+  check('3.3', 'Eingabe „abc“ wird abgelehnt', (await pg.locator('#finishError').innerText()).length > 0 && pg.url().endsWith('#/run'));
+  await pg.fill('#valueInput', '12');
+  await pg.evaluate(() => { const f = document.querySelector('#finishForm'); f.requestSubmit(); f.requestSubmit(); });
+  await pg.waitForSelector('.done-hero');
+  const s3 = await pg.evaluate(() => ({ xp: Store.get().xp, h: Store.get().history.length }));
+  check('3.4', 'Doppeltes Absenden zählt einmal (40 XP, 1 Eintrag)', s3.xp === 40 && s3.h === 1, JSON.stringify(s3));
+  await finish(countId, 20);
+  const s3b = await pg.evaluate(() => ({ xp: Store.get().xp, h: Store.get().history.length, rep: Store.get().history[0].repeat }));
+  check('3.5', 'Wiederholung ohne XP, als Wiederholung markiert', s3b.xp === 40 && s3b.h === 2 && s3b.rep);
+  await go('#/challenge/' + countId); await pg.click('#startBtn'); await pg.waitForSelector('#cancelBtn');
+  await pg.click('#cancelBtn'); await pg.click('dialog button[value=yes]');
+  check('3.6', 'Abbrechen ohne Nachteil', await pg.evaluate(() => Store.get().active === null && Store.get().xp === 40));
+
+  /* ---------- Phase 4: XP, Level, Skills, Badges ---------- */
+  await fresh();
+  const all = await pg.evaluate(() => CHALLENGES.map((c) => [c.id, c.completion]));
+  for (const [id, t] of all) await finish(id, t === 'CONFIRM' ? null : 10);
+  await finish(all[0][0], null);
+  const p4 = await pg.evaluate(() => { const p = computeProgress(Store.get()); return { xp: p.xp, stored: Store.get().xp, lv: p.level.level, badges: Object.keys(Store.get().badges).length }; });
+  check('4.1', 'Alle 20 Challenges = 810 XP, Level 10, 12 Badges', p4.xp === 810 && p4.stored === 810 && p4.lv === 10 && p4.badges === 12, JSON.stringify(p4));
+
+  /* ---------- Phase 5: Fortschritt und Profil ---------- */
+  await go('#/progress');
+  check('5.1', 'Galerie zeigt 12 freigeschaltete Badges', await pg.locator('.badge-tile.is-earned').count() === 12);
+  check('5.2', 'Historie zeigt 10 Einträge und „Mehr zeigen“', await pg.locator('#histList .hist-item').count() === 10 && await pg.locator('#moreHist').count() === 1);
+  await go('#/profile');
+  await pg.fill('#nameInput', 'max@web.de'); await pg.click('#saveProfile');
+  check('5.3', 'E-Mail als Name abgelehnt', await pg.evaluate(() => Store.get().profile.name === 'Testprofil'));
+  await pg.fill('#nameInput', 'Kicker7'); await pg.click('label.chip-filter:has-text("Fitness")'); await pg.click('#saveProfile');
+  check('5.4', 'Profil gespeichert', await pg.evaluate(() => Store.get().profile.name === 'Kicker7' && Store.get().profile.favoriteCategory === 'FITNESS'));
+  await pg.click('#resetBtn'); await pg.click('dialog button[value=yes]');
+  check('5.5', 'Zurücksetzen löscht alles', await pg.evaluate(() => { const s = Store.get(); return s.profile.name === 'Testprofil' && !s.history.length && !Object.keys(s.badges).length; }));
+
+  /* ---------- Phase 6: Robustheit, Barrierefreiheit, Offline ---------- */
+  await pg.evaluate((k) => localStorage.setItem(k, '{kaputt'), 'reallife.v1');
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  check('6.1', 'Kaputter Speicher führt zu frischem Profil statt Absturz', await pg.evaluate(() => Store.get().xp === 0));
+  await pg.evaluate(() => localStorage.setItem('reallife.v1', JSON.stringify({ schemaVersion: 1, completed: { alt: { at: '2026-01-01', xp: 999 } }, history: [{ id: 'alt', at: '2026-01-01', xp: 999 }], badges: {}, active: { id: 'alt', startedAt: '2026-01-01', stepsDone: [] } })));
+  await pg.reload(); await go('#/progress'); await go('#/run'); await go('#/discover');
+  check('6.2', 'Unbekannte Challenge-IDs im Speicher werden ignoriert', await pg.evaluate(() => computeProgress(Store.get()).xp === 0));
+
+  await go('#/discover'); await go('#/progress');
+  check('6.3', 'Seitentitel wechselt mit dem Bereich', (await pg.title()).startsWith('Fortschritt'));
+  check('6.4', 'Fokus springt beim Bereichswechsel an den Inhalt', await pg.evaluate(() => document.activeElement && document.activeElement.id === 'view'));
+  const a11y = await pg.evaluate(async () => {
+    const out = { noName: [], small: [] };
+    for (const r of ['discover', 'challenges', 'progress', 'profile', 'challenge/' + CHALLENGES[0].id]) {
+      location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 50));
+      document.querySelectorAll('button, a, input:not(.sr-only)').forEach((el) => {
+        const name = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('placeholder') || '').trim()
+          || (el.id && document.querySelector(`label[for="${el.id}"]`));
+        if (!name) out.noName.push(r + ':' + el.outerHTML.slice(0, 60));
+        const b = el.getBoundingClientRect();
+        if ((el.matches('.btn, .tab, .chip-filter, .text-input, .color-opt')) && b.height && b.height < 44) out.small.push(r + ':' + el.className + ':' + Math.round(b.height));
+      });
+    }
+    return out;
+  });
+  check('6.5', 'Alle Buttons, Links und Felder haben einen Namen', a11y.noName.length === 0, a11y.noName.join(' | '));
+  check('6.6', 'Bedienelemente mindestens 44 px hoch', a11y.small.length === 0, a11y.small.join(' | '));
+  for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) {
+    await pg.setViewportSize({ width: w, height: h });
+    const over = await pg.evaluate(async () => {
+      const bad = [];
+      for (const r of ['discover', 'challenges', 'progress', 'profile', 'design', 'challenge/' + CHALLENGES[0].id]) {
+        location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 50));
+        if (document.documentElement.scrollWidth > innerWidth) bad.push(r);
+      }
+      return bad;
+    });
+    check('6.7', `Kein seitliches Scrollen bei ${w}×${h}`, over.length === 0, over.join(','));
+  }
+  await pg.setViewportSize({ width: 390, height: 844 });
+
+  const t0 = Date.now(); await pg.goto(BASE + '#/discover'); await pg.waitForSelector('#view h1');
+  const loadMs = Date.now() - t0;
+  const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
+  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 150 KB', loadMs < 1000 && bytes < 150 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
+
+  const man = await (await pg.request.get(BASE.replace('index.html', 'manifest.webmanifest'))).json();
+  const iconsOk = await Promise.all(man.icons.map(async (i) => (await pg.request.get(BASE.replace('index.html', i.src))).ok()));
+  check('6.9', 'Manifest gültig, alle Icons erreichbar', man.start_url && man.display === 'standalone' && iconsOk.every(Boolean) && man.icons.some((i) => i.purpose === 'maskable'));
+
+  /* Offline: einmal online laden, Service Worker abwarten, dann ohne Netz neu laden */
+  await pg.goto(BASE); await pg.evaluate(() => navigator.serviceWorker.ready);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  check('6.10', 'Service Worker steuert die Seite', await pg.evaluate(() => !!navigator.serviceWorker.controller));
+  await finish(all[0][0], null);
+  await ctx.setOffline(true);
+  await pg.reload(); await pg.waitForSelector('#view h1');
+  check('6.11', 'Offline: App lädt nach erstem Besuch', (await pg.locator('#view h1').count()) === 1);
+  check('6.12', 'Offline: Anzeige „Offline“ sichtbar', await pg.locator('#offlineChip').isVisible());
+  await go('#/challenge/' + all[1][0]); await pg.click('#startBtn'); await pg.waitForSelector('#finishForm');
+  check('6.13', 'Offline: Challenge starten und Fortschritt behalten', await pg.evaluate(() => Store.get().active && Store.get().history.filter((h) => CHALLENGE_BY_ID[h.id]).length === 1));
+  await ctx.setOffline(false);
+  await pg.evaluate(() => window.dispatchEvent(new Event('online')));
+  check('6.14', 'Online: Anzeige verschwindet', !(await pg.locator('#offlineChip').isVisible()));
+  const keys = await pg.evaluate(() => caches.keys());
+  check('6.15', 'Nur eigener Cache „reallife-…“ angelegt', keys.length >= 1 && keys.every((k) => k.startsWith('reallife-')), keys.join(','));
+
+  check('6.16', 'Keine Fehler in der Konsole', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
+
+  await browser.close(); srv.close();
+  const failed = results.filter((r) => !r.ok);
+  results.forEach((r) => console.log(`${r.ok ? 'OK  ' : 'FEHL'} ${r.id.padEnd(5)} ${r.name}${r.detail && !r.ok ? '  → ' + r.detail : r.detail ? '  (' + r.detail + ')' : ''}`));
+  console.log(`\n${results.length - failed.length} von ${results.length} Prüfungen bestanden.`);
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

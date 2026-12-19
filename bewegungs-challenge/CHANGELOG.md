@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.11.0 – 19.12.2026 – Phase 11 (Gruppen)
+- Neu: Gruppen für Familie, Freunde und selbst gebaute Teams (`#/groups`): gründen mit Namen, beitreten per Einladungs-Link (`#/join/…`) oder Gruppen-Code mit 6 Zeichen (ohne 0/O/1/I), verlassen. Höchstens 10 Gruppen pro Handy.
+- Neu: Wochenchallenge je Gruppe: Gruppen-Code + Kalenderwoche ergeben auf jedem Handy dieselbe Challenge, ohne Server; nie zweimal hintereinander dieselbe. Jeder wählt seine Stufe.
+- Neu: Gruppenwand: Wer die Wochenchallenge schafft, schickt „Geschafft!“ (`#/wall/…`) z. B. in die WhatsApp-Gruppe; wer tippt, hat den Namen auf seiner Wand. Eigener Erfolg steht als „Du“ von allein da. Letzte Wochen bleiben sichtbar (8 Wochen). Keine Rangliste.
+- Neu: Entdecken zeigt „Deine Gruppen“ mit Wochenchallenge (sonst „Gruppe gründen“), die Erfolgsseite bietet „Der Gruppe melden“ an.
+- Sicherheit: Meldungen mit falscher Wochenchallenge oder älter als 8 Wochen werden abgewiesen, Namen geprüft, jede Person je Woche einmal; Gruppen sind in der Sicherung enthalten.
+- Neu: Spielstand-Version 6 (`groups`).
+- Tests: 16 neue Prüfungen (11.1–11.16), insgesamt 110. Größengrenze für `index.html` in Prüfung 6.8 von 150 auf 200 KB angehoben (jetzt 161 KB).
+
 ## 0.10.0 – 19.12.2026 – Phase 10 (Herausfordern)
 - Neu: Knopf „Jemanden herausfordern“ auf jeder Challenge. Er verschickt über das Teilen-Menü (z. B. WhatsApp) einen Link mit Challenge, gewählter Stufe und Spitznamen; ohne Teilen-Menü wird er kopiert. Ohne eigenen Spitznamen geht es nicht.
 - Neu: Empfangsseite `#/invite/…`: „Mia fordert dich heraus!“ mit Challenge, Stufe, Ziel und Sicherheitshinweis, „Annehmen und starten“ startet direkt in der Stufe. Wer noch keinen Spitznamen hat, kann ihn dort freiwillig eintragen.

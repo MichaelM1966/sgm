@@ -403,10 +403,10 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.10.0',
-  phase: 10,
+  appVersion: '0.11.0',
+  phase: 11,
   storageKey: 'reallife.v1',
-  schemaVersion: 5,
+  schemaVersion: 6,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
   /* Aufwand einer Challenge (bestimmt die XP). Ab Phase 8 heißt das „Aufwand“,
      damit es nicht mit den Stufen verwechselt wird, die jeder selbst wählt. */
@@ -747,6 +747,8 @@ const MIGRATIONS = {
   3: (d) => Object.assign({}, d, { schemaVersion: 4, backup: (d.backup && typeof d.backup === 'object') ? d.backup : { lastAt: null, lastLevel: null } }),
   /* 4 -> 5 (Phase 10): Herausforderungen (gesendet, erhalten) */
   4: (d) => Object.assign({}, d, { schemaVersion: 5, invites: (d.invites && typeof d.invites === 'object') ? d.invites : { sent: {}, received: {} } }),
+  /* 5 -> 6 (Phase 11): Gruppen */
+  5: (d) => Object.assign({}, d, { schemaVersion: 6, groups: (d.groups && typeof d.groups === 'object') ? d.groups : {} }),
 };
 const Store = (() => {
   function fresh() {
@@ -767,6 +769,8 @@ const Store = (() => {
       /* Herausforderungen (Phase 10): gesendet inviteId -> { id, stage, at, replies:[{name, stage, at}] },
          erhalten inviteId -> { id, stage, from, at, answeredAt } */
       invites: { sent: {}, received: {} },
+      /* Gruppen (Phase 11): code -> { name, joinedAt, wall: { 'JJJJ-Www': [{ name, stage, at }] } } */
+      groups: {},
     };
   }
   function migrate(data) {
@@ -783,6 +787,7 @@ const Store = (() => {
     out.device = Object.assign(fresh().device, data.device || {});      /* Gerätedaten ab Phase 7 */
     out.backup = Object.assign(fresh().backup, data.backup || {});      /* Sicherung ab Phase 9 */
     out.invites = Object.assign(fresh().invites, data.invites || {});   /* Herausforderungen ab Phase 10 */
+    if (!out.groups || typeof out.groups !== 'object') out.groups = {};  /* Gruppen ab Phase 11 */
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
@@ -1091,6 +1096,7 @@ const Backup = (() => {
       profile, xp: 0, completed, history, badges, active: null, lastResult: null,
     };
     clean.invites = Invite.cleanAll(d.invites);
+    clean.groups = Group.cleanAll(d.groups);
     const pr = computeProgress(clean);
     clean.xp = pr.xp;
     const at = isDate(env.at) ? env.at : now;
@@ -1334,14 +1340,213 @@ const Invite = (() => {
     trim(out.sent, MAX.sent); trim(out.received, MAX.received);
     return out;
   }
-  return { send, accept, answer, readInvite, readReply, receiveReply, openFor, cleanAll, enc };
+  return { send, accept, answer, readInvite, readReply, receiveReply, openFor, cleanAll, enc, share };
 })();
+
+/* =========================================================================
+   GRUPPEN (Phase 11)
+   Eine Gruppen-Funktion für Familie, Freunde und selbst gebaute Teams.
+   Gruppen-Code + Kalenderwoche ergeben auf jedem Handy dieselbe
+   Wochenchallenge, ganz ohne Server. Die Gruppenwand füllt sich über
+   Links „Geschafft!“, die man z. B. in die WhatsApp-Gruppe schickt.
+   Keine Rangliste: Die Wand zeigt nur, wer es diese Woche geschafft hat.
+   ========================================================================= */
+const Group = (() => {
+  const V = 1;
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   /* ohne 0/O, 1/I */
+  const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+  const MAX = { groups: 10, weeks: 8, perWeek: 50, nameMax: 24 };
+  const isDate = (v) => typeof v === 'string' && v.length <= 40 && !isNaN(Date.parse(v));
+  const stageOk = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.stages, k);
+  const nameOf = (v) => { const r = Profile.validateName(v); return r.ok ? r.value : null; };
+  function validateGroupName(raw) {
+    const name = String(raw ?? '').trim().replace(/\s+/g, ' ');
+    if (!name) return { ok: false, error: 'Bitte einen Gruppennamen eintragen.' };
+    if (name.length > MAX.nameMax) return { ok: false, error: `Höchstens ${MAX.nameMax} Zeichen.` };
+    if (!/^[\p{L}\p{N} .'&-]+$/u.test(name)) return { ok: false, error: 'Nur Buchstaben, Zahlen, Leerzeichen, Punkt, & und Bindestrich.' };
+    return { ok: true, value: name };
+  }
+  const normCode = (v) => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  function newCode() {
+    const a = new Uint8Array(6);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 256); });
+    return Array.from(a, (b) => ALPHA[b % ALPHA.length]).join('');
+  }
+  /* ISO-Kalenderwoche, z. B. 2026-W51 (Woche beginnt Montag) */
+  function weekKey(date) {
+    const d = date ? new Date(date) : new Date();
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y = t.getUTCFullYear();
+    const w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
+    return `${y}-W${String(w).padStart(2, '0')}`;
+  }
+  function daysLeft(date) {
+    const d = date ? new Date(date) : new Date();
+    return 7 - (d.getDay() || 7) + 1;   /* Montag 7 … Sonntag 1 */
+  }
+  function hash(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return h >>> 0;
+  }
+  /* Wochenchallenge: gleich für alle mit demselben Code, nie zweimal hintereinander dieselbe */
+  function pickIndex(code, wk) { return hash(`${code}|${wk}`) % CHALLENGES.length; }
+  function weekChallenge(code, date) {
+    const d = date ? new Date(date) : new Date();
+    const prev = new Date(d); prev.setDate(prev.getDate() - 7);
+    let i = pickIndex(code, weekKey(d));
+    if (i === pickIndex(code, weekKey(prev))) i = (i + 1) % CHALLENGES.length;
+    return CHALLENGES[i];
+  }
+  /* Selbst diese Woche geschafft? Ergibt den Historieneintrag oder null */
+  function selfDone(s, code, date) {
+    const wk = weekKey(date);
+    const c = weekChallenge(code, date);
+    return (s.history || []).find((h) => h.id === c.id && weekKey(h.at) === wk) || null;
+  }
+  function enc(o) { return Invite.enc(o); }
+  function dec(code) {
+    if (typeof code !== 'string' || !code || code.length > 1000 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+    try {
+      let b = code.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      const bin = atob(b);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      const o = JSON.parse(new TextDecoder().decode(out));
+      return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+    } catch (e) { return null; }
+  }
+  const base = () => location.href.split('#')[0];
+  const broken = { ok: false, error: 'Dieser Gruppen-Link ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
+
+  function readJoin(code) {
+    const o = dec(code);
+    if (!o || o.v !== V || !CODE_RE.test(o.g)) return broken;
+    const nm = validateGroupName(o.m);
+    return { ok: true, g: o.g, name: nm.ok ? nm.value : `Gruppe ${o.g}`, by: nameOf(o.n) };
+  }
+  function readWall(code) {
+    const o = dec(code);
+    if (!o || o.v !== V || o.r !== 1 || !CODE_RE.test(o.g) || typeof o.w !== 'string' || !/^\d{4}-W\d{2}$/.test(o.w) || !stageOk(o.s)) return broken;
+    const n = nameOf(o.n);
+    if (!n || typeof o.c !== 'string' || !CHALLENGE_BY_ID[o.c]) return broken;
+    const nm = validateGroupName(o.m);
+    return { ok: true, g: o.g, name: nm.ok ? nm.value : `Gruppe ${o.g}`, w: o.w, c: o.c, s: o.s, n, t: isDate(o.t) ? o.t : new Date().toISOString() };
+  }
+
+  function create(name) {
+    const v = validateGroupName(name);
+    if (!v.ok) return v;
+    if (Object.keys(Store.get().groups).length >= MAX.groups) return { ok: false, error: `Höchstens ${MAX.groups} Gruppen.` };
+    const code = newCode();
+    Store.update((x) => { x.groups[code] = { name: v.value, joinedAt: new Date().toISOString(), wall: {} }; });
+    return { ok: true, code };
+  }
+  function join(code, name) {
+    const g = normCode(code);
+    if (!CODE_RE.test(g)) return { ok: false, error: 'Ein Gruppen-Code hat 6 Zeichen, z. B. K7M2QX.' };
+    const s = Store.get();
+    if (s.groups[g]) return { ok: true, code: g, already: true };
+    if (Object.keys(s.groups).length >= MAX.groups) return { ok: false, error: `Höchstens ${MAX.groups} Gruppen.` };
+    const v = validateGroupName(name);
+    Store.update((x) => { x.groups[g] = { name: v.ok ? v.value : `Gruppe ${g}`, joinedAt: new Date().toISOString(), wall: {} }; });
+    return { ok: true, code: g };
+  }
+  function leave(code) { Store.update((x) => { delete x.groups[code]; }); }
+  function prune(wall) {
+    Object.keys(wall).sort().reverse().slice(MAX.weeks).forEach((k) => { delete wall[k]; });
+  }
+  /* Eintrag von einem Wand-Link. Ergebnis: added | known | self | stale | wrong | notjoined */
+  function addWall(e) {
+    const s = Store.get();
+    if (!s.groups[e.g]) return 'notjoined';
+    const weeks = []; for (let i = 0; i < MAX.weeks; i++) { const d = new Date(); d.setDate(d.getDate() - 7 * i); weeks.push(weekKey(d)); }
+    if (!weeks.includes(e.w)) return 'stale';
+    const ref = new Date(); ref.setDate(ref.getDate() - 7 * weeks.indexOf(e.w));
+    if (weekChallenge(e.g, ref).id !== e.c) return 'wrong';
+    if (Profile.isCustom(s) && s.profile.name.toLowerCase() === e.n.toLowerCase()) return 'self';
+    let out = 'known';
+    Store.update((x) => {
+      const wall = x.groups[e.g].wall;
+      const list = wall[e.w] || (wall[e.w] = []);
+      if (list.length >= MAX.perWeek || list.some((r) => r.name.toLowerCase() === e.n.toLowerCase())) return;
+      list.push({ name: e.n, stage: e.s, at: e.t });
+      prune(wall);
+      out = 'added';
+    });
+    return out;
+  }
+  async function shareInvite(code) {
+    const s = Store.get();
+    const g = s.groups[code];
+    if (!g) return 'failed';
+    const url = `${base()}#/join/${enc({ v: V, g: code, m: g.name, n: Profile.isCustom(s) ? s.profile.name : undefined })}`;
+    return Invite.share('REAL LIFE Gruppe', `Mach mit in der REAL LIFE Gruppe „${g.name}“! Jede Woche eine gemeinsame Challenge. Gruppen-Code: ${code}`, url);
+  }
+  async function shareDone(code) {
+    const s = Store.get();
+    const g = s.groups[code];
+    if (!g) return 'failed';
+    if (!Profile.isCustom(s)) return 'noname';
+    const h = selfDone(s, code);
+    if (!h) return 'failed';
+    const c = CHALLENGE_BY_ID[h.id];
+    const url = `${base()}#/wall/${enc({ v: V, r: 1, g: code, m: g.name, w: weekKey(), c: c.id, s: h.stage, n: s.profile.name, t: h.at })}`;
+    return Invite.share('REAL LIFE: Geschafft!', `Geschafft! ${s.profile.name} hat die Wochenchallenge „${c.title}“ der Gruppe „${g.name}“ gemeistert. Tippe auf den Link, dann steht es auf eurer Gruppenwand:`, url);
+  }
+  function cleanAll(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).slice(0, MAX.groups).forEach((code) => {
+      const g = raw[code];
+      if (!CODE_RE.test(code) || !g || typeof g !== 'object') return;
+      const nm = validateGroupName(g.name);
+      const wall = {};
+      if (g.wall && typeof g.wall === 'object') Object.keys(g.wall).filter((k) => /^\d{4}-W\d{2}$/.test(k)).forEach((k) => {
+        const list = (Array.isArray(g.wall[k]) ? g.wall[k] : []).slice(0, MAX.perWeek)
+          .map((r) => r && nameOf(r.name) && isDate(r.at) ? { name: nameOf(r.name), stage: stageOk(r.stage) ? r.stage : CONFIG.defaultStage, at: r.at } : null).filter(Boolean);
+        if (list.length) wall[k] = list;
+      });
+      prune(wall);
+      out[code] = { name: nm.ok ? nm.value : `Gruppe ${code}`, joinedAt: isDate(g.joinedAt) ? g.joinedAt : new Date().toISOString(), wall };
+    });
+    return out;
+  }
+  return { validateGroupName, normCode, weekKey, daysLeft, weekChallenge, selfDone, readJoin, readWall, create, join, leave, addWall, shareInvite, shareDone, cleanAll, MAX };
+})();
+
+/* Karte einer Gruppe mit Wochenchallenge (Entdecken, Gruppenübersicht) */
+function groupCard(s, code) {
+  const g = s.groups[code];
+  const c = Group.weekChallenge(code);
+  const wk = Group.weekKey();
+  const others = (g.wall[wk] || []).length;
+  const me = Group.selfDone(s, code);
+  const n = others + (me ? 1 : 0);
+  return `
+        <a class="card is-interactive group-card" href="#/group/${code}" data-group="${code}">
+          <p class="kicker" style="margin:0">${esc(g.name)} · Wochenchallenge</p>
+          <p class="h3" style="margin:4px 0">${esc(c.title)}</p>
+          <p class="small muted" style="margin:0">${me ? 'Du hast es geschafft ✓' : 'Noch offen für dich'} · ${n === 1 ? '1 hat' : `${n} haben`} es geschafft</p>
+        </a>`;
+}
 
 function shareToast(r, what) {
   if (r === 'shared') toast(`${what} verschickt.`, 'success');
   else if (r === 'copied') toast(`${what} kopiert. Jetzt z. B. in WhatsApp einfügen.`, 'success');
   else if (r === 'noname') toast('Trag zuerst im Profil deinen Spitznamen ein, damit man weiß, von wem es kommt.');
   else if (r === 'failed') toast('Teilen ging nicht. Bitte nochmal versuchen.');
+}
+function bindGroupReport(root) {
+  root.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const r = await Group.shareDone(b.dataset.report);
+    b.disabled = false;
+    shareToast(r, 'Meldung');
+  }));
 }
 function bindAnswer(root) {
   root.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', async () => {
@@ -1612,6 +1817,14 @@ const Views = {
         </div>
       </div>
       ${installCard(s, 'discover')}
+      ${Object.keys(s.groups).length ? `
+      <h2 class="h2">Deine Gruppen</h2>
+      <div class="cards" id="discoverGroups">${Object.keys(s.groups).map((code) => groupCard(s, code)).join('')}</div>
+      <a class="btn btn-ghost btn-block" href="#/groups" style="margin-top:8px">Alle Gruppen</a>` : `
+      <a class="card is-interactive" href="#/groups" id="groupsTeaser" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
+        <div class="card-row"><span class="icon-tile">${icon('profile')}</span>
+        <div class="grow"><p class="h3" style="margin:0">Gruppe gründen</p><p class="small muted" style="margin:0">Mit Familie, Freunden oder deinem Team jede Woche dieselbe Challenge.</p></div></div>
+      </a>`}
       <h2 class="h2">Für dich diese Woche</h2>
       <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
       <h2 class="h2">Schnell gemacht</h2>
@@ -1765,6 +1978,12 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('star')}</span>
         <div class="grow"><p class="h3" style="margin:0">${esc(o.from)} hat dich herausgefordert</p><p class="small muted" style="margin:0">Schick ${esc(o.from)} die Antwort „Geschafft!“. Dann zählt es auch dort.</p></div></div>
         <button class="btn btn-primary btn-block" type="button" data-answer="${esc(o.i)}" style="margin-top:12px">„Geschafft!“ an ${esc(o.from)} schicken</button>
+      </div>`).join('')}
+      ${Object.keys(s.groups).filter((code) => Group.weekChallenge(code).id === c.id).map((code) => `
+      <div class="card group-report" style="margin-top:12px">
+        <div class="card-row"><span class="icon-tile">${icon('profile')}</span>
+        <div class="grow"><p class="h3" style="margin:0">Wochenchallenge von „${esc(s.groups[code].name)}“</p><p class="small muted" style="margin:0">Schick „Geschafft!“ in eure Gruppe, dann steht es auf der Gruppenwand.</p></div></div>
+        <button class="btn btn-primary btn-block" type="button" data-report="${code}" style="margin-top:12px">Der Gruppe melden</button>
       </div>`).join('')}
       ${Backup.due(s) ? `
       <div class="card" id="backupReminder" style="margin-top:12px">
@@ -1927,7 +2146,7 @@ const Views = {
       </form>
 
       <h2 class="h2">Deine Daten</h2>
-      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung oder eine Antwort verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
+      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung oder ein „Geschafft!“ verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
       ${storageStatus(s)}
 
       <h2 class="h2" id="backupHead">Sicherung</h2>
@@ -1966,6 +2185,94 @@ const Views = {
       </div>
       <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
       <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
+    `;
+  },
+  /* Gruppen-Übersicht: gründen, beitreten, Liste */
+  groups() {
+    const s = Store.get();
+    const codes = Object.keys(s.groups);
+    return `
+      <p class="kicker">Gruppen</p>
+      <h1 class="h1">Gemeinsam bewegen</h1>
+      <p class="muted">Familie, Freunde oder dein Team: Jede Gruppe bekommt jede Woche dieselbe Challenge. Wer sie schafft, meldet es per Link in die Gruppe. Keine Rangliste.</p>
+      ${codes.length ? `<div class="cards" id="groupList">${codes.map((code) => groupCard(s, code)).join('')}</div>` : ''}
+      <h2 class="h2">Neue Gruppe gründen</h2>
+      <form class="card" id="createGroup" novalidate>
+        <label class="field-label" for="groupName" style="margin-top:0">Name der Gruppe</label>
+        <input class="text-input" id="groupName" autocomplete="off" maxlength="${Group.MAX.nameMax}" placeholder="z. B. Familie Weber oder Bolzplatz-Crew" aria-describedby="groupNameError">
+        <p class="field-error" id="groupNameError" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit">Gruppe gründen</button>
+      </form>
+      <h2 class="h2">Mit Code beitreten</h2>
+      <form class="card" id="joinGroup" novalidate>
+        <label class="field-label" for="groupCode" style="margin-top:0">Gruppen-Code</label>
+        <input class="text-input" id="groupCode" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="z. B. K7M2QX" aria-describedby="groupCodeError">
+        <p class="field-error" id="groupCodeError" role="alert"></p>
+        <button class="btn btn-secondary btn-block" type="submit">Beitreten</button>
+      </form>
+      <p class="small muted" style="margin-top:12px">Gruppen und Wand liegen nur auf deinem Handy. Ein Gruppen-Link enthält nur Code, Gruppenname und Spitznamen.</p>
+    `;
+  },
+  /* Gruppe ansehen (#/group/<code>) */
+  group(code) {
+    const s = Store.get();
+    const g = s.groups[code];
+    if (!g) return `<div class="placeholder"><b>Gruppe nicht gefunden</b>Du bist in dieser Gruppe nicht (mehr) dabei.<br><a class="btn btn-primary" style="margin-top:12px" href="#/groups">Zu den Gruppen</a></div>`;
+    const c = Group.weekChallenge(code);
+    const wk = Group.weekKey();
+    const me = Group.selfDone(s, code);
+    const wall = g.wall[wk] || [];
+    const left = Group.daysLeft();
+    const past = Object.keys(g.wall).filter((k) => k !== wk).sort().reverse().slice(0, 3);
+    return `
+      <a class="btn btn-ghost back" href="#/groups">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Gruppen</a>
+      <p class="kicker" style="margin-top:8px">Gruppe · Code <span id="groupCodeShow">${code}</span></p>
+      <h1 class="h1" style="overflow-wrap:anywhere">${esc(g.name)}</h1>
+      <div class="card card-hero" id="weekCard">
+        <p class="kicker">Wochenchallenge · noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</p>
+        <p class="h3" style="font-size:22px;margin:0" id="weekTitle">${esc(c.title)}</p>
+        <p class="small muted" style="margin:6px 0 0">Jeder wählt seine Stufe selbst.</p>
+        ${me
+          ? `<p class="small" style="margin:12px 0 0">${icon('check').replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"')} Du hast sie geschafft (Stufe ${esc(stageLabel(me.stage))}).</p>
+             <button class="btn btn-primary btn-block" type="button" data-report="${code}" style="margin-top:12px">Der Gruppe melden</button>`
+          : `<a class="btn btn-primary btn-block" href="#/challenge/${c.id}" style="margin-top:12px">Zur Challenge</a>`}
+      </div>
+      <h2 class="h2">Gruppenwand diese Woche</h2>
+      ${wall.length || me ? `<div class="list" id="wallList">
+        ${me ? `<div class="list-item"><span class="icon-tile">${icon('check')}</span><div class="grow"><p class="h3" style="margin:0">Du</p><p class="small muted" style="margin:0">Stufe ${esc(stageLabel(me.stage))}</p></div></div>` : ''}
+        ${wall.map((r) => `<div class="list-item"><span class="icon-tile">${icon('check')}</span><div class="grow"><p class="h3" style="margin:0">${esc(r.name)}</p><p class="small muted" style="margin:0">Stufe ${esc(stageLabel(r.stage))} · ${dateText(r.at)}</p></div></div>`).join('')}
+      </div>` : `<div class="placeholder" id="wallEmpty"><b>Noch niemand</b>Wer die Wochenchallenge schafft, schickt „Geschafft!“ in eure Gruppe. Tippst du auf den Link, erscheint der Name hier.</div>`}
+      ${past.length ? `<h2 class="h2">Letzte Wochen</h2><div class="list">${past.map((k) => `<div class="list-item"><div class="grow"><p class="h3" style="margin:0">${esc(k.replace('-W', ' · Woche '))}</p><p class="small muted" style="margin:0">${g.wall[k].map((r) => esc(r.name)).join(', ')}</p></div></div>`).join('')}</div>` : ''}
+      <h2 class="h2">Leute einladen</h2>
+      <button class="btn btn-secondary btn-block" type="button" id="shareGroup">Einladungs-Link teilen</button>
+      <p class="small muted" style="margin:6px 0 0">Oder sag den Code: <b>${code}</b>. Am besten in eure WhatsApp-Gruppe, dort landen auch die „Geschafft!“-Links.</p>
+      <button class="btn btn-ghost btn-block" type="button" id="leaveGroup" style="margin-top:20px">Gruppe verlassen</button>
+    `;
+  },
+  /* Gruppen-Einladung (#/join/<code>) */
+  join(code) {
+    const res = Group.readJoin(code);
+    if (!res.ok) return `<p class="kicker">Gruppe</p><h1 class="h1">Ups</h1><div class="notice notice-warn" id="joinError">${icon('info')}<span>${esc(res.error)}</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/discover">Zur Startseite</a>`;
+    const s = Store.get();
+    const member = !!s.groups[res.g];
+    return `
+      <p class="kicker">Gruppe</p>
+      <h1 class="h1" style="overflow-wrap:anywhere" id="joinName">${esc(res.name)}</h1>
+      <p class="muted">${res.by ? `${esc(res.by)} lädt dich ein. ` : ''}Jede Woche eine gemeinsame Challenge, jeder in seiner Stufe. Keine Rangliste.</p>
+      <div class="card"><p class="small muted" style="margin:0">Diese Woche</p><p class="h3" style="margin:4px 0 0">${esc(Group.weekChallenge(res.g).title)}</p></div>
+      ${member ? `<a class="btn btn-primary btn-block" href="#/group/${res.g}" style="margin-top:16px">Du bist schon dabei: zur Gruppe</a>`
+        : `<button class="btn btn-primary btn-block" type="button" id="joinBtn" style="margin-top:16px">Beitreten</button>
+           <a class="btn btn-secondary btn-block" href="#/discover" style="margin-top:8px">Nicht jetzt</a>`}
+    `;
+  },
+  /* „Geschafft!“ für die Gruppenwand (#/wall/<code>) */
+  wall(code) {
+    const res = Group.readWall(code);
+    if (!res.ok) return `<p class="kicker">Gruppenwand</p><h1 class="h1">Ups</h1><div class="notice notice-warn" id="wallError">${icon('info')}<span>${esc(res.error)}</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/discover">Zur Startseite</a>`;
+    return `
+      <p class="kicker">${esc(res.name)}</p>
+      <h1 class="h1" style="overflow-wrap:anywhere">${esc(res.n)} hat es geschafft!</h1>
+      <div id="wallBox" aria-live="polite"></div>
     `;
   },
   /* Herausforderung empfangen (#/invite/<code>) */
@@ -2155,6 +2462,7 @@ const AfterRender = {
   done(root) {
     bindBackup(root);
     bindAnswer(root);
+    bindGroupReport(root);
     const hero = root.querySelector('.done-hero.is-new');
     if (hero && !hero.dataset.played) {
       hero.dataset.played = '1';
@@ -2201,6 +2509,80 @@ const AfterRender = {
       });
       if (ok) { HistView.limit = HistView.step; Store.reset(); toast('Testprofil zurückgesetzt.'); }
     });
+  },
+  groups(root) {
+    const cf = root.querySelector('#createGroup');
+    cf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = Group.create(root.querySelector('#groupName').value);
+      if (!r.ok) { root.querySelector('#groupNameError').textContent = r.error; root.querySelector('#groupName').setAttribute('aria-invalid', 'true'); return; }
+      toast('Gruppe gegründet. Jetzt Leute einladen!', 'success');
+      location.hash = `#/group/${r.code}`;
+    });
+    const jf = root.querySelector('#joinGroup');
+    jf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = Group.join(root.querySelector('#groupCode').value);
+      if (!r.ok) { root.querySelector('#groupCodeError').textContent = r.error; root.querySelector('#groupCode').setAttribute('aria-invalid', 'true'); return; }
+      toast(r.already ? 'Du bist schon dabei.' : 'Beigetreten.', 'success');
+      location.hash = `#/group/${r.code}`;
+    });
+  },
+  group(root, code) {
+    bindGroupReport(root);
+    const sh = root.querySelector('#shareGroup');
+    if (sh) sh.addEventListener('click', async () => { shareToast(await Group.shareInvite(code), 'Einladung'); });
+    const lv = root.querySelector('#leaveGroup');
+    if (lv) lv.addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Gruppe verlassen?', text: 'Die Gruppenwand wird auf diesem Handy gelöscht. Mit dem Code kannst du wieder beitreten.', ok: 'Verlassen', danger: true });
+      if (ok) { location.hash = '#/groups'; Group.leave(code); toast('Gruppe verlassen.'); }
+    });
+  },
+  join(root, code) {
+    const b = root.querySelector('#joinBtn');
+    if (!b) return;
+    b.addEventListener('click', () => {
+      const res = Group.readJoin(code);
+      if (!res.ok) return;
+      const r = Group.join(res.g, res.name);
+      if (!r.ok) { toast(r.error); return; }
+      toast('Beigetreten.', 'success');
+      location.hash = `#/group/${r.code}`;
+    });
+  },
+  wall(root, code) {
+    const box = root.querySelector('#wallBox');
+    if (!box) return;
+    const key = 'w:' + code;
+    if (ReplySeen[key] === 'pending') return;
+    const res = Group.readWall(code);
+    if (!Store.get().groups[res.g]) {
+      delete ReplySeen[key];
+      box.innerHTML = `<div class="notice notice-info" id="wallStatus" data-status="notjoined">${icon('info')}<span>Du bist in „${esc(res.name)}“ noch nicht dabei. Tritt bei, dann erscheint ${esc(res.n)} auf eurer Gruppenwand.</span></div>
+        <button class="btn btn-primary btn-block" type="button" id="wallJoin" style="margin-top:16px">Beitreten</button>`;
+      box.querySelector('#wallJoin').addEventListener('click', () => {
+        const r = Group.join(res.g, res.name);
+        if (!r.ok) toast(r.error);   /* Beitritt zeichnet neu; dann wird der Eintrag übernommen */
+      });
+      return;
+    }
+    if (!ReplySeen[key]) {
+      ReplySeen[key] = 'pending';
+      ReplySeen[key] = Group.addWall(res);
+      render();
+      return;
+    }
+    const st = ReplySeen[key];
+    const c = CHALLENGE_BY_ID[res.c];
+    const msg = {
+      added: `„${c.title}“ in der Stufe ${stageLabel(res.s)}. Steht jetzt auf eurer Gruppenwand.`,
+      known: 'Das steht schon auf eurer Gruppenwand.',
+      self: 'Das bist du selbst. Deine Challenges zählen auf deinem Handy von allein.',
+      stale: 'Diese Meldung ist zu alt für die Gruppenwand.',
+      wrong: 'Diese Meldung passt nicht zur Wochenchallenge eurer Gruppe. Vielleicht hat jemand eine andere App-Version; bitte die Seite neu laden.',
+    }[st];
+    box.innerHTML = `<div class="notice ${st === 'added' || st === 'known' ? 'notice-info' : 'notice-warn'}" id="wallStatus" data-status="${st}">${icon(st === 'added' || st === 'known' ? 'check' : 'info')}<span>${esc(msg)}</span></div>
+      <a class="btn btn-primary btn-block" href="#/group/${res.g}" style="margin-top:16px">Zur Gruppe</a>`;
   },
   invite(root, code) {
     const b = root.querySelector('#acceptBtn');
@@ -2304,7 +2686,7 @@ function parseRoute() {
   return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' ? 'profile' : route === 'reply' ? 'progress' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' ? 'profile' : route === 'reply' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -2318,7 +2700,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', design: 'Designsystem' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

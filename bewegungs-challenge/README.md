@@ -30,4 +30,4 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `TESTPLAN.md` – Prüfschritte und Ergebnisse
 
 ## Stand
-Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 (Grundlage), 8 (Challenge-Stufen) und 9 (Sicherung) freigegeben, Phase 10 (Herausfordern per Link) wartet auf Freigabe. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.
+Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 10 (Grundlage, Stufen, Sicherung, Herausfordern) freigegeben, Phase 11 (Gruppen mit Wochenchallenge und Gruppenwand) wartet auf Freigabe. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.

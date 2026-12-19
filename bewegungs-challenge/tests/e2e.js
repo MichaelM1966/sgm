@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–10).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–11).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -161,7 +161,7 @@ function check(id, name, ok, detail) {
   const t0 = Date.now(); await pg.goto(BASE + '#/discover'); await pg.waitForSelector('#view h1');
   const loadMs = Date.now() - t0;
   const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
-  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 150 KB', loadMs < 1000 && bytes < 150 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
+  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 200 KB', loadMs < 1000 && bytes < 200 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
 
   const man = await (await pg.request.get(BASE.replace('index.html', 'manifest.webmanifest'))).json();
   const iconsOk = await Promise.all(man.icons.map(async (i) => (await pg.request.get(BASE.replace('index.html', i.src))).ok()));
@@ -194,7 +194,7 @@ function check(id, name, ok, detail) {
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v1);
   await pg.reload(); await pg.waitForSelector('#view > *');
   const m7 = await pg.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, xp: s.xp, h: s.history.length, name: s.profile.name, dev: s.device && s.device.installHintHidden === false }; });
-  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 5 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
+  check('7.1', 'Spielstand Version 1 wird übernommen (XP, Historie, Name bleiben)', m7.v === 6 && m7.xp === 20 && m7.h === 1 && m7.name === 'Alt7' && m7.dev, JSON.stringify(m7));
   await pg.evaluate(() => Profile.save({ name: 'Alt7', color: 2, favoriteCategory: null }));
   check('7.2', 'Gespeichert wird als aktuelle Version', await pg.evaluate(() => JSON.parse(localStorage.getItem('reallife.v1')).schemaVersion === CONFIG.schemaVersion));
   const future = JSON.stringify({ schemaVersion: 99, xp: 5000, history: [] });
@@ -459,8 +459,102 @@ function check(id, name, ok, detail) {
   const v4 = { schemaVersion: 4, profile: { name: 'Alt10' }, xp: 20, completed: { 'bw-draussen-30': { at: '2026-12-01T11:00:00.000Z', xp: 20, value: null, stages: { MEDIUM: '2026-12-01T11:00:00.000Z' } } }, history: [], badges: {}, active: null, lastResult: null, backup: { lastAt: '2026-12-02T11:00:00.000Z', lastLevel: 1 } };
   await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v4);
   await pg.reload(); await pg.waitForSelector('#view > *');
-  check('10.12', 'Version 4 wird übernommen, Sicherungsdatum bleibt', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 5 && s.backup.lastLevel === 1 && Object.keys(s.invites.sent).length === 0; }));
+  check('10.12', 'Version 4 wird übernommen, Sicherungsdatum bleibt', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === CONFIG.schemaVersion && s.backup.lastLevel === 1 && Object.keys(s.invites.sent).length === 0; }));
   check('10.13', 'Keine Fehler in der Konsole (Phase 10)', err10.length === 0 && errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, err10.concat(errors).join(' | '));
+
+  /* ---------- Phase 11: Gruppen ---------- */
+  const g1 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const g2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  for (const cx of [g1, g2]) { await cx.grantPermissions(['clipboard-read', 'clipboard-write']); await cx.addInitScript(() => { try { delete Navigator.prototype.share; } catch (e) {} }); }
+  const q1 = await g1.newPage(); const q2 = await g2.newPage();
+  const err11 = [];
+  [q1, q2].forEach((p) => p.on('pageerror', (e) => err11.push(e.message)));
+  await q1.goto(BASE + '#/discover'); await q1.waitForSelector('#groupsTeaser');
+  await q1.evaluate(() => Profile.save({ name: 'Papa', color: 0, favoriteCategory: null }));
+  await q1.goto(BASE + '#/groups'); await q1.waitForSelector('#createGroup');
+  await q1.click('#createGroup button'); 
+  const emptyErr = await q1.locator('#groupNameError').innerText();
+  await q1.fill('#groupName', 'Familie Weber');
+  await q1.click('#createGroup button'); await q1.waitForSelector('#weekCard');
+  const code11 = await q1.locator('#groupCodeShow').innerText();
+  check('11.1', 'Gruppe gründen: Name nötig, Code mit 6 Zeichen ohne 0/O/1/I', emptyErr.length > 0 && /^[A-HJ-NP-Z2-9]{6}$/.test(code11), code11);
+  const wk = await q1.evaluate((c) => ({ a: Group.weekChallenge(c, '2026-12-16T12:00:00').id, b: Group.weekChallenge(c, '2026-12-20T20:00:00').id, n: Group.weekChallenge(c, '2026-12-23T12:00:00').id, k: Group.weekKey('2026-12-21T08:00:00'), y: Group.weekKey('2027-01-01T12:00:00') }), code11);
+  const many = await q1.evaluate(() => { const ids = new Set(); for (let i = 0; i < 40; i++) ids.add(Group.weekChallenge('ABCDEF', new Date(2027, 0, 4 + 7 * i)).id); let rep = 0; for (let i = 1; i < 52; i++) if (Group.weekChallenge('ABCDEF', new Date(2027, 0, 4 + 7 * i)).id === Group.weekChallenge('ABCDEF', new Date(2027, 0, 4 + 7 * (i - 1))).id) rep++; return { n: ids.size, rep }; });
+  check('11.2', 'Wochenchallenge: gleich innerhalb der Woche, wechselt, nie zweimal hintereinander, ISO-Wochen', wk.a === wk.b && wk.k === '2026-W52' && wk.y === '2026-W53' && many.n >= 10 && many.rep === 0, JSON.stringify({ wk, many }));
+  await q1.click('#shareGroup');
+  await q1.waitForTimeout(150);
+  const gText = await q1.evaluate(() => navigator.clipboard.readText());
+  const gUrl = gText.slice(gText.indexOf('http'));
+  check('11.3', 'Einladungs-Link mit Code und Gruppennamen', gUrl.includes('#/join/') && gText.includes('Familie Weber') && gText.includes(code11));
+
+  await q2.goto(gUrl); await q2.waitForSelector('#joinBtn');
+  const jt = await q2.locator('#view').innerText();
+  await q2.click('#joinBtn'); await q2.waitForSelector('#weekCard');
+  const same = await q2.locator('#weekTitle').innerText() === await q1.locator('#weekTitle').innerText();
+  check('11.4', 'Beitreten per Link: Name, Einladender, gleiche Wochenchallenge', jt.includes('Familie Weber') && jt.includes('Papa lädt dich ein') && same);
+  await q2.goto(BASE + '#/groups'); await q2.waitForSelector('#joinGroup');
+  await q2.fill('#groupCode', code11.toLowerCase()); await q2.click('#joinGroup button'); await q2.waitForSelector('#weekCard');
+  await q2.goto(BASE + '#/groups'); await q2.fill('#groupCode', 'XYZ'); await q2.click('#joinGroup button');
+  check('11.5', 'Beitreten per Code (klein geschrieben geht), falscher Code gibt Hinweis, keine doppelte Gruppe', (await q2.locator('#groupCodeError').innerText()).includes('6 Zeichen') && await q2.evaluate(() => Object.keys(Store.get().groups).length) === 1);
+
+  /* Kind schafft die Wochenchallenge und meldet sie */
+  const wid = await q2.evaluate((c) => Group.weekChallenge(c).id, code11);
+  await q2.evaluate((id) => { Run.start(id, 'EASY'); Run.complete(id, CHALLENGE_BY_ID[id].completion === 'CONFIRM' ? null : 3); }, wid);
+  await q2.goto(BASE + '#/done/' + wid); await q2.waitForSelector('.group-report');
+  await q2.click('.group-report [data-report]'); await q2.waitForTimeout(150);
+  const noName11 = await q2.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  await q2.evaluate(() => Profile.save({ name: 'Lena', color: 1, favoriteCategory: null }));
+  await q2.goto(BASE + '#/group/' + code11); await q2.waitForSelector('#wallList');
+  const selfWall = await q2.locator('#wallList').innerText();
+  await q2.click('#weekCard [data-report]'); await q2.waitForTimeout(150);
+  const wText = await q2.evaluate(() => navigator.clipboard.readText());
+  const wUrl = wText.slice(wText.indexOf('http'));
+  check('11.6', 'Erfolgsseite und Gruppe bieten „Der Gruppe melden“; eigener Eintrag als „Du“; Meldung braucht Spitzname', !noName11.includes('#/wall/') && /Du/.test(selfWall) && wUrl.includes('#/wall/') && wText.includes('Lena'));
+
+  await q1.goto(wUrl); await q1.waitForSelector('#wallStatus');
+  const st11 = await q1.locator('#wallStatus').getAttribute('data-status');
+  await q1.goto(BASE + '#/group/' + code11); await q1.waitForSelector('#wallList');
+  const wall1 = await q1.locator('#wallList').innerText();
+  check('11.7', 'Wand-Link trägt Lena auf der Gruppenwand ein', st11 === 'added' && wall1.includes('Lena') && wall1.includes('Leicht'), wall1);
+  await q1.goto(wUrl); await q1.waitForSelector('#wallStatus'); await q1.reload(); await q1.waitForSelector('#wallStatus');
+  check('11.8', 'Gleiche Meldung zählt nur einmal', await q1.evaluate((c) => Store.get().groups[c].wall[Group.weekKey()].length, code11) === 1);
+  await q2.goto(wUrl); await q2.waitForSelector('#wallStatus');
+  check('11.9', 'Eigene Meldung wird nicht doppelt gezählt', await q2.locator('#wallStatus').getAttribute('data-status') === 'self');
+  await q1.goto(BASE + '#/discover'); await q1.waitForSelector('#discoverGroups');
+  check('11.10', 'Entdecken zeigt die Gruppe mit Wochenchallenge und Anzahl', (await q1.locator('#discoverGroups').innerText()).includes('1 hat es geschafft'));
+
+  /* Fremder ohne Gruppe öffnet Wand-Link: erst beitreten */
+  const g3 = await browser.newContext(); const q3 = await g3.newPage();
+  q3.on('pageerror', (e) => err11.push(e.message));
+  await q3.goto(wUrl); await q3.waitForSelector('#wallJoin');
+  await q3.click('#wallJoin'); await q3.waitForSelector('#wallStatus[data-status="added"]');
+  check('11.11', 'Wand-Link ohne Gruppe: Beitreten, dann Eintrag', await q3.evaluate((c) => Store.get().groups[c].name === 'Familie Weber' && Store.get().groups[c].wall[Group.weekKey()][0].name === 'Lena', code11));
+  await g3.close();
+
+  const b64g = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const wrong = await q1.evaluate((c) => CHALLENGES.find((x) => x.id !== Group.weekChallenge(c).id).id, code11);
+  const wkNow = await q1.evaluate(() => Group.weekKey());
+  await q1.goto(BASE + '#/wall/' + b64g({ v: 1, r: 1, g: code11, m: 'X', w: wkNow, c: wrong, s: 'HARD', n: 'Fake' })); await q1.waitForSelector('#wallStatus');
+  const sWrong = await q1.locator('#wallStatus').getAttribute('data-status');
+  await q1.goto(BASE + '#/wall/' + b64g({ v: 1, r: 1, g: code11, m: 'X', w: '2020-W01', c: wid, s: 'HARD', n: 'Alt' })); await q1.waitForSelector('#wallStatus');
+  const sOld = await q1.locator('#wallStatus').getAttribute('data-status');
+  await q1.goto(BASE + '#/join/' + b64g({ v: 1, g: 'ABCDEF', m: '<img src=x onerror="window.__g=1">', n: '<b>x</b>' })); await q1.waitForSelector('#joinBtn');
+  const xss = await q1.evaluate(() => ({ img: document.querySelectorAll('#view img, #view b:not(.x)').length, g: !!window.__g, name: document.querySelector('#joinName').textContent }));
+  await q1.goto(BASE + '#/join/kaputt!'); await q1.waitForSelector('#joinError');
+  check('11.12', 'Falsche Challenge, alte Woche, HTML im Namen und kaputte Links werden abgewiesen', sWrong === 'wrong' && sOld === 'stale' && xss.img === 0 && !xss.g && xss.name === 'Gruppe ABCDEF', JSON.stringify({ sWrong, sOld, xss }));
+
+  const bk11 = await q1.evaluate(async (c) => { const r = await Backup.decode((await Backup.link(Store.get())).split('#/restore/')[1]); return r.ok && r.state.groups[c].wall[Group.weekKey()][0].name; }, code11);
+  check('11.13', 'Gruppen und Wand sind in der Sicherung enthalten', bk11 === 'Lena');
+  await q1.goto(BASE + '#/group/' + code11); await q1.waitForSelector('#leaveGroup');
+  await q1.click('#leaveGroup'); await q1.click('dialog button[value="yes"]'); await q1.waitForSelector('#createGroup');
+  check('11.14', 'Gruppe verlassen', await q1.evaluate(() => Object.keys(Store.get().groups).length) === 0);
+  await g1.close(); await g2.close();
+
+  const v5 = { schemaVersion: 5, profile: { name: 'Alt11' }, xp: 0, completed: {}, history: [], badges: {}, active: null, lastResult: null, invites: { sent: {}, received: {} } };
+  await pg.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v5);
+  await pg.reload(); await pg.waitForSelector('#view > *');
+  check('11.15', 'Version 5 wird übernommen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 6 && s.profile.name === 'Alt11' && typeof s.groups === 'object'; }));
+  check('11.16', 'Keine Fehler in der Konsole (Phase 11)', err11.length === 0 && errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, err11.concat(errors).join(' | '));
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

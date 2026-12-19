@@ -496,7 +496,7 @@ body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bo
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.14.0',
+  appVersion: '0.14.1',
   phase: 14,
   storageKey: 'reallife.v1',
   schemaVersion: 7,
@@ -1108,6 +1108,11 @@ function visibleChallenges(state) {
   return CHALLENGES.filter((c) => done[c.id] || fitsProfile(c, state && state.profile));
 }
 function cleanSports(v) { return Array.isArray(v) ? Object.keys(CONFIG.sports).filter((k) => v.includes(k)) : []; }
+/* Wem man den Sicherungs-Link schickt: Eltern nur bei Kind und Jugend, sonst allgemein (dat = „Schick …“, acc = „an …“) */
+function backupWho(s) {
+  const young = ['KIND', 'JUGEND'].includes(s.profile.ageGroup);
+  return young ? { dat: 'dir oder deinen Eltern', acc: 'dich selbst oder deine Eltern' } : { dat: 'dir selbst oder jemandem aus deiner Familie', acc: 'dich selbst oder deine Familie' };
+}
 function cleanAge(v) { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.ageGroups, v) ? v : null; }
 function sportLabel(c) { return c.sport ? CONFIG.sports[c.sport] : (c.schnupper ? 'Schnupper' : ''); }
 /* Wochenchallenge der Gruppen nur aus dem Kern: die kann jeder machen, egal welche Sportart. */
@@ -2028,7 +2033,7 @@ function bindBackup(root) {
     const r = await Backup.sendLink();
     send.disabled = false;
     if (r === 'shared') toast('Sicherung verschickt.', 'success');
-    else if (r === 'copied') toast('Sicherungs-Link kopiert. Jetzt z. B. in WhatsApp an deine Eltern einfügen.', 'success');
+    else if (r === 'copied') toast(`Sicherungs-Link kopiert. Jetzt z. B. in WhatsApp an ${backupWho(Store.get()).acc} schicken.`, 'success');
     else if (r === 'failed') toast('Teilen ging nicht. Bitte „Link kopieren“ oder die Sicherungsdatei nutzen.');
   });
   const copy = root.querySelector('#copyBackup');
@@ -2321,7 +2326,7 @@ const TOUR = [
     art: () => `<div class="tour-mock"><div class="card"><div class="card-row"><span class="avatar is-figure" style="width:44px;height:44px;font-size:24px;--av-col:var(--sk-creativity)">🦉</span><div class="grow"><p class="h3" style="margin:0">Mia fordert dich heraus!</p><p class="small muted" style="margin:0">${esc(CHALLENGES[1].title)} · Stufe Mittel</p></div></div></div>
       <div class="card"><div class="card-row"><span class="icon-tile">${icon('profile')}</span><div class="grow"><p class="h3" style="margin:0">Familie Sommer</p><p class="small muted" style="margin:0">Wochenchallenge: 3 von 4 geschafft</p></div></div></div></div>` },
   { title: 'Deine Daten bleiben bei dir',
-    text: 'Keine Anmeldung, keine Fotos. Alles bleibt auf deinem Handy. Schick deinen Eltern ab und zu den Sicherungs-Link, dann ist nichts weg, wenn das Handy kaputtgeht.',
+    text: 'Keine Anmeldung, keine Fotos. Alles bleibt auf deinem Handy. Schick dir selbst oder jemandem aus deiner Familie ab und zu den Sicherungs-Link, dann ist nichts weg, wenn das Handy kaputtgeht.',
     art: () => `<span class="icon-tile" style="width:112px;height:112px;border-radius:32px;color:var(--accent)">${icon('shield').replace('<svg', '<svg style="width:56px;height:56px"')}</span>` },
 ];
 
@@ -2536,7 +2541,7 @@ const Views = {
       ${Backup.due(s) ? `
       <div class="card" id="backupReminder" style="margin-top:12px">
         <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
-        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Neues Level, neue Sicherung: Schick deinen Eltern den Sicherungs-Link. Dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
+        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Neues Level, neue Sicherung: Schick ${backupWho(s).dat} den Sicherungs-Link. Dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
         <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
       </div>` : ''}
       ${(r.newBadges || []).map((id) => { const b = BADGES.find((x) => x.id === id); return b ? `
@@ -2716,14 +2721,14 @@ const Views = {
 
       <h2 class="h2" id="backupHead">Sicherung</h2>
       <div class="card" id="backupCard">
-        <p class="small" style="margin:0">Dein Fortschritt ist nur auf diesem Handy. Schick dir oder deinen Eltern einen <b>Sicherungs-Link</b>. Wer ihn auf einem Handy öffnet, kann deinen Stand dort wiederherstellen.</p>
+        <p class="small" style="margin:0">Dein Fortschritt ist nur auf diesem Handy. Schick ${backupWho(s).dat} einen <b>Sicherungs-Link</b>. Wer ihn auf einem Handy öffnet, kann deinen Stand dort wiederherstellen.</p>
         ${backupStatus(s)}
         <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn btn-secondary" id="copyBackup" type="button">Link kopieren</button>
           <button class="btn btn-secondary" id="fileBackup" type="button">Sicherungsdatei</button>
         </div>
-        <p class="small muted" style="margin:12px 0 0">Der Link enthält deinen Namen und deinen Fortschritt. Nur an deine Eltern oder an dich selbst schicken, nicht in Gruppen. Er wird nicht auf einem Server gespeichert.</p>
+        <p class="small muted" style="margin:12px 0 0">Der Link enthält deinen Namen und deinen Fortschritt. Nur an ${backupWho(s).acc} schicken, nicht in Gruppen. Er wird nicht auf einem Server gespeichert.</p>
         <form id="pasteForm" novalidate style="margin-top:12px">
           <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
           <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
@@ -2774,7 +2779,7 @@ const Views = {
       <h2 class="h2">Was dein Handy verlässt</h2>
       <p class="small" style="margin:0 0 8px">Nur was du selbst mit „Teilen“ oder „Kopieren“ verschickst. Die Daten stehen im Link hinter dem Zeichen <b>#</b>. Dieser Teil wird beim Öffnen nie an einen Server geschickt, aber jeder, der den Link bekommt, kann ihn lesen.</p>
       <div class="list" id="privShared">
-        ${row('Sicherungs-Link und Sicherungsdatei', 'Dein ganzer Stand mit Spitzname. Nur an dich selbst oder deine Eltern schicken.')}
+        ${row('Sicherungs-Link und Sicherungsdatei', 'Dein ganzer Stand mit Spitzname. Nur an dich selbst oder deine Familie schicken, bei Kindern an die Eltern.')}
         ${row('Herausforderung', 'Challenge, Stufe und dein Spitzname.')}
         ${row('„Geschafft!“-Antwort und Gruppenmeldung', 'Challenge, Stufe, dein Spitzname und das Datum.')}
         ${row('Gruppen-Einladung', 'Gruppen-Code, Gruppenname und dein Spitzname.')}

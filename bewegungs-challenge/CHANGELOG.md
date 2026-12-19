@@ -1,5 +1,10 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.14.1 – 19.12.2026 – Sicherungs-Hinweis für alle Altersgruppen
+- Geändert: Das Tutorial (Schritt 8) nennt nicht mehr nur die Eltern, sondern „dir selbst oder jemandem aus deiner Familie“, weil die App für alle Altersgruppen ist.
+- Geändert: Sicherungskarte im Profil, Erinnerung auf der Erfolgsseite und Hinweis nach dem Kopieren richten sich nach der Altersgruppe: Bei Kind und Jugend „dir oder deinen Eltern“, bei Erwachsen und ohne Angabe „dir selbst oder jemandem aus deiner Familie“. Datenschutzseite: „an dich selbst oder deine Familie, bei Kindern an die Eltern“; der Abschnitt „Für Eltern“ bleibt.
+- Tests: Prüfung 14.18 neu, 14.16 ohne feste Versionsnummer; 152 von 152 bestanden.
+
 ## 0.14.0 – 19.12.2026 – Phase 14 (Challenges für alle Sportarten)
 - Neu: 60 statt 20 Challenges. Kern für alle (15), je 5 Extra-Challenges für Fußball, Tennis, Turnen, Basketball, Tanzen, Gymnastik, Laufen und Radfahren (40), dazu 5 Schnupper-Challenges für Skateboard, Inliner, Badminton, Tischtennis und Frisbee (für alle sichtbar, Skill „Neues ausprobieren“). Texte sind ein Entwurf.
 - Geändert: 5 bisher fußballbezogene Kern-Challenges sind sportartneutral (Zusammen spielen, Neuer Spielort, Zuspiel ohne Fehler, Einbeinstand, Koordinationsparcours). IDs bleiben gleich, Fortschritt bleibt erhalten. Jonglier-Rekord, Wandpässe, Ballkontakte, Neue Moves und Zielpässe sind jetzt Fußball-Extras.

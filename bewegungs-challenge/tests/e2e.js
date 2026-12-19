@@ -793,9 +793,20 @@ function check(id, name, ok, detail) {
   const over14 = await p14.evaluate(async () => { const bad = []; for (const r of ['challenges', 'profile/sport', 'discover']) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 100)); if (document.documentElement.scrollWidth > innerWidth) bad.push(r); } return bad; });
   const small14 = await p14.evaluate(() => { location.hash = '#/profile'; return new Promise((res) => setTimeout(() => res([...document.querySelectorAll('#sportGrid label, #ageGrid label, .filter-row button')].filter((e) => e.getBoundingClientRect().height < 44).length), 100)); });
   check('14.15', 'Kein seitliches Scrollen bei 320 px, Sportart- und Alterswahl mind. 44 px', !over14.length && small14 === 0, over14.join() + ' klein:' + small14);
-  check('14.16', 'Version 0.14.0 und Cache passen zusammen', await p14.evaluate(() => CONFIG.appVersion === '0.14.0' && CONFIG.schemaVersion === 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.14.0'"));
+  const ver14 = await p14.evaluate(() => CONFIG.appVersion);
+  check('14.16', 'Version (ab 0.14) und Cache passen zusammen, Spielstand-Version 7', /^0\.1[4-9]\./.test(ver14) && await p14.evaluate(() => CONFIG.schemaVersion === 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${ver14}'`), ver14);
   check('14.17', 'Keine Fehler in der Konsole (Phase 14)', err14.length === 0, err14.join(' | '));
   await c14.close();
+
+  /* ---------- 0.14.1: Hinweis zur Sicherung passt zu jeder Altersgruppe ---------- */
+  const cAge = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pAge = await cAge.newPage();
+  await pAge.goto(BASE + '#/tutorial/' + n13); await pAge.waitForSelector('#tour');
+  const tourAge = await pAge.locator('#tour').innerText();
+  const cardFor = async (age) => { await pAge.evaluate((a) => Store.update((st) => { st.profile.ageGroup = a; }), age); await pAge.goto(BASE + '#/profile'); await pAge.waitForSelector('#backupCard'); return pAge.locator('#backupCard').innerText(); };
+  const kidB = await cardFor('KIND'); const adultB = await cardFor('ERWACHSEN'); const noneB = await cardFor(null);
+  check('14.18', 'Tutorial und Sicherung nennen Eltern nur bei Kind und Jugend', !tourAge.includes('Eltern') && tourAge.includes('Familie') && kidB.includes('Eltern') && !adultB.includes('Eltern') && !noneB.includes('Eltern') && adultB.includes('Familie'));
+  await cAge.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

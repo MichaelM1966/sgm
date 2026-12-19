@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.13.0 – 19.12.2026 – Phase 13 (Klick-Tutorial, Avatare, Spielerkarte)
+- Neu: Klick-Tutorial (`#/tutorial/1` bis `/8`) mit 8 Schritten: Willkommen, Challenge aussuchen, Stufe wählen, Starten und Abhaken, XP/Level/Badges, Spielerkarte, Herausfordern und Gruppen, Daten. Weiter/Zurück, Wischen und Pfeiltasten, „Überspringen“. Kommt beim ersten Start von selbst, aber nicht, wenn die App über einen Link geöffnet wird (Herausforderung, Gruppe, Sicherung). Wieder aufrufbar unter **Profil → Tutorial noch mal ansehen**. Ob es gezeigt wurde, steht im eigenen Schlüssel `reallife.tour`, nicht in der Sicherung.
+- Neu: Avatare im Profil: Anfangsbuchstabe oder eine von 18 Figuren (`CONFIG.avatars`), keine Fotos. 12 sofort, 6 ab Level 3, 4, 5, 6, 8 und 10 (fest, nie per Zufall). Die Karte zeigt die Wahl sofort, gespeichert wird mit „Speichern“. Der Avatar steckt in der Sicherung und wird beim Wiederherstellen geprüft.
+- Neu: Spielerkarte im Profil mit Level, Avatar, Name, XP-Balken, den 5 Skill-Stufen, Challenges und Badges. Sie wird mit dem Level schicker (`CONFIG.cardTiers`): Starter (1), Bronze (2), Silber (4, Glanz), Gold (6, Muster und Leuchten), Holo (8, Regenbogenrahmen in Bewegung), Legende (10, Sterne, pulsierendes Leuchten). Bei „weniger Bewegung“ am Gerät steht alles still.
+- Neu: Leiste „Deine Kartenstufen“ und Seite „Alle Karten“ (`#/cards`), die jede Stufe mit den eigenen Werten zeigt. Die Erfolgsseite meldet eine neue Kartenstufe.
+- Spielstand-Version bleibt 6 (neues Profilfeld `avatar` wird beim Laden ergänzt). Sicherungen aus 0.12 funktionieren weiter.
+- Tests: 17 neue Prüfungen (13.1–13.17), insgesamt 134. Die älteren Prüfungen starten mit „Tutorial gesehen“.
+
 ## 0.12.0 – 19.12.2026 – Phase 12 (Abschluss Prototyp 1.5)
 - Neu: Seite „Deine Daten bei REAL LIFE“ (`#/privacy`) in einfacher Sprache: was auf dem Handy liegt, was jeder Link-Typ enthält, dass Daten hinter dem `#` nie an einen Server gehen, GitHub Pages als Auslieferer, Hinweise für Eltern (unter 16), Löschen. Erreichbar aus dem Profil, der Gruppenseite und der Empfangsseite einer Herausforderung.
 - Neu: `CONFIG.privacyContact` für einen Ansprechpartner im Verein (leer = nicht angezeigt).

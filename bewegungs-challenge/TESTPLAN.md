@@ -209,6 +209,28 @@ Prüfung 6.8: Größengrenze von 150 auf 200 KB angehoben, `index.html` hat jetz
 
 Test auf echten Handys: Abhakliste in `GERAETETEST.md`.
 
+## Phase 13 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 134 von 134 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 13.1 | Erster Start ohne Link öffnet das Tutorial ohne Kopf- und Tab-Leiste | bestanden |
+| 13.2 | Alle 8 Schritte mit Weiter, Zurück und Pfeiltaste | bestanden |
+| 13.3 | Ende ohne Spitzname führt ins Profil, Tutorial gilt als gesehen | bestanden |
+| 13.4 | Danach kommt es beim Start nicht wieder | bestanden |
+| 13.5 | Im Profil wieder aufrufbar, Überspringen führt zu Entdecken | bestanden |
+| 13.6 | Start über einen Link landet nicht im Tutorial | bestanden |
+| 13.7 | Avatar-Auswahl: Buchstabe plus Figuren, höhere nach Level gesperrt | bestanden |
+| 13.8 | Avatar wählen: Karte zeigt ihn sofort, Speichern behält ihn | bestanden |
+| 13.9 | Gesperrte oder unbekannte Avatare werden nicht gespeichert | bestanden |
+| 13.10 | Avatar in der Sicherung, fremde Werte verworfen | bestanden |
+| 13.11 | Kartenstufen nach Level | bestanden |
+| 13.12 | Neues Profil hat die Starter-Karte | bestanden |
+| 13.13 | Level-Up auf neue Stufe: Erfolgsseite meldet es, Profil zeigt Bronze | bestanden |
+| 13.14 | „Alle Karten“ zeigt alle 6 Stufen mit eigenen Werten | bestanden |
+| 13.15 | Neue Seiten: Überschrift, Namen, 44 px, kein seitliches Scrollen bei 320 px | bestanden |
+| 13.16 | Version 0.13.0 und Cache passen zusammen | bestanden |
+| 13.17 | Keine Konsolenfehler | bestanden |
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

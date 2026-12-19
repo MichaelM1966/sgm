@@ -197,6 +197,18 @@ Festgelegt von Michael am 19.12.2026:
 - Kein Ansprechpartner eingetragen: Den legt der Vorstand fest (`CONFIG.privacyContact`).
 - Der Test auf echten Handys kann nicht automatisch laufen; er ist der letzte Schritt vor dem Pilot.
 
+## Phase 13 – Klick-Tutorial, Avatare, Spielerkarte (Wunsch Michael, 19.12.2026)
+- Klick-Tutorial mit 8 Schritten, beim ersten Start und im Profil wieder aufrufbar.
+- Avatar-Auswahl (Figuren statt Fotos), 6 davon ab einem festen Level.
+- Spielerkarte im Profil, die mit dem Level schicker wird (Starter, Bronze, Silber, Gold, Holo, Legende), Seite „Alle Karten“.
+- Version 0.13.0, Cache `reallife-v0.13.0`, 134 Prüfungen bestanden.
+
+## Entscheidungen Phase 13
+- Freischalten nur über das Level, fest und vorhersehbar. Keine Zufallsbelohnung, nichts kann verloren gehen (Leitplanken).
+- Figuren als Emoji: sehen auf Android und iPhone etwas unterschiedlich aus, brauchen aber keine Bilddateien.
+- Höchste Kartenstufe ab Level 10, weil mit 20 Challenges höchstens Level 10 erreichbar ist. Kommen mehr Challenges dazu, können die Stufen in `CONFIG.cardTiers` verschoben werden.
+- Das Tutorial unterbricht keinen Link (Herausforderung, Gruppe, Sicherung), es kommt nur beim normalen Öffnen.
+
 ## Offene Punkte Prototyp 1.5
 - Gerätetest nach `GERAETETEST.md` mit einem Android-Handy und einem iPhone.
 - Ansprechpartner für Datenschutz im Verein eintragen; Datenschutzseite vom Vorstand prüfen lassen.

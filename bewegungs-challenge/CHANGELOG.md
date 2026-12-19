@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.12.0 – 19.12.2026 – Phase 12 (Abschluss Prototyp 1.5)
+- Neu: Seite „Deine Daten bei REAL LIFE“ (`#/privacy`) in einfacher Sprache: was auf dem Handy liegt, was jeder Link-Typ enthält, dass Daten hinter dem `#` nie an einen Server gehen, GitHub Pages als Auslieferer, Hinweise für Eltern (unter 16), Löschen. Erreichbar aus dem Profil, der Gruppenseite und der Empfangsseite einer Herausforderung.
+- Neu: `CONFIG.privacyContact` für einen Ansprechpartner im Verein (leer = nicht angezeigt).
+- Geprüft: Alle neuen Seiten aus Phase 9–12 haben eine Überschrift, benannte Bedienelemente mit mindestens 44 px, kein seitliches Scrollen bei 320 und 1280 px und öffnen offline.
+- Neu: `GERAETETEST.md`, Abhakliste für den Test mit einem Android-Handy und einem iPhone.
+- Tests: 7 neue Prüfungen (12.1–12.7), insgesamt 117.
+
 ## 0.11.0 – 19.12.2026 – Phase 11 (Gruppen)
 - Neu: Gruppen für Familie, Freunde und selbst gebaute Teams (`#/groups`): gründen mit Namen, beitreten per Einladungs-Link (`#/join/…`) oder Gruppen-Code mit 6 Zeichen (ohne 0/O/1/I), verlassen. Höchstens 10 Gruppen pro Handy.
 - Neu: Wochenchallenge je Gruppe: Gruppen-Code + Kalenderwoche ergeben auf jedem Handy dieselbe Challenge, ohne Server; nie zweimal hintereinander dieselbe. Jeder wählt seine Stufe.

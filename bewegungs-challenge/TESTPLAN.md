@@ -195,6 +195,20 @@ Drei getrennte Browser-Profile (Elternteil, Kind, Fremder).
 
 Prüfung 6.8: Größengrenze von 150 auf 200 KB angehoben, `index.html` hat jetzt 161 KB.
 
+## Phase 12 (19.12.2026, Chromium/Playwright, `node tests/e2e.js`, 117 von 117 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 12.1 | Neue Seiten: Überschrift, benannte Bedienelemente, mind. 44 px | bestanden |
+| 12.2 | Neue Seiten: kein seitliches Scrollen bei 320 und 1280 px | bestanden |
+| 12.3 | Datenschutzseite aus dem Profil mit allen Abschnitten | bestanden |
+| 12.4 | Ohne Ansprechpartner kein leerer Hinweis | bestanden |
+| 12.5 | Offline: Herausforderung, Gruppenmeldung, Sicherungs-Link, Gruppen, Datenschutz öffnen | bestanden |
+| 12.6 | Version und Cache passen zusammen | bestanden |
+| 12.7 | Keine Konsolenfehler | bestanden |
+
+Test auf echten Handys: Abhakliste in `GERAETETEST.md`.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

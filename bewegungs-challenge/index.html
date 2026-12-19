@@ -403,8 +403,8 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.11.0',
-  phase: 11,
+  appVersion: '0.12.0',
+  phase: 12,
   storageKey: 'reallife.v1',
   schemaVersion: 6,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -423,6 +423,8 @@ const CONFIG = {
     HARD: { label: 'Schwer', hint: 'Für Ältere und Geübte' },
   },
   defaultStage: 'MEDIUM',
+  /* Ansprechpartner für Datenschutz im Verein (vom Vorstand einzutragen, z. B. 'datenschutz@verein.de'); leer = wird nicht gezeigt */
+  privacyContact: '',
   levels: {
     max: 50,
     /* XP, die man braucht, um von Level n auf n+1 zu kommen. Wächst sanft. */
@@ -2147,6 +2149,7 @@ const Views = {
 
       <h2 class="h2">Deine Daten</h2>
       <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung oder ein „Geschafft!“ verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
+      <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
       ${storageStatus(s)}
 
       <h2 class="h2" id="backupHead">Sicherung</h2>
@@ -2187,6 +2190,47 @@ const Views = {
       <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
     `;
   },
+  /* Datenschutz (Phase 12): in einfacher Sprache, für Kinder und Eltern */
+  privacy() {
+    const s = Store.get();
+    const row = (t, d) => `<div class="list-item"><div class="grow"><p class="h3" style="margin:0">${t}</p><p class="small muted" style="margin:2px 0 0">${d}</p></div></div>`;
+    return `
+      <a class="btn btn-ghost back" href="#/profile">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Profil</a>
+      <p class="kicker" style="margin-top:8px">Datenschutz</p>
+      <h1 class="h1">Deine Daten bei REAL LIFE</h1>
+      <div class="notice notice-info">${icon('shield')}<span>Kurz gesagt: Alles bleibt auf deinem Handy. Es gibt keine Anmeldung, keinen Server mit deinen Daten, keine Werbung und kein Tracking.</span></div>
+
+      <h2 class="h2">Was auf deinem Handy gespeichert ist</h2>
+      <div class="list" id="privStored">
+        ${row('Profil', 'Dein Spitzname, eine Farbe und deine Lieblingskategorie. Kein Nachname, keine E-Mail, kein Geburtsdatum, keine Fotos, kein Standort.')}
+        ${row('Fortschritt', 'Erledigte Challenges mit Stufe, Datum und eingetragenem Wert, XP, Level und Badges.')}
+        ${row('Herausforderungen und Gruppen', 'Wen du herausgefordert hast, wer es geschafft hat, deine Gruppen und die Namen auf der Gruppenwand.')}
+        ${row('Technik', 'Ob der Browser den Speicher schützt und wann du zuletzt gesichert hast.')}
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Gespeichert wird im Browser-Speicher dieses Geräts (LocalStorage). Wir setzen keine Cookies.</p>
+
+      <h2 class="h2">Was dein Handy verlässt</h2>
+      <p class="small" style="margin:0 0 8px">Nur was du selbst mit „Teilen“ oder „Kopieren“ verschickst. Die Daten stehen im Link hinter dem Zeichen <b>#</b>. Dieser Teil wird beim Öffnen nie an einen Server geschickt, aber jeder, der den Link bekommt, kann ihn lesen.</p>
+      <div class="list" id="privShared">
+        ${row('Sicherungs-Link und Sicherungsdatei', 'Dein ganzer Stand mit Spitzname. Nur an dich selbst oder deine Eltern schicken.')}
+        ${row('Herausforderung', 'Challenge, Stufe und dein Spitzname.')}
+        ${row('„Geschafft!“-Antwort und Gruppenmeldung', 'Challenge, Stufe, dein Spitzname und das Datum.')}
+        ${row('Gruppen-Einladung', 'Gruppen-Code, Gruppenname und dein Spitzname.')}
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Wer einen Link per WhatsApp verschickt, gibt ihn an WhatsApp weiter. Dort gelten die Regeln von WhatsApp.</p>
+
+      <h2 class="h2">Wer die App ausliefert</h2>
+      <p class="small" style="margin:0">Die App-Dateien kommen von GitHub Pages. Wie bei jeder Webseite sieht GitHub dabei technische Daten wie die IP-Adresse. Deine Spieldaten bekommt GitHub nicht.</p>
+
+      <h2 class="h2">Für Eltern</h2>
+      <p class="small" style="margin:0">Unter 16 Jahren sollten Kinder REAL LIFE mit Wissen der Eltern nutzen. Bitte besprecht zusammen: echten Nachnamen nie als Spitzname, Sicherungs-Links nur an die Familie, Herausforderungen nur an Leute, die man kennt.</p>
+      ${CONFIG.privacyContact ? `<p class="small" style="margin:8px 0 0">Fragen an den Verein: ${esc(CONFIG.privacyContact)}</p>` : ''}
+
+      <h2 class="h2">Alles löschen</h2>
+      <p class="small" style="margin:0">Im Profil unten auf „Testprofil zurücksetzen“ tippen. Das löscht alles auf diesem Handy. Verschickte Links kann die App nicht zurückholen; lösch sie dort, wohin du sie geschickt hast.</p>
+      <p class="small muted" style="text-align:center;margin-top:24px">Gespeichert: ${s.history.length} Einträge · ${Object.keys(s.groups).length} Gruppen · Version ${CONFIG.appVersion}</p>
+    `;
+  },
   /* Gruppen-Übersicht: gründen, beitreten, Liste */
   groups() {
     const s = Store.get();
@@ -2210,7 +2254,7 @@ const Views = {
         <p class="field-error" id="groupCodeError" role="alert"></p>
         <button class="btn btn-secondary btn-block" type="submit">Beitreten</button>
       </form>
-      <p class="small muted" style="margin-top:12px">Gruppen und Wand liegen nur auf deinem Handy. Ein Gruppen-Link enthält nur Code, Gruppenname und Spitznamen.</p>
+      <p class="small muted" style="margin-top:12px">Gruppen und Wand liegen nur auf deinem Handy. Ein Gruppen-Link enthält nur Code, Gruppenname und Spitznamen. <a href="#/privacy">Mehr zum Datenschutz</a></p>
     `;
   },
   /* Gruppe ansehen (#/group/<code>) */
@@ -2300,7 +2344,7 @@ const Views = {
       <p class="field-error" id="inviteNameError" role="alert"></p>`}
       <button class="btn btn-primary btn-block" id="acceptBtn" type="button" style="margin-top:16px">Annehmen und starten</button>
       <a class="btn btn-secondary btn-block" href="#/challenge/${c.id}" style="margin-top:8px">Erst ansehen</a>
-      <p class="small muted" style="margin:12px 0 0">Wenn du es geschafft hast, kannst du ${esc(inv.n)} mit einem Link „Geschafft!“ antworten. Es gibt keine Rangliste.</p>
+      <p class="small muted" style="margin:12px 0 0">Wenn du es geschafft hast, kannst du ${esc(inv.n)} mit einem Link „Geschafft!“ antworten. Es gibt keine Rangliste. <a href="#/privacy">Datenschutz</a></p>
     `;
   },
   /* Antwort „Geschafft!“ empfangen (#/reply/<code>) */
@@ -2686,7 +2730,7 @@ function parseRoute() {
   return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' ? 'profile' : route === 'reply' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' || route === 'privacy' ? 'profile' : route === 'reply' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -2700,7 +2744,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

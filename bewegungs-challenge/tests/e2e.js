@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–11).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–12).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -555,6 +555,68 @@ function check(id, name, ok, detail) {
   await pg.reload(); await pg.waitForSelector('#view > *');
   check('11.15', 'Version 5 wird übernommen', await pg.evaluate(() => { const s = Store.get(); return s.schemaVersion === 6 && s.profile.name === 'Alt11' && typeof s.groups === 'object'; }));
   check('11.16', 'Keine Fehler in der Konsole (Phase 11)', err11.length === 0 && errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, err11.concat(errors).join(' | '));
+
+  /* ---------- Phase 12: Abschluss ---------- */
+  const c12 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p12 = await c12.newPage();
+  const err12 = [];
+  p12.on('pageerror', (e) => err12.push(e.message));
+  p12.on('console', (m) => { if (m.type() === 'error') err12.push(m.text()); });
+  await p12.goto(BASE + '#/discover'); await p12.waitForSelector('#view > *');
+  const routes12 = await p12.evaluate(async () => {
+    Profile.save({ name: 'Testkind', color: 0, favoriteCategory: null });
+    const g = Group.create('Familie Test').code;
+    const wc = Group.weekChallenge(g);
+    Run.start(wc.id, 'EASY'); Run.complete(wc.id, wc.completion === 'CONFIRM' ? null : 2);
+    const inv = Invite.enc({ v: 1, i: 'abcd1234', c: CHALLENGES[0].id, s: 'HARD', n: 'Mia', t: new Date().toISOString() });
+    const rep = Invite.enc({ v: 1, r: 1, i: 'abcd1234', c: CHALLENGES[0].id, s: 'HARD', n: 'Ben', t: new Date().toISOString() });
+    const join = Invite.enc({ v: 1, g: 'ABCDEF', m: 'Bolzplatz-Crew', n: 'Tom' });
+    const wall = Invite.enc({ v: 1, r: 1, g, m: 'Familie Test', w: Group.weekKey(), c: wc.id, s: 'MEDIUM', n: 'Oma', t: new Date().toISOString() });
+    const rest = (await Backup.link(Store.get())).split('#/')[1];
+    return ['privacy', 'groups', 'group/' + g, 'invite/' + inv, 'reply/' + rep, 'join/' + join, 'wall/' + wall, rest, 'done/' + wc.id];
+  });
+  const a11y12 = await p12.evaluate(async (routes) => {
+    const out = { noName: [], small: [], h1: [] };
+    for (const r of routes) {
+      location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 120));
+      if (!document.querySelector('#view h1')) out.h1.push(r.slice(0, 12));
+      document.querySelectorAll('#view button, #view a, #view input:not(.sr-only):not([hidden])').forEach((el) => {
+        const name = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('placeholder') || '').trim() || (el.id && document.querySelector(`label[for="${el.id}"]`));
+        if (!name) out.noName.push(r.slice(0, 12) + ':' + el.outerHTML.slice(0, 60));
+        const b = el.getBoundingClientRect();
+        if (el.matches('.btn, .chip-filter, .text-input') && b.height && b.height < 44) out.small.push(r.slice(0, 12) + ':' + el.className + ':' + Math.round(b.height));
+      });
+    }
+    return out;
+  }, routes12);
+  check('12.1', 'Neue Seiten: Überschrift, alle Bedienelemente mit Namen und mind. 44 px', a11y12.noName.length === 0 && a11y12.small.length === 0 && a11y12.h1.length === 0, JSON.stringify(a11y12));
+  const over12 = [];
+  for (const w of [320, 1280]) {
+    await p12.setViewportSize({ width: w, height: 800 });
+    over12.push(...await p12.evaluate(async (routes) => { const bad = []; for (const r of routes) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 80)); if (document.documentElement.scrollWidth > innerWidth) bad.push(r.slice(0, 12)); } return bad; }, routes12));
+  }
+  await p12.setViewportSize({ width: 390, height: 844 });
+  check('12.2', 'Neue Seiten: kein seitliches Scrollen bei 320 und 1280 px', over12.length === 0, over12.join(','));
+  await p12.goto(BASE + '#/profile'); await p12.waitForSelector('#privacyLink');
+  await p12.click('#privacyLink'); await p12.waitForSelector('#privShared');
+  const priv = await p12.locator('#view').innerText();
+  check('12.3', 'Datenschutzseite aus dem Profil: gespeichert, geteilt, GitHub, Eltern, Löschen', ['Spitzname', 'WhatsApp', 'GitHub', 'Eltern', 'zurücksetzen', 'Cookies'].every((w) => priv.includes(w)) && (await p12.title()).startsWith('Datenschutz'));
+  check('12.4', 'Ohne eingetragenen Ansprechpartner kein leerer Hinweis', !priv.includes('Fragen an den Verein'));
+  /* Offline: Links aus WhatsApp gehen auch ohne Netz, sobald die App einmal geladen war */
+  await p12.goto(BASE); await p12.evaluate(() => navigator.serviceWorker.ready);
+  await p12.reload(); await p12.waitForSelector('#view > *');
+  await c12.setOffline(true);
+  const okOff = [];
+  for (const r of [routes12[3], routes12[6], routes12[7], 'groups', 'privacy']) {
+    await p12.goto(BASE + '#/' + r); await p12.waitForSelector('#view h1');
+    okOff.push(await p12.locator('#view h1').count());
+  }
+  const offInvite = await p12.evaluate(() => { location.hash = '#/discover'; return true; });
+  await c12.setOffline(false);
+  check('12.5', 'Offline: Herausforderung, Gruppenmeldung, Sicherungs-Link, Gruppen und Datenschutz öffnen', okOff.every((n) => n === 1) && offInvite, okOff.join(','));
+  check('12.6', 'Version und Cache passen zusammen', await p12.evaluate(async () => (await caches.keys()).includes('reallife-v' + CONFIG.appVersion)));
+  check('12.7', 'Keine Fehler in der Konsole (Phase 12)', err12.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)).length === 0, err12.join(' | '));
+  await c12.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

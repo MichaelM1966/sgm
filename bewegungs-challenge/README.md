@@ -28,6 +28,7 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `PROTOTYPE_PLAN.md` – Phasen, Entscheidungen, offene Punkte
 - `CHANGELOG.md` – Änderungen je Phase
 - `TESTPLAN.md` – Prüfschritte und Ergebnisse
+- `GERAETETEST.md` – Abhakliste für den Test auf Android und iPhone
 
 ## Stand
-Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 10 (Grundlage, Stufen, Sicherung, Herausfordern) freigegeben, Phase 11 (Gruppen mit Wochenchallenge und Gruppenwand) wartet auf Freigabe. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.
+Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 11 (Grundlage, Stufen, Sicherung, Herausfordern, Gruppen) freigegeben, Phase 12 (Datenschutzseite, Prüfung der neuen Seiten, Gerätetest-Liste) wartet auf Freigabe. Danach fehlt nur noch der Test auf echten Handys nach `GERAETETEST.md`. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.

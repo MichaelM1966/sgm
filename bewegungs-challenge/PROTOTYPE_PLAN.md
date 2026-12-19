@@ -187,5 +187,17 @@ Festgelegt von Michael am 19.12.2026:
 - Keine XP und keine Badges für Gruppenmeldungen (wie bei Herausforderungen, ohne Server nicht fälschungssicher).
 - Gruppen stehen auf Entdecken, nicht in einem eigenen Tab, damit die Leiste bei vier Bereichen bleibt.
 
+## Phase 12 – Ergebnisse
+- Datenschutzseite in der App (`#/privacy`), verlinkt aus Profil, Gruppen und Herausforderung.
+- Neue Seiten (Sicherung, Herausforderung, Antwort, Gruppen, Gruppenwand, Datenschutz) automatisch auf Überschrift, Namen der Bedienelemente, 44 px, Breite 320/1280 px und Offline-Betrieb geprüft.
+- `GERAETETEST.md` für den Test auf echten Handys (Installation, Offline, Sicherung inkl. iPhone-Speichertrennung, Herausfordern, Gruppen, TalkBack/VoiceOver, große Schrift).
+- Version 0.12.0, Cache `reallife-v0.12.0`, 117 Prüfungen bestanden.
+
+## Entscheidungen Phase 12
+- Kein Ansprechpartner eingetragen: Den legt der Vorstand fest (`CONFIG.privacyContact`).
+- Der Test auf echten Handys kann nicht automatisch laufen; er ist der letzte Schritt vor dem Pilot.
+
 ## Offene Punkte Prototyp 1.5
+- Gerätetest nach `GERAETETEST.md` mit einem Android-Handy und einem iPhone.
+- Ansprechpartner für Datenschutz im Verein eintragen; Datenschutzseite vom Vorstand prüfen lassen.
 - Stufen-Texte sind ein Entwurf; leichte Stufe in einfacher Sprache für Erstleser prüfen.

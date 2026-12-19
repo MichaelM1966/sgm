@@ -139,3 +139,18 @@ Festgelegt von Michael am 19.12.2026:
 ## Entscheidungen Phase 7
 - Nach dauerhaftem Speicher wird nicht beim ersten Öffnen gefragt, damit Kinder nicht sofort eine Rückfrage sehen.
 - Der Hinweis auf Entdecken ist mit „Später“ dauerhaft ausblendbar, bleibt aber im Profil erreichbar.
+
+## Phase 8 – Ergebnisse
+- Stufen-Texte aus dem Vorstandsdokument (Tab „Challenge-Stufen“) übernommen, je Challenge als `stages: { EASY, MEDIUM, HARD }`.
+- Stufenwahl auf der Detailseite (Mittel vorgewählt), Ziel im Lauf und auf der Erfolgsseite, Stufe in der Historie, geschaffte Stufen mit ✓.
+- Gleiche XP in jeder Stufe; XP weiter nur beim ersten Abschluss einer Challenge. „Große Nummer“ = erste Challenge in Stufe Schwer.
+- Schwierigkeit heißt jetzt Aufwand (klein, mittel, groß) und bestimmt weiter die XP.
+- Spielstand-Version 3; Version 0.8.0, Cache `reallife-v0.8.0`, 64 Prüfungen bestanden.
+
+## Entscheidungen Phase 8
+- Gleiche XP je Stufe (Vorschlag aus dem Vorstandsdokument), damit sich niemand für Punkte überfordert.
+- Eine schwerere Stufe später bringt keine zusätzlichen XP, wird aber gemerkt und zählt für „Große Nummer“.
+- Titel mit festen Zahlen wurden umbenannt, weil die Zahl je Stufe verschieden ist.
+
+## Offene Punkte Prototyp 1.5
+- Stufen-Texte sind ein Entwurf; leichte Stufe in einfacher Sprache für Erstleser prüfen.

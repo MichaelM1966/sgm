@@ -1,5 +1,16 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.5.0 – 19.12.2026 – Phase 5
+- Neu: Fortschritt mit Level-Karte, Kennzahlen (Challenges, Badges, Wiederholungen) und Fortschritt je Kategorie.
+- Neu: Badge-Galerie mit allen 12 Badges; gesperrte zeigen, wie weit man ist („4 von 5“), freigeschaltete das Datum.
+- Neu: Historie aller Abschlüsse mit Datum, Wert und XP oder „Wiederholung“, jeweils 10 Einträge mit „Mehr zeigen“.
+- Neu: „Deine Werte“ zeigt den besten eingetragenen Wert je Challenge, nur für den Spieler selbst.
+- Neu: Spielerprofil mit Vorname oder Spitzname (Prüfung, max. 20 Zeichen), Farbe für das Initialen-Bild, Lieblingskategorie und Übersicht (stärkster Skill, zuletzt aktiv).
+- Neu: Lieblingskategorie steht bei den Empfehlungen zuerst; Begrüßung mit Namen auf Entdecken.
+- Neu: Hinweis „Deine Daten“, was auf dem Gerät gespeichert wird.
+- Geändert: Badges haben ein Ziel (`goal`) statt nur einer Prüfung, daraus entstehen Freischaltung und Fortschrittsbalken.
+- Geändert: Ältere Speicherstände bekommen die neuen Profilfelder automatisch.
+
 ## 0.4.0 – 19.12.2026 – Phase 4
 - Neu: XP-Konto aus den Abschlüssen berechnet, Level-Up auf der Erfolgsseite.
 - Neu: Skill-Punkte und Skill-Stufen je Skill, einstellbar in `CONFIG.skillRules`.

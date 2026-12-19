@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–12).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–13).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -33,6 +33,14 @@ function check(id, name, ok, detail) {
   const srv = await serve();
   const BASE = `http://127.0.0.1:${srv.address().port}/index.html`;
   const browser = await chromium.launch();
+  /* Ab Phase 13 kommt beim ersten Start das Tutorial. Für die älteren Prüfungen gilt es als gesehen;
+     Phase 13 prüft es mit einem eigenen Browser-Profil (newContextRaw). */
+  const newContextRaw = browser.newContext.bind(browser);
+  browser.newContext = async (o) => {
+    const c = await newContextRaw(o);
+    await c.addInitScript(() => { try { if (!localStorage.getItem('reallife.tour')) localStorage.setItem('reallife.tour', 'test'); } catch (e) { /* egal */ } });
+    return c;
+  };
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const pg = await ctx.newPage();
   const errors = [];
@@ -617,6 +625,99 @@ function check(id, name, ok, detail) {
   check('12.6', 'Version und Cache passen zusammen', await p12.evaluate(async () => (await caches.keys()).includes('reallife-v' + CONFIG.appVersion)));
   check('12.7', 'Keine Fehler in der Konsole (Phase 12)', err12.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)).length === 0, err12.join(' | '));
   await c12.close();
+
+  /* ---------- Phase 13: Klick-Tutorial, Avatare, Spielerkarte ---------- */
+  const c13 = await newContextRaw({ viewport: { width: 390, height: 844 } });
+  const p13 = await c13.newPage();
+  const err13 = [];
+  p13.on('pageerror', (e) => err13.push(e.message));
+  p13.on('console', (m) => { if (m.type() === 'error') err13.push(m.text()); });
+  await p13.goto(BASE); await p13.waitForSelector('#tour');
+  const start13 = await p13.evaluate(() => ({ hash: location.hash, top: getComputedStyle(document.querySelector('.topbar')).display, tabs: getComputedStyle(document.querySelector('.tabbar')).display }));
+  check('13.1', 'Erster Start ohne Link: Tutorial kommt, ohne Kopf- und Tab-Leiste', start13.hash === '#/tutorial/1' && start13.top === 'none' && start13.tabs === 'none', JSON.stringify(start13));
+  const n13 = await p13.evaluate(() => TOUR.length);
+  const seen13 = [];
+  for (let k = 1; k < n13; k++) { seen13.push(await p13.locator('#tour').getAttribute('data-step')); await p13.click('#tourNext'); await p13.waitForSelector(`#tour[data-step="${k + 1}"]`); }
+  seen13.push(await p13.locator('#tour').getAttribute('data-step'));
+  const dots13 = await p13.locator('.tour-dots').getAttribute('aria-label');
+  await p13.click('#tourBack'); await p13.waitForSelector(`#tour[data-step="${n13 - 1}"]`);
+  await p13.keyboard.press('ArrowRight'); await p13.waitForSelector(`#tour[data-step="${n13}"]`);
+  check('13.2', `Durchklicken: ${n13} Schritte mit Weiter, Zurück und Pfeiltaste`, n13 >= 6 && seen13.join() === Array.from({ length: n13 }, (_, k) => k + 1).join() && dots13 === `Schritt ${n13} von ${n13}`, seen13.join() + ' ' + dots13);
+  const h13 = await p13.evaluate(() => [...document.querySelectorAll('#tour')].length === 1 && TOUR.every((t) => t.title && t.text.length > 40));
+  await p13.click('#tourDone'); await p13.waitForSelector('#profileForm');
+  check('13.3', 'Ende ohne Spitzname führt ins Profil, Tutorial gilt als gesehen', h13 && (await p13.evaluate(() => location.hash)) === '#/profile' && await p13.evaluate(() => !!localStorage.getItem(CONFIG.tourKey)));
+  await p13.goto(BASE); await p13.waitForSelector('#view > *');
+  check('13.4', 'Nach dem Ansehen kommt es beim Start nicht wieder', (await p13.evaluate(() => location.hash)) !== '#/tutorial/1' && await p13.locator('#tour').count() === 0);
+  await p13.goto(BASE + '#/profile'); await p13.click('#tourLink'); await p13.waitForSelector('#tour[data-step="1"]');
+  await p13.click('#tourSkip'); await p13.waitForSelector('#view h1');
+  check('13.5', 'Im Profil wieder aufrufbar, Überspringen führt zu Entdecken', (await p13.evaluate(() => location.hash)) === '#/discover');
+  await p13.evaluate(() => localStorage.removeItem(CONFIG.tourKey));
+  await p13.goto(BASE + '#/privacy'); await p13.waitForSelector('#view h1');
+  check('13.6', 'Wer über einen Link kommt, landet nicht im Tutorial', (await p13.evaluate(() => location.hash)) === '#/privacy' && await p13.locator('#tour').count() === 0);
+  await p13.evaluate(() => localStorage.setItem(CONFIG.tourKey, 'x'));
+
+  /* Avatare */
+  await p13.goto(BASE + '#/profile'); await p13.waitForSelector('#avatarGrid');
+  const av13 = await p13.evaluate(() => {
+    const opts = [...document.querySelectorAll('#avatarGrid input')];
+    return { n: opts.length, locked: opts.filter((i) => i.disabled).map((i) => i.value), named: opts.every((i) => i.getAttribute('aria-label')) };
+  });
+  const lockedIds = await p13.evaluate(() => CONFIG.avatars.filter((a) => (a.level || 1) > 1).map((a) => a.id));
+  check('13.7', 'Avatar-Auswahl: Buchstabe plus alle Figuren, höhere nur mit Level gesperrt', av13.n === lockedIds.length + 1 + (await p13.evaluate(() => CONFIG.avatars.length)) - lockedIds.length && av13.locked.join() === lockedIds.join() && av13.named, JSON.stringify(av13));
+  await p13.fill('#nameInput', 'Kicker7');
+  await p13.locator('#avatarGrid label[title="Fuchs"]').click();
+  const live13 = await p13.locator('#playerCard .avatar').innerText();
+  await p13.click('#saveProfile');
+  const saved13 = await p13.evaluate(() => Store.get().profile.avatar);
+  check('13.8', 'Avatar wählen: Karte zeigt ihn sofort, Speichern behält ihn', live13.includes('🦊') && saved13 === 'fuchs' && (await p13.locator('#playerCard .avatar').innerText()).includes('🦊'), `${live13} ${saved13}`);
+  const lockTry = await p13.evaluate(() => { Profile.save({ name: 'Kicker7', color: 0, favoriteCategory: null, avatar: 'krone' }); const a = Store.get().profile.avatar; Profile.save({ name: 'Kicker7', color: 0, favoriteCategory: null, avatar: 'gibtsnicht' }); return [a, Store.get().profile.avatar]; });
+  check('13.9', 'Gesperrte oder unbekannte Avatare werden nicht gespeichert', lockTry.join() === 'fuchs,fuchs', lockTry.join());
+  const bk13 = await p13.evaluate(async () => {
+    const ok = await Backup.decode((await Backup.link(Store.get())).split('#/restore/')[1]);
+    const env = Backup.envelope(Store.get()); env.data.profile.avatar = '<img src=x>';
+    const bad = Backup.sanitize(env);
+    return [ok.ok && ok.state.profile.avatar, bad.ok && bad.state.profile.avatar];
+  });
+  check('13.10', 'Avatar steckt in der Sicherung, fremde Werte werden verworfen', bk13[0] === 'fuchs' && bk13[1] === null, JSON.stringify(bk13));
+
+  /* Spielerkarte */
+  const tiers13 = await p13.evaluate(() => [1, 2, 3, 4, 6, 8, 10, 50].map((l) => cardTier(l).id).join());
+  check('13.11', 'Kartenstufen: Starter 1, Bronze 2, Silber 4, Gold 6, Holo 8, Legende 10', tiers13 === 'starter,bronze,bronze,silber,gold,holo,legende,legende', tiers13);
+  check('13.12', 'Neues Profil hat die Starter-Karte', (await p13.locator('#playerCard .pcard').getAttribute('data-tier')) === 'starter');
+  /* bis zum ersten Level-Up spielen und die Erfolgsseite ansehen */
+  const up13 = await p13.evaluate(() => {
+    for (const c of CHALLENGES) { if (Store.get().completed[c.id]) continue; Run.start(c.id, 'MEDIUM'); Run.complete(c.id, c.completion === 'CONFIRM' ? null : 5); const r = Store.get().lastResult; if (r.levelAfter > r.levelBefore) return c.id; }
+    return null;
+  });
+  await p13.goto(BASE + '#/done/' + up13); await p13.waitForSelector('#view h1');
+  const tierUp = await p13.locator('#tierUp').innerText().catch(() => '');
+  await p13.goto(BASE + '#/profile'); await p13.waitForSelector('#playerCard');
+  check('13.13', 'Level-Up auf eine neue Stufe: Erfolgsseite meldet es, Profil zeigt Bronze', tierUp.includes('Bronze') && (await p13.locator('#playerCard .pcard').getAttribute('data-tier')) === 'bronze' && (await p13.locator('#tierRow .is-now').innerText()).includes('Bronze'), tierUp);
+  await p13.click('#cardsLink'); await p13.waitForSelector('#cardsPreview');
+  const prev13 = await p13.evaluate(() => [...document.querySelectorAll('#cardsPreview .pcard')].map((e) => e.dataset.tier).join());
+  check('13.14', 'Seite „Alle Karten“ zeigt alle 6 Stufen mit den eigenen Werten', prev13 === (await p13.evaluate(() => CONFIG.cardTiers.map((t) => t.id).join())) && (await p13.locator('#cardsPreview').innerText()).includes('Kicker7'), prev13);
+  /* Barrierefreiheit und Breite der neuen Seiten */
+  const routes13 = ['tutorial/1', 'tutorial/4', 'tutorial/' + n13, 'cards', 'profile'];
+  const a13 = await p13.evaluate(async (routes) => {
+    const out = { noName: [], small: [], h1: [] };
+    for (const r of routes) {
+      location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 120));
+      if (document.querySelectorAll('#view h1').length !== 1) out.h1.push(r);
+      document.querySelectorAll('#view button, #view a, #view input:not(.sr-only):not([hidden])').forEach((el) => {
+        const name = (el.getAttribute('aria-label') || el.textContent || el.value || '').trim() || (el.id && document.querySelector(`label[for="${el.id}"]`));
+        if (!name) out.noName.push(r + ':' + el.outerHTML.slice(0, 60));
+        const b = el.getBoundingClientRect();
+        if (el.matches('.btn') && b.height && b.height < 44) out.small.push(r + ':' + el.id);
+      });
+    }
+    return out;
+  }, routes13);
+  await p13.setViewportSize({ width: 320, height: 700 });
+  const over13 = await p13.evaluate(async (routes) => { const bad = []; for (const r of routes) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 100)); if (document.documentElement.scrollWidth > innerWidth) bad.push(r); } return bad; }, routes13);
+  check('13.15', 'Neue Seiten: eine Überschrift, Bedienelemente mit Namen und mind. 44 px, kein seitliches Scrollen bei 320 px', !a13.noName.length && !a13.small.length && !a13.h1.length && !over13.length, JSON.stringify(a13) + over13.join());
+  check('13.16', 'Version 0.13.0 und Cache passen zusammen', await p13.evaluate(() => CONFIG.appVersion === '0.13.0') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.13.0'"));
+  check('13.17', 'Keine Fehler in der Konsole (Phase 13)', err13.length === 0, err13.join(' | '));
+  await c13.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

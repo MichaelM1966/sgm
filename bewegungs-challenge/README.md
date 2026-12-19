@@ -19,7 +19,7 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 
 ## Technik
 - Eine Datei für die App (HTML, CSS, JavaScript), dazu Service Worker, Manifest und Icons. Keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
-- Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät (Spitzname, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
+- Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät (Spitzname, Avatar, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
 - 20 Challenges stehen im Skript unter `CHALLENGES_RAW`.
 - Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Profil-Regeln unter `CONFIG.profile`; Badges unter `BADGES` außerhalb vom Objekt `CONFIG` am Anfang des Skripts.
 - Designsystem zum Ansehen: **Profil → Designsystem ansehen** (`#/design`).
@@ -32,3 +32,5 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 
 ## Stand
 Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 11 (Grundlage, Stufen, Sicherung, Herausfordern, Gruppen) freigegeben, Phase 12 (Datenschutzseite, Prüfung der neuen Seiten, Gerätetest-Liste) wartet auf Freigabe. Danach fehlt nur noch der Test auf echten Handys nach `GERAETETEST.md`. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.
+
+Phase 13 (Klick-Tutorial, Avatare, Spielerkarte, Version 0.13.0) wartet auf Freigabe. Tutorial: beim ersten Start oder **Profil → Tutorial noch mal ansehen**. Alle Kartenstufen: **Profil → Alle Karten ansehen** (`#/cards`).

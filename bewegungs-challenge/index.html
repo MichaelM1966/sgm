@@ -364,6 +364,95 @@ body.is-offline .offline-chip { display: inline-flex; }
 .skip-link:focus { left: 8px; }
 main.view:focus { outline: none; }
 
+/* ---------- Avatare, Spielerkarte, Tutorial (Phase 13) ---------- */
+.avatar.is-figure { background: var(--surface-2); box-shadow: inset 0 0 0 3px var(--av-col, var(--accent)); font-weight: 400; line-height: 1; }
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--s2); }
+.avatar-opt { position: relative; min-height: 60px; border-radius: var(--r-m); background: var(--surface-2); border: 2px solid var(--line); display: grid; place-items: center; cursor: pointer; font-size: 28px; line-height: 1; }
+.avatar-opt b { font: 800 22px var(--font); color: var(--text); }
+.avatar-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.avatar-opt:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 2px; }
+.avatar-opt.is-locked { cursor: not-allowed; opacity: .55; filter: grayscale(1); }
+.avatar-opt .lock { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font: 700 10px var(--font); color: var(--text-2); }
+
+/* Spielerkarte: Rahmen (--frame) und Fläche (--face) wechseln mit der Kartenstufe */
+.pcard { --frame: var(--line); --face: var(--surface-1); --ink: var(--text); --glow: transparent;
+  position: relative; padding: 3px; border-radius: 26px; background: var(--frame); background-size: 300% 300%;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 12px 40px var(--glow); }
+.pcard-in { position: relative; overflow: hidden; border-radius: 23px; background: var(--face); color: var(--ink); padding: var(--s5) var(--s4) var(--s4); isolation: isolate; }
+.pcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+.pcard-lv { line-height: 1; }
+.pcard-lv b { display: block; font-size: 44px; font-weight: 900; letter-spacing: -.02em; }
+.pcard-lv span { font-size: 11px; font-weight: 800; letter-spacing: .16em; opacity: .8; }
+.pcard-tier { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border-radius: var(--r-pill); background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.18); }
+.pcard-av { display: grid; place-items: center; margin: calc(-1 * var(--s3)) 0 var(--s2); }
+.pcard-av .avatar { width: 104px; height: 104px; font-size: 52px; box-shadow: 0 0 0 4px rgba(0,0,0,.25), 0 0 0 7px var(--av-ring, rgba(255,255,255,.2)); }
+.pcard-name { text-align: center; font-size: 24px; font-weight: 900; margin: 0; overflow-wrap: anywhere; letter-spacing: .01em; }
+.pcard-sub { text-align: center; font-size: 13px; opacity: .8; margin: 2px 0 var(--s3); }
+.pcard .progress { background: rgba(0,0,0,.35); }
+.pcard-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid rgba(255,255,255,.14); text-align: center; }
+.pcard-stats b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+.pcard-stats span { font-size: 10px; font-weight: 800; letter-spacing: .08em; opacity: .75; }
+.pcard-foot { display: flex; justify-content: space-between; margin-top: var(--s3); font-size: 12px; font-weight: 700; opacity: .85; }
+.pcard-in::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.pcard-in::after { content: ""; position: absolute; inset: -50% -100%; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.28) 50%, transparent 60%); }
+.tier-bronze { --frame: linear-gradient(135deg, #f0b27a, #8a4b24, #e8a065, #6e3a1a); --face: radial-gradient(120% 80% at 50% 0%, #6d3f22, #2a1a12 70%); --ink: #ffeede; --av-ring: #d08a52; --glow: rgba(208,138,82,.18); }
+.tier-silber { --frame: linear-gradient(135deg, #ffffff, #8d97a8, #e9eef5, #6b7487); --face: radial-gradient(120% 80% at 50% 0%, #56627a, #1b2130 72%); --ink: #f4f7fc; --av-ring: #cfd7e4; --glow: rgba(207,215,228,.2); }
+.tier-silber .pcard-in::after { opacity: 1; animation: sheen 5s var(--ease) infinite; }
+.tier-gold { --frame: linear-gradient(135deg, #fff3b0, #c99a1e, #ffe27a, #8f6410); --face: radial-gradient(120% 85% at 50% 0%, #7a5a12, #2a1f08 72%); --ink: #fff8dc; --av-ring: #ffd75a; --glow: rgba(255,215,90,.3); }
+.tier-gold .pcard-in::before { background: repeating-linear-gradient(135deg, rgba(255,215,90,.07) 0 2px, transparent 2px 14px); }
+.tier-gold .pcard-in::after { opacity: 1; animation: sheen 4s var(--ease) infinite; }
+.tier-holo { --frame: linear-gradient(120deg, #5ad1ff, #c39bff, #ff8a65, #ffd166, #c8f560, #5ad1ff); --face: radial-gradient(120% 85% at 50% 0%, #2c2f6b, #0f1124 72%); --ink: #f3f0ff; --av-ring: #c39bff; --glow: rgba(195,155,255,.35); animation: frameflow 6s linear infinite; }
+.tier-holo .pcard-in::before { background: linear-gradient(120deg, rgba(90,209,255,.16), rgba(195,155,255,.16), rgba(255,138,101,.14), rgba(200,245,96,.14)); background-size: 300% 300%; animation: frameflow 8s linear infinite; }
+.tier-holo .pcard-in::after { opacity: 1; animation: sheen 3.2s var(--ease) infinite; }
+.tier-legende { --frame: linear-gradient(120deg, #ffe27a, #ff8a65, #c39bff, #5ad1ff, #c8f560, #ffe27a); --face: radial-gradient(120% 90% at 50% 0%, #3a2a05, #0b0e14 70%); --ink: #fffaf0; --av-ring: #ffe27a; --glow: rgba(255,226,122,.45); animation: frameflow 4s linear infinite, glowpulse 3s ease-in-out infinite; }
+.tier-legende .pcard-in::before { background:
+  radial-gradient(2px 2px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 82% 12%, #ffe27a, transparent),
+  radial-gradient(1.5px 1.5px at 70% 42%, #fff, transparent), radial-gradient(2px 2px at 22% 64%, #c39bff, transparent),
+  radial-gradient(1.5px 1.5px at 90% 78%, #fff, transparent), radial-gradient(2px 2px at 40% 88%, #5ad1ff, transparent),
+  conic-gradient(from 0deg at 50% 32%, rgba(255,226,122,.16), transparent 20%, rgba(255,226,122,.12) 40%, transparent 60%, rgba(255,226,122,.16) 80%, transparent); }
+.tier-legende .pcard-in::after { opacity: 1; animation: sheen 2.6s var(--ease) infinite; }
+.tier-bronze .pcard-lv b { color: #f3b585; }
+.tier-silber .pcard-lv b { color: #e6ecf5; }
+.tier-gold .pcard-lv b { color: #ffe27a; text-shadow: 0 0 18px rgba(255,215,90,.45); }
+.tier-holo .pcard-lv b, .tier-legende .pcard-lv b { background: linear-gradient(120deg, #5ad1ff, #c39bff, #ffd166); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tier-legende .pcard-lv b { background-image: linear-gradient(120deg, #fff3b0, #ffd166, #ff8a65); }
+.tier-legende .pcard-name { text-shadow: 0 0 16px rgba(255,226,122,.5); }
+@keyframes sheen { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
+@keyframes frameflow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+@keyframes glowpulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 12px 40px rgba(255,226,122,.25); } 50% { box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 12px 56px rgba(255,226,122,.55); } }
+.tier-row { display: flex; gap: var(--s2); overflow-x: auto; padding: 2px 2px var(--s2); scrollbar-width: none; }
+.tier-row::-webkit-scrollbar { display: none; }
+.tier-chip { flex: none; min-width: 78px; padding: 8px 10px; border-radius: var(--r-m); background: var(--surface-1); border: 1px solid var(--line); text-align: center; }
+.tier-chip i { display: block; height: 8px; border-radius: 4px; margin-bottom: 6px; background: var(--frame, var(--line)); background-size: 300% 300%; }
+.tier-chip b { display: block; font-size: 13px; }
+.tier-chip span { font-size: 11px; color: var(--text-2); }
+.tier-chip.is-now { border-color: var(--accent); background: var(--accent-soft); }
+.tier-chip.is-locked { opacity: .55; }
+.cards-preview .pcard + .pcard { margin-top: var(--s4); }
+.cards-preview .lock-note { margin: var(--s5) 0 var(--s2); }
+
+body.is-tour .topbar, body.is-tour .tabbar { display: none; }
+body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+.tour { min-height: calc(100vh - 40px); min-height: calc(100dvh - 40px); display: flex; flex-direction: column; padding-top: calc(var(--s3) + env(safe-area-inset-top)); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--surface-3); transition: width .25s var(--ease), background .25s; }
+.tour-dots i.is-on { width: 22px; background: var(--accent); }
+.tour-dots i.is-past { background: var(--text-3); }
+.tour-body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: var(--s4) 0; }
+.tour-art { margin: 0 auto var(--s6); width: 100%; max-width: 320px; min-height: 180px; display: grid; place-items: center; animation: tourArt .45s var(--ease); }
+@keyframes tourArt { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.tour-body .h1 { font-size: 30px; }
+.tour-body p.muted { max-width: 420px; margin: 0 auto; }
+.tour-foot { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s2); }
+.tour-mock { width: 100%; text-align: left; }
+.tour-mock .card { padding: var(--s3); }
+.tour-big { font-size: 72px; line-height: 1; }
+.tour-check { display: flex; align-items: center; gap: var(--s2); padding: 8px 0; font-weight: 700; }
+.tour-check i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-style: normal; font-size: 14px; flex: none; }
+.tour-check.is-open i { background: var(--surface-3); }
+
 /* Ohne Bewegung, wenn das Gerät es so eingestellt hat */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -403,8 +492,8 @@ main.view:focus { outline: none; }
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.12.0',
-  phase: 12,
+  appVersion: '0.13.0',
+  phase: 13,
   storageKey: 'reallife.v1',
   schemaVersion: 6,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -452,6 +541,30 @@ const CONFIG = {
     nameMax: 20,
     colors: ['#c8f560', '#5ad1ff', '#ffd166', '#c39bff', '#ff8a65', '#6ee7a8'],
   },
+  /* Avatare (Phase 13): Figuren statt Fotos. Ein paar gibt es erst ab einem Level,
+     fest und vorhersehbar, nie per Zufall. Ohne Avatar steht der Anfangsbuchstabe im Kreis. */
+  avatars: [
+    { id: 'ball', e: '⚽', label: 'Ball' }, { id: 'schuh', e: '👟', label: 'Schuh' },
+    { id: 'blitz', e: '⚡', label: 'Blitz' }, { id: 'stern', e: '🌟', label: 'Stern' },
+    { id: 'rakete', e: '🚀', label: 'Rakete' }, { id: 'fuchs', e: '🦊', label: 'Fuchs' },
+    { id: 'tiger', e: '🐯', label: 'Tiger' }, { id: 'panda', e: '🐼', label: 'Panda' },
+    { id: 'frosch', e: '🐸', label: 'Frosch' }, { id: 'eule', e: '🦉', label: 'Eule' },
+    { id: 'hund', e: '🐶', label: 'Hund' }, { id: 'katze', e: '🐱', label: 'Katze' },
+    { id: 'adler', e: '🦅', label: 'Adler', level: 3 }, { id: 'loewe', e: '🦁', label: 'Löwe', level: 4 },
+    { id: 'delfin', e: '🐬', label: 'Delfin', level: 5 }, { id: 'wolf', e: '🐺', label: 'Wolf', level: 6 },
+    { id: 'drache', e: '🐉', label: 'Drache', level: 8 }, { id: 'krone', e: '👑', label: 'Krone', level: 10 },
+  ],
+  /* Spielerkarte (Phase 13): Die Karte wird mit dem Level schicker. Reine Optik, nichts zu verlieren. */
+  cardTiers: [
+    { id: 'starter', label: 'Starter', from: 1 },
+    { id: 'bronze', label: 'Bronze', from: 2 },
+    { id: 'silber', label: 'Silber', from: 4 },
+    { id: 'gold', label: 'Gold', from: 6 },
+    { id: 'holo', label: 'Holo', from: 8 },
+    { id: 'legende', label: 'Legende', from: 10 },
+  ],
+  /* Tutorial (Phase 13): ob es auf diesem Gerät schon gezeigt wurde (eigener Schlüssel, nicht in der Sicherung) */
+  tourKey: 'reallife.tour',
   categories: {
     BEWEGUNG: 'Bewegung',
     SKILLS: 'Skills',
@@ -757,7 +870,7 @@ const Store = (() => {
     return {
       schemaVersion: CONFIG.schemaVersion,
       createdAt: new Date().toISOString(),
-      profile: { name: 'Testprofil', color: 0, favoriteCategory: null },
+      profile: { name: 'Testprofil', color: 0, favoriteCategory: null, avatar: null },   /* avatar ab Phase 13 */
       xp: 0,
       completed: {},   /* challengeId -> { at, xp, value, stages: { EASY|MEDIUM|HARD: at } } (Phase 3/4/8) */
       history: [],     /* abgeschlossene Challenges (Phase 4) */
@@ -1056,6 +1169,7 @@ const Backup = (() => {
       name: nameCheck.ok ? nameCheck.value : 'Testprofil',
       color: Number.isInteger(pIn.color) && CONFIG.profile.colors[pIn.color] ? pIn.color : 0,
       favoriteCategory: typeof pIn.favoriteCategory === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.categories, pIn.favoriteCategory) ? pIn.favoriteCategory : null,
+      avatar: avatarById(pIn.avatar) ? pIn.avatar : null,
     };
     const stageOk = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.stages, k);
     const known = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(CHALLENGE_BY_ID, id);
@@ -1636,20 +1750,61 @@ const Profile = {
     if (!/^[\p{L}\p{N} .'-]+$/u.test(name)) return { ok: false, error: 'Nur Buchstaben, Zahlen, Leerzeichen, Punkt und Bindestrich.' };
     return { ok: true, value: name };
   },
-  save({ name, color, favoriteCategory }) {
+  save({ name, color, favoriteCategory, avatar }) {
     Store.update((s) => {
       s.profile.name = name;
       s.profile.color = CONFIG.profile.colors[color] ? color : 0;
       s.profile.favoriteCategory = CONFIG.categories[favoriteCategory] ? favoriteCategory : null;
+      /* Nur ein Avatar, der zum Level schon frei ist. Sonst bleibt der bisherige. */
+      if (avatar !== undefined) s.profile.avatar = avatarUnlocked(avatar, computeProgress(s).level.level) ? avatar : (avatar === null ? null : s.profile.avatar);
     });
   },
   isCustom: (s) => s.profile.name && s.profile.name !== 'Testprofil',
 };
+/* Avatare (Phase 13) */
+function avatarById(id) { return typeof id === 'string' ? CONFIG.avatars.find((a) => a.id === id) || null : null; }
+function avatarUnlocked(id, level) { const a = avatarById(id); return !!a && level >= (a.level || 1); }
 function avatar(s, size) {
   const col = CONFIG.profile.colors[s.profile.color] || CONFIG.profile.colors[0];
+  const fig = avatarById(s.profile.avatar);
+  if (fig) {
+    const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .52)}px;` : '';
+    return `<span class="avatar is-figure" style="${st}--av-col:${col}" aria-hidden="true">${fig.e}</span>`;
+  }
   const initial = (s.profile.name || '?').trim().charAt(0).toUpperCase() || '?';
   const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .44)}px;` : '';
   return `<span class="avatar" style="${st}background:${col}" aria-hidden="true">${esc(initial)}</span>`;
+}
+/* Spielerkarte (Phase 13): Stufe aus dem Level, Karte als Baustein */
+function cardTier(level) {
+  return CONFIG.cardTiers.reduce((t, x) => (level >= x.from ? x : t), CONFIG.cardTiers[0]);
+}
+const SKILL_SHORT = { MOVEMENT: 'BEW', SKILLS: 'TEC', TEAMWORK: 'TEAM', CREATIVITY: 'KREA', COURAGE: 'NEU' };
+function playerCard(s, forceTier) {
+  const pr = computeProgress(s);
+  const lv = pr.level;
+  const tier = forceTier || cardTier(lv.level);
+  const earned = BADGES.filter((b) => s.badges[b.id]).length;
+  const maxed = lv.level >= CONFIG.levels.max;
+  return `<div class="pcard tier-${tier.id}" data-tier="${tier.id}" role="group" aria-label="Spielerkarte ${esc(s.profile.name)}, Kartenstufe ${esc(tier.label)}, Level ${lv.level}">
+    <div class="pcard-in">
+      <div class="pcard-top">
+        <div class="pcard-lv"><b>${lv.level}</b><span>LEVEL</span></div>
+        <span class="pcard-tier">${esc(tier.label)}</span>
+      </div>
+      <div class="pcard-av">${avatar(s)}</div>
+      <p class="pcard-name">${esc(s.profile.name)}</p>
+      <p class="pcard-sub">${pr.xp} XP${maxed ? '' : ` · noch ${lv.to - pr.xp} bis Level ${lv.level + 1}`}</p>
+      <div class="progress progress-sm"><span style="--p:${lv.pct}%"></span></div>
+      <div class="pcard-stats">${Object.keys(CONFIG.skills).map((k) => `<div title="${esc(CONFIG.skills[k].label)}"><b>${skillLevel(pr.skills[k]).level}</b><span>${SKILL_SHORT[k] || k}</span></div>`).join('')}</div>
+      <div class="pcard-foot"><span>${pr.count} Challenges</span><span>${earned} Badges</span></div>
+    </div>
+  </div>`;
+}
+function tierRow(level) {
+  const now = cardTier(level);
+  return `<div class="tier-row" id="tierRow">${CONFIG.cardTiers.map((t) => `
+    <div class="tier-chip tier-${t.id} ${t.id === now.id ? 'is-now' : level >= t.from ? '' : 'is-locked'}"><i></i><b>${esc(t.label)}</b><span>${t.id === now.id ? 'Jetzt' : level >= t.from ? 'Geschafft' : `ab Level ${t.from}`}</span></div>`).join('')}</div>`;
 }
 function dateText(iso, withTime) {
   const d = new Date(iso);
@@ -1797,6 +1952,55 @@ function activeBanner(s) {
 }
 /* Filter der Bibliothek (nur für diese Sitzung) */
 const LibFilter = { category: 'ALL', difficulty: 'ALL' };
+
+/* =========================================================================
+   KLICK-TUTORIAL (Phase 13)
+   Kommt beim ersten Start von selbst (nur wenn die App ohne Link geöffnet
+   wird) und ist im Profil jederzeit wieder aufrufbar. Ob es gezeigt wurde,
+   steht in einem eigenen Schlüssel auf dem Gerät, nicht in der Sicherung.
+   ========================================================================= */
+const Tour = {
+  keys: null,
+  seen() { try { return !!localStorage.getItem(CONFIG.tourKey); } catch (e) { return true; } },
+  mark() { try { localStorage.setItem(CONFIG.tourKey, new Date().toISOString()); } catch (e) { /* ohne Speicher kommt es eben wieder */ } },
+  autoStart() {
+    const h = location.hash.replace(/^#\/?/, '');
+    if (!this.seen() && (h === '' || h === 'discover')) history.replaceState(null, '', '#/tutorial/1');
+  },
+  finish(to) { this.mark(); location.hash = to; },
+};
+const tourFig = (s, tier, e, label) => `<div class="pcard tier-${tier}" style="width:96px"><div class="pcard-in" style="padding:12px 6px;text-align:center">
+  <span class="avatar is-figure" style="width:52px;height:52px;font-size:28px;margin:0 auto;--av-col:${CONFIG.profile.colors[s.profile.color] || CONFIG.profile.colors[0]}">${e}</span>
+  <p style="margin:8px 0 0;font:800 11px var(--font);letter-spacing:.1em;text-transform:uppercase">${label}</p></div></div>`;
+const TOUR = [
+  { title: 'Willkommen bei <span class="accent">REAL LIFE</span>',
+    text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen, mit dem Ball oder mit Freunden. In einer Minute weißt du, wie alles geht.',
+    art: () => `<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div>` },
+  { title: 'Challenge aussuchen',
+    text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
+    art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(c.title)}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c.durationMin)}</div></div>
+      <div class="card"><p class="kicker">${esc(CONFIG.categories[CHALLENGES[1].category])}</p><p class="h3">${esc(CHALLENGES[1].title)}</p><div class="chips"><span class="chip chip-xp">+${CHALLENGES[1].xp} XP</span>${durationChip(CHALLENGES[1].durationMin)}</div></div></div>`; } },
+  { title: 'Deine Stufe wählst du selbst',
+    text: 'Jede Challenge gibt es leicht, mittel und schwer. Nimm, was zu dir passt. Jede Stufe bringt gleich viele XP, du musst dich also nicht überfordern.',
+    art: () => `<div class="tour-mock"><div class="card">${Object.entries(CONFIG.stages).map(([k, st]) => `<div class="tour-check ${k === 'MEDIUM' ? '' : 'is-open'}"><i>${k === 'MEDIUM' ? '✓' : ''}</i><span class="grow">${esc(st.label)}</span><span class="small muted" style="font-weight:600">${esc(st.hint)}</span></div>`).join('')}</div></div>` },
+  { title: 'Starten, machen, abhaken',
+    text: 'Tippe auf „Starten“, mach die Schritte und hake sie ab. Bei manchen trägst du am Ende ein, wie oft oder wie lange. Mach nur, was sich sicher anfühlt.',
+    art: () => `<div class="tour-mock"><div class="card">${CHALLENGES[0].steps.slice(0, 3).map((st, k) => `<div class="tour-check ${k < 2 ? '' : 'is-open'}"><i>${k < 2 ? '✓' : ''}</i><span>${esc(st)}</span></div>`).join('')}</div></div>` },
+  { title: 'XP, Level und Badges',
+    text: 'Beim ersten Schaffen gibt es XP. Damit steigst du im Level auf und schaltest Badges frei. Wiederholen darfst du immer. Was du erreicht hast, kannst du nicht verlieren.',
+    art: () => `<div style="display:flex;align-items:center;gap:20px"><div class="level-ring" style="--p:80;width:96px;height:96px"><b style="width:78px;height:78px;font-size:34px">5</b></div>
+      <div style="text-align:left"><p class="xp-gain" style="margin:0;font-size:32px">+40 XP</p><span class="chip" style="color:var(--medium)">${icon('star').replace('<svg', '<svg style="width:14px;height:14px"')} Neues Badge</span></div></div>` },
+  { title: 'Deine Spielerkarte',
+    text: 'Im Profil suchst du dir einen Avatar und eine Farbe aus. Deine Karte wird mit jedem Level schicker: von Starter über Bronze, Silber und Gold bis zur Legende.',
+    art: (s) => `<div style="display:flex;gap:10px;align-items:flex-end">${tourFig(s, 'bronze', '🦊', 'Bronze')}${tourFig(s, 'gold', '🐯', 'Gold')}${tourFig(s, 'legende', '🐉', 'Legende')}</div>` },
+  { title: 'Zusammen macht’s mehr Spaß',
+    text: 'Fordere Freunde per WhatsApp-Link heraus oder gründe eine Gruppe mit Familie, Freunden oder deinem Team. Dort gibt es jede Woche eine gemeinsame Challenge. Ohne Rangliste.',
+    art: () => `<div class="tour-mock"><div class="card"><div class="card-row"><span class="avatar is-figure" style="width:44px;height:44px;font-size:24px;--av-col:var(--sk-creativity)">🦉</span><div class="grow"><p class="h3" style="margin:0">Mia fordert dich heraus!</p><p class="small muted" style="margin:0">${esc(CHALLENGES[1].title)} · Stufe Mittel</p></div></div></div>
+      <div class="card"><div class="card-row"><span class="icon-tile">${icon('profile')}</span><div class="grow"><p class="h3" style="margin:0">Familie Sommer</p><p class="small muted" style="margin:0">Wochenchallenge: 3 von 4 geschafft</p></div></div></div></div>` },
+  { title: 'Deine Daten bleiben bei dir',
+    text: 'Keine Anmeldung, keine Fotos. Alles bleibt auf deinem Handy. Schick deinen Eltern ab und zu den Sicherungs-Link, dann ist nichts weg, wenn das Handy kaputtgeht.',
+    art: () => `<span class="icon-tile" style="width:112px;height:112px;border-radius:32px;color:var(--accent)">${icon('shield').replace('<svg', '<svg style="width:56px;height:56px"')}</span>` },
+];
 
 const Views = {
   discover() {
@@ -1975,6 +2179,11 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
         <div class="grow"><p class="kicker" style="margin:0">Level-Up</p><p class="h3" style="margin:0;font-size:20px">Du bist jetzt Level ${r.levelAfter}!</p></div></div>
       </div>` : ''}
+      ${r.levelAfter > r.levelBefore && cardTier(r.levelAfter).id !== cardTier(r.levelBefore).id ? `
+      <a class="card is-interactive" href="#/profile" id="tierUp" style="display:block;text-decoration:none;color:inherit;margin-top:12px">
+        <div class="card-row"><span class="icon-tile">${icon('star')}</span>
+        <div class="grow"><p class="kicker" style="margin:0">Neue Kartenstufe</p><p class="h3" style="margin:0;font-size:20px">Deine Karte ist jetzt ${esc(cardTier(r.levelAfter).label)}!</p><p class="small muted" style="margin:0">Im Profil ansehen</p></div></div>
+      </a>` : ''}
       ${Invite.openFor(s, c.id).slice(0, 3).map((o) => `
       <div class="card invite-answer" style="margin-top:12px">
         <div class="card-row"><span class="icon-tile">${icon('star')}</span>
@@ -2105,15 +2314,13 @@ const Views = {
     const nameVal = Profile.isCustom(s) ? s.profile.name : '';
     return `
       <p class="kicker">Profile</p>
-      <div class="card card-hero">
-        <div class="card-row">
-          ${avatar(s)}
-          <div class="grow">
-            <h1 class="h1" style="font-size:28px;margin:0;overflow-wrap:anywhere">${esc(s.profile.name)}</h1>
-            <p class="small muted" style="margin:2px 0 0">Level ${pr.level.level} · ${pr.xp} XP · dabei seit ${new Date(s.createdAt).toLocaleDateString('de-DE')}</p>
-          </div>
-        </div>
-      </div>
+      <h1 class="h1" style="font-size:28px;overflow-wrap:anywhere">${esc(s.profile.name)}</h1>
+      <p class="small muted" style="margin:-4px 0 12px">Level ${pr.level.level} · ${pr.xp} XP · dabei seit ${new Date(s.createdAt).toLocaleDateString('de-DE')}</p>
+      <div id="playerCard">${playerCard(s)}</div>
+      <h2 class="h2" style="margin-top:16px">Deine Kartenstufen</h2>
+      <p class="small muted" style="margin-top:-6px">Mit jedem Level-Up wird deine Karte schicker. Nichts davon kann man verlieren.</p>
+      ${tierRow(pr.level.level)}
+      <a class="btn btn-secondary btn-block" href="#/cards" id="cardsLink" style="margin-top:8px">Alle Karten ansehen</a>
       ${Store.isAvailable() ? '' : `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dieser Browser erlaubt keine dauerhafte Speicherung. Fortschritt geht beim Schließen verloren.</span></div>`}
 
       <h2 class="h2">Übersicht</h2>
@@ -2135,7 +2342,13 @@ const Views = {
         <input class="text-input" id="nameInput" name="name" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" value="${esc(nameVal)}" aria-describedby="nameHint nameError">
         <p class="small muted" id="nameHint" style="margin:6px 0 0">Kein Nachname, keine E-Mail. Höchstens ${CONFIG.profile.nameMax} Zeichen.</p>
         <p class="field-error" id="nameError" role="alert"></p>
-        <span class="field-label" id="colorLbl" style="margin-top:0">Farbe</span>
+        <span class="field-label" id="avatarLbl" style="margin-top:0">Avatar</span>
+        <div class="avatar-grid" role="radiogroup" aria-labelledby="avatarLbl" id="avatarGrid">
+          <label class="avatar-opt" title="Anfangsbuchstabe"><input class="sr-only" type="radio" name="avatar" value="" ${s.profile.avatar ? '' : 'checked'} aria-label="Anfangsbuchstabe"><b>${esc((nameVal || 'A').charAt(0).toUpperCase())}</b></label>${CONFIG.avatars.map((a) => { const free = avatarUnlocked(a.id, pr.level.level); return `
+          <label class="avatar-opt ${free ? '' : 'is-locked'}" title="${esc(a.label)}${free ? '' : ` (ab Level ${a.level})`}"><input class="sr-only" type="radio" name="avatar" value="${a.id}" ${s.profile.avatar === a.id ? 'checked' : ''} ${free ? '' : 'disabled'} aria-label="${esc(a.label)}${free ? '' : `, frei ab Level ${a.level}`}">${a.e}${free ? '' : `<span class="lock">Lv ${a.level}</span>`}</label>`; }).join('')}
+        </div>
+        <p class="small muted" style="margin:8px 0 0">Keine Fotos, nur Figuren. Ein paar gibt es ab einem bestimmten Level.</p>
+        <span class="field-label" id="colorLbl">Farbe</span>
         <div class="chips-wrap" role="radiogroup" aria-labelledby="colorLbl">${CONFIG.profile.colors.map((col, i) => `
           <label class="color-opt"><input class="sr-only" type="radio" name="color" value="${i}" ${i === (s.profile.color || 0) ? 'checked' : ''} aria-label="Farbe ${i + 1}"><i style="background:${col}"></i></label>`).join('')}</div>
         <span class="field-label" id="favLbl">Lieblingskategorie</span>
@@ -2150,6 +2363,7 @@ const Views = {
       <h2 class="h2">Deine Daten</h2>
       <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung oder ein „Geschafft!“ verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
       <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
+      <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:8px">Tutorial noch mal ansehen</a>
       ${storageStatus(s)}
 
       <h2 class="h2" id="backupHead">Sicherung</h2>
@@ -2366,6 +2580,49 @@ const Views = {
       <div id="restoreBox" aria-live="polite"><div class="placeholder"><b>Sicherung wird geprüft …</b></div></div>
     `;
   },
+  /* Alle Kartenstufen mit den eigenen Werten (Phase 13) */
+  cards() {
+    const s = Store.get();
+    const lvl = computeProgress(s).level.level;
+    const now = cardTier(lvl);
+    return `
+      <a class="btn btn-ghost" href="#/profile" style="padding-left:0">${icon('back')}Profil</a>
+      <p class="kicker">Spielerkarte</p>
+      <h1 class="h1">Alle Karten</h1>
+      <p class="muted">So sieht deine Karte auf jeder Stufe aus. Du bist gerade auf <b>${esc(now.label)}</b>. Die nächste Stufe kommt von allein mit dem Level.</p>
+      <div class="cards-preview" id="cardsPreview">${CONFIG.cardTiers.map((t) => `
+        <p class="kicker lock-note">${esc(t.label)} · ${t.id === now.id ? '<span class="accent">deine Karte jetzt</span>' : lvl >= t.from ? 'schon geschafft' : `ab Level ${t.from}`}</p>
+        ${playerCard(s, t)}`).join('')}</div>
+    `;
+  },
+  /* Klick-Tutorial (Phase 13): ein Schritt pro Seite, Adresse #/tutorial/1 … */
+  tutorial(param) {
+    const n = TOUR.length;
+    const i = Math.min(Math.max(parseInt(param, 10) || 1, 1), n) - 1;
+    const t = TOUR[i];
+    const last = i === n - 1;
+    const s = Store.get();
+    return `
+      <section class="tour" id="tour" data-step="${i + 1}" aria-roledescription="Tutorial">
+        <div class="tour-head">
+          <div class="tour-dots" role="img" aria-label="Schritt ${i + 1} von ${n}">${TOUR.map((_, k) => `<i class="${k === i ? 'is-on' : k < i ? 'is-past' : ''}"></i>`).join('')}</div>
+          ${last ? '' : '<button class="btn btn-ghost" type="button" id="tourSkip">Überspringen</button>'}
+        </div>
+        <div class="tour-body">
+          <div class="tour-art" aria-hidden="true">${t.art(s)}</div>
+          <p class="kicker">Schritt ${i + 1} von ${n}</p>
+          <h1 class="h1">${t.title}</h1>
+          <p class="muted">${t.text}</p>
+        </div>
+        <div class="tour-foot">
+          ${i > 0 ? `<a class="btn btn-secondary" href="#/tutorial/${i}" id="tourBack">Zurück</a>` : '<span></span>'}
+          ${last
+            ? `<button class="btn btn-primary" type="button" id="tourDone">${Profile.isCustom(s) ? 'Los geht’s' : 'Profil einrichten'}</button>`
+            : `<a class="btn btn-primary" href="#/tutorial/${i + 2}" id="tourNext">Weiter</a>`}
+        </div>
+      </section>
+    `;
+  },
   design() {
     const sw = (name, v) => `<div class="swatch"><i style="background:var(${v})"></i><span>${name}</span></div>`;
     return `
@@ -2537,12 +2794,20 @@ const AfterRender = {
     const input = root.querySelector('#nameInput');
     const err = root.querySelector('#nameError');
     input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+    /* Avatar und Farbe gleich auf der Karte zeigen (gespeichert wird erst mit „Speichern“) */
+    form.addEventListener('change', (e) => {
+      if (!['avatar', 'color'].includes(e.target.name)) return;
+      const fd = new FormData(form);
+      const s = Store.get();
+      const preview = Object.assign({}, s, { profile: Object.assign({}, s.profile, { color: Number(fd.get('color')), avatar: fd.get('avatar') || null }) });
+      root.querySelector('#playerCard').innerHTML = playerCard(preview);
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const v = Profile.validateName(input.value);
       if (!v.ok) { err.textContent = v.error; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
       const fd = new FormData(form);
-      Profile.save({ name: v.value, color: Number(fd.get('color')), favoriteCategory: fd.get('fav') || null });
+      Profile.save({ name: v.value, color: Number(fd.get('color')), favoriteCategory: fd.get('fav') || null, avatar: fd.get('avatar') || null });
       toast('Profil gespeichert.', 'success');
     });
     root.querySelector('#resetBtn').addEventListener('click', async () => {
@@ -2712,6 +2977,24 @@ const AfterRender = {
     if (code) Backup.decode(code).then(show);
     else show(Backup.getPending());
   },
+  tutorial(root, param) {
+    const step = parseInt(root.querySelector('#tour').dataset.step, 10);
+    const go = (k) => { if (k >= 1 && k <= TOUR.length) location.hash = '#/tutorial/' + k; };
+    const skip = root.querySelector('#tourSkip');
+    if (skip) skip.addEventListener('click', () => Tour.finish('#/discover'));
+    const done = root.querySelector('#tourDone');
+    if (done) done.addEventListener('click', () => Tour.finish(Profile.isCustom(Store.get()) ? '#/discover' : '#/profile'));
+    /* Wischen nach links/rechts */
+    let x0 = null;
+    const el = root.querySelector('#tour');
+    el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) go(dx < 0 ? step + 1 : step - 1);
+    });
+    Tour.keys = (e) => { if (e.key === 'ArrowRight') go(step + 1); if (e.key === 'ArrowLeft') go(step - 1); };
+  },
   design(root) {
     root.querySelector('#demoBurst').addEventListener('click', () => {
       const c = root.querySelector('#demoCard');
@@ -2730,7 +3013,7 @@ function parseRoute() {
   return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' || route === 'privacy' ? 'profile' : route === 'reply' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' || route === 'privacy' || route === 'cards' ? 'profile' : route === 'reply' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -2744,11 +3027,13 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', tutorial: 'Tutorial' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();
   const view = document.getElementById('view');
+  document.body.classList.toggle('is-tour', route === 'tutorial');
+  if (route !== 'tutorial') Tour.keys = null;
   view.innerHTML = Views[route](param);
   if (key !== lastRoute) {
     view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
@@ -2777,7 +3062,9 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 Bus.on('change', render);
+document.addEventListener('keydown', (e) => { if (Tour.keys && !e.target.closest('input, textarea')) Tour.keys(e); });
 Store.get();
+Tour.autoStart();
 render();
 Device.checkStorage();
 </script>

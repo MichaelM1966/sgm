@@ -11,6 +11,8 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8' };
 
+/* Für Phase 15: so tun, als gäbe es auf dem Server eine neuere Version (anderer Cache-Name in sw.js) */
+const FAKE = { swVersion: null };
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
@@ -19,6 +21,7 @@ function serve() {
       const file = path.join(ROOT, p);
       if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); return res.end('nicht gefunden'); }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+      if (FAKE.swVersion && p.endsWith('/sw.js')) return res.end(fs.readFileSync(file, 'utf8').replace(/reallife-v[0-9.]+/, 'reallife-v' + FAKE.swVersion));
       fs.createReadStream(file).pipe(res);
     }).listen(0, '127.0.0.1', () => resolve(srv));
   });
@@ -814,6 +817,36 @@ function check(id, name, ok, detail) {
   const d1 = await pBall.locator('#view .muted').first().innerText();
   check('13.18', 'Tutorial-Einstieg und Entdecken sind sportartneutral (kein „Ball“)', !/Ball/.test(t1) && /Sport/.test(t1) && !/Ball/.test(d1), d1);
   await pBall.context().close();
+
+  /* ---------- Phase 15: Update-Hinweis und „Was ist neu“ ---------- */
+  const c15 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p15 = await c15.newPage();
+  const err15 = [];
+  p15.on('pageerror', (e) => err15.push(e.message));
+  await p15.goto(BASE + '#/discover'); await p15.waitForSelector('#view h1');
+  check('15.1', 'Erster Start: kein „Was ist neu“, Version wird gemerkt', await p15.locator('#whatsNew').count() === 0 && await p15.evaluate(() => localStorage.getItem(CONFIG.versionKey) === CONFIG.appVersion));
+  await p15.evaluate(() => navigator.serviceWorker.ready);
+  await p15.reload(); await p15.waitForSelector('#view h1');
+  await p15.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await p15.waitForTimeout(300);
+  check('15.2', 'Normaler Start mit gleicher Version: kein Update-Hinweis', await p15.locator('#updateBar').isHidden());
+  FAKE.swVersion = '9.9.9';
+  await p15.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+  const shown15 = await p15.waitForSelector('#updateBar:not([hidden]) #updateReload', { timeout: 10000 }).then(() => true).catch(() => false);
+  const bar15 = shown15 ? await p15.locator('#updateBar').innerText() : '';
+  check('15.3', 'Neue Version auf dem Server: Hinweis „Neue Version da“ mit „Neu laden“', shown15 && bar15.includes('Neue Version') && bar15.includes('Fortschritt'), bar15);
+  if (shown15) { await Promise.all([p15.waitForEvent('load'), p15.click('#updateReload')]); await p15.waitForSelector('#view h1'); }
+  check('15.4', '„Neu laden“ lädt die App neu, danach ist der Hinweis weg', shown15 && await p15.locator('#updateBar').isHidden());
+  FAKE.swVersion = null;
+  await p15.evaluate(() => localStorage.setItem(CONFIG.versionKey, '0.14.1'));
+  await p15.goto(BASE + '#/discover'); await p15.reload(); await p15.waitForSelector('#view h1');
+  const wn15 = await p15.locator('#whatsNew').innerText().catch(() => '');
+  const ver15 = await p15.evaluate(() => CONFIG.appVersion);
+  await p15.click('#whatsNewOk').catch(() => {});
+  await p15.reload(); await p15.waitForSelector('#view h1');
+  check('15.5', 'Nach einem Update: „Neu in Version …“ einmal auf Entdecken, „Alles klar“ blendet es dauerhaft aus', wn15.includes('Neu in Version ' + ver15) && await p15.locator('#whatsNew').count() === 0 && await p15.evaluate(() => localStorage.getItem(CONFIG.versionKey) === CONFIG.appVersion), wn15);
+  check('15.6', 'Keine Fehler in der Konsole (Phase 15)', err15.length === 0, err15.join(' | '));
+  await c15.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

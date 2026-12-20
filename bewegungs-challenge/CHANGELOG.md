@@ -1,5 +1,11 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.15.0 – 20.12.2026 – Phase 15 (Update-Hinweis)
+- Neu: Hinweis „Neue Version da. Dein Fortschritt bleibt erhalten.“ mit Knopf „Neu laden“, wenn eine neue Version erkannt wird, während die App offen ist oder im Hintergrund lief (oft beim iPhone). Beim Zurückkehren in die App wird höchstens alle 15 Minuten nachgesehen. Kein Hinweis beim normalen Start, weil die Seite dann ohnehin frisch aus dem Netz kommt.
+- Neu: Nach einem Update zeigt Entdecken einmal die Karte „Neu in Version …“ mit den Punkten aus `CONFIG.whatsNew`; „Alles klar“ blendet sie aus. Beim ersten Start kommt sie nicht. Gemerkte Version im eigenen Schlüssel `reallife.version` (nicht in der Sicherung).
+- Bei jeder neuen Version: `appVersion`, `CACHE` in `sw.js` und `CONFIG.whatsNew` anpassen.
+- Tests: 6 neue Prüfungen (15.1–15.6), insgesamt 159. Der Test-Server kann eine neuere Version vortäuschen.
+
 ## 0.14.2 – 20.12.2026 – Tutorial-Einstieg ohne Ball
 - Geändert: Tutorial Schritt 1 sagt jetzt „draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst“ statt „mit dem Ball“.
 - Geändert: Entdecken-Text „Challenges für draußen, für drinnen und für jeden Sport“ statt „für den Ball“.

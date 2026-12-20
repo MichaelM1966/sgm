@@ -1,5 +1,10 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.14.2 – 20.12.2026 – Tutorial-Einstieg ohne Ball
+- Geändert: Tutorial Schritt 1 sagt jetzt „draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst“ statt „mit dem Ball“.
+- Geändert: Entdecken-Text „Challenges für draußen, für drinnen und für jeden Sport“ statt „für den Ball“.
+- Tests: Prüfung 13.18 neu (kein „Ball“ im Tutorial-Einstieg und auf Entdecken).
+
 ## 0.14.1 – 19.12.2026 – Sicherungs-Hinweis für alle Altersgruppen
 - Geändert: Das Tutorial (Schritt 8) nennt nicht mehr nur die Eltern, sondern „dir selbst oder jemandem aus deiner Familie“, weil die App für alle Altersgruppen ist.
 - Geändert: Sicherungskarte im Profil, Erinnerung auf der Erfolgsseite und Hinweis nach dem Kopieren richten sich nach der Altersgruppe: Bei Kind und Jugend „dir oder deinen Eltern“, bei Erwachsen und ohne Angabe „dir selbst oder jemandem aus deiner Familie“. Datenschutzseite: „an dich selbst oder deine Familie, bei Kindern an die Eltern“; der Abschnitt „Für Eltern“ bleibt.

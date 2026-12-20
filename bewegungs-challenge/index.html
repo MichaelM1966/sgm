@@ -496,7 +496,7 @@ body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bo
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.14.1',
+  appVersion: '0.14.2',
   phase: 14,
   storageKey: 'reallife.v1',
   schemaVersion: 7,
@@ -2302,7 +2302,7 @@ const tourFig = (s, tier, e, label) => `<div class="pcard tier-${tier}" style="w
   <p style="margin:8px 0 0;font:800 11px var(--font);letter-spacing:.1em;text-transform:uppercase">${label}</p></div></div>`;
 const TOUR = [
   { title: 'Willkommen bei <span class="accent">REAL LIFE</span>',
-    text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen, mit dem Ball oder mit Freunden. In einer Minute weißt du, wie alles geht.',
+    text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst. In einer Minute weißt du, wie alles geht.',
     art: () => `<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div>` },
   { title: 'Challenge aussuchen',
     text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
@@ -2338,7 +2338,7 @@ const Views = {
       ${activeBanner(s)}
       <p class="kicker">Discover</p>
       <h1 class="h1">Raus aus dem Feed.<br><span class="accent">Rein ins Leben.</span></h1>
-      <p class="muted">${Profile.isCustom(s) ? `Hi ${esc(s.profile.name)}! ` : ''}Challenges für draußen, für den Ball und für dich. Jede echte Aktion bringt XP.</p>
+      <p class="muted">${Profile.isCustom(s) ? `Hi ${esc(s.profile.name)}! ` : ''}Challenges für draußen, für drinnen und für jeden Sport. Jede echte Aktion bringt XP.</p>
       <div class="card card-hero" style="margin-top:20px">
         <div class="card-row">
           <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>

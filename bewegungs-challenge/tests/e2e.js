@@ -807,6 +807,13 @@ function check(id, name, ok, detail) {
   const kidB = await cardFor('KIND'); const adultB = await cardFor('ERWACHSEN'); const noneB = await cardFor(null);
   check('14.18', 'Tutorial und Sicherung nennen Eltern nur bei Kind und Jugend', !tourAge.includes('Eltern') && tourAge.includes('Familie') && kidB.includes('Eltern') && !adultB.includes('Eltern') && !noneB.includes('Eltern') && adultB.includes('Familie'));
   await cAge.close();
+  const pBall = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await pBall.goto(BASE + '#/tutorial/1'); await pBall.waitForSelector('#tour');
+  const t1 = await pBall.locator('#tour').innerText();
+  await pBall.goto(BASE + '#/discover'); await pBall.waitForSelector('#view h1');
+  const d1 = await pBall.locator('#view .muted').first().innerText();
+  check('13.18', 'Tutorial-Einstieg und Entdecken sind sportartneutral (kein „Ball“)', !/Ball/.test(t1) && /Sport/.test(t1) && !/Ball/.test(d1), d1);
+  await pBall.context().close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

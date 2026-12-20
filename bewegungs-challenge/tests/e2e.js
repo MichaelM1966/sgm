@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–14).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–16).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -797,7 +797,7 @@ function check(id, name, ok, detail) {
   const small14 = await p14.evaluate(() => { location.hash = '#/profile'; return new Promise((res) => setTimeout(() => res([...document.querySelectorAll('#sportGrid label, #ageGrid label, .filter-row button')].filter((e) => e.getBoundingClientRect().height < 44).length), 100)); });
   check('14.15', 'Kein seitliches Scrollen bei 320 px, Sportart- und Alterswahl mind. 44 px', !over14.length && small14 === 0, over14.join() + ' klein:' + small14);
   const ver14 = await p14.evaluate(() => CONFIG.appVersion);
-  check('14.16', 'Version (ab 0.14) und Cache passen zusammen, Spielstand-Version 7', /^0\.1[4-9]\./.test(ver14) && await p14.evaluate(() => CONFIG.schemaVersion === 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${ver14}'`), ver14);
+  check('14.16', 'Version (ab 0.14) und Cache passen zusammen, Spielstand-Version ab 7', /^0\.1[4-9]\./.test(ver14) && await p14.evaluate(() => CONFIG.schemaVersion >= 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${ver14}'`), ver14);
   check('14.17', 'Keine Fehler in der Konsole (Phase 14)', err14.length === 0, err14.join(' | '));
   await c14.close();
 
@@ -847,6 +847,86 @@ function check(id, name, ok, detail) {
   check('15.5', 'Nach einem Update: „Neu in Version …“ einmal auf Entdecken, „Alles klar“ blendet es dauerhaft aus', wn15.includes('Neu in Version ' + ver15) && await p15.locator('#whatsNew').count() === 0 && await p15.evaluate(() => localStorage.getItem(CONFIG.versionKey) === CONFIG.appVersion), wn15);
   check('15.6', 'Keine Fehler in der Konsole (Phase 15)', err15.length === 0, err15.join(' | '));
   await c15.close();
+
+  /* ---------- Phase 16: Kilometerzähler ---------- */
+  const c16 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p16 = await c16.newPage();
+  const err16 = [];
+  p16.on('pageerror', (e) => err16.push(e.message));
+  p16.on('console', (m) => { if (m.type() === 'error') err16.push(m.text()); });
+  const go16 = async (hash) => { await p16.goto(BASE + (hash || '')); await p16.waitForSelector('#view > *'); };
+  await go16(); await p16.evaluate(() => localStorage.clear()); await go16('#/progress');
+  await p16.click('#kmLinkProgress'); await p16.waitForSelector('#kmForm');
+  check('16.1', 'Kilometerzähler öffnet aus dem Fortschritt, Tab Fortschritt aktiv, leer', p16.url().endsWith('#/km') && await p16.locator('#view h1').innerText() === 'Kilometerzähler' && await p16.locator('.tab[aria-current="page"]').innerText() === 'Fortschritt' && await p16.locator('#kmEmpty').count() === 1);
+  check('16.1b', 'Entdecken zeigt die Karte zum Kilometerzähler', await (async () => { await go16('#/discover'); return await p16.locator('#kmLinkDiscover[href="#/km"]').count() === 1; })());
+  await go16('#/km');
+  await p16.fill('#kmInput', '5,5');
+  await p16.click('#kmSave');
+  await p16.waitForSelector('#kmList');
+  const s16a = await p16.evaluate(() => { const s = Store.get(); return { n: s.km.length, km: s.km[0].km, a: s.km[0].a, d: s.km[0].d === isoDay(), xp: s.xp, b: !!s.badges['km-start'] }; });
+  check('16.2', 'Laufen 5,5 km eintragen: Summe, Liste, Badge „Erster Kilometer“, noch keine XP', s16a.n === 1 && s16a.km === 5.5 && s16a.a === 'LAUFEN' && s16a.d && s16a.xp === 0 && s16a.b && (await p16.locator('#kmTotal').innerText()) === '5,5 km', JSON.stringify(s16a));
+  const v16 = await p16.evaluate(() => {
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };
+    return [Km.validate('LAUFEN', 'abc', day(0)).ok, Km.validate('LAUFEN', '0', day(0)).ok, Km.validate('LAUFEN', '101', day(0)).ok, Km.validate('LAUFEN', '5', day(1)).ok,
+      Km.validate('LAUFEN', '5', day(-400)).ok, Km.validate('SCHWIMMEN', '5', day(0)).ok, Km.validate('RAD', '300', day(0)).ok, Km.validate('GEHEN', '12.25', day(-3)).km];
+  });
+  check('16.3', 'Prüfung: Text, 0, über Grenze, Zukunft, älter als 1 Jahr, fremde Aktivität abgelehnt; Rad 300 und 12,25 → 12,3 ok', v16.slice(0, 6).every((x) => x === false) && v16[6] === true && v16[7] === 12.3, JSON.stringify(v16));
+  await go16('#/km');
+  await p16.click('#kmActs label:has(input[value="RAD"])');
+  await p16.fill('#kmInput', '4,5');
+  await p16.click('#kmSave');
+  await p16.waitForSelector('.toast');
+  const s16b = await p16.evaluate(() => ({ xp: Store.get().xp, all: kmTotals(Store.get()).all, rad: kmTotals(Store.get()).RAD, toast: document.querySelector('.toast') && document.querySelector('.toast').textContent }));
+  check('16.4', 'Meilenstein 10 km: +10 XP und Hinweis, Rad zählt in der eigenen Summe', s16b.xp === 10 && s16b.all === 10 && s16b.rad === 4.5 && /Meilenstein 10 km/.test(s16b.toast), JSON.stringify(s16b));
+  const s16c = await p16.evaluate(() => { Km.add('RAD', '90', isoDay()); const s = Store.get(); const p = computeProgress(s); return { xp: s.xp, pxp: p.xp, lv: p.level.level, b: !!s.badges.kilometerfresser, ms: document.querySelectorAll('#kmMilestones .is-done').length }; });
+  await go16('#/km');
+  const done16 = await p16.locator('#kmMilestones .is-done').count();
+  check('16.5', '100 km: Meilensteine 10/25/50/100 = 100 XP (nicht pro km), Badge Kilometerfresser, 4 Meilensteine abgehakt', s16c.xp === 100 && s16c.pxp === 100 && s16c.b && done16 === 4, JSON.stringify(s16c) + done16);
+  await p16.click('#kmList .km-del >> nth=0');
+  await p16.click('dialog button[value=yes]');
+  await p16.waitForFunction(() => Store.get().km.length === 2);
+  const s16d = await p16.evaluate(() => ({ all: kmTotals(Store.get()).all, xp: Store.get().xp, b: !!Store.get().badges.kilometerfresser }));
+  check('16.6', 'Eintrag löschen (mit Rückfrage): Summe und XP sinken, Badge bleibt', s16d.all === 10 && s16d.xp === 10 && s16d.b, JSON.stringify(s16d));
+  const san16 = await p16.evaluate(() => {
+    const good = { id: 'k1', a: 'RAD', km: 12.34, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' };
+    const r = Backup.sanitize({ app: 'reallife', format: 1, data: { schemaVersion: 8, profile: { name: 'Km' }, completed: {}, history: [], badges: {}, km: [good, good, { id: 'k2', a: 'FLUG', km: 5, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' }, { id: 'k3', a: 'RAD', km: 9999, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' }, { id: '<b>', a: 'LAUFEN', km: 5, d: 'gestern', at: 'x' }, 'Quatsch'] } });
+    return { n: r.state.km.length, km: r.state.km[0] && r.state.km[0].km, xp: r.state.xp };
+  });
+  check('16.7', 'Sicherung: Kilometer bleiben, Doppelte, falsche Aktivität, zu viel, kaputtes Datum werden verworfen; XP neu berechnet', san16.n === 1 && san16.km === 12.3 && san16.xp === 10, JSON.stringify(san16));
+  const v7 = { schemaVersion: 7, profile: { name: 'Alt16', sports: [], ageGroup: null }, xp: 0, completed: {}, history: [], badges: {}, active: null, lastResult: null, groups: {} };
+  await p16.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v7);
+  await p16.reload(); await p16.waitForSelector('#view > *');
+  check('16.8', 'Version 7 wird übernommen: leerer Kilometerzähler, Spielstand-Version 8', await p16.evaluate(() => { const s = Store.get(); return s.schemaVersion === 8 && Array.isArray(s.km) && s.km.length === 0 && s.profile.name === 'Alt16'; }));
+  await p16.evaluate(() => Profile.save({ name: 'Alt16', color: 0, favoriteCategory: null, ageGroup: 'KIND' }));
+  await go16('#/km');
+  const kid16 = await p16.locator('#kmYoung').count();
+  await p16.evaluate(() => Profile.save({ name: 'Alt16', color: 0, favoriteCategory: null, ageGroup: 'ERWACHSEN' }));
+  await go16('#/km');
+  check('16.9', 'Hinweis „ohne Autoverkehr“ für Kind, nicht für Erwachsene', kid16 === 1 && await p16.locator('#kmYoung').count() === 0);
+  await go16('#/privacy');
+  check('16.10', 'Datenschutzseite nennt die Kilometer', /Kilometer/.test(await p16.locator('#privStored').innerText()));
+  await p16.evaluate(() => { Km.add('GEHEN', '3', isoDay()); });
+  await p16.setViewportSize({ width: 320, height: 700 });
+  const a16 = await p16.evaluate(async () => {
+    const out = { noName: [], small: [], over: [] };
+    for (const r of ['km', 'progress', 'discover']) {
+      location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 150));
+      if (document.documentElement.scrollWidth > innerWidth) out.over.push(r);
+      if (r !== 'km') continue;
+      document.querySelectorAll('#view button, #view a, #view input:not(.sr-only)').forEach((el) => {
+        const name = (el.getAttribute('aria-label') || el.textContent || el.value || '').trim() || (el.id && document.querySelector(`label[for="${el.id}"]`));
+        if (!name) out.noName.push(el.outerHTML.slice(0, 60));
+        const b = el.getBoundingClientRect();
+        if ((el.matches('.btn') || el.matches('.text-input')) && b.height < 44) out.small.push(el.id || el.className);
+      });
+      document.querySelectorAll('#kmActs label').forEach((l) => { if (l.getBoundingClientRect().height < 44) out.small.push('act'); });
+    }
+    return out;
+  });
+  check('16.11', 'Kilometerseite: Bedienelemente mit Namen und mind. 44 px; kein seitliches Scrollen bei 320 px', !a16.noName.length && !a16.small.length && !a16.over.length, JSON.stringify(a16));
+  check('16.12', 'Version 0.16.0, Cache und „Was ist neu“ passen zusammen', await p16.evaluate(() => CONFIG.appVersion === '0.16.0' && CONFIG.whatsNew.some((t) => /Kilometer/.test(t))) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.16.0'"));
+  check('16.13', 'Keine Fehler in der Konsole (Phase 16)', err16.length === 0, err16.join(' | '));
+  await c16.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

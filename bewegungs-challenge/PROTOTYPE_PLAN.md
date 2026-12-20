@@ -229,3 +229,12 @@ Festgelegt von Michael am 19.12.2026:
 - Altersgruppe im Profil statt Geburtsdatum. Radfahren auf Radwegen und Straßen sowie Laufdistanzen bis Marathon nur für Erwachsene; Kinder fahren nur auf Plätzen ohne Verkehr. Keine Sprünge, keine Rampen. Jede Stufe bringt weiter gleich viele XP, auch bei der Langstrecke.
 - Gruppen-Wochenchallenge nur aus dem Kern.
 - Offen: Prüfung der Texte (Michael prüft alles am Ende), Level 50 bleibt mit 2.240 XP außer Reichweite, Kartenstufen in `CONFIG.cardTiers` evtl. strecken.
+
+## Phase 16 – Kilometerzähler (Wunsch Michael, 20.12.2026)
+- Ziel: „Kilometerfresser“ für Laufen und Rad, später eine Vereinsaktion wie Stadtradeln.
+
+## Entscheidungen Phase 16
+- Kilometer werden von Hand eingetragen, ohne GPS und ohne Standort; die Zeit zählt nicht.
+- Eigene Kilometer-Meilensteine mit etwas XP und Badges, keine XP pro Kilometer.
+- Aktivitäten: Laufen, Gehen & Wandern, Radfahren.
+- Erst nur persönlich. Eine gemeinsame Vereinsaktion kommt, wenn es einen Server gibt.

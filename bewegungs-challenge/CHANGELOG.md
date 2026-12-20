@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.16.0 – 20.12.2026 – Phase 16 (Kilometerzähler)
+- Neu: Kilometerzähler (`#/km`) für Laufen, Gehen & Wandern und Radfahren. Kilometer selbst eintragen (Aktivität, Strecke mit einer Nachkommastelle, Tag bis ein Jahr zurück). Kein GPS, kein Standort, keine Zeit, kein Tempo. Obergrenze je Eintrag: Laufen 100, Gehen 60, Rad 300 km.
+- Neu: Meilensteine der Gesamtsumme mit XP (`CONFIG.km.milestones`): 10, 25, 50, 100, 250, 500, 1.000, 2.500 km mit 10 bis 100 XP, zusammen 390 XP. Keine XP pro Kilometer.
+- Neu: Badges „Erster Kilometer“, „Kilometerfresser“ (100 km) und „Tausender“ (1.000 km), insgesamt 15 Badges.
+- Neu: Summen je Aktivität, Liste der Einträge mit Löschen (bei Vertippern; Badges bleiben), Hinweis „ohne Autoverkehr“ für Kind und Jugend. Erreichbar über Karten auf Entdecken und Fortschritt.
+- Datenschutzseite und Datenhinweis nennen die Kilometer. Kilometer stecken in der Sicherung und werden beim Wiederherstellen geprüft.
+- Neu: Spielstand-Version 8 (`km`). Eine Vereinsaktion wie Stadtradeln kommt erst mit einem Server.
+- Tests: 14 neue Prüfungen (16.1–16.13), insgesamt 173. 14.16 prüft die Spielstand-Version jetzt ab 7. Datei 239 KB.
+
 ## 0.15.0 – 20.12.2026 – Phase 15 (Update-Hinweis)
 - Neu: Hinweis „Neue Version da. Dein Fortschritt bleibt erhalten.“ mit Knopf „Neu laden“, wenn eine neue Version erkannt wird, während die App offen ist oder im Hintergrund lief (oft beim iPhone). Beim Zurückkehren in die App wird höchstens alle 15 Minuten nachgesehen. Kein Hinweis beim normalen Start, weil die Seite dann ohnehin frisch aus dem Netz kommt.
 - Neu: Nach einem Update zeigt Entdecken einmal die Karte „Neu in Version …“ mit den Punkten aus `CONFIG.whatsNew`; „Alles klar“ blendet sie aus. Beim ersten Start kommt sie nicht. Gemerkte Version im eigenen Schlüssel `reallife.version` (nicht in der Sicherung).

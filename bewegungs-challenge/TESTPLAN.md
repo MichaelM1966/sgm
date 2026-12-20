@@ -255,6 +255,25 @@ Test auf echten Handys: Abhakliste in `GERAETETEST.md`.
 
 Angepasst: 2.1 (60 Challenges), 4.1 (2.240 XP, Level 18), 6.8 (Grenze 260 KB), 7.1, 11.15 und 13.16 ohne feste Versionsnummer.
 
+## Phase 16 (20.12.2026, Chromium/Playwright, `node tests/e2e.js`, 173 von 173 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 16.1 | Kilometerzähler öffnet aus dem Fortschritt, leer, Tab Fortschritt aktiv | bestanden |
+| 16.1b | Entdecken zeigt die Karte zum Kilometerzähler | bestanden |
+| 16.2 | Laufen 5,5 km eintragen: Summe, Liste, Badge, noch keine XP | bestanden |
+| 16.3 | Eingaben prüfen: Text, 0, Grenze, Zukunft, älter als 1 Jahr, fremde Aktivität | bestanden |
+| 16.4 | Meilenstein 10 km: +10 XP und Hinweis | bestanden |
+| 16.5 | 100 km = 100 XP, Badge Kilometerfresser, 4 Meilensteine | bestanden |
+| 16.6 | Löschen mit Rückfrage: Summe und XP sinken, Badge bleibt | bestanden |
+| 16.7 | Sicherung: Kilometer bleiben, falsche Einträge verworfen | bestanden |
+| 16.8 | Version 7 wird übernommen, Spielstand-Version 8 | bestanden |
+| 16.9 | Hinweis ohne Autoverkehr für Kind, nicht für Erwachsene | bestanden |
+| 16.10 | Datenschutzseite nennt die Kilometer | bestanden |
+| 16.11 | Namen, 44 px, kein seitliches Scrollen bei 320 px | bestanden |
+| 16.12 | Version 0.16.0, Cache und „Was ist neu“ | bestanden |
+| 16.13 | Keine Konsolenfehler | bestanden |
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

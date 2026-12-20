@@ -209,6 +209,10 @@ Festgelegt von Michael am 19.12.2026:
 - Höchste Kartenstufe ab Level 10, weil mit 20 Challenges höchstens Level 10 erreichbar ist. Kommen mehr Challenges dazu, können die Stufen in `CONFIG.cardTiers` verschoben werden.
 - Das Tutorial unterbricht keinen Link (Herausforderung, Gruppe, Sicherung), es kommt nur beim normalen Öffnen.
 
+## Phase 15 – Update-Hinweis (Wunsch Michael, 20.12.2026)
+- „Neue Version da“ mit „Neu laden“ und einmal „Neu in Version …“ auf Entdecken. Version 0.15.0, 159 Prüfungen.
+- Entscheidung: Kein Zwangs-Neuladen, damit niemand mitten in einer Challenge herausfliegt; der Hinweis lässt sich wegtippen.
+
 ## Offene Punkte Prototyp 1.5
 - Gerätetest nach `GERAETETEST.md` mit einem Android-Handy und einem iPhone.
 - Ansprechpartner für Datenschutz im Verein eintragen; Datenschutzseite vom Vorstand prüfen lassen.

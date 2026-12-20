@@ -457,6 +457,18 @@ body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bo
 .tour-check i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-style: normal; font-size: 14px; flex: none; }
 .tour-check.is-open i { background: var(--surface-3); }
 
+/* ---------- Update-Hinweis und „Was ist neu“ (Phase 15) ---------- */
+.update-bar { position: fixed; left: 0; right: 0; z-index: 45; display: flex; justify-content: center; padding: 0 var(--s4);
+  bottom: calc(var(--nav-h) + var(--s3) + env(safe-area-inset-bottom)); }
+body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
+.update-bar > div { width: 100%; max-width: var(--maxw); display: flex; align-items: center; gap: var(--s3);
+  background: var(--surface-3); border: 1px solid rgba(90, 209, 255, .45); border-radius: var(--r-m); padding: var(--s3) var(--s3) var(--s3) var(--s4);
+  box-shadow: var(--shadow); animation: toastIn .3s var(--ease); }
+.update-bar p { margin: 0; flex: 1; font-size: var(--fs-s); }
+.update-bar .btn { min-height: 44px; padding: 0 var(--s4); font-size: var(--fs-s); }
+.whats-new ul { margin: var(--s2) 0 0; padding-left: 20px; }
+.whats-new li + li { margin-top: 4px; }
+
 /* Ohne Bewegung, wenn das Gerät es so eingestellt hat */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -487,6 +499,7 @@ body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bo
   </nav>
 </div>
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
+<div class="update-bar" id="updateBar" role="status" aria-live="polite" hidden></div>
 
 <script>
 'use strict';
@@ -496,7 +509,13 @@ body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bo
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.14.1',
+  appVersion: '0.15.0',
+  /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
+  whatsNew: [
+    'Neue Version? Die App sagt jetzt Bescheid und lädt mit einem Tipp neu.',
+    'Tutorial und Startseite sprechen alle Sportarten an, nicht nur Ballsport.',
+  ],
+  versionKey: 'reallife.version',
   phase: 14,
   storageKey: 'reallife.v1',
   schemaVersion: 7,
@@ -2287,6 +2306,51 @@ const LibFilter = { category: 'ALL', difficulty: 'ALL', sport: 'ALL' };
    wird) und ist im Profil jederzeit wieder aufrufbar. Ob es gezeigt wurde,
    steht in einem eigenen Schlüssel auf dem Gerät, nicht in der Sicherung.
    ========================================================================= */
+/* =========================================================================
+   UPDATES (Phase 15)
+   Die Seite kommt immer zuerst aus dem Netz. Läuft die App aber im Hintergrund
+   weiter (oft beim iPhone), bleibt die alte Version im Speicher. Dann merkt der
+   Service Worker die neue Version, und unten erscheint „Neue Version da“.
+   Nach dem Neuladen zeigt Entdecken einmal „Neu in Version …“.
+   ========================================================================= */
+const WhatsNew = {
+  seen() { try { return localStorage.getItem(CONFIG.versionKey); } catch (e) { return CONFIG.appVersion; } },
+  /* Erster Start: nur merken, das Tutorial erklärt schon alles */
+  init() { if (!this.seen()) this.done(); },
+  pending() { const v = this.seen(); return !!v && v !== CONFIG.appVersion && CONFIG.whatsNew.length > 0; },
+  done() { try { localStorage.setItem(CONFIG.versionKey, CONFIG.appVersion); } catch (e) { /* egal */ } },
+};
+const UpdateNote = {
+  show() {
+    const bar = document.getElementById('updateBar');
+    if (!bar.hidden) return;
+    bar.innerHTML = `<div><p><b>Neue Version da.</b> Dein Fortschritt bleibt erhalten.</p>
+      <button class="btn btn-primary" type="button" id="updateReload">Neu laden</button>
+      <button class="btn btn-ghost" type="button" id="updateLater" aria-label="Später">✕</button></div>`;
+    bar.hidden = false;
+    bar.querySelector('#updateReload').addEventListener('click', () => location.reload());
+    bar.querySelector('#updateLater').addEventListener('click', () => { bar.hidden = true; bar.innerHTML = ''; });
+  },
+  watch(reg) {
+    /* Neuer Service Worker übernimmt, während diese (alte) Seite offen ist */
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
+      /* Nur melden, wenn der neue Speicher zu einer anderen Version gehört als diese Seite */
+      const check = () => caches.keys().then((keys) => { if (!keys.includes('reallife-v' + CONFIG.appVersion)) UpdateNote.show(); }).catch(() => {});
+      /* Erst prüfen, wenn der neue Service Worker fertig ist (dann ist der alte Speicher gelöscht) */
+      const sw = navigator.serviceWorker.controller;
+      if (sw && sw.state !== 'activated') sw.addEventListener('statechange', () => { if (sw.state === 'activated') check(); });
+      else check();
+    });
+    /* Beim Zurückkommen in die App nachsehen, höchstens alle 15 Minuten */
+    let last = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - last < 15 * 60 * 1000) return;
+      last = Date.now();
+      reg.update().catch(() => {});
+    });
+  },
+};
+
 const Tour = {
   keys: null,
   seen() { try { return !!localStorage.getItem(CONFIG.tourKey); } catch (e) { return true; } },
@@ -2302,7 +2366,7 @@ const tourFig = (s, tier, e, label) => `<div class="pcard tier-${tier}" style="w
   <p style="margin:8px 0 0;font:800 11px var(--font);letter-spacing:.1em;text-transform:uppercase">${label}</p></div></div>`;
 const TOUR = [
   { title: 'Willkommen bei <span class="accent">REAL LIFE</span>',
-    text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen, mit dem Ball oder mit Freunden. In einer Minute weißt du, wie alles geht.',
+    text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst. In einer Minute weißt du, wie alles geht.',
     art: () => `<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div>` },
   { title: 'Challenge aussuchen',
     text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
@@ -2336,9 +2400,16 @@ const Views = {
     const lv = levelFromXp(s.xp);
     return `
       ${activeBanner(s)}
+      ${WhatsNew.pending() ? `
+      <div class="card whats-new" id="whatsNew" style="margin-bottom:16px;border-color:rgba(90,209,255,.45)">
+        <div class="card-row"><span class="icon-tile" style="color:var(--info)">${icon('star')}</span>
+        <div class="grow"><p class="kicker" style="margin:0">Update</p><p class="h3" style="margin:0">Neu in Version ${esc(CONFIG.appVersion)}</p></div></div>
+        <ul class="small">${CONFIG.whatsNew.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <button class="btn btn-secondary btn-block" type="button" id="whatsNewOk" style="margin-top:12px">Alles klar</button>
+      </div>` : ''}
       <p class="kicker">Discover</p>
       <h1 class="h1">Raus aus dem Feed.<br><span class="accent">Rein ins Leben.</span></h1>
-      <p class="muted">${Profile.isCustom(s) ? `Hi ${esc(s.profile.name)}! ` : ''}Challenges für draußen, für den Ball und für dich. Jede echte Aktion bringt XP.</p>
+      <p class="muted">${Profile.isCustom(s) ? `Hi ${esc(s.profile.name)}! ` : ''}Challenges für draußen, für drinnen und für jeden Sport. Jede echte Aktion bringt XP.</p>
       <div class="card card-hero" style="margin-top:20px">
         <div class="card-row">
           <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
@@ -3125,6 +3196,8 @@ const AfterRender = {
   },
   discover(root) {
     bindInstall(root);
+    const wn = root.querySelector('#whatsNewOk');
+    if (wn) wn.addEventListener('click', () => { WhatsNew.done(); root.querySelector('#whatsNew').remove(); });
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
       LibFilter.category = a.dataset.cat; LibFilter.difficulty = 'ALL'; LibFilter.sport = 'ALL';
     }));
@@ -3414,11 +3487,12 @@ window.addEventListener('offline', updateOnline);
 updateOnline();
 /* Offline nach erstem Laden: Service Worker nur über http(s), nicht bei Doppelklick auf die Datei */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then((reg) => UpdateNote.watch(reg)).catch(() => {}); });
 }
 Bus.on('change', render);
 document.addEventListener('keydown', (e) => { if (Tour.keys && !e.target.closest('input, textarea')) Tour.keys(e); });
 Store.get();
+WhatsNew.init();
 Tour.autoStart();
 render();
 Device.checkStorage();

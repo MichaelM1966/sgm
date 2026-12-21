@@ -1,5 +1,21 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.17.0 – 21.12.2026 – Phase 17 (mindestens 10 Challenges je Bereich)
+- Neu: 45 Challenges, insgesamt 105. Jede Sportart hat jetzt 10 Extra-Challenges (je 4 kleiner, 4 mittlerer, 2 großer Aufwand), dazu 10 Schnupper-Challenges. Kern bleibt bei 15. Texte sind ein Entwurf.
+  - Fußball: Dribbel-Slalom, Ballannahme, Fußball-Aufwärmen, Eins gegen eins, Fußball-Golf.
+  - Tennis: Schattenschläge, Volley, Aufschlag, Kleines Match, Mini-Turnier.
+  - Turnen: Tierlauf, Auf dem Weg zum Spagat, Handstand an der Wand, Rad, Bewegungslandschaft.
+  - Basketball: Ballhandling, Verteidigungsschritte, Korbleger, Passspiel zu zweit, Wurfrunde um den Korb.
+  - Tanzen: Freestyle, Spiegeltanz, Drehungen, Rhythmus im Körper, Tanz-Workout.
+  - Gymnastik: Gymnastik mit Ball, Jonglieren mit Tüchern, Fit mit dem Stuhl, Gymnastik im Park, Zirkeltraining.
+  - Laufen: Laufen und Gehen im Wechsel, Barfuß auf der Wiese, Fahrtspiel, Kräftigung für Läufer, Bei einem Lauf mitmachen.
+  - Radfahren: Sicher bremsen, Handzeichen und Schulterblick, Platten flicken, Richtig schalten, Rad-Ausflug mit Ziel (alle ohne Autoverkehr, auch für Kinder).
+  - Schnupper: Volleyball, Handball, Yoga, Hockey, Boule oder Kubb.
+- Jede Kategorie hat jetzt mindestens 10 Challenges (vorher Skills 7, Outdoor 8).
+- Mit allen 105 Challenges sind 3.840 XP möglich (Level 24), ohne Kilometer.
+- Behoben: Lange Wörter in Überschriften (z. B. „Koordinationsparcours“) werden getrennt und schieben die Seite bei 320 px nicht mehr zur Seite.
+- Tests: 7 neue Prüfungen (17.1–17.7), insgesamt 180. Datei 270 KB.
+
 ## 0.16.0 – 20.12.2026 – Phase 16 (Kilometerzähler)
 - Neu: Kilometerzähler (`#/km`) für Laufen, Gehen & Wandern und Radfahren. Kilometer selbst eintragen (Aktivität, Strecke mit einer Nachkommastelle, Tag bis ein Jahr zurück). Kein GPS, kein Standort, keine Zeit, kein Tempo. Obergrenze je Eintrag: Laufen 100, Gehen 60, Rad 300 km.
 - Neu: Meilensteine der Gesamtsumme mit XP (`CONFIG.km.milestones`): 10, 25, 50, 100, 250, 500, 1.000, 2.500 km mit 10 bis 100 XP, zusammen 390 XP. Keine XP pro Kilometer.

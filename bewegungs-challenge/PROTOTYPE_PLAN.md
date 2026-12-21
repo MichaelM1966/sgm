@@ -238,3 +238,8 @@ Festgelegt von Michael am 19.12.2026:
 - Eigene Kilometer-Meilensteine mit etwas XP und Badges, keine XP pro Kilometer.
 - Aktivitäten: Laufen, Gehen & Wandern, Radfahren.
 - Erst nur persönlich. Eine gemeinsame Vereinsaktion kommt, wenn es einen Server gibt.
+
+## Phase 17 – Mindestens 10 Challenges je Bereich (Wunsch Michael, 21.12.2026)
+- Ziel: Überall mindestens 10 Challenges. Jede der 8 Sportarten bekommt 5 neue (dann 10, je 4 kleiner, 4 mittlerer, 2 großer Aufwand), die Schnupper-Challenges 5 neue (Volleyball, Handball, Yoga, Hockey, Boule oder Kubb). Kern bleibt bei 15.
+- Leitplanken wie bisher: keine Serien, keine Bestzeiten, keine Sprung- oder Mutproben; Rad für Kinder nur ohne Autoverkehr. Keine neue Challenge nur für Erwachsene.
+- Texte sind ein Entwurf, Michael prüft sie selbst.

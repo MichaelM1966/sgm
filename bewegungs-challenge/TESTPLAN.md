@@ -274,6 +274,20 @@ Angepasst: 2.1 (60 Challenges), 4.1 (2.240 XP, Level 18), 6.8 (Grenze 260 KB), 7
 | 16.12 | Version 0.16.0, Cache und „Was ist neu“ | bestanden |
 | 16.13 | Keine Konsolenfehler | bestanden |
 
+## Phase 17 (21.12.2026, Chromium/Playwright, `node tests/e2e.js`, 180 von 180 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 17.1 | Jeder Bereich (Kern, 8 Sportarten, Schnupper) und jede Kategorie hat mindestens 10 Challenges | bestanden |
+| 17.2 | Einheit bei Anzahl/Minuten, gültige Skills, keine Serien- oder Mutproben-Texte | bestanden |
+| 17.3 | Kinder sehen je Sportart mindestens 7 Extra-Challenges | bestanden |
+| 17.4 | Alle 105 Challenge-Seiten ohne seitliches Scrollen bei 320 px | bestanden |
+| 17.5 | Erfolgsseite mit langem Titel passt auf 320 px | bestanden |
+| 17.6 | Version 0.17.0, „Was ist neu“ nennt die neuen Challenges | bestanden |
+| 17.7 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 2.1 (105 Challenges), 4.1 (3.840 XP, Level 24), 6.8 (Grenze 320 KB, jetzt 270 KB), 14.1, 14.2, 14.6, 14.7, 14.8, 14.10 (neue Anzahlen), 16.12 ohne feste Versionsnummer.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

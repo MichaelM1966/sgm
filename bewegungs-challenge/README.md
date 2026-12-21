@@ -34,3 +34,5 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 11 (Grundlage, Stufen, Sicherung, Herausfordern, Gruppen) freigegeben, Phase 12 (Datenschutzseite, Prüfung der neuen Seiten, Gerätetest-Liste) wartet auf Freigabe. Danach fehlt nur noch der Test auf echten Handys nach `GERAETETEST.md`. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.
 
 Phase 13 (Klick-Tutorial, Avatare, Spielerkarte, Version 0.13.0) wartet auf Freigabe. Phase 14 (Challenges für alle Sportarten, Version 0.14.0) baut darauf auf und wartet ebenfalls auf Freigabe; Sportarten wählen unter **Profil → Deine Sportarten**. Tutorial: beim ersten Start oder **Profil → Tutorial noch mal ansehen**. Alle Kartenstufen: **Profil → Alle Karten ansehen** (`#/cards`).
+
+Phase 16 (Kilometerzähler für Laufen, Gehen und Rad, Version 0.16.0) wartet auf Freigabe. Aufruf über **Fortschritt → Kilometerzähler** oder `#/km`.

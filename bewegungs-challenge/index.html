@@ -285,6 +285,8 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .chip-sport { background: var(--surface-2, rgba(255,255,255,.08)); }
 .check-opt { cursor: pointer; }
 #sportLbl { scroll-margin-top: 72px; }
+.badge-tile { min-width: 0; }
+.badge-tile .h3 { overflow-wrap: anywhere; hyphens: auto; }
 .check-opt:has(input:checked), .check-opt:has(input:focus-visible) { outline: 2px solid var(--accent, #c8f560); }
 .filter-row { display: flex; gap: var(--s2); overflow-x: auto; margin: var(--s3) calc(-1 * var(--s4)) 0; padding: 0 var(--s4) 2px; scrollbar-width: none; }
 .filter-row::-webkit-scrollbar { display: none; }
@@ -509,17 +511,29 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.15.0',
+  appVersion: '0.16.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Neue Version? Die App sagt jetzt Bescheid und lädt mit einem Tipp neu.',
-    'Tutorial und Startseite sprechen alle Sportarten an, nicht nur Ballsport.',
+    'Neu: Kilometerzähler für Laufen, Gehen und Radfahren. Kilometer selbst eintragen, Meilensteine sammeln.',
+    'Drei neue Badges: Erster Kilometer, Kilometerfresser (100 km) und Tausender (1.000 km).',
   ],
   versionKey: 'reallife.version',
-  phase: 14,
+  phase: 16,
   storageKey: 'reallife.v1',
-  schemaVersion: 7,
+  schemaVersion: 8,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
+  /* Kilometerzähler (Phase 16): selbst eingetragen, kein GPS, kein Standort, keine Zeit.
+     XP gibt es nur für Meilensteine der Gesamtsumme, nicht pro Kilometer. max = Obergrenze je Eintrag. */
+  km: {
+    activities: {
+      LAUFEN: { label: 'Laufen', max: 100 },
+      GEHEN: { label: 'Gehen & Wandern', max: 60 },
+      RAD: { label: 'Radfahren', max: 300 },
+    },
+    milestones: [[10, 10], [25, 20], [50, 30], [100, 40], [250, 50], [500, 60], [1000, 80], [2500, 100]],   /* [km, XP] */
+    maxEntries: 2000,
+    backDays: 365,
+  },
   /* Aufwand einer Challenge (bestimmt die XP). Ab Phase 8 heißt das „Aufwand“,
      damit es nicht mit den Stufen verwechselt wird, die jeder selbst wählt. */
   difficulties: {
@@ -665,6 +679,10 @@ const BADGES = [
   { id: 'teamplayer', title: 'Teamplayer', text: '2 Team-Challenges mit anderen geschafft.', goal: (p) => [p.byCategory.TEAM || 0, 2] },
   { id: 'draussen-zuhause', title: 'Draußen zuhause', text: 'Alle Outdoor-Challenges deines Profils geschafft.', goal: (p) => [p.byCategory.OUTDOOR, p.outdoorTotal] },
   { id: 'nochmal', title: 'Nochmal!', text: 'Eine Challenge wiederholt. Übung macht stark.', goal: (p) => [p.repeats, 1] },
+  /* Kilometer (Phase 16) */
+  { id: 'km-start', title: 'Erster Kilometer', text: 'Deine ersten Kilometer im Kilometerzähler eingetragen.', goal: (p) => [p.kmCount, 1] },
+  { id: 'kilometerfresser', title: 'Kilometerfresser', text: '100 Kilometer gelaufen, gegangen oder geradelt.', goal: (p) => [Math.floor(p.km.all), 100] },
+  { id: 'km-1000', title: 'Tausender', text: '1.000 Kilometer im Kilometerzähler.', goal: (p) => [Math.floor(p.km.all), 1000] },
   { id: 'level-5', title: 'Level 5', text: 'Level 5 erreicht.', goal: (p) => [p.level.level, 5] },
   { id: 'level-10', title: 'Level 10', text: 'Level 10 erreicht.', goal: (p) => [p.level.level, 10] },
 ];
@@ -675,11 +693,25 @@ function badgeProgress(b, p) {
 }
 BADGES.forEach((b) => { b.test = (p) => badgeProgress(b, p).done; });
 
+/* Kilometer (Phase 16): Summen je Aktivität, auf 0,1 km gerundet, und XP aus Meilensteinen. */
+function kmTotals(state) {
+  const out = { all: 0 };
+  Object.keys(CONFIG.km.activities).forEach((k) => { out[k] = 0; });
+  ((state && state.km) || []).forEach((e) => { if (e && Object.prototype.hasOwnProperty.call(out, e.a) && e.a !== 'all') { out[e.a] += e.km; out.all += e.km; } });
+  Object.keys(out).forEach((k) => { out[k] = Math.round(out[k] * 10) / 10; });
+  return out;
+}
+function kmXp(total) { return CONFIG.km.milestones.filter(([m]) => total >= m).reduce((sum, [, x]) => sum + x, 0); }
+function kmNext(total) { return CONFIG.km.milestones.find(([m]) => total < m) || null; }
+function kmText(v) { return `${(Math.round(v * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`; }
+function isoDay(d) { const x = d || new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
+
 /* Gesamtstand aus den gespeicherten Abschlüssen. XP werden daraus
    nachgerechnet, damit Konto und Abschlüsse nie auseinanderlaufen. */
 function computeProgress(state) {
   const ids = Object.keys(state.completed).filter((id) => CHALLENGE_BY_ID[id]);
-  const xp = ids.reduce((sum, id) => sum + (state.completed[id].xp || 0), 0);
+  const km = kmTotals(state);
+  const xp = ids.reduce((sum, id) => sum + (state.completed[id].xp || 0), 0) + kmXp(km.all);
   const skills = {};
   const skillCount = {};
   Object.keys(CONFIG.skills).forEach((k) => { skills[k] = 0; });
@@ -699,7 +731,7 @@ function computeProgress(state) {
   const vis = visibleChallenges(state);
   const total = vis.length;
   const outdoorTotal = vis.filter((c) => c.category === 'OUTDOOR').length;
-  return { xp, level: levelFromXp(xp), count: ids.length, total, outdoorTotal, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
+  return { xp, level: levelFromXp(xp), count: ids.length, total, outdoorTotal, km, kmCount: (state.km || []).length, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
 }
 
 /* =========================================================================
@@ -1205,6 +1237,8 @@ const MIGRATIONS = {
     if (p.ageGroup === undefined) p.ageGroup = null;
     return Object.assign({}, d, { schemaVersion: 7, profile: p });
   },
+  /* 7 -> 8 (Phase 16): Kilometerzähler */
+  7: (d) => Object.assign({}, d, { schemaVersion: 8, km: Array.isArray(d.km) ? d.km : [] }),
 };
 const Store = (() => {
   function fresh() {
@@ -1227,6 +1261,8 @@ const Store = (() => {
       invites: { sent: {}, received: {} },
       /* Gruppen (Phase 11): code -> { name, joinedAt, wall: { 'JJJJ-Www': [{ name, stage, at }] } } */
       groups: {},
+      /* Kilometer (Phase 16): [{ id, a: LAUFEN|GEHEN|RAD, km, d: 'JJJJ-MM-TT', at }] */
+      km: [],
     };
   }
   function migrate(data) {
@@ -1246,6 +1282,7 @@ const Store = (() => {
     out.backup = Object.assign(fresh().backup, data.backup || {});      /* Sicherung ab Phase 9 */
     out.invites = Object.assign(fresh().invites, data.invites || {});   /* Herausforderungen ab Phase 10 */
     if (!out.groups || typeof out.groups !== 'object') out.groups = {};  /* Gruppen ab Phase 11 */
+    out.km = Km.clean(out.km);                                           /* Kilometer ab Phase 16 */
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
@@ -1345,6 +1382,72 @@ const Run = {
     });
     if (result) Device.checkStorage();
     return result;
+  },
+};
+
+/* =========================================================================
+   KILOMETER (Phase 16)
+   Kilometer selbst eintragen: Aktivität, Strecke, Tag. Keine Zeit, kein
+   Tempo, kein GPS. XP nur über Meilensteine der Gesamtsumme.
+   ========================================================================= */
+const Km = {
+  /* Prüft eine Eingabe. Gibt { ok, a, km, d } oder { ok:false, field, error } zurück. */
+  validate(a, rawKm, rawDay, today) {
+    const act = CONFIG.km.activities[a];
+    if (!act) return { ok: false, field: 'a', error: 'Bitte eine Aktivität wählen.' };
+    const txt = String(rawKm ?? '').trim().replace(',', '.');
+    if (!/^\d{1,4}(\.\d+)?$/.test(txt)) return { ok: false, field: 'km', error: 'Bitte Kilometer als Zahl eintragen, z. B. 5 oder 5,5.' };
+    const km = Math.round(Number(txt) * 10) / 10;
+    if (km < 0.1 || km > act.max) return { ok: false, field: 'km', error: `Bitte 0,1 bis ${act.max} km eintragen. Mehr an einem Stück? Dann in zwei Einträgen.` };
+    const now = today || new Date();
+    const d = String(rawDay || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(Date.parse(d))) return { ok: false, field: 'd', error: 'Bitte ein Datum wählen.' };
+    const min = new Date(now); min.setDate(min.getDate() - CONFIG.km.backDays);
+    if (d > isoDay(now)) return { ok: false, field: 'd', error: 'Das Datum liegt in der Zukunft.' };
+    if (d < isoDay(min)) return { ok: false, field: 'd', error: 'Höchstens ein Jahr zurück.' };
+    return { ok: true, a, km, d };
+  },
+  /* Trägt ein. Gibt { ok, entry, milestones, newBadges, levelBefore, levelAfter } zurück. */
+  add(a, rawKm, rawDay) {
+    const v = Km.validate(a, rawKm, rawDay);
+    if (!v.ok) return v;
+    let res = null;
+    Store.update((s) => {
+      if (!Array.isArray(s.km)) s.km = [];
+      if (s.km.length >= CONFIG.km.maxEntries) { res = { ok: false, field: 'km', error: 'Der Kilometerzähler ist voll. Bitte alte Einträge löschen.' }; return; }
+      const before = computeProgress(s);
+      const at = new Date().toISOString();
+      const entry = { id: `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, a: v.a, km: v.km, d: v.d, at };
+      s.km.unshift(entry);
+      const after = computeProgress(s);
+      s.xp = after.xp;
+      const newBadges = BADGES.filter((b) => !s.badges[b.id] && b.test(after)).map((b) => b.id);
+      newBadges.forEach((b) => { s.badges[b] = at; });
+      const milestones = CONFIG.km.milestones.filter(([m]) => before.km.all < m && after.km.all >= m);
+      res = { ok: true, entry, milestones, newBadges, levelBefore: before.level.level, levelAfter: after.level.level };
+    });
+    return res;
+  },
+  /* Löscht einen Eintrag (Vertipper). Badges bleiben, XP folgen der Summe. */
+  remove(id) {
+    Store.update((s) => {
+      s.km = (s.km || []).filter((e) => e.id !== id);
+      s.xp = computeProgress(s).xp;
+    });
+  },
+  /* Bereinigt Einträge aus Speicher oder Sicherung. */
+  clean(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    return list.slice(0, CONFIG.km.maxEntries).filter((e) => {
+      if (!e || typeof e !== 'object' || typeof e.id !== 'string' || e.id.length > 40 || seen.has(e.id)) return false;
+      const act = CONFIG.km.activities[e.a];
+      if (!act || typeof e.km !== 'number' || !isFinite(e.km) || e.km < 0.1 || e.km > act.max) return false;
+      if (typeof e.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.d) || isNaN(Date.parse(e.d))) return false;
+      if (typeof e.at !== 'string' || e.at.length > 40 || isNaN(Date.parse(e.at))) return false;
+      seen.add(e.id);
+      return true;
+    }).map((e) => ({ id: e.id, a: e.a, km: Math.round(e.km * 10) / 10, d: e.d, at: e.at }));
   },
 };
 
@@ -1558,6 +1661,7 @@ const Backup = (() => {
     };
     clean.invites = Invite.cleanAll(d.invites);
     clean.groups = Group.cleanAll(d.groups);
+    clean.km = Km.clean(d.km);
     const pr = computeProgress(clean);
     clean.xp = pr.xp;
     const at = isDate(env.at) ? env.at : now;
@@ -2204,6 +2308,7 @@ const ICONS = {
   back: '<path d="M15 5 8 12l7 7"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
@@ -2269,6 +2374,14 @@ function skillChip(id) {
   const sk = CONFIG.skills[id];
   return `<span class="chip" style="color:${sk.color}"><span class="dot"></span>${esc(sk.label)}</span>`;
 }
+/* Karte zum Kilometerzähler (Phase 16) auf Entdecken und Fortschritt */
+function kmCard(pr, id) {
+  return `<a class="card is-interactive" href="#/km" id="${id}" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
+    <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
+    <div class="grow"><p class="h3" style="margin:0">Kilometerzähler</p><p class="small muted" style="margin:0">${pr.km.all > 0 ? `${esc(kmText(pr.km.all))} gesammelt. Laufen, Gehen und Rad eintragen.` : 'Laufen, Gehen und Radfahren: Kilometer eintragen und Meilensteine sammeln.'}</p></div>
+    <span class="muted">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span></div>
+  </a>`;
+}
 function challengeCard(c, state) {
   const done = state && state.completed[c.id];
   return `<a class="card is-interactive challenge-card" href="#/challenge/${c.id}" data-id="${c.id}">
@@ -2298,6 +2411,9 @@ function activeBanner(s) {
     <span class="chip chip-xp">Weiter</span></div></a>`;
 }
 /* Filter der Bibliothek (nur für diese Sitzung) */
+/* Kilometerseite (Phase 16): Eingabe bleibt beim Neuzeichnen, sichtbare Einträge */
+const KmDraft = { a: null, km: '', d: '' };
+const KmView = { limit: 10, step: 20 };
 const LibFilter = { category: 'ALL', difficulty: 'ALL', sport: 'ALL' };
 
 /* =========================================================================
@@ -2435,6 +2551,7 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('star')}</span>
         <div class="grow"><p class="h3" style="margin:0">Deine Sportarten wählen</p><p class="small muted" style="margin:0">Fußball, Tennis, Turnen, Tanzen und mehr: dann siehst du passende Extra-Challenges.</p></div></div>
       </a>`}
+      ${kmCard(computeProgress(s), 'kmLinkDiscover')}
       <h2 class="h2">Für dich diese Woche</h2>
       <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
       <h2 class="h2">Schnell gemacht</h2>
@@ -2632,6 +2749,60 @@ const Views = {
       </div>
     `;
   },
+  km() {
+    const s = Store.get();
+    const t = kmTotals(s);
+    const next = kmNext(t.all);
+    const prevM = CONFIG.km.milestones.filter(([m]) => t.all >= m).pop();
+    const from = prevM ? prevM[0] : 0;
+    const pct = next ? Math.round(((t.all - from) / (next[0] - from)) * 100) : 100;
+    const young = s.profile.ageGroup === 'KIND' || s.profile.ageGroup === 'JUGEND';
+    const list = (s.km || []).slice(0, KmView.limit);
+    const act = KmDraft.a && CONFIG.km.activities[KmDraft.a] ? KmDraft.a : 'LAUFEN';
+    return `
+      <a class="btn btn-ghost back" href="#/progress">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Fortschritt</a>
+      <p class="kicker" style="margin-top:8px">Kilometer</p>
+      <h1 class="h1">Kilometerzähler</h1>
+      <div class="card card-hero" id="kmHero">
+        <p class="small muted" style="margin:0">Zusammen gesammelt</p>
+        <p class="h1" style="margin:0" id="kmTotal">${esc(kmText(t.all))}</p>
+        <div class="progress" style="margin-top:8px"><span style="--p:${pct}%"></span></div>
+        <p class="small muted" style="margin:6px 0 0" id="kmNext">${next ? `Noch ${esc(kmText(next[0] - t.all))} bis ${next[0]} km (+${next[1]} XP)` : 'Alle Meilensteine geschafft!'}</p>
+      </div>
+      <div class="stat-grid">${Object.entries(CONFIG.km.activities).map(([k, a]) => `
+        <div class="stat" data-act="${k}"><b>${esc(kmText(t[k]))}</b><span>${esc(a.label)}</span></div>`).join('')}</div>
+
+      <h2 class="h2">Kilometer eintragen</h2>
+      <form class="card" id="kmForm" novalidate>
+        <span class="field-label" id="kmActLbl" style="margin-top:0">Was hast du gemacht?</span>
+        <div class="chips-wrap" role="radiogroup" aria-labelledby="kmActLbl" id="kmActs">${Object.entries(CONFIG.km.activities).map(([k, a]) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="a" value="${k}" ${k === act ? 'checked' : ''}>${esc(a.label)}</label>`).join('')}
+        </div>
+        <label class="field-label" for="kmInput">Kilometer</label>
+        <input class="text-input" id="kmInput" name="km" inputmode="decimal" autocomplete="off" placeholder="z. B. 5 oder 12,5" value="${esc(KmDraft.km || '')}" aria-describedby="kmError">
+        <p class="field-error" id="kmError" role="alert"></p>
+        <label class="field-label" for="kmDay">Tag</label>
+        <input class="text-input" id="kmDay" name="d" type="date" max="${isoDay()}" value="${esc(KmDraft.d || isoDay())}" aria-describedby="kmDayError">
+        <p class="field-error" id="kmDayError" role="alert"></p>
+        ${young ? `<div class="notice notice-warn" id="kmYoung" style="margin-top:8px">${icon('info')}<span>Rad und Inliner nur auf Plätzen und Wegen ohne Autoverkehr. Sag zu Hause Bescheid, wohin du gehst.</span></div>` : ''}
+        <button class="btn btn-primary btn-block" id="kmSave" type="submit" style="margin-top:16px">Eintragen</button>
+        <p class="small muted" style="margin:12px 0 0">Du trägst selbst ein, die App misst nichts: kein GPS, kein Standort. Die Zeit zählt nicht, nur die Strecke.</p>
+      </form>
+
+      <h2 class="h2">Meilensteine</h2>
+      <div class="list" id="kmMilestones">${CONFIG.km.milestones.map(([m, x]) => `
+        <div class="list-item ${t.all >= m ? 'is-done' : ''}" data-m="${m}"><span class="icon-tile">${icon(t.all >= m ? 'check' : 'lock')}</span>
+        <div class="grow"><p class="h3" style="margin:0">${m.toLocaleString('de-DE')} km</p><p class="small muted" style="margin:0">+${x} XP${t.all >= m ? ' · geschafft' : ''}</p></div></div>`).join('')}</div>
+
+      <h2 class="h2">Deine Einträge</h2>
+      ${list.length ? `<div class="list" id="kmList">${list.map((e) => `
+        <div class="list-item" data-id="${esc(e.id)}"><div class="grow"><p class="h3" style="margin:0">${esc(kmText(e.km))} · ${esc(CONFIG.km.activities[e.a].label)}</p>
+        <p class="small muted" style="margin:0">${esc(new Date(e.d + 'T12:00:00').toLocaleDateString('de-DE'))}</p></div>
+        <button class="btn btn-ghost km-del" type="button" data-id="${esc(e.id)}" aria-label="Eintrag ${esc(kmText(e.km))} vom ${esc(new Date(e.d + 'T12:00:00').toLocaleDateString('de-DE'))} löschen">${icon('close')}</button></div>`).join('')}</div>
+        ${(s.km || []).length > KmView.limit ? '<button class="btn btn-secondary btn-block" id="kmMore" type="button" style="margin-top:8px">Mehr zeigen</button>' : ''}`
+      : '<div class="placeholder" id="kmEmpty"><b>Noch keine Kilometer</b>Trag deine erste Strecke oben ein.</div>'}
+    `;
+  },
   progress() {
     const s = Store.get();
     const pr = computeProgress(s);
@@ -2671,6 +2842,7 @@ const Views = {
         <div class="stat"><b>${earned}<small class="muted" style="font-size:14px">/${BADGES.length}</small></b><span>Badges</span></div>
         <div class="stat"><b>${pr.repeats}</b><span>Wiederholt</span></div>
       </div>
+      ${kmCard(pr, 'kmLinkProgress')}
 
       <h2 class="h2">Kategorien</h2>
       <div class="list">
@@ -2785,7 +2957,7 @@ const Views = {
       </form>
 
       <h2 class="h2">Deine Daten</h2>
-      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung oder ein „Geschafft!“ verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
+      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum, eingetragene Kilometer und deine Badges. Keine Anmeldung, keine Fotos, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung oder ein „Geschafft!“ verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
       <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
       <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:8px">Tutorial noch mal ansehen</a>
       ${storageStatus(s)}
@@ -2842,6 +3014,7 @@ const Views = {
       <div class="list" id="privStored">
         ${row('Profil', 'Dein Spitzname, eine Farbe und deine Lieblingskategorie. Kein Nachname, keine E-Mail, kein Geburtsdatum, keine Fotos, kein Standort.')}
         ${row('Fortschritt', 'Erledigte Challenges mit Stufe, Datum und eingetragenem Wert, XP, Level und Badges.')}
+        ${row('Kilometer', 'Die Kilometer, die du selbst einträgst, mit Aktivität und Tag. Kein GPS, keine Strecke, kein Standort, keine Uhrzeit.')}
         ${row('Herausforderungen und Gruppen', 'Wen du herausgefordert hast, wer es geschafft hat, deine Gruppen und die Namen auf der Gruppenwand.')}
         ${row('Technik', 'Ob der Browser den Speicher schützt und wann du zuletzt gesichert hast.')}
       </div>
@@ -3208,6 +3381,39 @@ const AfterRender = {
       render();
     }));
   },
+  km(root) {
+    const form = root.querySelector('#kmForm');
+    const kmIn = root.querySelector('#kmInput');
+    const dayIn = root.querySelector('#kmDay');
+    const kmErr = root.querySelector('#kmError');
+    const dayErr = root.querySelector('#kmDayError');
+    const draft = () => { const fd = new FormData(form); KmDraft.a = fd.get('a'); KmDraft.km = kmIn.value; KmDraft.d = dayIn.value; };
+    form.addEventListener('input', () => { draft(); kmErr.textContent = ''; dayErr.textContent = ''; kmIn.removeAttribute('aria-invalid'); dayIn.removeAttribute('aria-invalid'); });
+    form.addEventListener('change', draft);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const r = Km.add(fd.get('a'), kmIn.value, dayIn.value);
+      if (!r || !r.ok) {
+        const box = r && r.field === 'd' ? dayErr : kmErr;
+        const inp = r && r.field === 'd' ? dayIn : kmIn;
+        box.textContent = r ? r.error : 'Das hat nicht geklappt.';
+        inp.setAttribute('aria-invalid', 'true'); inp.focus();
+        return;
+      }
+      KmDraft.km = ''; KmDraft.d = '';
+      const extra = r.milestones.length ? ` Meilenstein ${r.milestones[r.milestones.length - 1][0]} km: +${r.milestones.reduce((x, [, v]) => x + v, 0)} XP!` : '';
+      const badges = r.newBadges.map((id) => BADGES.find((b) => b.id === id).title);
+      toast(`${kmText(r.entry.km)} eingetragen.${extra}${badges.length ? ` Neues Badge: ${badges.join(', ')}.` : ''}${r.levelAfter > r.levelBefore ? ` Level ${r.levelAfter}!` : ''}`, 'success');
+      Device.checkStorage();
+    });
+    root.querySelectorAll('.km-del').forEach((b) => b.addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Eintrag löschen?', text: 'Zum Beispiel bei einem Vertipper. Schon verdiente Badges bleiben.', ok: 'Löschen', danger: true });
+      if (ok) { Km.remove(b.dataset.id); toast('Eintrag gelöscht.'); }
+    }));
+    const more = root.querySelector('#kmMore');
+    if (more) more.addEventListener('click', () => { KmView.limit += KmView.step; render(); });
+  },
   progress(root) {
     bindAnswer(root);
     const more = root.querySelector('#moreHist');
@@ -3441,7 +3647,7 @@ function parseRoute() {
   return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' || route === 'privacy' || route === 'cards' ? 'profile' : route === 'reply' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' || route === 'privacy' || route === 'cards' ? 'profile' : route === 'reply' || route === 'km' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -3455,7 +3661,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', tutorial: 'Tutorial' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', tutorial: 'Tutorial', km: 'Kilometer' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

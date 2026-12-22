@@ -1,5 +1,18 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.18.0 – 22.12.2026 – Phase 18 (Fehler und Datensicherheit, aus der kritischen Prüfung)
+- Behoben: Ohne Fußball, Tennis oder Basketball war die Kategorie „Skills“ leer: Balken „0 von 0“ mit NaN, Kachel „0 Challenges“ und Badge „Allrounder“ unerreichbar. Leere Kategorien werden jetzt ausgeblendet, Allrounder zählt nur Kategorien mit Challenges im eigenen Profil.
+- Behoben: Gruppenwand und Herausforderungen erkannten Personen nur am Spitznamen. Jeder Stand hat jetzt eine zufällige Kennung (8 Zeichen, `uid`), die in Herausforderungs-, Antwort- und Wand-Links mitgeht. Zwei „Max“ werden unterschieden; alte Links ohne Kennung gehen weiter wie bisher. Die Kennung steckt in der Sicherung.
+- iPhone im Browser: Der Hinweis „Auf den Startbildschirm“ lässt sich auf Entdecken nicht mehr ausblenden und warnt, dass Safari den Fortschritt nach 7 Tagen ohne Besuch löschen kann.
+- Sicherungs-Erinnerung zusätzlich nach 10 neuen Einträgen (Challenges oder Kilometer) oder 14 Tagen mit neuen Einträgen, jetzt auch auf Entdecken.
+- Kilometer: Grenze je Tag und Aktivität als Summe (Laufen 100, Gehen 60, Rad 300 km). Beim Löschen gehen Kilometer- und Level-Badges weg, die ohne den Eintrag nicht erreicht sind.
+- Abschließen geht erst, wenn alle Schritte abgehakt sind. Unter 2 Minuten (`CONFIG.quickHintSec`) fragt die App einmal freundlich nach, keine Sperre.
+- Wiederherstellen zeigt beide Stände nebeneinander und warnt deutlich, wenn die Sicherung älter ist oder weniger Fortschritt hat.
+- Speicherfehler (Speicher voll, privater Modus) werden sofort gemeldet.
+- Sicherungs-Link enthält nur die neuesten 500 Einträge der Historie; XP, Badges, Erledigtes und Kilometer bleiben vollständig, die Datei enthält alles.
+- Hinweis „Jedes Handy hat seinen eigenen Stand“ im Profil und auf der Datenschutzseite. README aktualisiert.
+- Tests: 19 neue Prüfungen (18.1–18.19), insgesamt 199. Angepasst: 3.3, 8.4, 9.7, 10.5 (Schritte abhaken), 16.6 (Badge geht beim Löschen weg), 17.6. Datei 279 KB.
+
 ## 0.17.0 – 21.12.2026 – Phase 17 (mindestens 10 Challenges je Bereich)
 - Neu: 45 Challenges, insgesamt 105. Jede Sportart hat jetzt 10 Extra-Challenges (je 4 kleiner, 4 mittlerer, 2 großer Aufwand), dazu 10 Schnupper-Challenges. Kern bleibt bei 15. Texte sind ein Entwurf.
   - Fußball: Dribbel-Slalom, Ballannahme, Fußball-Aufwärmen, Eins gegen eins, Fußball-Golf.

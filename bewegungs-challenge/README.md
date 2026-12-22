@@ -19,7 +19,7 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 
 ## Technik
 - Eine Datei für die App (HTML, CSS, JavaScript), dazu Service Worker, Manifest und Icons. Keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
-- Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät (Spitzname, Avatar, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
+- Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät mit zufälliger Kennung (`uid`) (Spitzname, Avatar, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
 - 105 Challenges (15 Kern, je 10 pro Sportart, 10 Schnupper) stehen im Skript unter `CHALLENGES_RAW`: Kern für alle, Extra-Challenges je Sportart (`sport`), Schnupper-Challenges (`schnupper`), manche nur für bestimmte Altersgruppen (`ages`). Sportarten und Altersgruppen in `CONFIG.sports` und `CONFIG.ageGroups`.
 - Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Profil-Regeln unter `CONFIG.profile`; Badges unter `BADGES` außerhalb vom Objekt `CONFIG` am Anfang des Skripts.
 - Designsystem zum Ansehen: **Profil → Designsystem ansehen** (`#/design`).
@@ -31,10 +31,6 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `GERAETETEST.md` – Abhakliste für den Test auf Android und iPhone
 
 ## Stand
-Prototyp 1 (Phasen 1–6) ist fertig. Prototyp 1.5 ohne Server läuft: Phasen 7 bis 11 (Grundlage, Stufen, Sicherung, Herausfordern, Gruppen) freigegeben, Phase 12 (Datenschutzseite, Prüfung der neuen Seiten, Gerätetest-Liste) wartet auf Freigabe. Danach fehlt nur noch der Test auf echten Handys nach `GERAETETEST.md`. Plan der Phasen 7–12 in `PROTOTYPE_PLAN.md`.
+Version 0.18.0. Prototyp 1 (Phasen 1–6) und Prototyp 1.5 ohne Server (Phasen 7–12) sind fertig, dazu Klick-Tutorial, Avatare und Spielerkarte (13), Sportarten und Altersgruppen (14), Update-Hinweis (15), Kilometerzähler (16), 105 Challenges (17) und Fehlerbehebungen aus der kritischen Prüfung (18). Phasen 19 bis 21 sind geplant, siehe `PROTOTYPE_PLAN.md`. Offen: Test auf echten Handys nach `GERAETETEST.md`.
 
-Phase 13 (Klick-Tutorial, Avatare, Spielerkarte, Version 0.13.0) wartet auf Freigabe. Phase 14 (Challenges für alle Sportarten, Version 0.14.0) baut darauf auf und wartet ebenfalls auf Freigabe; Sportarten wählen unter **Profil → Deine Sportarten**. Tutorial: beim ersten Start oder **Profil → Tutorial noch mal ansehen**. Alle Kartenstufen: **Profil → Alle Karten ansehen** (`#/cards`).
-
-Phase 16 (Kilometerzähler für Laufen, Gehen und Rad, Version 0.16.0) wartet auf Freigabe. Aufruf über **Fortschritt → Kilometerzähler** oder `#/km`.
-
-Phase 17 (mindestens 10 Challenges je Sportart und 10 Schnupper-Challenges, Version 0.17.0) baut auf Phase 16 auf und wartet auf Freigabe. Die neuen Texte sind ein Entwurf.
+Jedes Handy hat seinen eigenen Stand. Umziehen geht über den Sicherungs-Link oder die Sicherungsdatei.

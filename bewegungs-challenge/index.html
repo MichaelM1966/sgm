@@ -512,14 +512,15 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.17.0',
+  appVersion: '0.18.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    '45 neue Challenges: Jede Sportart hat jetzt 10 Extra-Challenges, dazu 10 Schnupper-Challenges zum Ausprobieren.',
-    'Neu zum Schnuppern: Volleyball, Handball, Yoga, Hockey sowie Boule oder Kubb.',
+    'Gleiche Spitznamen in Gruppen und Herausforderungen werden jetzt richtig erkannt.',
+    'Deine Sicherung ist besser geschützt: Erinnerung auch nach 10 neuen Einträgen oder 14 Tagen, Warnung vor älteren Sicherungen.',
+    'Abschließen geht, wenn alle Schritte abgehakt sind. Kilometer: höchstens so viel pro Tag wie in einem Eintrag.',
   ],
   versionKey: 'reallife.version',
-  phase: 17,
+  phase: 18,
   storageKey: 'reallife.v1',
   schemaVersion: 8,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -550,6 +551,8 @@ const CONFIG = {
     HARD: { label: 'Schwer', hint: 'Für Ältere und Geübte' },
   },
   defaultStage: 'MEDIUM',
+  /* Unter so vielen Sekunden seit dem Start fragt „Abschließen“ einmal freundlich nach (Phase 18) */
+  quickHintSec: 120,
   /* Ansprechpartner für Datenschutz im Verein (vom Vorstand einzutragen, z. B. 'datenschutz@verein.de'); leer = wird nicht gezeigt */
   privacyContact: '',
   levels: {
@@ -674,7 +677,7 @@ const BADGES = [
   { id: 'dranbleiber', title: 'Dranbleiber', text: '5 verschiedene Challenges geschafft.', goal: (p) => [p.count, 5] },
   { id: 'echt-aktiv', title: 'Echt aktiv', text: '10 verschiedene Challenges geschafft.', goal: (p) => [p.count, 10] },
   { id: 'komplett', title: 'Komplett', text: 'Alle Challenges geschafft, die zu deinem Profil passen.', goal: (p) => [p.count, p.total] },
-  { id: 'allrounder', title: 'Allrounder', text: 'In jeder Kategorie mindestens eine Challenge.', goal: (p) => [Object.keys(CONFIG.categories).filter((k) => p.byCategory[k] > 0).length, Object.keys(CONFIG.categories).length] },
+  { id: 'allrounder', title: 'Allrounder', text: 'In jeder deiner Kategorien mindestens eine Challenge.', goal: (p) => [p.cats.filter((k) => p.byCategory[k] > 0).length, p.cats.length] },
   { id: 'grosse-nummer', title: 'Große Nummer', text: 'Deine erste Challenge in der Stufe Schwer.', goal: (p) => [p.byStage.HARD, 1] },
   { id: 'entdecker', title: 'Entdecker', text: '3 Challenges, bei denen du Neues ausprobierst.', goal: (p) => [p.skillCount.COURAGE || 0, 3] },
   { id: 'teamplayer', title: 'Teamplayer', text: '2 Team-Challenges mit anderen geschafft.', goal: (p) => [p.byCategory.TEAM || 0, 2] },
@@ -693,6 +696,8 @@ function badgeProgress(b, p) {
   return { cur: Math.min(cur, target), target, done: cur >= target, pct: Math.round((Math.min(cur, target) / target) * 100) };
 }
 BADGES.forEach((b) => { b.test = (p) => badgeProgress(b, p).done; });
+/* Badges, die beim Löschen eines Kilometer-Eintrags neu geprüft werden (Phase 18) */
+const KM_RECHECK = ['km-start', 'kilometerfresser', 'km-1000', 'level-5', 'level-10'];
 
 /* Kilometer (Phase 16): Summen je Aktivität, auf 0,1 km gerundet, und XP aus Meilensteinen. */
 function kmTotals(state) {
@@ -705,6 +710,20 @@ function kmTotals(state) {
 function kmXp(total) { return CONFIG.km.milestones.filter(([m]) => total >= m).reduce((sum, [, x]) => sum + x, 0); }
 function kmNext(total) { return CONFIG.km.milestones.find(([m]) => total < m) || null; }
 function kmText(v) { return `${(Math.round(v * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`; }
+/* Zufällige Kennung (Phase 18): erkennt Personen in Gruppen und Herausforderungen auch bei gleichem Spitznamen.
+   8 Zeichen, keine persönlichen Daten. */
+const UID_RE = /^[a-z0-9]{8}$/;
+function newUid() {
+  const a = new Uint8Array(8);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 256); });
+  return Array.from(a, (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+}
+const uidOk = (v) => typeof v === 'string' && UID_RE.test(v);
+/* Gleiche Person? Mit Kennung über die Kennung, bei alten Links ohne Kennung über den Spitznamen. */
+function samePerson(a, b) {
+  if (uidOk(a.u) && uidOk(b.u)) return a.u === b.u;
+  return String(a.name || '').toLowerCase() === String(b.name || '').toLowerCase();
+}
 function isoDay(d) { const x = d || new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
 
 /* Gesamtstand aus den gespeicherten Abschlüssen. XP werden daraus
@@ -732,7 +751,9 @@ function computeProgress(state) {
   const vis = visibleChallenges(state);
   const total = vis.length;
   const outdoorTotal = vis.filter((c) => c.category === 'OUTDOOR').length;
-  return { xp, level: levelFromXp(xp), count: ids.length, total, outdoorTotal, km, kmCount: (state.km || []).length, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
+  /* Kategorien, in denen es für dieses Profil Challenges gibt (Phase 18): leere zählen nicht */
+  const cats = Object.keys(CONFIG.categories).filter((k) => vis.some((c) => c.category === k));
+  return { xp, cats, level: levelFromXp(xp), count: ids.length, total, outdoorTotal, km, kmCount: (state.km || []).length, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
 }
 
 /* =========================================================================
@@ -1526,6 +1547,7 @@ const Store = (() => {
     return {
       schemaVersion: CONFIG.schemaVersion,
       createdAt: new Date().toISOString(),
+      uid: newUid(),   /* Kennung ab Phase 18 */
       profile: { name: 'Testprofil', color: 0, favoriteCategory: null, avatar: null, sports: [], ageGroup: null },   /* avatar ab Phase 13, sports/ageGroup ab Phase 14 */
       xp: 0,
       completed: {},   /* challengeId -> { at, xp, value, stages: { EASY|MEDIUM|HARD: at } } (Phase 3/4/8) */
@@ -1564,6 +1586,7 @@ const Store = (() => {
     out.invites = Object.assign(fresh().invites, data.invites || {});   /* Herausforderungen ab Phase 10 */
     if (!out.groups || typeof out.groups !== 'object') out.groups = {};  /* Gruppen ab Phase 11 */
     out.km = Km.clean(out.km);                                           /* Kilometer ab Phase 16 */
+    if (!uidOk(out.uid)) out.uid = newUid();                             /* Kennung ab Phase 18 */
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
@@ -1584,7 +1607,12 @@ const Store = (() => {
   function save() {
     if (newer) return;
     try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); }
-    catch (e) { available = false; }
+    catch (e) {
+      /* Phase 18: Speicherfehler sofort melden, nicht nur im Profil */
+      const first = available;
+      available = false;
+      if (first) setTimeout(() => Bus.emit('storagefail'), 0);
+    }
   }
   return {
     get: () => state || load(),
@@ -1679,7 +1707,7 @@ const Km = {
     const txt = String(rawKm ?? '').trim().replace(',', '.');
     if (!/^\d{1,4}(\.\d+)?$/.test(txt)) return { ok: false, field: 'km', error: 'Bitte Kilometer als Zahl eintragen, z. B. 5 oder 5,5.' };
     const km = Math.round(Number(txt) * 10) / 10;
-    if (km < 0.1 || km > act.max) return { ok: false, field: 'km', error: `Bitte 0,1 bis ${act.max} km eintragen. Mehr an einem Stück? Dann in zwei Einträgen.` };
+    if (km < 0.1 || km > act.max) return { ok: false, field: 'km', error: `Bitte 0,1 bis ${act.max} km eintragen.` };
     const now = today || new Date();
     const d = String(rawDay || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(Date.parse(d))) return { ok: false, field: 'd', error: 'Bitte ein Datum wählen.' };
@@ -1696,6 +1724,10 @@ const Km = {
     Store.update((s) => {
       if (!Array.isArray(s.km)) s.km = [];
       if (s.km.length >= CONFIG.km.maxEntries) { res = { ok: false, field: 'km', error: 'Der Kilometerzähler ist voll. Bitte alte Einträge löschen.' }; return; }
+      /* Tagesgrenze (Phase 18): Summe je Tag und Aktivität höchstens so viel wie ein Eintrag */
+      const act = CONFIG.km.activities[v.a];
+      const day = Math.round(s.km.filter((e) => e.a === v.a && e.d === v.d).reduce((n, e) => n + e.km, 0) * 10) / 10;
+      if (day + v.km > act.max) { res = { ok: false, field: 'km', error: `An diesem Tag stehen für ${act.label} schon ${kmText(day)}. Mehr als ${act.max} km an einem Tag geht nicht.` }; return; }
       const before = computeProgress(s);
       const at = new Date().toISOString();
       const entry = { id: `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, a: v.a, km: v.km, d: v.d, at };
@@ -1709,11 +1741,14 @@ const Km = {
     });
     return res;
   },
-  /* Löscht einen Eintrag (Vertipper). Badges bleiben, XP folgen der Summe. */
+  /* Löscht einen Eintrag (Vertipper). XP folgen der Summe. Ab Phase 18 gehen Kilometer- und Level-Badges
+     wieder weg, wenn sie ohne den Eintrag nicht mehr erreicht sind (sonst „Level 5“-Badge bei Level 1). */
   remove(id) {
     Store.update((s) => {
       s.km = (s.km || []).filter((e) => e.id !== id);
-      s.xp = computeProgress(s).xp;
+      const pr = computeProgress(s);
+      s.xp = pr.xp;
+      BADGES.filter((b) => KM_RECHECK.includes(b.id) && s.badges[b.id] && !b.test(pr)).forEach((b) => { delete s.badges[b.id]; });
     });
   },
   /* Bereinigt Einträge aus Speicher oder Sicherung. */
@@ -1785,8 +1820,11 @@ const Device = (() => {
 /* Karte „Auf den Startbildschirm“. where = 'discover' (ausblendbar) oder 'profile' (immer). */
 function installCard(s, where) {
   if (Device.isStandalone()) return '';
-  if (where === 'discover' && s.device.installHintHidden) return '';
   const pf = Device.platform();
+  /* iPhone (Phase 18): Safari löscht den Speicher nach 7 Tagen ohne Besuch, wenn REAL LIFE nicht auf dem Startbildschirm liegt.
+     Darum ist der Hinweis dort nicht wegklickbar. */
+  const ios = pf === 'ios';
+  if (where === 'discover' && s.device.installHintHidden && !ios) return '';
   let how;
   if (Device.canPrompt()) {
     how = `<button class="btn btn-primary btn-block" id="installBtn" type="button" style="margin-top:12px">App installieren</button>`;
@@ -1800,8 +1838,9 @@ function installCard(s, where) {
   return `<div class="card install-card" id="installCard" style="margin-top:12px">
     <p class="h3" style="margin:0">REAL LIFE auf den Startbildschirm</p>
     <p class="small muted" style="margin:6px 0 0">Dann startet REAL LIFE wie eine App, läuft offline, und dein Fortschritt ist besser vor dem Löschen geschützt.</p>
+    ${ios ? `<div class="notice notice-warn" id="iosWarn" style="margin-top:8px">${icon('info')}<span>Wichtig auf dem iPhone: Safari löscht deinen Fortschritt, wenn du REAL LIFE 7 Tage nicht öffnest. Auf dem Home-Bildschirm passiert das nicht.</span></div>` : ''}
     ${how}
-    ${where === 'discover' ? `<button class="btn btn-secondary btn-block" id="hideInstall" type="button" style="margin-top:12px">Später</button>` : ''}
+    ${where === 'discover' && !ios ? `<button class="btn btn-secondary btn-block" id="hideInstall" type="button" style="margin-top:12px">Später</button>` : ''}
   </div>`;
 }
 function bindInstall(root) {
@@ -1864,8 +1903,12 @@ const Backup = (() => {
   }
 
   /* Was gesichert wird: der Spielstand ohne Gerätedaten */
-  function envelope(s) {
+  /* Im Link nur die neuesten Einträge der Historie (Phase 18), damit er auch nach Jahren in WhatsApp passt.
+     XP, Badges, Erledigtes und Kilometer bleiben vollständig, die Sicherungsdatei enthält alles. */
+  const LINK_HISTORY = 500;
+  function envelope(s, forLink) {
     const data = JSON.parse(JSON.stringify(s));
+    if (forLink && Array.isArray(data.history)) data.history = data.history.slice(0, LINK_HISTORY);
     delete data.device;
     delete data.backup;
     data.active = null;
@@ -1938,6 +1981,7 @@ const Backup = (() => {
     const clean = {
       schemaVersion: CONFIG.schemaVersion,
       createdAt: isDate(d.createdAt) ? d.createdAt : now,
+      uid: uidOk(d.uid) ? d.uid : newUid(),
       profile, xp: 0, completed, history, badges, active: null, lastResult: null,
     };
     clean.invites = Invite.cleanAll(d.invites);
@@ -1951,7 +1995,7 @@ const Backup = (() => {
   }
 
   async function encode(s) {
-    const bytes = new TextEncoder().encode(JSON.stringify(envelope(s)));
+    const bytes = new TextEncoder().encode(JSON.stringify(envelope(s, true)));
     if (canZip()) {
       try { return PREFIX.deflate + toB64(await pipe(bytes, new CompressionStream('deflate-raw'), LIMITS.json)); } catch (e) { /* weiter ohne Packen */ }
     }
@@ -2030,13 +2074,21 @@ const Backup = (() => {
     return true;
   }
   /* Erinnern, wenn seit der letzten Sicherung ein Level dazukam */
-  function due(s) {
-    if (!s.history.length) return false;
+  /* Ab Phase 18 auch nach 10 neuen Einträgen (Challenges oder Kilometer) oder 14 Tagen mit neuen Einträgen */
+  const DUE = { entries: 10, days: 14 };
+  function due(s, now) {
+    const last = s.backup.lastAt;
+    const fresh = (e) => !last || String(e.at) > last;
+    const n = (s.history || []).filter(fresh).length + (s.km || []).filter(fresh).length;
+    if (!n) return false;
     const lv = computeProgress(s).level.level;
-    return s.backup.lastLevel == null ? lv > 1 : lv > s.backup.lastLevel;
+    if (s.backup.lastLevel == null ? lv > 1 : lv > s.backup.lastLevel) return true;
+    if (n >= DUE.entries) return true;
+    const since = Date.parse(last || s.createdAt);
+    return !isNaN(since) && ((now || Date.now()) - since) >= DUE.days * 864e5;
   }
   return {
-    encode, decode, sanitize, envelope, link, sendLink, copyLink, saveFile, readFile, restore, due, markDone,
+    encode, decode, sanitize, envelope, LINK_HISTORY, link, sendLink, copyLink, saveFile, readFile, restore, due, markDone,
     setPending(r) { pending = r; }, getPending: () => pending,
   };
 })();
@@ -2087,14 +2139,14 @@ const Invite = (() => {
     if (!o || o.v !== V || !ID_RE.test(o.i) || !known(o.c) || !stageOk(o.s)) return { ok: false, error: 'Diese Herausforderung ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
     const n = nameOf(o.n);
     if (!n) return { ok: false, error: 'Diese Herausforderung ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
-    return { ok: true, inv: { i: o.i, c: o.c, s: o.s, n, t: isDate(o.t) ? o.t : null } };
+    return { ok: true, inv: { i: o.i, c: o.c, s: o.s, n, u: uidOk(o.u) ? o.u : null, t: isDate(o.t) ? o.t : null } };
   }
   function readReply(code) {
     const o = dec(code);
     if (!o || o.v !== V || o.r !== 1 || !ID_RE.test(o.i) || !known(o.c) || !stageOk(o.s)) return { ok: false, error: 'Diese Antwort ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
     const n = nameOf(o.n);
     if (!n) return { ok: false, error: 'Diese Antwort ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
-    return { ok: true, rep: { i: o.i, c: o.c, s: o.s, n, t: isDate(o.t) ? o.t : new Date().toISOString() } };
+    return { ok: true, rep: { i: o.i, c: o.c, s: o.s, n, u: uidOk(o.u) ? o.u : null, t: isDate(o.t) ? o.t : new Date().toISOString() } };
   }
 
   /* Teilen-Menü, sonst Zwischenablage */
@@ -2119,7 +2171,7 @@ const Invite = (() => {
     const st = stageOk(stage) ? stage : CONFIG.defaultStage;
     const i = newId();
     const at = new Date().toISOString();
-    const url = `${base()}#/invite/${enc({ v: V, i, c: id, s: st, n: s.profile.name, t: at })}`;
+    const url = `${base()}#/invite/${enc({ v: V, i, c: id, s: st, n: s.profile.name, u: s.uid, t: at })}`;
     const text = `${s.profile.name} fordert dich heraus: „${c.title}“, Stufe ${stageLabel(st)}. Schaffst du das?`;
     const r = await share('REAL LIFE Herausforderung', text, url);
     if (r === 'shared' || r === 'copied') {
@@ -2147,7 +2199,7 @@ const Invite = (() => {
     if (!Profile.isCustom(s)) return 'noname';
     const done = s.completed[r.id];
     const stage = done && done.stages && done.stages[r.stage] ? r.stage : (s.history.find((h) => h.id === r.id) || {}).stage || r.stage;
-    const url = `${base()}#/reply/${enc({ v: V, r: 1, i, c: r.id, s: stage, n: s.profile.name, t: new Date().toISOString() })}`;
+    const url = `${base()}#/reply/${enc({ v: V, r: 1, i, c: r.id, s: stage, n: s.profile.name, u: s.uid, t: new Date().toISOString() })}`;
     const c = CHALLENGE_BY_ID[r.id];
     const res = await share('REAL LIFE: Geschafft!', `Geschafft! ${s.profile.name} hat deine Herausforderung „${c.title}“ gemeistert. Tippe auf den Link, dann zählt es bei dir:`, url);
     if (res === 'shared' || res === 'copied') Store.update((x) => { if (x.invites.received[i]) x.invites.received[i].answeredAt = new Date().toISOString(); });
@@ -2159,9 +2211,12 @@ const Invite = (() => {
     Store.update((x) => {
       const sent = x.invites.sent[rep.i];
       if (!sent || sent.id !== rep.c) return;
-      if (sent.replies.some((r) => r.name.toLowerCase() === rep.n.toLowerCase())) { out = 'known'; return; }
+      const who = { name: rep.n, u: rep.u };
+      if (sent.replies.some((r) => samePerson(r, who))) { out = 'known'; return; }
       if (sent.replies.length >= MAX.replies) { out = 'known'; return; }
-      sent.replies.push({ name: rep.n, stage: rep.s, at: rep.t });
+      const entry = { name: rep.n, stage: rep.s, at: rep.t };
+      if (uidOk(rep.u)) entry.u = rep.u;
+      sent.replies.push(entry);
       out = 'added';
     });
     return out;
@@ -2174,7 +2229,7 @@ const Invite = (() => {
     Object.keys(sent).slice(0, MAX.sent * 2).forEach((i) => {
       const v = sent[i];
       if (!ID_RE.test(i) || !v || !known(v.id) || !isDate(v.at)) return;
-      const replies = (Array.isArray(v.replies) ? v.replies : []).slice(0, MAX.replies).map((r) => r && nameOf(r.name) && isDate(r.at) ? { name: nameOf(r.name), stage: stageOk(r.stage) ? r.stage : CONFIG.defaultStage, at: r.at } : null).filter(Boolean);
+      const replies = (Array.isArray(v.replies) ? v.replies : []).slice(0, MAX.replies).map((r) => r && nameOf(r.name) && isDate(r.at) ? Object.assign({ name: nameOf(r.name), stage: stageOk(r.stage) ? r.stage : CONFIG.defaultStage, at: r.at }, uidOk(r.u) ? { u: r.u } : {}) : null).filter(Boolean);
       out.sent[i] = { id: v.id, stage: stageOk(v.stage) ? v.stage : CONFIG.defaultStage, at: v.at, replies };
     });
     const rec = raw.received && typeof raw.received === 'object' ? raw.received : {};
@@ -2280,7 +2335,7 @@ const Group = (() => {
     const n = nameOf(o.n);
     if (!n || typeof o.c !== 'string' || !CHALLENGE_BY_ID[o.c]) return broken;
     const nm = validateGroupName(o.m);
-    return { ok: true, g: o.g, name: nm.ok ? nm.value : `Gruppe ${o.g}`, w: o.w, c: o.c, s: o.s, n, t: isDate(o.t) ? o.t : new Date().toISOString() };
+    return { ok: true, g: o.g, name: nm.ok ? nm.value : `Gruppe ${o.g}`, w: o.w, c: o.c, s: o.s, n, u: uidOk(o.u) ? o.u : null, t: isDate(o.t) ? o.t : new Date().toISOString() };
   }
 
   function create(name) {
@@ -2313,13 +2368,17 @@ const Group = (() => {
     if (!weeks.includes(e.w)) return 'stale';
     const ref = new Date(); ref.setDate(ref.getDate() - 7 * weeks.indexOf(e.w));
     if (weekChallenge(e.g, ref).id !== e.c) return 'wrong';
-    if (Profile.isCustom(s) && s.profile.name.toLowerCase() === e.n.toLowerCase()) return 'self';
+    /* Eigene Meldung: mit Kennung nur bei gleicher Kennung, bei alten Links am Spitznamen (Phase 18) */
+    if (uidOk(e.u) ? e.u === s.uid : (Profile.isCustom(s) && s.profile.name.toLowerCase() === e.n.toLowerCase())) return 'self';
+    const who = { name: e.n, u: e.u };
     let out = 'known';
     Store.update((x) => {
       const wall = x.groups[e.g].wall;
       const list = wall[e.w] || (wall[e.w] = []);
-      if (list.length >= MAX.perWeek || list.some((r) => r.name.toLowerCase() === e.n.toLowerCase())) return;
-      list.push({ name: e.n, stage: e.s, at: e.t });
+      if (list.length >= MAX.perWeek || list.some((r) => samePerson(r, who))) return;
+      const entry = { name: e.n, stage: e.s, at: e.t };
+      if (uidOk(e.u)) entry.u = e.u;
+      list.push(entry);
       prune(wall);
       out = 'added';
     });
@@ -2340,7 +2399,7 @@ const Group = (() => {
     const h = selfDone(s, code);
     if (!h) return 'failed';
     const c = CHALLENGE_BY_ID[h.id];
-    const url = `${base()}#/wall/${enc({ v: V, r: 1, g: code, m: g.name, w: weekKey(), c: c.id, s: h.stage, n: s.profile.name, t: h.at })}`;
+    const url = `${base()}#/wall/${enc({ v: V, r: 1, g: code, m: g.name, w: weekKey(), c: c.id, s: h.stage, n: s.profile.name, u: s.uid, t: h.at })}`;
     return Invite.share('REAL LIFE: Geschafft!', `Geschafft! ${s.profile.name} hat die Wochenchallenge „${c.title}“ der Gruppe „${g.name}“ gemeistert. Tippe auf den Link, dann steht es auf eurer Gruppenwand:`, url);
   }
   function cleanAll(raw) {
@@ -2353,7 +2412,7 @@ const Group = (() => {
       const wall = {};
       if (g.wall && typeof g.wall === 'object') Object.keys(g.wall).filter((k) => /^\d{4}-W\d{2}$/.test(k)).forEach((k) => {
         const list = (Array.isArray(g.wall[k]) ? g.wall[k] : []).slice(0, MAX.perWeek)
-          .map((r) => r && nameOf(r.name) && isDate(r.at) ? { name: nameOf(r.name), stage: stageOk(r.stage) ? r.stage : CONFIG.defaultStage, at: r.at } : null).filter(Boolean);
+          .map((r) => r && nameOf(r.name) && isDate(r.at) ? Object.assign({ name: nameOf(r.name), stage: stageOk(r.stage) ? r.stage : CONFIG.defaultStage, at: r.at }, uidOk(r.u) ? { u: r.u } : {}) : null).filter(Boolean);
         if (list.length) wall[k] = list;
       });
       prune(wall);
@@ -2604,7 +2663,8 @@ function toast(text, kind) {
   el.innerHTML = (kind === 'success' ? `<span class="accent">${icon('check')}</span>` : '') + `<span>${esc(text)}</span>`;
   el.querySelector('svg') && (el.querySelector('svg').style.width = '20px');
   host.replaceChildren(el);
-  setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 260); }, 2400);
+  if (kind === 'error') { el.id = 'toastError'; el.setAttribute('role', 'alert'); }
+  setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 260); }, kind === 'error' ? 8000 : 2400);
 }
 function confirmDialog({ title, text, ok, danger }) {
   return new Promise((resolve) => {
@@ -2819,6 +2879,12 @@ const Views = {
         </div>
       </div>
       ${installCard(s, 'discover')}
+      ${Backup.due(s) ? `
+      <div class="card" id="backupReminder" style="margin-top:12px">
+        <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
+        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Seit der letzten Sicherung ist einiges dazugekommen. Schick ${backupWho(s).dat} den Sicherungs-Link, dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
+        <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
+      </div>` : ''}
       ${Object.keys(s.groups).length ? `
       <h2 class="h2">Deine Gruppen</h2>
       <div class="cards" id="discoverGroups">${Object.keys(s.groups).map((code) => groupCard(s, code)).join('')}</div>
@@ -2844,7 +2910,7 @@ const Views = {
           <span class="chip chip-xp">+${c.xp} XP</span>
         </a>`).join('')}</div>
       <h2 class="h2">Kategorien</h2>
-      <div class="grid-2">${Object.entries(CONFIG.categories).map(([id, label]) => `
+      <div class="grid-2">${Object.entries(CONFIG.categories).filter(([id]) => visibleChallenges(s).some((c) => c.category === id)).map(([id, label]) => `
         <a class="card is-interactive cat-tile" href="#/challenges" data-cat="${id}">
           <p class="h3" style="margin:0">${esc(label)}</p>
           <p class="small muted" style="margin:2px 0 0">${visibleChallenges(s).filter((c) => c.category === id).length} Challenges</p>
@@ -2857,6 +2923,7 @@ const Views = {
     /* Sportart-Filter: Alle, Für alle (Kern), Schnupper oder eine gewählte Sportart */
     const sportOpts = [['ALL', 'Alle'], ['CORE', 'Für alle']].concat(Object.keys(CONFIG.sports).filter((k) => vis.some((c) => c.sport === k)).map((k) => [k, CONFIG.sports[k]]), [['SCHNUPPER', 'Schnupper']]);
     if (!sportOpts.some(([k]) => k === LibFilter.sport)) LibFilter.sport = 'ALL';
+    if (LibFilter.category !== 'ALL' && !vis.some((c) => c.category === LibFilter.category)) LibFilter.category = 'ALL';
     const sportOk = (c) => LibFilter.sport === 'ALL' || (LibFilter.sport === 'CORE' ? isCore(c) : LibFilter.sport === 'SCHNUPPER' ? !!c.schnupper : c.sport === LibFilter.sport);
     const list = vis.filter((c) => sportOk(c) &&
       (LibFilter.category === 'ALL' || c.category === LibFilter.category) &&
@@ -2872,7 +2939,7 @@ const Views = {
         ${sportOpts.map(([k, l]) => fchip('sport', k, l)).join('')}
       </div>
       <div class="filter-row" role="group" aria-label="Kategorie">
-        ${fchip('category', 'ALL', 'Alle')}${Object.entries(CONFIG.categories).map(([id, l]) => fchip('category', id, l)).join('')}
+        ${fchip('category', 'ALL', 'Alle')}${Object.entries(CONFIG.categories).filter(([id]) => vis.some((c) => c.category === id)).map(([id, l]) => fchip('category', id, l)).join('')}
       </div>
       <div class="filter-row" role="group" aria-label="Aufwand">
         ${fchip('difficulty', 'ALL', 'Jeder Aufwand')}${Object.entries(CONFIG.difficulties).map(([id, d]) => fchip('difficulty', id, `${d.short} · ${CONFIG.xpByDifficulty[id]} XP`)).join('')}
@@ -2954,6 +3021,7 @@ const Views = {
         </button>`).join('')}</div>
       ${c.safety ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(c.safety)}</span></div>` : ''}
       <h2 class="h2">Abschließen</h2>
+      ${done.size < c.steps.length ? `<p class="small muted" id="stepsHint" style="margin:-4px 0 8px">Hak zuerst alle Schritte ab, dann kannst du abschließen.</p>` : ''}
       <form class="card" id="finishForm" novalidate>
         ${c.completion === 'CONFIRM'
           ? `<label class="confirm-row"><input type="checkbox" id="confirmBox"> <span>Ich habe die Challenge geschafft.</span></label>`
@@ -2962,7 +3030,8 @@ const Views = {
               <span class="muted">${esc(c.unit)}</span></div>
               <span class="small muted" id="valueHint">${lim.min} bis ${lim.max}</span></label>`}
         <p class="field-error" id="finishError" role="alert"></p>
-        <button class="btn btn-primary btn-block" id="finishBtn" type="submit" ${c.completion === 'CONFIRM' ? 'disabled' : ''}>Abschließen</button>
+        <div class="notice notice-info" id="quickHint" role="status" hidden style="margin-bottom:12px">${icon('info')}<span>Das ging schnell. Hast du die Challenge wirklich geschafft? Dann tipp noch einmal auf „Abschließen“.</span></div>
+        <button class="btn btn-primary btn-block" id="finishBtn" type="submit" ${c.completion === 'CONFIRM' || done.size < c.steps.length ? 'disabled' : ''}>Abschließen</button>
       </form>
       <button class="btn btn-ghost btn-block" id="cancelBtn" style="margin-top:8px">Abbrechen</button>
       <p class="small muted" style="text-align:center">Abbrechen hat keinen Nachteil.</p>
@@ -3010,7 +3079,7 @@ const Views = {
       ${Backup.due(s) ? `
       <div class="card" id="backupReminder" style="margin-top:12px">
         <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
-        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Neues Level, neue Sicherung: Schick ${backupWho(s).dat} den Sicherungs-Link. Dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
+        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Zeit für eine neue Sicherung: Schick ${backupWho(s).dat} den Sicherungs-Link. Dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
         <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
       </div>` : ''}
       ${(r.newBadges || []).map((id) => { const b = BADGES.find((x) => x.id === id); return b ? `
@@ -3127,10 +3196,10 @@ const Views = {
 
       <h2 class="h2">Kategorien</h2>
       <div class="list">
-        ${Object.entries(CONFIG.categories).map(([k, label]) => { const total = visibleChallenges(s).filter((c) => c.category === k).length; const n = pr.byCategory[k]; return `
+        ${Object.entries(CONFIG.categories).filter(([k]) => pr.cats.includes(k)).map(([k, label]) => { const total = visibleChallenges(s).filter((c) => c.category === k).length; const n = pr.byCategory[k]; return `
           <div class="list-item" data-cat-progress="${k}"><div style="flex:1">
             <div class="card-row" style="gap:8px;margin-bottom:6px"><p class="h3 grow" style="margin:0">${esc(label)}</p><span class="small muted">${n} von ${total}</span></div>
-            <div class="progress progress-sm"><span style="--p:${Math.round((n / total) * 100)}%"></span></div>
+            <div class="progress progress-sm"><span style="--p:${total ? Math.round((n / total) * 100) : 0}%"></span></div>
           </div></div>`; }).join('')}
       </div>
 
@@ -3146,7 +3215,7 @@ const Views = {
 
       <h2 class="h2">Badges <span class="small muted" style="font-weight:600">${earned}/${BADGES.length}</span></h2>
       <div class="badge-grid">${BADGES.filter((b) => s.badges[b.id]).map(badgeTile).join('')}${BADGES.filter((b) => !s.badges[b.id]).map(badgeTile).join('')}</div>
-      <p class="small muted" style="margin-top:8px">Badges gibt es nur für echte Aktivität. Einmal freigeschaltet, bleiben sie für immer.</p>
+      <p class="small muted" style="margin-top:8px">Badges gibt es nur für echte Aktivität. Einmal freigeschaltet, bleiben sie, außer du löschst Kilometer, die dafür nötig waren.</p>
 
       ${bests.length ? `<h2 class="h2">Deine Werte</h2>
       <p class="small muted" style="margin-top:-6px">Nur für dich, kein Vergleich mit anderen.</p>
@@ -3253,6 +3322,8 @@ const Views = {
           <button class="btn btn-secondary" id="fileBackup" type="button">Sicherungsdatei</button>
         </div>
         <p class="small muted" style="margin:12px 0 0">Der Link enthält deinen Namen und deinen Fortschritt. Nur an ${backupWho(s).acc} schicken, nicht in Gruppen. Er wird nicht auf einem Server gespeichert.</p>
+        ${s.history.length > Backup.LINK_HISTORY ? `<p class="small muted" id="linkHistoryNote" style="margin:8px 0 0">Der Link enthält die neuesten ${Backup.LINK_HISTORY} Einträge deiner Historie, XP, Badges und Kilometer vollständig. Die Sicherungsdatei enthält alles.</p>` : ''}
+        <p class="small muted" id="twoPhones" style="margin:8px 0 0">Jedes Handy hat seinen eigenen Stand. Wer auf zwei Handys spielt, hat zwei getrennte Stände. Zum Umziehen auf ein neues Handy die Sicherung dort öffnen.</p>
         <form id="pasteForm" novalidate style="margin-top:12px">
           <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
           <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
@@ -3297,16 +3368,16 @@ const Views = {
         ${row('Fortschritt', 'Erledigte Challenges mit Stufe, Datum und eingetragenem Wert, XP, Level und Badges.')}
         ${row('Kilometer', 'Die Kilometer, die du selbst einträgst, mit Aktivität und Tag. Kein GPS, keine Strecke, kein Standort, keine Uhrzeit.')}
         ${row('Herausforderungen und Gruppen', 'Wen du herausgefordert hast, wer es geschafft hat, deine Gruppen und die Namen auf der Gruppenwand.')}
-        ${row('Technik', 'Ob der Browser den Speicher schützt und wann du zuletzt gesichert hast.')}
+        ${row('Technik', 'Ob der Browser den Speicher schützt, wann du zuletzt gesichert hast, und eine zufällige Kennung aus 8 Zeichen. Sie sagt nichts über dich, sie unterscheidet nur zwei Leute mit gleichem Spitznamen.')}
       </div>
-      <p class="small muted" style="margin:8px 0 0">Gespeichert wird im Browser-Speicher dieses Geräts (LocalStorage). Wir setzen keine Cookies.</p>
+      <p class="small muted" style="margin:8px 0 0">Gespeichert wird im Browser-Speicher dieses Geräts (LocalStorage). Wir setzen keine Cookies. Jedes Handy hat seinen eigenen Stand, er wird nicht zwischen Geräten abgeglichen.</p>
 
       <h2 class="h2">Was dein Handy verlässt</h2>
       <p class="small" style="margin:0 0 8px">Nur was du selbst mit „Teilen“ oder „Kopieren“ verschickst. Die Daten stehen im Link hinter dem Zeichen <b>#</b>. Dieser Teil wird beim Öffnen nie an einen Server geschickt, aber jeder, der den Link bekommt, kann ihn lesen.</p>
       <div class="list" id="privShared">
         ${row('Sicherungs-Link und Sicherungsdatei', 'Dein ganzer Stand mit Spitzname. Nur an dich selbst oder deine Familie schicken, bei Kindern an die Eltern.')}
-        ${row('Herausforderung', 'Challenge, Stufe und dein Spitzname.')}
-        ${row('„Geschafft!“-Antwort und Gruppenmeldung', 'Challenge, Stufe, dein Spitzname und das Datum.')}
+        ${row('Herausforderung', 'Challenge, Stufe, dein Spitzname und deine zufällige Kennung.')}
+        ${row('„Geschafft!“-Antwort und Gruppenmeldung', 'Challenge, Stufe, dein Spitzname, deine zufällige Kennung und das Datum.')}
         ${row('Gruppen-Einladung', 'Gruppen-Code, Gruppenname und dein Spitzname.')}
       </div>
       <p class="small muted" style="margin:8px 0 0">Wer einen Link per WhatsApp verschickt, gibt ihn an WhatsApp weiter. Dort gelten die Regeln von WhatsApp.</p>
@@ -3617,7 +3688,8 @@ const AfterRender = {
     const err = root.querySelector('#finishError');
     const finishBtn = root.querySelector('#finishBtn');
     const box = root.querySelector('#confirmBox');
-    if (box) box.addEventListener('change', () => { finishBtn.disabled = !box.checked; });
+    const allSteps = s.active.stepsDone.length >= c.steps.length;
+    if (box) box.addEventListener('change', () => { finishBtn.disabled = !(box.checked && allSteps); });
     const input = root.querySelector('#valueInput');
     if (input) {
       if (RunDraft.id === c.id) input.value = RunDraft.value;
@@ -3628,6 +3700,9 @@ const AfterRender = {
       if (finishBtn.disabled) return;
       const v = Run.validate(c, input ? input.value : null);
       if (!v.ok) { err.textContent = v.error; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      /* Unter 2 Minuten (Phase 18): freundlich nachfragen, keine Sperre, keine Zeitwertung */
+      const hint = root.querySelector('#quickHint');
+      if (hint.hidden && Date.now() - Date.parse(s.active.startedAt) < CONFIG.quickHintSec * 1000) { hint.hidden = false; return; }
       finishBtn.disabled = true;
       RunDraft.id = null; RunDraft.value = '';
       const r = Run.complete(c.id, v.value);
@@ -3650,6 +3725,7 @@ const AfterRender = {
   },
   discover(root) {
     bindInstall(root);
+    bindBackup(root);
     const wn = root.querySelector('#whatsNewOk');
     if (wn) wn.addEventListener('click', () => { WhatsNew.done(); root.querySelector('#whatsNew').remove(); });
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
@@ -3689,7 +3765,7 @@ const AfterRender = {
       Device.checkStorage();
     });
     root.querySelectorAll('.km-del').forEach((b) => b.addEventListener('click', async () => {
-      const ok = await confirmDialog({ title: 'Eintrag löschen?', text: 'Zum Beispiel bei einem Vertipper. Schon verdiente Badges bleiben.', ok: 'Löschen', danger: true });
+      const ok = await confirmDialog({ title: 'Eintrag löschen?', text: 'Zum Beispiel bei einem Vertipper. Kilometer- und Level-Badges, die nur mit diesem Eintrag erreicht sind, gehen wieder weg.', ok: 'Löschen', danger: true });
       if (ok) { Km.remove(b.dataset.id); toast('Eintrag gelöscht.'); }
     }));
     const more = root.querySelector('#kmMore');
@@ -3862,7 +3938,10 @@ const AfterRender = {
       const np = computeProgress(n);
       const cur = Store.get();
       const cp = computeProgress(cur);
-      const has = cur.history.length > 0;
+      const has = cur.history.length > 0 || (cur.km || []).length > 0;
+      /* Phase 18: deutlich warnen, wenn die Sicherung weniger Fortschritt hat oder älter ist als der Stand hier */
+      const latest = [cur.history[0], (cur.km || [])[0]].filter(Boolean).map((e) => e.at).sort().pop() || '';
+      const older = has && (np.xp < cp.xp || np.count < cp.count || String(res.at) < latest);
       box.innerHTML = `
         <div class="card card-hero" id="restorePreview">
           <div class="card-row">${avatar(n)}
@@ -3871,13 +3950,20 @@ const AfterRender = {
             <p class="small muted" style="margin:2px 0 0">Gesichert am ${dateText(res.at, true)}</p></div>
           </div>
         </div>
-        ${has ? `<div class="notice notice-warn" id="restoreReplace" style="margin-top:12px">${icon('info')}<span>Auf diesem Handy gibt es schon einen Stand (${esc(cur.profile.name)}, Level ${cp.level.level}, ${cp.count} Challenges). Er wird ersetzt.</span></div>` : ''}
+        ${has ? `<div class="card" id="restoreCompare" style="margin-top:12px">
+          <p class="kicker" style="margin:0">Vergleich</p>
+          <div class="list" style="margin-top:8px">
+            <div class="list-item"><div class="grow"><p class="h3" style="margin:0">Sicherung</p><p class="small muted" style="margin:0">Level ${np.level.level} · ${np.xp} XP · ${np.count} Challenges · ${kmText(np.km.all)}</p></div></div>
+            <div class="list-item"><div class="grow"><p class="h3" style="margin:0;overflow-wrap:anywhere">Dieses Handy (${esc(cur.profile.name)})</p><p class="small muted" style="margin:0">Level ${cp.level.level} · ${cp.xp} XP · ${cp.count} Challenges · ${kmText(cp.km.all)}</p></div></div>
+          </div>
+        </div>
+        <div class="notice notice-warn" id="restoreReplace" data-older="${older}" style="margin-top:12px">${icon('info')}<span>${older ? '<b>Achtung:</b> Die Sicherung ist älter oder hat weniger Fortschritt als dieses Handy. Beim Wiederherstellen geht der neuere Stand hier verloren.' : 'Der Stand auf diesem Handy wird durch die Sicherung ersetzt.'}</span></div>` : ''}
         ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Bitte erst die Seite neu laden.</span></div>` : ''}
         <button class="btn btn-primary btn-block" id="restoreBtn" type="button" style="margin-top:16px" ${Store.isNewer() ? 'disabled' : ''}>Wiederherstellen</button>
         <a class="btn btn-secondary btn-block" id="restoreCancel" href="#/discover" style="margin-top:8px">Nicht übernehmen</a>`;
       box.querySelector('#restoreBtn').addEventListener('click', async () => {
         if (has) {
-          const ok = await confirmDialog({ title: 'Stand ersetzen?', text: 'Der jetzige Fortschritt auf diesem Handy wird durch die Sicherung ersetzt.', ok: 'Ersetzen', danger: true });
+          const ok = await confirmDialog({ title: older ? 'Älteren Stand übernehmen?' : 'Stand ersetzen?', text: older ? `Die Sicherung hat Level ${np.level.level}, dieses Handy Level ${cp.level.level}. Der neuere Fortschritt hier wird gelöscht.` : 'Der jetzige Fortschritt auf diesem Handy wird durch die Sicherung ersetzt.', ok: 'Ersetzen', danger: true });
           if (!ok) return;
         }
         if (Backup.restore(Backup.getPending())) {
@@ -3977,6 +4063,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then((reg) => UpdateNote.watch(reg)).catch(() => {}); });
 }
 Bus.on('change', render);
+Bus.on('storagefail', () => toast('Achtung: Dein Fortschritt kann auf diesem Handy gerade nicht gespeichert werden (Speicher voll oder privater Modus). Mach im Profil eine Sicherung.', 'error'));
 document.addEventListener('keydown', (e) => { if (Tour.keys && !e.target.closest('input, textarea')) Tour.keys(e); });
 Store.get();
 WhatsNew.init();

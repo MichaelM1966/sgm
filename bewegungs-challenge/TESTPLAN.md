@@ -288,6 +288,32 @@ Angepasst: 2.1 (60 Challenges), 4.1 (2.240 XP, Level 18), 6.8 (Grenze 260 KB), 7
 
 Angepasst: 2.1 (105 Challenges), 4.1 (3.840 XP, Level 24), 6.8 (Grenze 320 KB, jetzt 270 KB), 14.1, 14.2, 14.6, 14.7, 14.8, 14.10 (neue Anzahlen), 16.12 ohne feste Versionsnummer.
 
+## Phase 18 (22.12.2026, Chromium/Playwright, `node tests/e2e.js`, 199 von 199 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 18.1 | Ohne Ballsportart keine leere Kategorie, kein NaN, Allrounder zählt nur eigene Kategorien | bestanden |
+| 18.2 | Entdecken zeigt keine Kategorie mit 0 Challenges | bestanden |
+| 18.3 | Allrounder mit Turnen allein erreichbar | bestanden |
+| 18.4 | Gruppenwand: zwei andere „Max“ beide, eigene Kennung = self, doppelt erkannt | bestanden |
+| 18.5 | Herausforderung: zwei „Lea“ zählen beide, Kennung bleibt in der Sicherung | bestanden |
+| 18.6 | Links mit und ohne Kennung, kaputte Kennung verworfen | bestanden |
+| 18.7 | iPhone: Startbildschirm-Hinweis bleibt, Warnung 7 Tage | bestanden |
+| 18.8 | Sicherungs-Erinnerung nach 10 Einträgen oder 14 Tagen | bestanden |
+| 18.9 | Erinnerung auf Entdecken | bestanden |
+| 18.10 | Kilometer-Tagesgrenze als Summe | bestanden |
+| 18.11 | Kilometer löschen: Tausender- und Level-Badge gehen weg | bestanden |
+| 18.12 | Abschließen erst nach allen Schritten | bestanden |
+| 18.13 | Nachfrage unter 2 Minuten, zweites Tippen schließt ab | bestanden |
+| 18.14 | Ältere Sicherung: Vergleich und Warnung | bestanden |
+| 18.15 | Speicherfehler sofort gemeldet | bestanden |
+| 18.16 | Sicherungs-Link mit 500 Einträgen, Datei vollständig | bestanden |
+| 18.17 | Hinweis zwei Handys, Datenschutz nennt die Kennung | bestanden |
+| 18.18 | Version 0.18.0, Cache und „Was ist neu“ | bestanden |
+| 18.19 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 3.3, 8.4, 9.7, 10.5 (vor dem Abschließen alle Schritte abhaken), 16.6 (Kilometerfresser geht beim Löschen weg), 17.6 (ohne feste Version).
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

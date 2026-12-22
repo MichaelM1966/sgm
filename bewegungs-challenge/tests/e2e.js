@@ -52,6 +52,8 @@ function check(id, name, ok, detail) {
   const go = async (hash) => { await pg.goto(BASE + (hash || '')); await pg.waitForSelector('#view > *'); };
   const fresh = async () => { await go(); await pg.evaluate(() => { localStorage.clear(); }); await pg.reload(); await pg.waitForSelector('#view > *'); };
   /* Stufe = Aufwand der Challenge, damit „Große Nummer“ wie vor Phase 8 erreichbar bleibt */
+  /* Ab Phase 18: Abschließen erst nach allen Schritten, unter 2 Minuten fragt die App nach. Für Klick-Tests: alles abhaken, Start 5 Minuten zurück. */
+  const readyRun = async (p) => { await p.evaluate(() => Store.update((s) => { s.active.stepsDone = CHALLENGE_BY_ID[s.active.id].steps.map((_, i) => i); s.active.startedAt = new Date(Date.now() - 5 * 60000).toISOString(); })); await p.waitForSelector('#finishForm'); };
   const finish = (id, val, stage) => pg.evaluate(([id, val, stage]) => { Run.start(id, stage || CHALLENGE_BY_ID[id].difficulty); return Run.complete(id, val); }, [id, val, stage]);
 
   /* ---------- Phase 1: Rahmen ---------- */
@@ -94,6 +96,7 @@ function check(id, name, ok, detail) {
   await pg.click('.step-toggle >> nth=0');
   await pg.reload(); await pg.waitForSelector('#finishForm');
   check('3.2', 'Abgehakter Schritt übersteht Neuladen', await pg.locator('.step-toggle[aria-pressed="true"]').count() === 1);
+  await readyRun(pg);
   await pg.fill('#valueInput', 'abc'); await pg.click('#finishBtn');
   check('3.3', 'Eingabe „abc“ wird abgelehnt', (await pg.locator('#finishError').innerText()).length > 0 && pg.url().endsWith('#/run'));
   await pg.fill('#valueInput', '12');
@@ -274,7 +277,7 @@ function check(id, name, ok, detail) {
   check('8.3', 'Detailseite: 3 Stufen, Mittel vorgewählt, Ziel wechselt mit der Stufe', opts === 3 && def === 'MEDIUM' && midText !== easyText && easyText === expEasy, `${opts}/${def}`);
   await pg.click('#startBtn'); await pg.waitForSelector('#runGoal');
   check('8.4', 'Start mit Stufe Leicht: Lauf zeigt das leichte Ziel', await pg.evaluate(() => Store.get().active.stage === 'EASY') && (await pg.locator('#runGoal').innerText()) === expEasy);
-  await pg.click('#confirmBox'); await pg.click('#finishBtn'); await pg.waitForSelector('.done-hero');
+  await readyRun(pg); await pg.click('#confirmBox'); await pg.click('#finishBtn'); await pg.waitForSelector('.done-hero');
   const r8 = await pg.evaluate((id) => { const s = Store.get(); return { xp: s.xp, cxp: CHALLENGE_BY_ID[id].xp, st: s.history[0].stage }; }, sid);
   check('8.5', 'Leicht geschafft: volle XP, Stufe in der Historie', r8.xp === r8.cxp && r8.st === 'EASY', JSON.stringify(r8));
   check('8.6', 'Erfolgsseite nennt die Stufe', (await pg.locator('.done-hero').innerText()).includes('Stufe Leicht'));
@@ -322,7 +325,7 @@ function check(id, name, ok, detail) {
   /* Handy mit eigenem Stand: Warnung, Abbrechen behält, Ersetzen übernimmt */
   await pg9.evaluate(() => { localStorage.clear(); Store.reset(); Profile.save({ name: 'Ben', color: 0, favoriteCategory: null }); Run.start(CHALLENGES[10].id); Run.complete(CHALLENGES[10].id, null); });
   await pg9.goto(link9); await pg9.waitForSelector('#restorePreview');
-  const warn9 = await pg9.locator('#restoreReplace').innerText();
+  const warn9 = (await pg9.locator('#restoreCompare').innerText()) + (await pg9.locator('#restoreReplace').innerText());
   await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="no"]');
   const kept9 = await pg9.evaluate(() => Store.get().profile.name);
   await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="yes"]'); await pg9.waitForSelector('#profileForm');
@@ -426,7 +429,7 @@ function check(id, name, ok, detail) {
   await pB.click('#acceptBtn'); await pB.waitForSelector('#runGoal');
   const actB = await pB.evaluate(() => ({ st: Store.get().active.stage, id: Store.get().active.id, rec: Object.values(Store.get().invites.received)[0] }));
   check('10.4', 'Annehmen startet die Challenge in der Stufe und merkt die Herausforderung (Spitzname-Feld ist freiwillig)', hasNameField === 1 && actB.id === cid && actB.st === 'HARD' && actB.rec.from === 'Mia' && !actB.rec.answeredAt, JSON.stringify(actB));
-  await pB.click('#confirmBox'); await pB.click('#finishBtn'); await pB.waitForSelector('.invite-answer');
+  await readyRun(pB); await pB.click('#confirmBox'); await pB.click('#finishBtn'); await pB.waitForSelector('.invite-answer');
   await pB.click('.invite-answer [data-answer]');
   await pB.waitForTimeout(150);
   const noNameB = await pB.evaluate(() => Object.values(Store.get().invites.received)[0].answeredAt);
@@ -886,7 +889,7 @@ function check(id, name, ok, detail) {
   await p16.click('dialog button[value=yes]');
   await p16.waitForFunction(() => Store.get().km.length === 2);
   const s16d = await p16.evaluate(() => ({ all: kmTotals(Store.get()).all, xp: Store.get().xp, b: !!Store.get().badges.kilometerfresser }));
-  check('16.6', 'Eintrag löschen (mit Rückfrage): Summe und XP sinken, Badge bleibt', s16d.all === 10 && s16d.xp === 10 && s16d.b, JSON.stringify(s16d));
+  check('16.6', 'Eintrag löschen (mit Rückfrage): Summe und XP sinken, Badge Kilometerfresser geht ohne die 100 km wieder weg (ab Phase 18)', s16d.all === 10 && s16d.xp === 10 && !s16d.b, JSON.stringify(s16d));
   const san16 = await p16.evaluate(() => {
     const good = { id: 'k1', a: 'RAD', km: 12.34, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' };
     const r = Backup.sanitize({ app: 'reallife', format: 1, data: { schemaVersion: 8, profile: { name: 'Km' }, completed: {}, history: [], badges: {}, km: [good, good, { id: 'k2', a: 'FLUG', km: 5, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' }, { id: 'k3', a: 'RAD', km: 9999, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' }, { id: '<b>', a: 'LAUFEN', km: 5, d: 'gestern', at: 'x' }, 'Quatsch'] } });
@@ -966,9 +969,136 @@ function check(id, name, ok, detail) {
     return document.documentElement.scrollWidth <= innerWidth;
   });
   check('17.5', 'Erfolgsseite mit langem Titel (Koordinationsparcours) passt auf 320 px', done17);
-  check('17.6', 'Version 0.17.0: „Was ist neu“ nennt die neuen Challenges', await p17.evaluate(() => CONFIG.appVersion === '0.17.0' && CONFIG.whatsNew.some((t) => /Challenges/.test(t))));
+  check('17.6', '105 Challenges sind weiter da (ab Phase 18 neue Version)', await p17.evaluate(() => CHALLENGES.length === 105));
   check('17.7', 'Keine Fehler in der Konsole (Phase 17)', err17.length === 0, err17.join(' | '));
   await c17.close();
+
+  /* ---------- Phase 18: Fehler und Datensicherheit ---------- */
+  const c18 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p18 = await c18.newPage();
+  const err18 = [];
+  p18.on('pageerror', (e) => err18.push(e.message));
+  p18.on('console', (m) => { if (m.type() === 'error') err18.push(m.text()); });
+  const go18 = async (h) => { await p18.goto(BASE + h); await p18.waitForSelector('#view > *'); };
+  await go18('#/discover');
+  await p18.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); }); await p18.reload(); await p18.waitForSelector('#view > *');
+
+  /* Nr. 1: leere Kategorie */
+  await p18.evaluate(() => Store.update((s) => { s.profile.sports = ['TURNEN']; s.profile.name = 'Max'; }));
+  await go18('#/progress');
+  const cat18 = await p18.evaluate(() => ({ rows: [...document.querySelectorAll('[data-cat-progress]')].map((e) => e.dataset.catProgress), nan: document.querySelector('#view').innerHTML.includes('NaN'), all: badgeProgress(BADGES.find((b) => b.id === 'allrounder'), computeProgress(Store.get())) }));
+  check('18.1', 'Ohne Ballsportart: keine leere Kategorie „Skills“, kein NaN, Allrounder zählt nur eigene Kategorien', !cat18.rows.includes('SKILLS') && !cat18.nan && cat18.all.target === cat18.rows.length && cat18.all.target === 5, JSON.stringify(cat18));
+  await go18('#/discover');
+  check('18.2', 'Entdecken zeigt keine Kategorie mit 0 Challenges', await p18.evaluate(() => [...document.querySelectorAll('.cat-tile')].every((t) => !/\b0 Challenges/.test(t.textContent))));
+  const allr18 = await p18.evaluate(() => { const cats = computeProgress(Store.get()).cats; cats.forEach((k) => { const c = visibleChallenges(Store.get()).find((x) => x.category === k); Run.start(c.id); Run.complete(c.id, 5); }); return !!Store.get().badges.allrounder; });
+  check('18.3', 'Allrounder ist mit Turnen allein erreichbar', allr18);
+
+  /* Nr. 2: Kennung */
+  const uid18 = await p18.evaluate(() => {
+    const s = Store.get(); const g = Group.create('Familie').code; const c = Group.weekChallenge(g);
+    const base = { g, w: Group.weekKey(), c: c.id, s: 'MEDIUM', t: new Date().toISOString() };
+    const other = Group.addWall(Object.assign({ n: 'max', u: 'zzzzzzzz' }, base));
+    const again = Group.addWall(Object.assign({ n: 'Max', u: 'zzzzzzzz' }, base));
+    const third = Group.addWall(Object.assign({ n: 'Max', u: 'yyyyyyyy' }, base));
+    const self = Group.addWall(Object.assign({ n: 'Max', u: s.uid }, base));
+    const legacy = Group.addWall(Object.assign({ n: 'Max' }, base));
+    return { ok: UID_RE.test(s.uid), other, again, third, self, legacy, wall: Store.get().groups[g].wall[Group.weekKey()].length };
+  });
+  check('18.4', 'Gruppenwand: zwei andere „Max“ erscheinen beide, eigene Kennung zählt als „self“, doppelt wird erkannt', uid18.ok && uid18.other === 'added' && uid18.again === 'known' && uid18.third === 'added' && uid18.self === 'self' && uid18.legacy === 'self' && uid18.wall === 2, JSON.stringify(uid18));
+  const rep18 = await p18.evaluate(() => {
+    Store.update((x) => { x.invites.sent.abcdefgh = { id: 'bw-draussen-30', stage: 'MEDIUM', at: new Date().toISOString(), replies: [] }; });
+    const r = (u) => Invite.receiveReply({ i: 'abcdefgh', c: 'bw-draussen-30', s: 'EASY', n: 'Lea', u, t: new Date().toISOString() });
+    const out = [r('aaaaaaaa'), r('bbbbbbbb'), r('aaaaaaaa')];
+    const back = Backup.sanitize(Backup.envelope(Store.get()));
+    return { out, n: Store.get().invites.sent.abcdefgh.replies.length, keepU: back.state.invites.sent.abcdefgh.replies.every((x) => UID_RE.test(x.u)), keepUid: back.state.uid === Store.get().uid };
+  });
+  check('18.5', 'Herausforderung: zwei „Lea“ zählen beide; Kennung bleibt in der Sicherung erhalten', rep18.out.join() === 'added,added,known' && rep18.n === 2 && rep18.keepU && rep18.keepUid, JSON.stringify(rep18));
+  const link18 = await p18.evaluate(() => { const o = (code) => JSON.parse(atob(code.replace(/-/g, '+').replace(/_/g, '/'))); const g = Object.keys(Store.get().groups)[0]; return { inv: Invite.readInvite(Invite.enc({ v: 1, i: 'abcdefgh', c: 'bw-draussen-30', s: 'EASY', n: 'Ole', u: 'cccccccc' })).inv.u, old: Invite.readInvite(Invite.enc({ v: 1, i: 'abcdefgh', c: 'bw-draussen-30', s: 'EASY', n: 'Ole' })).inv.u, bad: Invite.readInvite(Invite.enc({ v: 1, i: 'abcdefgh', c: 'bw-draussen-30', s: 'EASY', n: 'Ole', u: '<script>' })).inv.u }; });
+  check('18.6', 'Links mit Kennung werden gelesen, alte Links ohne Kennung gehen weiter, kaputte Kennung wird verworfen', link18.inv === 'cccccccc' && link18.old === null && link18.bad === null, JSON.stringify(link18));
+
+  /* Nr. 3: iPhone und Sicherungs-Erinnerung */
+  const cIos18 = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+  const pIos18 = await cIos18.newPage();
+  await pIos18.goto(BASE + '#/discover'); await pIos18.waitForSelector('#view > *');
+  await pIos18.evaluate(() => { localStorage.setItem('reallife.tour', '1'); Store.update((s) => { s.device.installHintHidden = true; }); }); await pIos18.reload(); await pIos18.waitForSelector('#installCard');
+  check('18.7', 'iPhone im Browser: Hinweis bleibt auf Entdecken, warnt vor 7 Tagen, kein „Später“', await pIos18.locator('#iosWarn').count() === 1 && await pIos18.locator('#hideInstall').count() === 0);
+  await cIos18.close();
+  const due18 = await p18.evaluate(() => {
+    const d = (days) => new Date(Date.now() - days * 864e5).toISOString();
+    const st = (h, km, last, lv) => ({ createdAt: d(60), history: h, km, backup: { lastAt: last, lastLevel: lv }, completed: {}, profile: { sports: [] } });
+    const e = (n, days) => Array.from({ length: n }, () => ({ id: 'bw-draussen-30', at: d(days) }));
+    return [Backup.due(st([], [], d(30), 1)), Backup.due(st([], e(10, 1), d(2), 1)), Backup.due(st([], e(3, 1), d(2), 1)), Backup.due(st(e(2, 1), [], d(20), 1)), Backup.due(st(e(9, 1), [], d(2), 1))];
+  });
+  check('18.8', 'Sicherungs-Erinnerung: nichts Neues nein; 10 neue Einträge ja; 3 neue nein; 14 Tage mit Neuem ja', due18.join() === 'false,true,false,true,false', due18.join());
+  await p18.evaluate(() => Store.update((s) => { s.backup.lastAt = null; s.backup.lastLevel = 99; for (let i = 0; i < 10; i++) s.history.unshift({ id: 'bw-draussen-30', at: new Date().toISOString(), repeat: true, xp: 0, stage: 'MEDIUM', value: null }); }));
+  await go18('#/discover');
+  check('18.9', 'Entdecken zeigt die Sicherungs-Erinnerung, wenn sie fällig ist', await p18.locator('#backupReminder #sendBackup').count() === 1);
+
+  /* Nr. 8: Kilometer */
+  const km18 = await p18.evaluate(() => {
+    Store.update((s) => { s.km = []; s.badges = {}; });
+    const a = Km.add('RAD', '300', isoDay()).ok, b = Km.add('RAD', '1', isoDay()), c = Km.add('LAUFEN', '20', isoDay()).ok;
+    const y = new Date(); y.setDate(y.getDate() - 1); const d2 = Km.add('RAD', '200', isoDay(y)).ok;
+    return { a, b: b.ok, err: b.error, c, d2 };
+  });
+  check('18.10', 'Kilometer: höchstens 300 km Rad pro Tag als Summe, andere Aktivität und anderer Tag gehen', km18.a && !km18.b && /schon 300 km/.test(km18.err) && km18.c && km18.d2, JSON.stringify(km18));
+  const kmBadge18 = await p18.evaluate(() => {
+    Store.update((s) => { s.km = []; s.badges = {}; s.completed = {}; s.history = []; });
+    const days = [0, 1, 2, 3].map((n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoDay(d); });
+    days.forEach((d) => Km.add('RAD', '300', d));
+    const before = { b: !!Store.get().badges['km-1000'], l5: !!Store.get().badges['level-5'] };
+    Store.get().km.slice().forEach((e) => Km.remove(e.id));
+    return { before, after: { b: !!Store.get().badges['km-1000'], l5: !!Store.get().badges['level-5'], start: !!Store.get().badges['km-start'] } };
+  });
+  check('18.11', 'Kilometer löschen: Tausender- und Level-Badge gehen weg, wenn sie ohne die Einträge nicht erreicht sind', kmBadge18.before.b && kmBadge18.before.l5 && !kmBadge18.after.b && !kmBadge18.after.l5 && !kmBadge18.after.start, JSON.stringify(kmBadge18));
+
+  /* Nr. 9: Abschließen */
+  await go18('#/challenge/fi-kniebeugen'); await p18.click('#startBtn'); await p18.waitForSelector('#finishForm');
+  const run18a = await p18.evaluate(() => ({ dis: document.querySelector('#finishBtn').disabled, hint: !!document.querySelector('#stepsHint') }));
+  const n18 = await p18.locator('.step-toggle').count();
+  for (let i = 0; i < n18; i++) { await p18.click(`.step-toggle >> nth=${i}`); await p18.waitForFunction((k) => Store.get().active.stepsDone.includes(k), i); }
+  await p18.waitForFunction(() => !document.querySelector('#finishBtn').disabled);
+  check('18.12', 'Abschließen erst, wenn alle Schritte abgehakt sind', run18a.dis && run18a.hint && await p18.locator('#stepsHint').count() === 0);
+  await p18.fill('#valueInput', '30'); await p18.click('#finishBtn');
+  const quick18 = await p18.evaluate(() => ({ hint: !!document.querySelector('#quickHint') && !document.querySelector('#quickHint').hidden, run: location.hash }));
+  await p18.click('#finishBtn'); await p18.waitForSelector('.done-hero');
+  check('18.13', 'Unter 2 Minuten: freundliche Nachfrage, zweites Tippen schließt ab (keine Sperre)', quick18.hint && quick18.run === '#/run');
+
+  /* Nr. 10: Wiederherstellen */
+  const old18 = await p18.evaluate(async () => { const st = JSON.parse(JSON.stringify(Store.get())); st.completed = {}; st.history = []; st.km = []; return Backup.link(Object.assign(st, { profile: Object.assign({}, st.profile, { name: 'Alt' }) })); });
+  await p18.goto(old18); await p18.waitForSelector('#restoreCompare');
+  const cmp18 = await p18.evaluate(() => ({ older: document.querySelector('#restoreReplace').dataset.older, txt: document.querySelector('#restoreReplace').textContent }));
+  check('18.14', 'Ältere Sicherung: Vergleich beider Stände und deutliche Warnung', cmp18.older === 'true' && /Achtung/.test(cmp18.txt), JSON.stringify(cmp18));
+  await p18.click('#restoreCancel'); await p18.waitForSelector('#view > *');
+
+  /* Nr. 11: Speicherfehler */
+  const fail18 = await p18.evaluate(async () => {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () { throw new Error('QuotaExceededError'); };
+    Store.update((s) => { s.profile.color = 1; });
+    await new Promise((r) => setTimeout(r, 50));
+    Storage.prototype.setItem = orig;
+    return { toast: !!document.querySelector('#toastError'), avail: Store.isAvailable() };
+  });
+  check('18.15', 'Speicherfehler wird sofort gemeldet', fail18.toast && !fail18.avail, JSON.stringify(fail18));
+
+  /* Nr. 19: kurzer Link */
+  const link19 = await p18.evaluate(async () => {
+    const st = JSON.parse(JSON.stringify(Store.get()));
+    st.history = Array.from({ length: 900 }, (_, i) => ({ id: 'bw-draussen-30', at: new Date(Date.now() - i * 36e5).toISOString(), repeat: i > 0, xp: i ? 0 : 20, stage: 'MEDIUM', value: null }));
+    const res = await Backup.decode((await Backup.link(st)).split('#/restore/')[1]);
+    return { n: res.state.history.length, newest: res.state.history[0].at === st.history[0].at, file: Backup.envelope(st).data.history.length };
+  });
+  check('18.16', 'Sicherungs-Link: neueste 500 Einträge der Historie, Datei vollständig', link19.n === 500 && link19.newest && link19.file === 900, JSON.stringify(link19));
+
+  /* Nr. 20: Hinweise und Version */
+  await go18('#/profile');
+  const two18 = await p18.locator('#twoPhones').count();
+  await go18('#/privacy');
+  check('18.17', 'Hinweis „jedes Handy eigener Stand“ im Profil, Datenschutz nennt die Kennung', two18 === 1 && /zufällige Kennung/.test(await p18.locator('#view').innerText()));
+  check('18.18', 'Version 0.18.0 mit Cache und „Was ist neu“', await p18.evaluate(() => CONFIG.appVersion === '0.18.0' && CONFIG.whatsNew.length > 0) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.18.0'"));
+  check('18.19', 'Keine Fehler in der Konsole (Phase 18)', err18.length === 0, err18.join(' | '));
+  await c18.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

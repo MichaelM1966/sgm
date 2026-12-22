@@ -337,6 +337,25 @@ Angepasst: 3.3, 8.4, 9.7, 10.5 (vor dem Abschließen alle Schritte abhaken), 16.
 
 Angepasst: 3.5, 3.6, 4.1, 5.1, 8.7, 13.11, 13.13, 14.12, 16.8, 18.18.
 
+## Phase 20 (22.12.2026, Chromium/Playwright, `node tests/e2e.js`, 227 von 227 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 20.1 | 5 Kategorien, „Technik & Geschick“ | bestanden |
+| 20.2 | Lieblingskategorie „Skills“ wird umgestellt | bestanden |
+| 20.3 | Jede Challenge hat Ort, Mit wem, Material | bestanden |
+| 20.4 | Filter Drinnen | bestanden |
+| 20.5 | Drinnen + Allein + Ohne Material | bestanden |
+| 20.6 | Bibliothek passt auf 320 px | bestanden |
+| 20.7 | Detailseite zeigt die Angaben | bestanden |
+| 20.8 | Winter: Empfehlungen für drinnen | bestanden |
+| 20.9 | Winter-Hinweis passt zur Jahreszeit | bestanden |
+| 20.10 | 31 Anzahl-Challenges, Wert in „Deine Werte“ | bestanden |
+| 20.11 | Version, Phase, Spielstand-Version 10 | bestanden |
+| 20.12 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 2.2, 14.16, 19.13.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.20.0 – 22.12.2026 – Phase 20 (Bibliothek, aus der kritischen Prüfung)
+- Kategorien „Skills“ und „Geschicklichkeit“ sind zusammengelegt zu „Technik & Geschick“ (5 statt 6 Kategorien, 40 Challenges). Lieblingskategorie „Skills“ wird beim Laden und Wiederherstellen umgestellt (Spielstand-Version 10).
+- Jede Challenge hat Ort (drinnen, draußen, beides), Mit wem (allein, mit anderen, beides) und Material (mit, ohne) in `CHALLENGE_TAGS`. Neue Filter in der Bibliothek: Drinnen/Draußen, Allein/Mit anderen, Ohne Material. Die Detailseite zeigt die drei Angaben.
+- Winter-Regel: Von November bis Februar schlägt Entdecken zuerst Challenges vor, die auch drinnen gehen; Outdoor kommt zuletzt. Hinweis auf Entdecken.
+- 17 Challenges fragen jetzt eine Anzahl ab statt nur ein Häkchen (z. B. Ballwechsel, Rollen, Räder, Fänge, Wege), insgesamt 31. Die Werte erscheinen unter „Deine Werte“.
+- Tests: 12 neue Prüfungen (20.1–20.12), insgesamt 227. Angepasst: 2.2 (5 Kategorien), 14.16 und 19.13 (ohne feste Version).
+
 ## 0.19.0 – 22.12.2026 – Phase 19 (Progression, aus der kritischen Prüfung)
 - Wiederholen lohnt sich: In derselben Stufe gibt es 10 XP, bis zu 5 Wiederholungen pro Woche (Montag bis Sonntag, `CONFIG.repeat`). Danach zählt die Wiederholung weiter in der Historie, bringt aber keine XP. Die Zähler stehen in `state.weekly` (nicht nur in der Historie, weil der Sicherungs-Link sie kürzt).
 - Jede neue Stufe einer Challenge (Leicht, Mittel, Schwer) bringt die halbe XP (`CONFIG.stageShare`). Stufen-Sterne ★★★ auf den Karten in Entdecken und Bibliothek, auf der Detailseite und auf der Erfolgsseite.

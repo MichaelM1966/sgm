@@ -106,10 +106,10 @@ function check(id, name, ok, detail) {
   check('3.4', 'Doppeltes Absenden zählt einmal (40 XP, 1 Eintrag)', s3.xp === 40 && s3.h === 1, JSON.stringify(s3));
   await finish(countId, 20);
   const s3b = await pg.evaluate(() => ({ xp: Store.get().xp, h: Store.get().history.length, rep: Store.get().history[0].repeat }));
-  check('3.5', 'Wiederholung ohne XP, als Wiederholung markiert', s3b.xp === 40 && s3b.h === 2 && s3b.rep);
+  check('3.5', 'Wiederholung in gleicher Stufe: 10 XP (ab Phase 19), als Wiederholung markiert', s3b.xp === 50 && s3b.h === 2 && s3b.rep);
   await go('#/challenge/' + countId); await pg.click('#startBtn'); await pg.waitForSelector('#cancelBtn');
   await pg.click('#cancelBtn'); await pg.click('dialog button[value=yes]');
-  check('3.6', 'Abbrechen ohne Nachteil', await pg.evaluate(() => Store.get().active === null && Store.get().xp === 40));
+  check('3.6', 'Abbrechen ohne Nachteil', await pg.evaluate(() => Store.get().active === null && Store.get().xp === 50));
 
   /* ---------- Phase 4: XP, Level, Skills, Badges ---------- */
   await fresh();
@@ -117,11 +117,11 @@ function check(id, name, ok, detail) {
   for (const [id, t] of all) await finish(id, t === 'CONFIRM' ? null : 10);
   await finish(all[0][0], null);
   const p4 = await pg.evaluate(() => { const p = computeProgress(Store.get()); return { xp: p.xp, stored: Store.get().xp, lv: p.level.level, badges: Object.keys(Store.get().badges).length }; });
-  check('4.1', 'Alle 105 Challenges = 3840 XP, Level 24, 12 Badges', p4.xp === 3840 && p4.stored === 3840 && p4.lv === 24 && p4.badges === 12, JSON.stringify(p4));
+  check('4.1', 'Alle 105 Challenges + 1 Wiederholung = 3850 XP, Level 33 (Kurve ab Phase 19), 15 Badges', p4.xp === 3850 && p4.stored === 3850 && p4.lv === 33 && p4.badges === 15, JSON.stringify(p4));
 
   /* ---------- Phase 5: Fortschritt und Profil ---------- */
   await go('#/progress');
-  check('5.1', 'Galerie zeigt 12 freigeschaltete Badges', await pg.locator('.badge-tile.is-earned').count() === 12);
+  check('5.1', 'Galerie zeigt 15 freigeschaltete Badges', await pg.locator('.badge-tile.is-earned').count() === 15);
   check('5.2', 'Historie zeigt 10 Einträge und „Mehr zeigen“', await pg.locator('#histList .hist-item').count() === 10 && await pg.locator('#moreHist').count() === 1);
   await go('#/profile');
   await pg.fill('#nameInput', 'max@web.de'); await pg.click('#saveProfile');
@@ -283,7 +283,7 @@ function check(id, name, ok, detail) {
   check('8.6', 'Erfolgsseite nennt die Stufe', (await pg.locator('.done-hero').innerText()).includes('Stufe Leicht'));
   await finish(sid, null, 'HARD');
   const r8b = await pg.evaluate((id) => { const s = Store.get(); return { xp: s.xp, st: Object.keys(s.completed[id].stages).sort().join(','), big: !!s.badges['grosse-nummer'] }; }, sid);
-  check('8.7', 'Nochmal in Schwer: keine XP, beide Stufen gemerkt, Badge „Große Nummer“', r8b.xp === r8.cxp && r8b.st === 'EASY,HARD' && r8b.big, JSON.stringify(r8b));
+  check('8.7', 'Nochmal in Schwer: halbe XP für die neue Stufe (ab Phase 19), beide Stufen gemerkt, Badge „Große Nummer“', r8b.xp === r8.cxp + Math.round(r8.cxp / 2) && r8b.st === 'EASY,HARD' && r8b.big, JSON.stringify(r8b));
   await go('#/challenge/' + sid);
   check('8.8', 'Geschaffte Stufen sind markiert', (await pg.locator('label.stage-opt:has-text("✓")').count()) === 2);
   check('8.9', 'Unbekannte Stufe wird zu Mittel', await pg.evaluate((id) => { Run.start(id, 'QUATSCH'); const ok = Store.get().active.stage === 'MEDIUM'; Run.cancel(); return ok; }, sid));
@@ -688,11 +688,11 @@ function check(id, name, ok, detail) {
 
   /* Spielerkarte */
   const tiers13 = await p13.evaluate(() => [1, 2, 3, 4, 6, 8, 10, 50].map((l) => cardTier(l).id).join());
-  check('13.11', 'Kartenstufen: Starter 1, Bronze 2, Silber 4, Gold 6, Holo 8, Legende 10', tiers13 === 'starter,bronze,bronze,silber,gold,holo,legende,legende', tiers13);
+  check('13.11', 'Kartenstufen (ab Phase 19): Starter 1, Bronze 3, Silber 8, Gold 15, Holo 25, Legende 40', tiers13 === 'starter,starter,bronze,bronze,bronze,silber,silber,legende' && await p13.evaluate(() => [14, 15, 25, 39, 40].map((l) => cardTier(l).id).join()) === 'silber,gold,holo,holo,legende', tiers13);
   check('13.12', 'Neues Profil hat die Starter-Karte', (await p13.locator('#playerCard .pcard').getAttribute('data-tier')) === 'starter');
   /* bis zum ersten Level-Up spielen und die Erfolgsseite ansehen */
   const up13 = await p13.evaluate(() => {
-    for (const c of CHALLENGES) { if (Store.get().completed[c.id]) continue; Run.start(c.id, 'MEDIUM'); Run.complete(c.id, c.completion === 'CONFIRM' ? null : 5); const r = Store.get().lastResult; if (r.levelAfter > r.levelBefore) return c.id; }
+    for (const c of CHALLENGES) { if (Store.get().completed[c.id]) continue; Run.start(c.id, 'MEDIUM'); Run.complete(c.id, c.completion === 'CONFIRM' ? null : 5); const r = Store.get().lastResult; if (r.tierUp) return c.id; }
     return null;
   });
   await p13.goto(BASE + '#/done/' + up13); await p13.waitForSelector('#view h1');
@@ -778,8 +778,8 @@ function check(id, name, ok, detail) {
   check('14.10', 'Badge Komplett und Draußen zuhause zählen nur, was zum Profil passt', badge14.total === badge14.target && badge14.total === 36 && badge14.out === 8, JSON.stringify(badge14));
   const rec14 = await p14.evaluate(() => { const s = Store.get(); return recommendations(s, 3, new Date('2027-01-05')).every((c) => visibleChallenges(s).includes(c)); });
   check('14.11', 'Empfehlungen nur aus passenden Challenges', rec14);
-  const wk14 = await p14.evaluate(() => { let ok = true; for (let i = 0; i < 300; i++) { const c = Group.weekChallenge('G' + i + 'XYZ', new Date(2027, 0, 1 + i)); if (!isCore(c)) ok = false; } return ok; });
-  check('14.12', 'Gruppen-Wochenchallenge kommt immer aus dem Kern', wk14);
+  const wk14 = await p14.evaluate(() => { let ok = true; for (let i = 0; i < 300; i++) { const c = Group.weekChallenge('G' + i + 'XYZ', new Date(2027, 0, 1 + i)); if (!isCore(c) && !c.schnupper) ok = false; } return ok; });
+  check('14.12', 'Gruppen-Wochenchallenge kommt immer aus Kern oder Schnupper (für alle sichtbar, ab Phase 19)', wk14);
   const v6a = { schemaVersion: 6, profile: { name: 'Alt14' }, xp: 40, completed: { 'sk-jonglier-rekord': { at: '2026-12-01T11:00:00.000Z', xp: 40, value: 5, stages: { MEDIUM: '2026-12-01T11:00:00.000Z' } } }, history: [], badges: {}, active: null, lastResult: null, groups: {} };
   await p14.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v6a);
   await p14.reload(); await p14.waitForSelector('#view > *');
@@ -899,7 +899,7 @@ function check(id, name, ok, detail) {
   const v7 = { schemaVersion: 7, profile: { name: 'Alt16', sports: [], ageGroup: null }, xp: 0, completed: {}, history: [], badges: {}, active: null, lastResult: null, groups: {} };
   await p16.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v7);
   await p16.reload(); await p16.waitForSelector('#view > *');
-  check('16.8', 'Version 7 wird übernommen: leerer Kilometerzähler, Spielstand-Version 8', await p16.evaluate(() => { const s = Store.get(); return s.schemaVersion === 8 && Array.isArray(s.km) && s.km.length === 0 && s.profile.name === 'Alt16'; }));
+  check('16.8', 'Version 7 wird übernommen: leerer Kilometerzähler, aktuelle Spielstand-Version', await p16.evaluate(() => { const s = Store.get(); return s.schemaVersion === CONFIG.schemaVersion && Array.isArray(s.km) && s.km.length === 0 && s.profile.name === 'Alt16'; }));
   await p16.evaluate(() => Profile.save({ name: 'Alt16', color: 0, favoriteCategory: null, ageGroup: 'KIND' }));
   await go16('#/km');
   const kid16 = await p16.locator('#kmYoung').count();
@@ -1096,9 +1096,86 @@ function check(id, name, ok, detail) {
   const two18 = await p18.locator('#twoPhones').count();
   await go18('#/privacy');
   check('18.17', 'Hinweis „jedes Handy eigener Stand“ im Profil, Datenschutz nennt die Kennung', two18 === 1 && /zufällige Kennung/.test(await p18.locator('#view').innerText()));
-  check('18.18', 'Version 0.18.0 mit Cache und „Was ist neu“', await p18.evaluate(() => CONFIG.appVersion === '0.18.0' && CONFIG.whatsNew.length > 0) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.18.0'"));
+  check('18.18', 'Version mit Cache und „Was ist neu“ (ohne feste Nummer)', await p18.evaluate(() => CONFIG.whatsNew.length > 0) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p18.evaluate(() => CONFIG.appVersion)}'`));
   check('18.19', 'Keine Fehler in der Konsole (Phase 18)', err18.length === 0, err18.join(' | '));
   await c18.close();
+
+  /* ---------- Phase 19: Progression ---------- */
+  const c19 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p19 = await c19.newPage();
+  const err19 = [];
+  p19.on('pageerror', (e) => err19.push(e.message));
+  p19.on('console', (m) => { if (m.type() === 'error') err19.push(m.text()); });
+  const go19 = async (h) => { await p19.goto(BASE + h); await p19.waitForSelector('#view > *'); };
+  await go19('#/discover');
+  await p19.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); }); await p19.reload(); await p19.waitForSelector('#view > *');
+
+  /* Nr. 4: Wiederholungen und Stufen */
+  const rep19 = await p19.evaluate(() => {
+    const c = CHALLENGES.find((x) => isCore(x) && x.completion === 'CONFIRM');
+    const run = (st) => { Run.start(c.id, st); Run.complete(c.id, null); return Store.get().lastResult; };
+    const first = run('MEDIUM').xp;
+    const reps = [1, 2, 3, 4, 5, 6].map(() => run('MEDIUM'));
+    const stage = run('HARD');
+    const stage2 = run('HARD');
+    const s = Store.get();
+    return { id: c.id, cxp: c.xp, first, reps: reps.map((r) => r.xp), no: reps.map((r) => r.repeatNo), stage: stage.xp, kind: stage.kind, stage2: stage2.xp, xp: s.xp, calc: computeProgress(s).xp, r: s.weekly[Group.weekKey()].r };
+  });
+  check('19.1', 'Wiederholen: 10 XP bis 5 pro Woche, danach 0', rep19.first === rep19.cxp && rep19.reps.join() === '10,10,10,10,10,0' && rep19.r === 7, JSON.stringify(rep19));
+  check('19.2', 'Neue Stufe: halbe XP, gleiche Stufe nochmal zählt als Wiederholung', rep19.stage === Math.round(rep19.cxp / 2) && rep19.kind === 'stage' && rep19.stage2 === 0, JSON.stringify(rep19));
+  check('19.3', 'Gespeicherte XP = berechnete XP', rep19.xp === rep19.calc && rep19.xp === rep19.cxp * 1.5 + 50, JSON.stringify(rep19));
+  await go19('#/done/' + rep19.id);
+  check('19.4', 'Erfolgsseite: Wochenlimit erreicht wird erklärt', /schon voll/.test(await p19.locator('#doneKind').innerText()));
+  await p19.evaluate((id) => { Run.start(id, 'EASY'); Run.complete(id, null); }, rep19.id);
+  await go19('#/done/' + rep19.id);
+  const done19 = await p19.locator('.done-hero').innerText();
+  check('19.5', 'Erfolgsseite: neue Stufe mit XP und drei Sternen', /\+\d+ XP/.test(done19) && await p19.locator('#doneKind .stars i.is-on').count() === 3, done19.slice(0, 200));
+  await go19('#/challenges');
+  check('19.6', 'Karte in der Bibliothek zeigt Stufen-Sterne', await p19.locator(`[href="#/challenge/${rep19.id}"] .stars i.is-on`).count() === 3);
+
+  /* Nr. 5 und 6: Kurve und Belohnungen */
+  const curve19 = await p19.evaluate(() => {
+    const old = (n) => { let t = 0; for (let i = 1; i < n; i++) t += Math.round(60 * Math.pow(1.08, i - 1)); return t; };
+    let lower = true; for (let n = 2; n <= 50; n++) if (xpForLevel(n) > old(n)) lower = false;
+    return { l50: xpForLevel(50), lower, av: CONFIG.avatars.filter((a) => a.level > 10).length, lvb: ['level-20', 'level-30', 'level-40', 'level-50'].every((id) => BADGES.some((b) => b.id === id)) };
+  });
+  check('19.7', 'Level 50 bei rund 8.700 XP, kein Level braucht mehr als früher', curve19.l50 < 9000 && curve19.l50 > 8000 && curve19.lower, JSON.stringify(curve19));
+  check('19.8', 'Neue Avatare über Level 10 und Level-Badges bis 50', curve19.av >= 6 && curve19.lvb, JSON.stringify(curve19));
+  const best19 = await p19.evaluate(() => { Store.update((s) => { s.cardBest = 'gold'; }); return [cardTier(1, 'gold').id, cardTier(30, 'gold').id, Store.get().cardBest]; });
+  await go19('#/profile');
+  check('19.9', 'Einmal erreichte Kartenstufe bleibt', best19.join() === 'gold,holo,gold' && (await p19.locator('#playerCard .pcard').getAttribute('data-tier')) === 'gold', best19.join());
+
+  /* Nr. 16: Gruppen-Bonus */
+  const grp19 = await p19.evaluate(() => {
+    const code = Group.create('Bonus').code; const c = Group.weekChallenge(code);
+    const before = Store.get().xp;
+    Run.start(c.id, 'MEDIUM'); Run.complete(c.id, c.completion === 'CONFIRM' ? null : 5); const b1 = Store.get().lastResult.bonus || 0;
+    Run.start(c.id, 'MEDIUM'); Run.complete(c.id, c.completion === 'CONFIRM' ? null : 5); const b2 = Store.get().lastResult.bonus || 0;
+    const s = Store.get();
+    return { b1, b2, g: s.weekly[Group.weekKey()].g, ok: s.xp === computeProgress(s).xp, inPool: WEEK_POOL.length, schn: WEEK_POOL.some((x) => x.schnupper), grow: s.xp - before };
+  });
+  check('19.10', 'Wochenchallenge der Gruppe: 20 Bonus-XP einmal pro Woche', grp19.b1 === 20 && grp19.b2 === 0 && grp19.g && grp19.ok, JSON.stringify(grp19));
+  check('19.11', 'Schnupper-Challenges sind im Pool der Wochenchallenge', grp19.schn && grp19.inPool === 25, JSON.stringify(grp19));
+
+  /* Nr. 17 und 13: neue Badges */
+  check('19.12', 'Neue Badges: Drei Sterne, 5 Sterne-Challenges, Schnupper, Sportart komplett, Gruppe, Herausforderer', await p19.evaluate(() => ['alle-stufen', 'sterne-5', 'schnupper-5', 'sportart-komplett', 'gruppen-woche', 'herausforderer'].every((id) => BADGES.some((b) => b.id === id)) && !!Store.get().badges['alle-stufen'] && !!Store.get().badges['gruppen-woche']));
+
+  /* G7: Entdecken nie leer */
+  const rec19 = await p19.evaluate(() => { Store.update((s) => { visibleChallenges(s).forEach((c) => { s.completed[c.id] = s.completed[c.id] || { at: new Date().toISOString(), xp: c.xp, stages: { MEDIUM: true } }; }); }); return recommendations(Store.get(), 3).length; });
+  await go19('#/discover');
+  check('19.15', 'Alles erledigt: Empfehlungen mit offenen Stufen und Tipp zum Weitermachen', rec19 === 3 && await p19.locator('#allDoneTip').count() === 1, String(rec19));
+  /* Migration und Sicherung */
+  const san19 = await p19.evaluate(async () => { const r = await Backup.decode((await Backup.link(Store.get())).split('#/restore/')[1]); return { ok: r.ok, xp: r.state.xp, mine: computeProgress(Store.get()).xp, w: JSON.stringify(r.state.weekly) === JSON.stringify(Store.get().weekly), cb: r.state.cardBest }; });
+  check('19.14', 'Sicherung behält Wiederholungs-XP und Kartenstufe', san19.ok && san19.xp === san19.mine && san19.w && san19.cb === 'gold', JSON.stringify(san19));
+  const id19 = await p19.evaluate(() => CHALLENGES.find((x) => isCore(x)).id);
+  const now19 = Date.now();
+  const h19 = [0, 1, 2].map((i) => ({ id: id19, at: new Date(now19 - i * 6e4).toISOString(), repeat: i < 2, xp: i === 2 ? 40 : 0, stage: 'MEDIUM', value: null }));
+  await p19.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), { schemaVersion: 8, profile: { name: 'Alt19', sports: [], ageGroup: null }, xp: 300, completed: { [id19]: { at: h19[2].at, stages: { MEDIUM: true } } }, history: h19, badges: {}, active: null, lastResult: null, groups: {}, km: [] });
+  await p19.reload(); await p19.waitForSelector('#view > *');
+  const mig19 = await p19.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, r: Object.values(s.weekly).reduce((a, w) => a + w.r, 0), cb: s.cardBest, xp: s.xp, calc: computeProgress(s).xp }; });
+  check('19.13', 'Spielstand Version 8 wird übernommen: Wiederholungen nachgezählt, Kartenstufe aus alter Kurve bleibt', mig19.v === 9 && mig19.r === 2 && mig19.cb === 'silber' && mig19.xp === mig19.calc && mig19.xp >= 20, JSON.stringify(mig19));
+  check('19.16', 'Keine Fehler in der Konsole (Phase 19)', err19.length === 0, err19.join(' | '));
+  await c19.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

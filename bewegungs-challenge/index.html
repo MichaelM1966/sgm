@@ -283,6 +283,9 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .card.mini { flex: 0 0 62%; max-width: 240px; scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--s2); align-items: flex-start; }
 .card.mini .h3 { flex: 1; }
 .cat-tile { min-height: 76px; }
+.stars { display: inline-flex; gap: 2px; letter-spacing: 0; }
+.stars i { font-style: normal; color: var(--text-3, #5b6474); }
+.stars i.is-on { color: var(--warn, #ffd166); }
 .chip-sport { background: var(--surface-2, rgba(255,255,255,.08)); }
 .check-opt { cursor: pointer; }
 #sportLbl { scroll-margin-top: 72px; }
@@ -512,18 +515,23 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.18.0',
+  appVersion: '0.19.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Gleiche Spitznamen in Gruppen und Herausforderungen werden jetzt richtig erkannt.',
-    'Deine Sicherung ist besser geschützt: Erinnerung auch nach 10 neuen Einträgen oder 14 Tagen, Warnung vor älteren Sicherungen.',
-    'Abschließen geht, wenn alle Schritte abgehakt sind. Kilometer: höchstens so viel pro Tag wie in einem Eintrag.',
+    'Dranbleiben lohnt sich: Wiederholen bringt 10 XP (bis 5 pro Woche), jede neue Stufe einer Challenge die halbe XP.',
+    'Level 50 ist jetzt erreichbar. Neue Avatare, Kartenstufen und Level-Badges bis Level 50, deine Karte bleibt.',
+    'Sammle Sterne für Leicht, Mittel und Schwer. Die Wochenchallenge deiner Gruppe bringt einmal pro Woche 20 Bonus-XP.',
   ],
   versionKey: 'reallife.version',
-  phase: 18,
+  phase: 19,
   storageKey: 'reallife.v1',
-  schemaVersion: 8,
+  schemaVersion: 9,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
+  /* Dranbleiben (Phase 19): Wiederholungen bringen kleine XP mit Wochendeckel, jede weitere Stufe einer Challenge
+     einmal die halbe XP, die Gruppen-Wochenchallenge einmal pro Woche Bonus-XP. Keine Serie: Wer aussetzt, verliert nichts. */
+  repeat: { xp: 10, perWeek: 5 },
+  stageShare: 0.5,
+  groupBonus: 20,
   /* Kilometerzähler (Phase 16): selbst eingetragen, kein GPS, kein Standort, keine Zeit.
      XP gibt es nur für Meilensteine der Gesamtsumme, nicht pro Kilometer. max = Obergrenze je Eintrag. */
   km: {
@@ -559,7 +567,7 @@ const CONFIG = {
     max: 50,
     /* XP, die man braucht, um von Level n auf n+1 zu kommen. Wächst sanft. */
     base: 60,
-    growth: 1.08,
+    growth: 1.04,   /* Phase 19: flacher, Level 50 bei 8.747 XP (vorher 1.08 = 31.821 XP). Nie höher als vorher, niemand steigt ab. */
   },
   skills: {
     MOVEMENT: { label: 'Bewegung', color: 'var(--sk-movement)' },
@@ -594,15 +602,20 @@ const CONFIG = {
     { id: 'adler', e: '🦅', label: 'Adler', level: 3 }, { id: 'loewe', e: '🦁', label: 'Löwe', level: 4 },
     { id: 'delfin', e: '🐬', label: 'Delfin', level: 5 }, { id: 'wolf', e: '🐺', label: 'Wolf', level: 6 },
     { id: 'drache', e: '🐉', label: 'Drache', level: 8 }, { id: 'krone', e: '👑', label: 'Krone', level: 10 },
+    /* Phase 19: weitere Figuren bis Level 50 */
+    { id: 'einhorn', e: '🦄', label: 'Einhorn', level: 15 }, { id: 'regenbogen', e: '🌈', label: 'Regenbogen', level: 20 },
+    { id: 'pokal', e: '🏆', label: 'Pokal', level: 25 }, { id: 'diamant', e: '💎', label: 'Diamant', level: 30 },
+    { id: 'vulkan', e: '🌋', label: 'Vulkan', level: 40 }, { id: 'planet', e: '🪐', label: 'Planet', level: 50 },
   ],
   /* Spielerkarte (Phase 13): Die Karte wird mit dem Level schicker. Reine Optik, nichts zu verlieren. */
   cardTiers: [
     { id: 'starter', label: 'Starter', from: 1 },
-    { id: 'bronze', label: 'Bronze', from: 2 },
-    { id: 'silber', label: 'Silber', from: 4 },
-    { id: 'gold', label: 'Gold', from: 6 },
-    { id: 'holo', label: 'Holo', from: 8 },
-    { id: 'legende', label: 'Legende', from: 10 },
+    /* Phase 19: bis Level 50 verteilt. Eine schon erreichte Karte bleibt (cardBest). */
+    { id: 'bronze', label: 'Bronze', from: 3 },
+    { id: 'silber', label: 'Silber', from: 8 },
+    { id: 'gold', label: 'Gold', from: 15 },
+    { id: 'holo', label: 'Holo', from: 25 },
+    { id: 'legende', label: 'Legende', from: 40 },
   ],
   /* Tutorial (Phase 13): ob es auf diesem Gerät schon gezeigt wurde (eigener Schlüssel, nicht in der Sicherung) */
   tourKey: 'reallife.tour',
@@ -689,6 +702,17 @@ const BADGES = [
   { id: 'km-1000', title: 'Tausender', text: '1.000 Kilometer im Kilometerzähler.', goal: (p) => [Math.floor(p.km.all), 1000] },
   { id: 'level-5', title: 'Level 5', text: 'Level 5 erreicht.', goal: (p) => [p.level.level, 5] },
   { id: 'level-10', title: 'Level 10', text: 'Level 10 erreicht.', goal: (p) => [p.level.level, 10] },
+  /* Phase 19 */
+  { id: 'level-20', title: 'Level 20', text: 'Level 20 erreicht.', goal: (p) => [p.level.level, 20] },
+  { id: 'level-30', title: 'Level 30', text: 'Level 30 erreicht.', goal: (p) => [p.level.level, 30] },
+  { id: 'level-40', title: 'Level 40', text: 'Level 40 erreicht.', goal: (p) => [p.level.level, 40] },
+  { id: 'level-50', title: 'Level 50', text: 'Level 50 erreicht. Respekt!', goal: (p) => [p.level.level, 50] },
+  { id: 'alle-stufen', title: 'Drei Sterne', text: 'Eine Challenge in allen drei Stufen geschafft.', goal: (p) => [p.allStages, 1] },
+  { id: 'sterne-5', title: 'Sternensammler', text: '5 Challenges in allen drei Stufen geschafft.', goal: (p) => [p.allStages, 5] },
+  { id: 'schnupper-5', title: 'Schnupperprofi', text: '5 Schnupper-Challenges geschafft.', goal: (p) => [p.schnupper, 5] },
+  { id: 'sportart-komplett', title: 'Sportart komplett', text: 'Alle Extra-Challenges einer deiner Sportarten geschafft.', goal: (p) => [p.sportDone, 1] },
+  { id: 'gruppen-woche', title: 'Gemeinsam stark', text: 'Die erste Wochenchallenge deiner Gruppe geschafft.', goal: (p) => [p.groupWeeks, 1] },
+  { id: 'herausforderer', title: 'Angenommen!', text: '3 Herausforderungen geschafft und „Geschafft!“ zurückgeschickt.', goal: (p) => [p.answered, 3] },
 ];
 /* goal liefert [erreicht, Ziel]; daraus folgen Test und Fortschrittsbalken. */
 function badgeProgress(b, p) {
@@ -697,7 +721,7 @@ function badgeProgress(b, p) {
 }
 BADGES.forEach((b) => { b.test = (p) => badgeProgress(b, p).done; });
 /* Badges, die beim Löschen eines Kilometer-Eintrags neu geprüft werden (Phase 18) */
-const KM_RECHECK = ['km-start', 'kilometerfresser', 'km-1000', 'level-5', 'level-10'];
+const KM_RECHECK = ['km-start', 'kilometerfresser', 'km-1000', 'level-5', 'level-10', 'level-20', 'level-30', 'level-40', 'level-50'];
 
 /* Kilometer (Phase 16): Summen je Aktivität, auf 0,1 km gerundet, und XP aus Meilensteinen. */
 function kmTotals(state) {
@@ -705,6 +729,24 @@ function kmTotals(state) {
   Object.keys(CONFIG.km.activities).forEach((k) => { out[k] = 0; });
   ((state && state.km) || []).forEach((e) => { if (e && Object.prototype.hasOwnProperty.call(out, e.a) && e.a !== 'all') { out[e.a] += e.km; out.all += e.km; } });
   Object.keys(out).forEach((k) => { out[k] = Math.round(out[k] * 10) / 10; });
+  return out;
+}
+/* Phase 19: jede weitere Stufe einer Challenge bringt einmal die halbe XP */
+function stageXp(c) { return Math.round(c.xp * CONFIG.stageShare); }
+function stageExtraXp(c, done) { const n = Object.keys((done && done.stages) || {}).filter((k) => CONFIG.stages[k]).length; return n > 1 ? (n - 1) * stageXp(c) : 0; }
+/* Wochen-XP: { 'JJJJ-Www': { r: Wiederholungen, g: Gruppenbonus } }, Wiederholungen bis zum Wochendeckel */
+function weeklyXp(weekly) {
+  return Object.values(weekly || {}).reduce((sum, w) => sum + Math.min(w && w.r || 0, CONFIG.repeat.perWeek) * CONFIG.repeat.xp + (w && w.g ? CONFIG.groupBonus : 0), 0);
+}
+function cleanWeekly(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).filter((k) => /^\d{4}-W\d{2}$/.test(k)).sort().reverse().slice(0, 600).forEach((k) => {
+    const w = raw[k];
+    if (!w || typeof w !== 'object') return;
+    const r = Number.isInteger(w.r) && w.r >= 0 && w.r <= 1000 ? w.r : 0;
+    if (r || w.g === true) out[k] = { r, g: w.g === true };
+  });
   return out;
 }
 function kmXp(total) { return CONFIG.km.milestones.filter(([m]) => total >= m).reduce((sum, [, x]) => sum + x, 0); }
@@ -731,7 +773,8 @@ function isoDay(d) { const x = d || new Date(); return `${x.getFullYear()}-${Str
 function computeProgress(state) {
   const ids = Object.keys(state.completed).filter((id) => CHALLENGE_BY_ID[id]);
   const km = kmTotals(state);
-  const xp = ids.reduce((sum, id) => sum + (state.completed[id].xp || 0), 0) + kmXp(km.all);
+  /* XP (Phase 19): Erstabschluss + weitere Stufen (halbe XP) + Wochen-XP (Wiederholungen, Gruppenbonus) + Kilometer */
+  const xp = ids.reduce((sum, id) => sum + (state.completed[id].xp || 0) + stageExtraXp(CHALLENGE_BY_ID[id], state.completed[id]), 0) + weeklyXp(state.weekly) + kmXp(km.all);
   const skills = {};
   const skillCount = {};
   Object.keys(CONFIG.skills).forEach((k) => { skills[k] = 0; });
@@ -753,7 +796,13 @@ function computeProgress(state) {
   const outdoorTotal = vis.filter((c) => c.category === 'OUTDOOR').length;
   /* Kategorien, in denen es für dieses Profil Challenges gibt (Phase 18): leere zählen nicht */
   const cats = Object.keys(CONFIG.categories).filter((k) => vis.some((c) => c.category === k));
-  return { xp, cats, level: levelFromXp(xp), count: ids.length, total, outdoorTotal, km, kmCount: (state.km || []).length, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
+  /* Phase 19: Sterne, Schnupper, Sportart komplett, Gruppenwochen, beantwortete Herausforderungen */
+  const allStages = ids.filter((id) => Object.keys(CONFIG.stages).every((st) => (state.completed[id].stages || {})[st])).length;
+  const schnupper = ids.filter((id) => CHALLENGE_BY_ID[id].schnupper).length;
+  const sportDone = ((state.profile && state.profile.sports) || []).filter((sp) => { const list = vis.filter((c) => c.sport === sp); return list.length && list.every((c) => state.completed[c.id]); }).length;
+  const groupWeeks = Object.values(state.weekly || {}).filter((w) => w && w.g).length;
+  const answered = Object.values((state.invites && state.invites.received) || {}).filter((r) => r && r.answeredAt).length;
+  return { xp, cats, allStages, schnupper, sportDone, groupWeeks, answered, level: levelFromXp(xp), count: ids.length, total, outdoorTotal, km, kmCount: (state.km || []).length, skills, skillCount, byCategory, byDifficulty, byStage, repeats };
 }
 
 /* =========================================================================
@@ -1470,6 +1519,8 @@ function cleanAge(v) { return typeof v === 'string' && Object.prototype.hasOwnPr
 function sportLabel(c) { return c.sport ? CONFIG.sports[c.sport] : (c.schnupper ? 'Schnupper' : ''); }
 /* Wochenchallenge der Gruppen nur aus dem Kern: die kann jeder machen, egal welche Sportart. */
 const CORE = CHALLENGES.filter(isCore);
+/* Ab Phase 19 kommen auch die Schnupper-Challenges in die Wochenchallenge (für alle sichtbar) */
+const WEEK_POOL = CHALLENGES.filter((c) => isCore(c) || c.schnupper);
 
 /* Empfehlungen: noch nicht erledigt, möglichst verschiedene Kategorien,
    wechseln jede Woche (feste Reihenfolge, kein Zufall). */
@@ -1501,6 +1552,10 @@ function recommendations(state, count, today) {
     }
     if (!added) break;
   }
+  /* Phase 19: Ist (fast) alles erledigt, kommen Challenges mit offenen Stufen dazu, damit Entdecken nie leer ist */
+  const nStages = Object.keys(CONFIG.stages).length;
+  const more = pool.filter((c) => state.completed[c.id] && Object.keys(state.completed[c.id].stages || {}).length < nStages && !picked.includes(c));
+  for (let i = 0; picked.length < count && more.length; i++) picked.push(more.splice((week + i) % more.length, 1)[0]);
   return picked;
 }
 
@@ -1541,6 +1596,25 @@ const MIGRATIONS = {
   },
   /* 7 -> 8 (Phase 16): Kilometerzähler */
   7: (d) => Object.assign({}, d, { schemaVersion: 8, km: Array.isArray(d.km) ? d.km : [] }),
+  /* 8 -> 9 (Phase 19): Wochen-XP aus den bisherigen Wiederholungen nachtragen (gleiche Stufe nochmal, bis zum Wochendeckel)
+     und die bisher erreichte Kartenstufe merken, damit mit der neuen Verteilung keine Karte verloren geht. */
+  8: (d) => {
+    const weekly = {};
+    const seen = {};
+    (Array.isArray(d.history) ? d.history : []).slice().reverse().forEach((h) => {
+      if (!h || typeof h.id !== 'string' || typeof h.at !== 'string' || isNaN(Date.parse(h.at))) return;
+      const st = typeof h.stage === 'string' ? h.stage : CONFIG.defaultStage;
+      const ss = seen[h.id] || (seen[h.id] = {});
+      if (h.repeat && ss[st]) { const wk = Group.weekKey(h.at); (weekly[wk] || (weekly[wk] = { r: 0, g: false })).r += 1; }
+      ss[st] = true;
+    });
+    const OLD = [['starter', 1], ['bronze', 2], ['silber', 4], ['gold', 6], ['holo', 8], ['legende', 10]];
+    let lv = 1; let need = 0;
+    const xp = Number(d.xp) || 0;
+    for (let i = 1; i < 50; i++) { need += Math.round(60 * Math.pow(1.08, i - 1)); if (xp >= need) lv = i + 1; else break; }
+    const cardBest = OLD.reduce((t, [id, from]) => (lv >= from ? id : t), 'starter');
+    return Object.assign({}, d, { schemaVersion: 9, weekly, cardBest });
+  },
 };
 const Store = (() => {
   function fresh() {
@@ -1566,6 +1640,10 @@ const Store = (() => {
       groups: {},
       /* Kilometer (Phase 16): [{ id, a: LAUFEN|GEHEN|RAD, km, d: 'JJJJ-MM-TT', at }] */
       km: [],
+      /* Wochen-XP (Phase 19): { 'JJJJ-Www': { r: Wiederholungen, g: Gruppenbonus } } */
+      weekly: {},
+      /* Beste erreichte Kartenstufe (Phase 19) */
+      cardBest: 'starter',
     };
   }
   function migrate(data) {
@@ -1587,6 +1665,10 @@ const Store = (() => {
     if (!out.groups || typeof out.groups !== 'object') out.groups = {};  /* Gruppen ab Phase 11 */
     out.km = Km.clean(out.km);                                           /* Kilometer ab Phase 16 */
     if (!uidOk(out.uid)) out.uid = newUid();                             /* Kennung ab Phase 18 */
+    out.weekly = cleanWeekly(out.weekly);                                /* Wochen-XP ab Phase 19 */
+    if (!CONFIG.cardTiers.some((t) => t.id === out.cardBest)) out.cardBest = 'starter';
+    out.xp = computeProgress(out).xp;                                    /* XP neu rechnen (neue Regeln) */
+    bumpCard(out, levelFromXp(out.xp).level);
     if (out.active && !CHALLENGE_BY_ID[out.active.id]) out.active = null;   /* Challenge gibt es nicht mehr */
     return out;
   }
@@ -1633,7 +1715,8 @@ const Store = (() => {
 
 /* =========================================================================
    CHALLENGE-ABLAUF (Phase 3)
-   Eine laufende Challenge zur Zeit. XP gibt es nur beim ersten Abschluss,
+   Eine laufende Challenge zur Zeit. Ab Phase 19: volle XP beim ersten Abschluss, halbe XP je neuer Stufe,
+   kleine XP für Wiederholungen bis zum Wochendeckel (CONFIG.repeat). Früher:
    Wiederholungen werden ohne XP in der Historie vermerkt.
    ========================================================================= */
 const VALUE_LIMITS = { COUNT: { min: 1, max: 9999 }, MINUTES: { min: 1, max: 600 } };
@@ -1668,11 +1751,32 @@ const Run = {
       if (!s.active || s.active.id !== id) return;   /* schützt vor Doppelklick und altem Tab */
       const c = CHALLENGE_BY_ID[id];
       const first = !s.completed[id];
-      const xp = first ? c.xp : 0;
       const at = new Date().toISOString();
       const before = computeProgress(s);
+      const tierBefore = cardTier(before.level.level, s.cardBest).id;
       const stage = CONFIG.stages[s.active.stage] ? s.active.stage : CONFIG.defaultStage;
-      const entry = { id, at, value, xp, repeat: !first, stage };
+      /* Phase 19: erste Stufe volle XP, neue Stufe halbe XP, sonst Wiederholung mit Wochendeckel */
+      const newStage = !first && !((s.completed[id].stages || {})[stage]);
+      const wk = Group.weekKey(at);
+      if (!s.weekly || typeof s.weekly !== 'object') s.weekly = {};
+      let xp = 0; let kind = 'first'; let repeatNo = 0;
+      if (first) xp = c.xp;
+      else if (newStage) { xp = stageXp(c); kind = 'stage'; }
+      else {
+        kind = 'repeat';
+        const w = s.weekly[wk] || (s.weekly[wk] = { r: 0, g: false });
+        w.r += 1; repeatNo = w.r;
+        xp = w.r <= CONFIG.repeat.perWeek ? CONFIG.repeat.xp : 0;
+      }
+      /* Gruppenbonus: Wochenchallenge einer eigenen Gruppe, einmal pro Woche */
+      let bonus = 0;
+      if (Object.keys(s.groups || {}).some((code) => Group.weekChallenge(code, at).id === id)) {
+        const w = s.weekly[wk] || (s.weekly[wk] = { r: 0, g: false });
+        if (!w.g) { w.g = true; bonus = CONFIG.groupBonus; }
+      }
+      const entry = { id, at, value, xp, repeat: !first, stage, kind };
+      if (bonus) entry.bonus = bonus;
+      if (repeatNo) entry.repeatNo = repeatNo;
       if (first) s.completed[id] = { at, xp, value, stages: {} };
       if (!s.completed[id].stages) s.completed[id].stages = {};
       if (!s.completed[id].stages[stage]) s.completed[id].stages[stage] = at;
@@ -1683,6 +1787,8 @@ const Run = {
       newBadges.forEach((b) => { s.badges[b] = at; });
       entry.levelBefore = before.level.level;
       entry.levelAfter = after.level.level;
+      bumpCard(s, after.level.level);
+      if (s.cardBest !== tierBefore) entry.tierUp = s.cardBest;
       entry.skillGains = first ? skillPointsFor(c) : {};
       entry.newBadges = newBadges;
       s.active = null;
@@ -1736,6 +1842,7 @@ const Km = {
       s.xp = after.xp;
       const newBadges = BADGES.filter((b) => !s.badges[b.id] && b.test(after)).map((b) => b.id);
       newBadges.forEach((b) => { s.badges[b] = at; });
+      bumpCard(s, after.level.level);
       const milestones = CONFIG.km.milestones.filter(([m]) => before.km.all < m && after.km.all >= m);
       res = { ok: true, entry, milestones, newBadges, levelBefore: before.level.level, levelAfter: after.level.level };
     });
@@ -1962,10 +2069,12 @@ const Backup = (() => {
     const history = (Array.isArray(d.history) ? d.history : []).slice(0, LIMITS.history).filter((h) => h && known(h.id) && isDate(h.at)).map((h) => {
       const e = {
         id: h.id, at: h.at, value: value(h.value),
-        xp: h.repeat ? 0 : CHALLENGE_BY_ID[h.id].xp,
+        xp: isNum(h.xp) && h.xp >= 0 && h.xp <= CHALLENGE_BY_ID[h.id].xp ? Math.round(h.xp) : (h.repeat ? 0 : CHALLENGE_BY_ID[h.id].xp),
         repeat: !!h.repeat,
         stage: stageOk(h.stage) ? h.stage : CONFIG.defaultStage,
       };
+      if (['first', 'stage', 'repeat'].includes(h.kind)) e.kind = h.kind;
+      if (h.bonus === CONFIG.groupBonus) e.bonus = h.bonus;
       if (Number.isInteger(h.levelBefore)) e.levelBefore = h.levelBefore;
       if (Number.isInteger(h.levelAfter)) e.levelAfter = h.levelAfter;
       e.newBadges = Array.isArray(h.newBadges) ? h.newBadges.filter((b) => badgeIds.has(b)) : [];
@@ -1987,7 +2096,10 @@ const Backup = (() => {
     clean.invites = Invite.cleanAll(d.invites);
     clean.groups = Group.cleanAll(d.groups);
     clean.km = Km.clean(d.km);
+    clean.weekly = cleanWeekly(d.weekly);
+    clean.cardBest = CONFIG.cardTiers.some((t) => t.id === d.cardBest) ? d.cardBest : 'starter';
     const pr = computeProgress(clean);
+    bumpCard(clean, pr.level.level);
     clean.xp = pr.xp;
     const at = isDate(env.at) ? env.at : now;
     clean.backup = { lastAt: at, lastLevel: pr.level.level };
@@ -2293,13 +2405,13 @@ const Group = (() => {
     return h >>> 0;
   }
   /* Wochenchallenge: gleich für alle mit demselben Code, nie zweimal hintereinander dieselbe */
-  function pickIndex(code, wk) { return hash(`${code}|${wk}`) % CORE.length; }
+  function pickIndex(code, wk) { return hash(`${code}|${wk}`) % WEEK_POOL.length; }
   function weekChallenge(code, date) {
     const d = date ? new Date(date) : new Date();
     const prev = new Date(d); prev.setDate(prev.getDate() - 7);
     let i = pickIndex(code, weekKey(d));
-    if (i === pickIndex(code, weekKey(prev))) i = (i + 1) % CORE.length;
-    return CORE[i];
+    if (i === pickIndex(code, weekKey(prev))) i = (i + 1) % WEEK_POOL.length;
+    return WEEK_POOL[i];
   }
   /* Selbst diese Woche geschafft? Ergibt den Historieneintrag oder null */
   function selfDone(s, code, date) {
@@ -2567,14 +2679,19 @@ function avatar(s, size) {
   return `<span class="avatar" style="${st}background:${col}" aria-hidden="true">${esc(initial)}</span>`;
 }
 /* Spielerkarte (Phase 13): Stufe aus dem Level, Karte als Baustein */
-function cardTier(level) {
-  return CONFIG.cardTiers.reduce((t, x) => (level >= x.from ? x : t), CONFIG.cardTiers[0]);
+/* Kartenstufe aus dem Level; ab Phase 19 zählt auch die beste schon erreichte Stufe (best), damit keine Karte verloren geht */
+function cardTier(level, best) {
+  const byLevel = CONFIG.cardTiers.reduce((t, x) => (level >= x.from ? x : t), CONFIG.cardTiers[0]);
+  const kept = CONFIG.cardTiers.find((t) => t.id === best);
+  return kept && CONFIG.cardTiers.indexOf(kept) > CONFIG.cardTiers.indexOf(byLevel) ? kept : byLevel;
 }
+const tierIndex = (t) => CONFIG.cardTiers.indexOf(t);
+function bumpCard(s, level) { s.cardBest = cardTier(level, s.cardBest).id; }
 const SKILL_SHORT = { MOVEMENT: 'BEW', SKILLS: 'TEC', TEAMWORK: 'TEAM', CREATIVITY: 'KREA', COURAGE: 'NEU' };
 function playerCard(s, forceTier) {
   const pr = computeProgress(s);
   const lv = pr.level;
-  const tier = forceTier || cardTier(lv.level);
+  const tier = forceTier || cardTier(lv.level, s.cardBest);
   const earned = BADGES.filter((b) => s.badges[b.id]).length;
   const maxed = lv.level >= CONFIG.levels.max;
   return `<div class="pcard tier-${tier.id}" data-tier="${tier.id}" role="group" aria-label="Spielerkarte ${esc(s.profile.name)}, Kartenstufe ${esc(tier.label)}, Level ${lv.level}">
@@ -2592,10 +2709,11 @@ function playerCard(s, forceTier) {
     </div>
   </div>`;
 }
-function tierRow(level) {
-  const now = cardTier(level);
+function tierRow(level, best) {
+  const now = cardTier(level, best);
+  const got = (t) => tierIndex(t) <= tierIndex(now);
   return `<div class="tier-row" id="tierRow">${CONFIG.cardTiers.map((t) => `
-    <div class="tier-chip tier-${t.id} ${t.id === now.id ? 'is-now' : level >= t.from ? '' : 'is-locked'}"><i></i><b>${esc(t.label)}</b><span>${t.id === now.id ? 'Jetzt' : level >= t.from ? 'Geschafft' : `ab Level ${t.from}`}</span></div>`).join('')}</div>`;
+    <div class="tier-chip tier-${t.id} ${t.id === now.id ? 'is-now' : got(t) ? '' : 'is-locked'}"><i></i><b>${esc(t.label)}</b><span>${t.id === now.id ? 'Jetzt' : got(t) ? 'Geschafft' : `ab Level ${t.from}`}</span></div>`).join('')}</div>`;
 }
 function dateText(iso, withTime) {
   const d = new Date(iso);
@@ -2723,6 +2841,13 @@ function kmCard(pr, id) {
     <span class="muted">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span></div>
   </a>`;
 }
+/* Stufen-Sterne (Phase 19): je geschaffter Stufe ein Stern, Leicht, Mittel, Schwer */
+function starsHtml(done) {
+  const st = (done && done.stages) || {};
+  const keys = Object.keys(CONFIG.stages);
+  const n = keys.filter((k) => st[k]).length;
+  return `<span class="stars" role="img" aria-label="${n} von 3 Stufen geschafft: ${keys.filter((k) => st[k]).map((k) => CONFIG.stages[k].label).join(', ') || 'keine'}">${keys.map((k) => `<i class="${st[k] ? 'is-on' : ''}" title="${esc(CONFIG.stages[k].label)}">★</i>`).join('')}</span>`;
+}
 function challengeCard(c, state) {
   const done = state && state.completed[c.id];
   return `<a class="card is-interactive challenge-card" href="#/challenge/${c.id}" data-id="${c.id}">
@@ -2732,7 +2857,7 @@ function challengeCard(c, state) {
         <p class="h3" style="font-size:18px;margin-bottom:10px">${esc(c.title)}</p>
         <div class="chips">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span>${sportLabel(c) ? `<span class="chip chip-sport">${esc(sportLabel(c))}</span>` : ''}</div>
       </div>
-      ${done ? `<span class="chip chip-easy">${icon('check').replace('<svg', '<svg style="width:14px;height:14px"')} Erledigt</span>` : `<span class="muted" style="margin-top:2px">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span>`}
+      ${done ? `<span class="chip chip-easy done-stars">${starsHtml(done)}</span>` : `<span class="muted" style="margin-top:2px">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span>`}
     </div>
   </a>`;
 }
@@ -2901,6 +3026,7 @@ const Views = {
       ${kmCard(computeProgress(s), 'kmLinkDiscover')}
       <h2 class="h2">Für dich diese Woche</h2>
       <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
+      ${visibleChallenges(s).every((c) => s.completed[c.id]) && visibleChallenges(s).length ? `<p class="small muted" id="allDoneTip" style="margin:8px 0 0">Alles einmal geschafft! Weiter geht's mit neuen Stufen (halbe XP), Wiederholungen (${CONFIG.repeat.xp} XP, bis ${CONFIG.repeat.perWeek} pro Woche), dem <a href="#/km">Kilometerzähler</a> oder einer <a href="#/profile/sport">neuen Sportart</a>.</p>` : ''}
       <h2 class="h2">Schnell gemacht</h2>
       <p class="small muted" style="margin-top:-6px">In 10 Minuten erledigt.</p>
       <div class="scroller">${visibleChallenges(s).filter((c) => c.durationMin <= 10 && !s.completed[c.id]).map((c) => `
@@ -2933,7 +3059,7 @@ const Views = {
     return `
       <p class="kicker">Challenges</p>
       <h1 class="h1">Bibliothek</h1>
-      <p class="muted">${vis.length} Challenges für dich. Jede bringt einmal XP.</p>
+      <p class="muted">${vis.length} Challenges für dich. Volle XP beim ersten Mal, halbe XP für jede neue Stufe, ${CONFIG.repeat.xp} XP fürs Wiederholen.</p>
       <p class="small" style="margin:-4px 0 8px"><a href="#/profile/sport" id="sportLink">${s.profile.sports.length ? 'Sportarten ändern' : 'Sportarten wählen für mehr Challenges'}</a></p>
       <div class="filter-row" role="group" aria-label="Sportart">
         ${sportOpts.map(([k, l]) => fchip('sport', k, l)).join('')}
@@ -2981,7 +3107,7 @@ const Views = {
       <div class="notice notice-warn" style="margin-top:8px;background:var(--surface-1);color:var(--text-2)">${icon('shield')}<span>Abbrechen geht jederzeit und ohne Nachteil. Bei Schmerzen sofort aufhören.</span></div>
       <h2 class="h2">Das bringt's</h2>
       <div class="list">
-        <div class="list-item"><span class="icon-tile">${icon('bolt')}</span><div><p class="h3" style="margin:0">+${c.xp} XP</p><p class="small muted" style="margin:0">Einmalig beim ersten Abschluss, gleich in jeder Stufe</p></div></div>
+        <div class="list-item"><span class="icon-tile">${icon('bolt')}</span><div><p class="h3" style="margin:0">+${c.xp} XP</p><p class="small muted" style="margin:0">Beim ersten Abschluss, gleich in jeder Stufe. Jede weitere Stufe: +${stageXp(c)} XP. Wiederholen: +${CONFIG.repeat.xp} XP, bis zu ${CONFIG.repeat.perWeek} Wiederholungen pro Woche.</p></div></div>
         <div class="list-item"><span class="icon-tile">${icon('star')}</span><div><p class="h3" style="margin:0 0 6px">Skills</p><div class="chips">${c.skills.map(skillChip).join('')}</div></div></div>
         <div class="list-item"><span class="icon-tile">${icon('check')}</span><div><p class="h3" style="margin:0">Abschluss</p><p class="small muted" style="margin:0">${esc(COMPLETION_TYPES[c.completion].label)}${c.unit ? ` (${esc(c.unit)})` : ''}</p></div></div>
       </div>
@@ -2989,7 +3115,7 @@ const Views = {
         ${s.active && s.active.id === c.id
           ? `<a class="btn btn-primary btn-block" href="#/run">Weitermachen</a>`
           : `<button class="btn ${done ? 'btn-secondary' : 'btn-primary'} btn-block" id="startBtn">${done ? 'Nochmal machen' : 'Challenge starten'}</button>`}
-        <p class="small muted" style="text-align:center;margin:6px 0 0">${done ? `Erledigt am ${new Date(done.at).toLocaleDateString('de-DE')}. Wiederholen bringt keine XP mehr.` : `Beim ersten Abschluss gibt es ${c.xp} XP.`}</p>
+        <p class="small muted" style="text-align:center;margin:6px 0 0">${done ? `Erledigt am ${new Date(done.at).toLocaleDateString('de-DE')}. ${doneStages[stage] ? `Nochmal in dieser Stufe: +${CONFIG.repeat.xp} XP.` : `Neue Stufe: +${stageXp(c)} XP.`}` : `Beim ersten Abschluss gibt es ${c.xp} XP.`}</p>
       </div>
     `;
   },
@@ -3044,13 +3170,14 @@ const Views = {
     if (!c || !r || r.id !== id) return `<div class="placeholder"><b>Nichts zu zeigen</b><a href="#/discover">Zur Startseite</a></div>`;
     const lv = levelFromXp(s.xp);
     return `
-      <div class="done-hero ${r.repeat ? '' : 'is-new'}">
+      <div class="done-hero ${r.xp > 0 || r.bonus ? 'is-new' : ''}">
         <div class="done-badge">${icon('check')}</div>
         <p class="kicker" style="margin-top:16px">${r.repeat ? 'Wiederholt' : 'Challenge geschafft'}</p>
         <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
-        ${r.repeat
-          ? `<p class="muted">Stark, dass du dranbleibst! XP gab es für diese Challenge schon beim ersten Mal.</p>`
-          : `<p class="xp-gain">+${r.xp} XP</p>`}
+        ${r.xp > 0 ? `<p class="xp-gain">+${r.xp} XP</p>` : ''}
+        ${r.kind === 'stage' ? `<p class="muted" id="doneKind">Neue Stufe geschafft: ${starsHtml(s.completed[c.id])}</p>`
+          : r.repeat ? `<p class="muted" id="doneKind">${r.xp > 0 ? `Stark, dass du dranbleibst! Wiederholung ${Math.min(r.repeatNo || 1, CONFIG.repeat.perWeek)} von ${CONFIG.repeat.perWeek} diese Woche.` : `Stark, dass du dranbleibst! Die ${CONFIG.repeat.perWeek} Wiederholungen mit XP sind für diese Woche schon voll, ab Montag gibt es wieder XP.`}</p>` : ''}
+        ${r.bonus ? `<p class="small accent" id="doneBonus" style="font-weight:700">+${r.bonus} Bonus-XP für die Wochenchallenge deiner Gruppe</p>` : ''}
         <p class="small muted">Stufe ${esc(stageLabel(r.stage))} · Ergebnis: ${esc(valueText(c, r.value))}</p>
         ${Object.keys(r.skillGains || {}).length ? `<div class="chips" style="justify-content:center;margin-top:12px">${Object.entries(r.skillGains).map(([k, v]) => `<span class="chip" style="color:${CONFIG.skills[k].color}"><span class="dot"></span>${esc(CONFIG.skills[k].label)} +${v}</span>`).join('')}</div>` : ''}
       </div>
@@ -3059,10 +3186,10 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
         <div class="grow"><p class="kicker" style="margin:0">Level-Up</p><p class="h3" style="margin:0;font-size:20px">Du bist jetzt Level ${r.levelAfter}!</p></div></div>
       </div>` : ''}
-      ${r.levelAfter > r.levelBefore && cardTier(r.levelAfter).id !== cardTier(r.levelBefore).id ? `
+      ${r.tierUp && CONFIG.cardTiers.some((t) => t.id === r.tierUp) ? `
       <a class="card is-interactive" href="#/profile" id="tierUp" style="display:block;text-decoration:none;color:inherit;margin-top:12px">
         <div class="card-row"><span class="icon-tile">${icon('star')}</span>
-        <div class="grow"><p class="kicker" style="margin:0">Neue Kartenstufe</p><p class="h3" style="margin:0;font-size:20px">Deine Karte ist jetzt ${esc(cardTier(r.levelAfter).label)}!</p><p class="small muted" style="margin:0">Im Profil ansehen</p></div></div>
+        <div class="grow"><p class="kicker" style="margin:0">Neue Kartenstufe</p><p class="h3" style="margin:0;font-size:20px">Deine Karte ist jetzt ${esc(CONFIG.cardTiers.find((t) => t.id === r.tierUp).label)}!</p><p class="small muted" style="margin:0">Im Profil ansehen</p></div></div>
       </a>` : ''}
       ${Invite.openFor(s, c.id).slice(0, 3).map((o) => `
       <div class="card invite-answer" style="margin-top:12px">
@@ -3233,7 +3360,7 @@ const Views = {
         <a class="list-item hist-item" href="#/challenge/${c.id}">
           <span class="icon-tile">${icon(h.repeat ? 'repeat' : 'check')}</span>
           <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(stageLabel(h.stage))} · ${esc(valueText(c, h.value))}</p></div>
-          ${h.repeat ? '<span class="chip">Wiederholung</span>' : `<span class="chip chip-xp">+${h.xp} XP</span>`}
+          ${(h.xp || 0) + (h.bonus || 0) > 0 ? `<span class="chip chip-xp">+${(h.xp || 0) + (h.bonus || 0)} XP</span>` : '<span class="chip">Wiederholung</span>'}
         </a>`; }).join('')}</div>
       ${hist.length > shown.length ? `<button class="btn btn-secondary btn-block" id="moreHist" style="margin-top:12px">Mehr zeigen (${hist.length - shown.length} weitere)</button>` : ''}`
       : `<div class="placeholder"><b>Noch nichts erledigt</b>Hier erscheint jede Challenge, die du abschließt.<br><a class="btn btn-primary" style="margin-top:12px" href="#/discover">Erste Challenge finden</a></div>`}
@@ -3254,7 +3381,7 @@ const Views = {
       <div id="playerCard">${playerCard(s)}</div>
       <h2 class="h2" style="margin-top:16px">Deine Kartenstufen</h2>
       <p class="small muted" style="margin-top:-6px">Mit jedem Level-Up wird deine Karte schicker. Nichts davon kann man verlieren.</p>
-      ${tierRow(pr.level.level)}
+      ${tierRow(pr.level.level, s.cardBest)}
       <a class="btn btn-secondary btn-block" href="#/cards" id="cardsLink" style="margin-top:8px">Alle Karten ansehen</a>
       ${Store.isAvailable() ? '' : `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dieser Browser erlaubt keine dauerhafte Speicherung. Fortschritt geht beim Schließen verloren.</span></div>`}
 
@@ -3438,7 +3565,7 @@ const Views = {
       <div class="card card-hero" id="weekCard">
         <p class="kicker">Wochenchallenge · noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</p>
         <p class="h3" style="font-size:22px;margin:0" id="weekTitle">${esc(c.title)}</p>
-        <p class="small muted" style="margin:6px 0 0">Jeder wählt seine Stufe selbst.</p>
+        <p class="small muted" style="margin:6px 0 0">Jeder wählt seine Stufe selbst. Einmal pro Woche gibt es +${CONFIG.groupBonus} Bonus-XP dafür, auch wenn du sie schon kennst.</p>
         ${me
           ? `<p class="small" style="margin:12px 0 0">${icon('check').replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"')} Du hast sie geschafft (Stufe ${esc(stageLabel(me.stage))}).</p>
              <button class="btn btn-primary btn-block" type="button" data-report="${code}" style="margin-top:12px">Der Gruppe melden</button>`
@@ -3533,14 +3660,14 @@ const Views = {
   cards() {
     const s = Store.get();
     const lvl = computeProgress(s).level.level;
-    const now = cardTier(lvl);
+    const now = cardTier(lvl, s.cardBest);
     return `
       <a class="btn btn-ghost" href="#/profile" style="padding-left:0">${icon('back')}Profil</a>
       <p class="kicker">Spielerkarte</p>
       <h1 class="h1">Alle Karten</h1>
       <p class="muted">So sieht deine Karte auf jeder Stufe aus. Du bist gerade auf <b>${esc(now.label)}</b>. Die nächste Stufe kommt von allein mit dem Level.</p>
       <div class="cards-preview" id="cardsPreview">${CONFIG.cardTiers.map((t) => `
-        <p class="kicker lock-note">${esc(t.label)} · ${t.id === now.id ? '<span class="accent">deine Karte jetzt</span>' : lvl >= t.from ? 'schon geschafft' : `ab Level ${t.from}`}</p>
+        <p class="kicker lock-note">${esc(t.label)} · ${t.id === now.id ? '<span class="accent">deine Karte jetzt</span>' : tierIndex(t) <= tierIndex(now) ? 'schon geschafft' : `ab Level ${t.from}`}</p>
         ${playerCard(s, t)}`).join('')}</div>
     `;
   },

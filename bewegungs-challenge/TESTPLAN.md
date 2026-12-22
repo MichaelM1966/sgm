@@ -314,6 +314,29 @@ Angepasst: 2.1 (105 Challenges), 4.1 (3.840 XP, Level 24), 6.8 (Grenze 320 KB, j
 
 Angepasst: 3.3, 8.4, 9.7, 10.5 (vor dem Abschließen alle Schritte abhaken), 16.6 (Kilometerfresser geht beim Löschen weg), 17.6 (ohne feste Version).
 
+## Phase 19 (22.12.2026, Chromium/Playwright, `node tests/e2e.js`, 215 von 215 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 19.1 | Wiederholen: 10 XP bis 5 pro Woche, danach 0 | bestanden |
+| 19.2 | Neue Stufe halbe XP, gleiche Stufe nochmal = Wiederholung | bestanden |
+| 19.3 | Gespeicherte XP = berechnete XP | bestanden |
+| 19.4 | Erfolgsseite erklärt das Wochenlimit | bestanden |
+| 19.5 | Erfolgsseite: neue Stufe mit XP und Sternen | bestanden |
+| 19.6 | Bibliothek zeigt Stufen-Sterne | bestanden |
+| 19.7 | Level 50 bei rund 8.700 XP, kein Level teurer als früher | bestanden |
+| 19.8 | Neue Avatare und Level-Badges bis 50 | bestanden |
+| 19.9 | Erreichte Kartenstufe bleibt | bestanden |
+| 19.10 | Gruppen-Wochenchallenge: 20 Bonus-XP einmal pro Woche | bestanden |
+| 19.11 | Schnupper im Pool der Wochenchallenge (25) | bestanden |
+| 19.12 | Neue Badges vorhanden und vergeben | bestanden |
+| 19.13 | Spielstand Version 8: Wiederholungen nachgezählt, Karte bleibt | bestanden |
+| 19.14 | Sicherung behält Wiederholungs-XP und Kartenstufe | bestanden |
+| 19.15 | Alles erledigt: Empfehlungen mit offenen Stufen, Tipp | bestanden |
+| 19.16 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 3.5, 3.6, 4.1, 5.1, 8.7, 13.11, 13.13, 14.12, 16.8, 18.18.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

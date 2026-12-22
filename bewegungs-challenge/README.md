@@ -31,6 +31,6 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `GERAETETEST.md` – Abhakliste für den Test auf Android und iPhone
 
 ## Stand
-Version 0.18.0. Prototyp 1 (Phasen 1–6) und Prototyp 1.5 ohne Server (Phasen 7–12) sind fertig, dazu Klick-Tutorial, Avatare und Spielerkarte (13), Sportarten und Altersgruppen (14), Update-Hinweis (15), Kilometerzähler (16), 105 Challenges (17) und Fehlerbehebungen aus der kritischen Prüfung (18). Phasen 19 bis 21 sind geplant, siehe `PROTOTYPE_PLAN.md`. Offen: Test auf echten Handys nach `GERAETETEST.md`.
+Version 0.19.0. Prototyp 1 (Phasen 1–6) und Prototyp 1.5 ohne Server (Phasen 7–12) sind fertig, dazu Klick-Tutorial, Avatare und Spielerkarte (13), Sportarten und Altersgruppen (14), Update-Hinweis (15), Kilometerzähler (16), 105 Challenges (17) und Fehlerbehebungen aus der kritischen Prüfung (18) und Progression bis Level 50 mit Wiederholungs-XP und Stufen-Sternen (19). Phasen 20 und 21 sind geplant, siehe `PROTOTYPE_PLAN.md`. Offen: Test auf echten Handys nach `GERAETETEST.md`.
 
 Jedes Handy hat seinen eigenen Stand. Umziehen geht über den Sicherungs-Link oder die Sicherungsdatei.

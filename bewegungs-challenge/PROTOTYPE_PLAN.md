@@ -248,3 +248,10 @@ Festgelegt von Michael am 19.12.2026:
 Grundlage: Doc „REAL LIFE – Kritische Prüfung“ (https://claude.ai/artifact/EVzGVE3oVvzwoVet4uM1KL). Michael hat alle 20 Maßnahmen freigegeben. Phase 18 = Nr. 1, 2, 3, 8, 9, 10, 11, 19, 20.
 Danach geplant: Phase 19 Progression (Wiederholungs-XP 10 XP, max. 5 pro Woche, plus neue Stufe halbe XP; flachere Kurve mit Level 50; Belohnungen bis Level 50; Stufen-Sterne; Wochenchallenge mit Bonus-XP; neue Badges), Phase 20 Bibliothek (Skills und Geschicklichkeit zusammenlegen, Filter drinnen/draußen, allein, ohne Material; mehr Anzahl-Challenges), Phase 21 Inhalte (Kern auf 25 bis 30, Erwachsenen-Texte, Generationen-Challenges).
 Hinweis für Phase 19: Der Sicherungs-Link enthält nur die neuesten 500 Einträge der Historie. Wiederholungs-XP dürfen deshalb nicht nur aus der Historie berechnet werden.
+
+## Phase 19 – Progression (22.12.2026)
+Nr. 4, 5, 6, 13, 16, 17 aus der kritischen Prüfung. Entscheidungen Michael: Wiederholungs-XP A und B zusammen (10 XP, max. 5 pro Woche, neue Stufe halbe XP); Kurve flacher, Level 50 bleibt.
+- XP-Regeln: erster Abschluss volle XP, neue Stufe halbe XP, Wiederholung 10 XP (Wochendeckel 5), Gruppen-Wochenchallenge 20 Bonus-XP einmal pro Woche. Zähler in `state.weekly[Woche] = { r, g }`.
+- Kurve: `CONFIG.levels.growth` 1,04, Level 50 = 8.747 XP. Maximum ohne Wiederholungen etwa 8.070 XP (Level 48).
+- Karten: `state.cardBest` hält die beste erreichte Stufe; Migration 8 → 9 setzt sie aus der alten Kurve.
+- Offen für Phase 20: Skills und Geschicklichkeit zusammenlegen, Filter, mehr Anzahl-Challenges. Phase 21: Kern 25–30, Erwachsenen-Texte, Generationen-Challenges.

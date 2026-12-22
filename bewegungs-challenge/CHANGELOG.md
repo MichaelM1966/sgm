@@ -1,5 +1,16 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.19.0 – 22.12.2026 – Phase 19 (Progression, aus der kritischen Prüfung)
+- Wiederholen lohnt sich: In derselben Stufe gibt es 10 XP, bis zu 5 Wiederholungen pro Woche (Montag bis Sonntag, `CONFIG.repeat`). Danach zählt die Wiederholung weiter in der Historie, bringt aber keine XP. Die Zähler stehen in `state.weekly` (nicht nur in der Historie, weil der Sicherungs-Link sie kürzt).
+- Jede neue Stufe einer Challenge (Leicht, Mittel, Schwer) bringt die halbe XP (`CONFIG.stageShare`). Stufen-Sterne ★★★ auf den Karten in Entdecken und Bibliothek, auf der Detailseite und auf der Erfolgsseite.
+- Flachere Levelkurve (Wachstum 1,08 → 1,04): Level 50 bei 8.747 statt 31.821 XP. Kein Level braucht mehr XP als vorher, niemand steigt ab. Alles einmal in allen Stufen plus Kilometer ergibt etwa Level 48, Level 50 kommt mit Wiederholungen.
+- Belohnungen bis Level 50: Kartenstufen Bronze 3, Silber 8, Gold 15, Holo 25, Legende 40. Eine einmal erreichte Karte bleibt (`state.cardBest`). 6 neue Avatare ab Level 15, 20, 25, 30, 40, 50. Level-Badges 20, 30, 40, 50.
+- Wochenchallenge der Gruppe bringt einmal pro Woche 20 Bonus-XP, auch wenn man sie schon kennt. Die 10 Schnupper-Challenges sind jetzt im Pool (25 statt 15). Hinweis: Gruppenmitglieder mit 0.18 und 0.19 sehen in der Übergangszeit eventuell verschiedene Wochenchallenges.
+- Neue Badges: Drei Sterne (eine Challenge in allen Stufen), Sternensammler (5 Challenges in allen Stufen), Schnupperprofi (5 Schnupper-Challenges), Sportart komplett, Gemeinsam stark (erste Gruppen-Wochenchallenge), Angenommen! (3 Herausforderungen beantwortet).
+- Entdecken ist nie leer: Sind alle Challenges erledigt, kommen Challenges mit offenen Stufen dazu und ein Tipp zum Weitermachen.
+- Spielstand-Version 9: Wiederholungen aus der bisherigen Historie werden nachgezählt, die bisherige Kartenstufe (alte Kurve) bleibt erhalten. XP werden neu berechnet.
+- Tests: 16 neue Prüfungen (19.1–19.16), insgesamt 215. Angepasst: 3.5, 3.6 (Wiederholung 10 XP), 4.1 (3.850 XP, Level 33, 15 Badges), 5.1, 8.7 (neue Stufe halbe XP), 13.11, 13.13 (neue Kartenstufen), 14.12 (Schnupper im Pool), 16.8 und 18.18 (ohne feste Version). Datei 296 KB.
+
 ## 0.18.0 – 22.12.2026 – Phase 18 (Fehler und Datensicherheit, aus der kritischen Prüfung)
 - Behoben: Ohne Fußball, Tennis oder Basketball war die Kategorie „Skills“ leer: Balken „0 von 0“ mit NaN, Kachel „0 Challenges“ und Badge „Allrounder“ unerreichbar. Leere Kategorien werden jetzt ausgeblendet, Allrounder zählt nur Kategorien mit Challenges im eigenen Profil.
 - Behoben: Gruppenwand und Herausforderungen erkannten Personen nur am Spitznamen. Jeder Stand hat jetzt eine zufällige Kennung (8 Zeichen, `uid`), die in Herausforderungs-, Antwort- und Wand-Links mitgeht. Zwei „Max“ werden unterschieden; alte Links ohne Kennung gehen weiter wie bisher. Die Kennung steckt in der Sicherung.

@@ -243,3 +243,8 @@ Festgelegt von Michael am 19.12.2026:
 - Ziel: Überall mindestens 10 Challenges. Jede der 8 Sportarten bekommt 5 neue (dann 10, je 4 kleiner, 4 mittlerer, 2 großer Aufwand), die Schnupper-Challenges 5 neue (Volleyball, Handball, Yoga, Hockey, Boule oder Kubb). Kern bleibt bei 15.
 - Leitplanken wie bisher: keine Serien, keine Bestzeiten, keine Sprung- oder Mutproben; Rad für Kinder nur ohne Autoverkehr. Keine neue Challenge nur für Erwachsene.
 - Texte sind ein Entwurf, Michael prüft sie selbst.
+
+## Phase 18 – Fehler und Datensicherheit (kritische Prüfung, 22.12.2026)
+Grundlage: Doc „REAL LIFE – Kritische Prüfung“ (https://claude.ai/artifact/EVzGVE3oVvzwoVet4uM1KL). Michael hat alle 20 Maßnahmen freigegeben. Phase 18 = Nr. 1, 2, 3, 8, 9, 10, 11, 19, 20.
+Danach geplant: Phase 19 Progression (Wiederholungs-XP 10 XP, max. 5 pro Woche, plus neue Stufe halbe XP; flachere Kurve mit Level 50; Belohnungen bis Level 50; Stufen-Sterne; Wochenchallenge mit Bonus-XP; neue Badges), Phase 20 Bibliothek (Skills und Geschicklichkeit zusammenlegen, Filter drinnen/draußen, allein, ohne Material; mehr Anzahl-Challenges), Phase 21 Inhalte (Kern auf 25 bis 30, Erwachsenen-Texte, Generationen-Challenges).
+Hinweis für Phase 19: Der Sicherungs-Link enthält nur die neuesten 500 Einträge der Historie. Wiederholungs-XP dürfen deshalb nicht nur aus der Historie berechnet werden.

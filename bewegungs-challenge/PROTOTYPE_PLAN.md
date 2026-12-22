@@ -254,4 +254,11 @@ Nr. 4, 5, 6, 13, 16, 17 aus der kritischen Prüfung. Entscheidungen Michael: Wie
 - XP-Regeln: erster Abschluss volle XP, neue Stufe halbe XP, Wiederholung 10 XP (Wochendeckel 5), Gruppen-Wochenchallenge 20 Bonus-XP einmal pro Woche. Zähler in `state.weekly[Woche] = { r, g }`.
 - Kurve: `CONFIG.levels.growth` 1,04, Level 50 = 8.747 XP. Maximum ohne Wiederholungen etwa 8.070 XP (Level 48).
 - Karten: `state.cardBest` hält die beste erreichte Stufe; Migration 8 → 9 setzt sie aus der alten Kurve.
-- Offen für Phase 20: Skills und Geschicklichkeit zusammenlegen, Filter, mehr Anzahl-Challenges. Phase 21: Kern 25–30, Erwachsenen-Texte, Generationen-Challenges.
+
+## Phase 20 – Bibliothek (22.12.2026)
+Nr. 18, 12, 14 aus der kritischen Prüfung. Entscheidung Michael: Skills und Geschicklichkeit zusammenlegen; Winter-Regel gehört zu Nr. 12.
+- Kategorie GESCHICK = „Technik & Geschick“, SKILLS entfällt (Skill „Technik“ bleibt). Migration 9 → 10.
+- `CHALLENGE_TAGS`: je Challenge drei Zeichen (Ort, Mit wem, Material). Einordnung ist ein Entwurf, Michael prüft.
+- Winter (Nov. bis Feb.): `recommendations` bevorzugt `indoorOk`.
+- 17 Challenges von Häkchen auf Anzahl umgestellt.
+- Nächste Phase 21: Kern 25–30, Erwachsenen-Texte, Generationen-Challenges (Entwürfe zuerst im Challenge-Doc).

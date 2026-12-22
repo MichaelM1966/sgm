@@ -20,7 +20,7 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 ## Technik
 - Eine Datei für die App (HTML, CSS, JavaScript), dazu Service Worker, Manifest und Icons. Keine Build-Umgebung, kein Backend, keine externen Abhängigkeiten.
 - Speicherung im LocalStorage unter `reallife.v1`, ein Profil je Gerät mit zufälliger Kennung (`uid`) (Spitzname, Avatar, Farbe, Lieblingskategorie), Zurücksetzen unter **Profil**.
-- 105 Challenges (15 Kern, je 10 pro Sportart, 10 Schnupper) stehen im Skript unter `CHALLENGES_RAW`: Kern für alle, Extra-Challenges je Sportart (`sport`), Schnupper-Challenges (`schnupper`), manche nur für bestimmte Altersgruppen (`ages`). Sportarten und Altersgruppen in `CONFIG.sports` und `CONFIG.ageGroups`.
+- 105 Challenges (15 Kern, je 10 pro Sportart, 10 Schnupper) stehen im Skript unter `CHALLENGES_RAW`, Ort/Mit wem/Material unter `CHALLENGE_TAGS`: Kern für alle, Extra-Challenges je Sportart (`sport`), Schnupper-Challenges (`schnupper`), manche nur für bestimmte Altersgruppen (`ages`). Sportarten und Altersgruppen in `CONFIG.sports` und `CONFIG.ageGroups`.
 - Zentrale Einstellungen (XP je Schwierigkeit, Levelkurve, Skill-Berechnung, Skills, Kategorien); Profil-Regeln unter `CONFIG.profile`; Badges unter `BADGES` außerhalb vom Objekt `CONFIG` am Anfang des Skripts.
 - Designsystem zum Ansehen: **Profil → Designsystem ansehen** (`#/design`).
 
@@ -31,6 +31,6 @@ Entsteht parallel zum Juniorteam-Spielerportal und soll später mit ihm zusammen
 - `GERAETETEST.md` – Abhakliste für den Test auf Android und iPhone
 
 ## Stand
-Version 0.19.0. Prototyp 1 (Phasen 1–6) und Prototyp 1.5 ohne Server (Phasen 7–12) sind fertig, dazu Klick-Tutorial, Avatare und Spielerkarte (13), Sportarten und Altersgruppen (14), Update-Hinweis (15), Kilometerzähler (16), 105 Challenges (17) und Fehlerbehebungen aus der kritischen Prüfung (18) und Progression bis Level 50 mit Wiederholungs-XP und Stufen-Sternen (19). Phasen 20 und 21 sind geplant, siehe `PROTOTYPE_PLAN.md`. Offen: Test auf echten Handys nach `GERAETETEST.md`.
+Version 0.20.0. Prototyp 1 (Phasen 1–6) und Prototyp 1.5 ohne Server (Phasen 7–12) sind fertig, dazu Klick-Tutorial, Avatare und Spielerkarte (13), Sportarten und Altersgruppen (14), Update-Hinweis (15), Kilometerzähler (16), 105 Challenges (17) und Fehlerbehebungen aus der kritischen Prüfung (18) und Progression bis Level 50 mit Wiederholungs-XP und Stufen-Sternen (19) und Bibliothek mit Filtern drinnen/draußen, allein, ohne Material (20). Phase 21 ist geplant, siehe `PROTOTYPE_PLAN.md`. Offen: Test auf echten Handys nach `GERAETETEST.md`.
 
 Jedes Handy hat seinen eigenen Stand. Umziehen geht über den Sicherungs-Link oder die Sicherungsdatei.

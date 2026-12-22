@@ -74,7 +74,7 @@ function check(id, name, ok, detail) {
       cats: new Set(CHALLENGES.map((c) => c.category)).size, diffs: new Set(CHALLENGES.map((c) => c.difficulty)).size };
   });
   check('2.1', '105 Challenges (ab Phase 17), Pflichtfelder gültig, IDs eindeutig', lib.n === 105 && lib.unique && lib.valid, JSON.stringify(lib));
-  check('2.2', 'Alle 6 Kategorien und 3 Stufen', lib.cats === 6 && lib.diffs === 3);
+  check('2.2', 'Alle 5 Kategorien (ab Phase 20) und 3 Stufen', lib.cats === 5 && lib.diffs === 3);
   check('2.3', 'Empfehlungen: 3 verschiedene Kategorien, ohne Zufall', await pg.evaluate(() => {
     const s = Store.get(); const a = recommendations(s, 3, new Date('2027-01-05')); const b = recommendations(s, 3, new Date('2027-01-05'));
     return a.length === 3 && new Set(a.map((c) => c.category)).size === 3 && a.every((c, i) => c === b[i]);
@@ -800,7 +800,7 @@ function check(id, name, ok, detail) {
   const small14 = await p14.evaluate(() => { location.hash = '#/profile'; return new Promise((res) => setTimeout(() => res([...document.querySelectorAll('#sportGrid label, #ageGrid label, .filter-row button')].filter((e) => e.getBoundingClientRect().height < 44).length), 100)); });
   check('14.15', 'Kein seitliches Scrollen bei 320 px, Sportart- und Alterswahl mind. 44 px', !over14.length && small14 === 0, over14.join() + ' klein:' + small14);
   const ver14 = await p14.evaluate(() => CONFIG.appVersion);
-  check('14.16', 'Version (ab 0.14) und Cache passen zusammen, Spielstand-Version ab 7', /^0\.1[4-9]\./.test(ver14) && await p14.evaluate(() => CONFIG.schemaVersion >= 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${ver14}'`), ver14);
+  check('14.16', 'Version (ab 0.14) und Cache passen zusammen, Spielstand-Version ab 7', /^0\.(1[4-9]|[2-9]\d)\./.test(ver14) && await p14.evaluate(() => CONFIG.schemaVersion >= 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${ver14}'`), ver14);
   check('14.17', 'Keine Fehler in der Konsole (Phase 14)', err14.length === 0, err14.join(' | '));
   await c14.close();
 
@@ -1173,9 +1173,61 @@ function check(id, name, ok, detail) {
   await p19.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), { schemaVersion: 8, profile: { name: 'Alt19', sports: [], ageGroup: null }, xp: 300, completed: { [id19]: { at: h19[2].at, stages: { MEDIUM: true } } }, history: h19, badges: {}, active: null, lastResult: null, groups: {}, km: [] });
   await p19.reload(); await p19.waitForSelector('#view > *');
   const mig19 = await p19.evaluate(() => { const s = Store.get(); return { v: s.schemaVersion, r: Object.values(s.weekly).reduce((a, w) => a + w.r, 0), cb: s.cardBest, xp: s.xp, calc: computeProgress(s).xp }; });
-  check('19.13', 'Spielstand Version 8 wird übernommen: Wiederholungen nachgezählt, Kartenstufe aus alter Kurve bleibt', mig19.v === 9 && mig19.r === 2 && mig19.cb === 'silber' && mig19.xp === mig19.calc && mig19.xp >= 20, JSON.stringify(mig19));
+  check('19.13', 'Spielstand Version 8 wird übernommen: Wiederholungen nachgezählt, Kartenstufe aus alter Kurve bleibt', mig19.v >= 9 && mig19.r === 2 && mig19.cb === 'silber' && mig19.xp === mig19.calc && mig19.xp >= 20, JSON.stringify(mig19));
   check('19.16', 'Keine Fehler in der Konsole (Phase 19)', err19.length === 0, err19.join(' | '));
   await c19.close();
+
+  /* ---------- Phase 20: Bibliothek ---------- */
+  const c20 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p20 = await c20.newPage();
+  const err20 = [];
+  p20.on('pageerror', (e) => err20.push(e.message));
+  p20.on('console', (m) => { if (m.type() === 'error') err20.push(m.text()); });
+  const go20 = async (h) => { await p20.goto(BASE + h); await p20.waitForSelector('#view > *'); };
+  await go20('#/discover');
+  await p20.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); }); await p20.reload(); await p20.waitForSelector('#view > *');
+
+  /* Nr. 18: Technik & Geschick */
+  const cat20 = await p20.evaluate(() => ({ keys: Object.keys(CONFIG.categories).join(), label: CONFIG.categories.GESCHICK, ok: CHALLENGES.every((c) => c.category in CONFIG.categories), n: CHALLENGES.filter((c) => c.category === 'GESCHICK').length }));
+  check('20.1', 'Skills und Geschicklichkeit zusammen: 5 Kategorien, „Technik & Geschick“', !cat20.keys.includes('SKILLS') && cat20.label === 'Technik & Geschick' && cat20.ok && cat20.keys.split(',').length === 5, JSON.stringify(cat20));
+  const fav20 = await p20.evaluate(() => Backup.sanitize({ app: 'reallife', format: 1, data: { schemaVersion: 9, profile: { name: 'Alt', favoriteCategory: 'SKILLS', sports: [], ageGroup: null }, completed: {}, history: [], badges: {} } }));
+  check('20.2', 'Sicherung mit Lieblingskategorie „Skills“ wird zu „Technik & Geschick“', fav20.ok && fav20.state.profile.favoriteCategory === 'GESCHICK', JSON.stringify(fav20.state && fav20.state.profile));
+
+  /* Nr. 12: Filter und Winter */
+  const tag20 = await p20.evaluate(() => ({ bad: CHALLENGES.filter((c) => !['IN', 'OUT', 'ANY'].includes(c.where) || !['SOLO', 'GROUP', 'ANY'].includes(c.with) || typeof c.gear !== 'boolean').map((c) => c.id), untagged: CHALLENGES.filter((c) => !CHALLENGE_TAGS[c.id]).map((c) => c.id) }));
+  check('20.3', 'Jede Challenge hat Ort, Mit wem und Material', !tag20.bad.length && !tag20.untagged.length, JSON.stringify(tag20));
+  await go20('#/challenges');
+  await p20.click('#whereFilter [data-val="IN"]');
+  const in20 = await p20.evaluate(() => [...document.querySelectorAll('.challenge-card')].map((a) => CHALLENGE_BY_ID[a.dataset.id].where));
+  check('20.4', 'Filter Drinnen zeigt keine Draußen-Challenges', in20.length > 0 && !in20.includes('OUT'), in20.length + '');
+  await p20.click('#withFilter [data-val="SOLO"]'); await p20.click('#withFilter [data-val="NONE"]');
+  const solo20 = await p20.evaluate(() => [...document.querySelectorAll('.challenge-card')].map((a) => CHALLENGE_BY_ID[a.dataset.id]).map((c) => [c.where, c.with, c.gear]));
+  check('20.5', 'Drinnen + Allein + Ohne Material kombiniert', solo20.length > 0 && solo20.every(([w, m, g]) => w !== 'OUT' && m !== 'GROUP' && !g), solo20.length + '');
+  check('20.6', 'Bibliothek mit neuen Filtern passt auf 320 px', await p20.evaluate(() => document.documentElement.scrollWidth <= 320));
+  await p20.click('#whereFilter [data-val="ALL"]'); await p20.click('#withFilter [data-val="ALL"]'); await p20.click('#withFilter [data-val="ALL"][data-group="gear"]');
+  await go20('#/challenge/fi-kniebeugen');
+  check('20.7', 'Detailseite zeigt Ort, Mit wem, Material', /Drinnen oder draußen/.test(await p20.locator('#tagChips').innerText()) && /Ohne Material/.test(await p20.locator('#tagChips').innerText()));
+  const win20 = await p20.evaluate(() => {
+    const s = Store.get();
+    const w = recommendations(s, 3, new Date(2027, 0, 5));
+    return { winter: w.every(indoorOk), n: w.length, isW: [isWinter(new Date(2027, 0, 5)), isWinter(new Date(2027, 6, 5)), isWinter(new Date(2027, 10, 1))].join() };
+  });
+  check('20.8', 'Im Winter nur Empfehlungen, die drinnen gehen (Nov. bis Feb.)', win20.winter && win20.n === 3 && win20.isW === 'true,false,true', JSON.stringify(win20));
+  await go20('#/discover');
+  check('20.9', 'Winter-Hinweis auf Entdecken passt zur Jahreszeit', (await p20.locator('#winterTip').count() === 1) === await p20.evaluate(() => isWinter()));
+
+  /* Nr. 14: mehr Anzahl-Challenges */
+  const cnt20 = await p20.evaluate(() => {
+    const n = CHALLENGES.filter((c) => c.completion === 'COUNT').length;
+    const c = CHALLENGE_BY_ID['sn-frisbee'];
+    Run.start(c.id, 'MEDIUM'); Run.complete(c.id, 7);
+    return { n, unit: c.unit, val: Store.get().completed[c.id].value };
+  });
+  await go20('#/progress');
+  check('20.10', '31 Challenges mit Anzahl, Wert landet in „Deine Werte“', cnt20.n === 31 && cnt20.val === 7 && /7 Fänge/.test(await p20.locator('#view').innerText()), JSON.stringify(cnt20));
+  check('20.11', 'Version mit Cache und „Was ist neu“', await p20.evaluate(() => CONFIG.whatsNew.length === 3 && CONFIG.phase === 20 && CONFIG.schemaVersion === 10));
+  check('20.12', 'Keine Fehler in der Konsole (Phase 20)', err20.length === 0, err20.join(' | '));
+  await c20.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

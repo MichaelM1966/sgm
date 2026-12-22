@@ -515,17 +515,17 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.19.0',
+  appVersion: '0.20.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Dranbleiben lohnt sich: Wiederholen bringt 10 XP (bis 5 pro Woche), jede neue Stufe einer Challenge die halbe XP.',
-    'Level 50 ist jetzt erreichbar. Neue Avatare, Kartenstufen und Level-Badges bis Level 50, deine Karte bleibt.',
-    'Sammle Sterne für Leicht, Mittel und Schwer. Die Wochenchallenge deiner Gruppe bringt einmal pro Woche 20 Bonus-XP.',
+    'Neue Filter in der Bibliothek: drinnen oder draußen, allein oder mit anderen, ohne Material.',
+    'Skills und Geschicklichkeit heißen jetzt zusammen „Technik & Geschick“. Im Winter schlägt dir die App vor allem Challenges für drinnen vor.',
+    'Bei 17 weiteren Challenges trägst du eine Anzahl ein und siehst unter „Deine Werte“, wie du besser wirst.',
   ],
   versionKey: 'reallife.version',
-  phase: 19,
+  phase: 20,
   storageKey: 'reallife.v1',
-  schemaVersion: 9,
+  schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
   /* Dranbleiben (Phase 19): Wiederholungen bringen kleine XP mit Wochendeckel, jede weitere Stufe einer Challenge
      einmal die halbe XP, die Gruppen-Wochenchallenge einmal pro Woche Bonus-XP. Keine Serie: Wer aussetzt, verliert nichts. */
@@ -621,9 +621,8 @@ const CONFIG = {
   tourKey: 'reallife.tour',
   categories: {
     BEWEGUNG: 'Bewegung',
-    SKILLS: 'Skills',
     FITNESS: 'Fitness',
-    GESCHICK: 'Geschicklichkeit',
+    GESCHICK: 'Technik & Geschick',   /* Phase 20: Skills und Geschicklichkeit zusammengelegt */
     OUTDOOR: 'Outdoor',
     TEAM: 'Kreativität / Team',
   },
@@ -841,26 +840,26 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Ein Lied lang tanzen.', MEDIUM: 'Drei Lieder, jedes mit einer anderen Bewegung.', HARD: 'Fünf Lieder: eigene Bewegungsfolge ausdenken und vorführen.' },
     safety: null },
 
-  /* --- Skills (Ball) --- */
-  { id: 'sk-jonglier-rekord', sport: 'FUSSBALL', title: 'Jonglier-Rekord', category: 'SKILLS', difficulty: 'MEDIUM', durationMin: 15,
+  /* --- Technik & Geschick (früher Skills, Ball) --- */
+  { id: 'sk-jonglier-rekord', sport: 'FUSSBALL', title: 'Jonglier-Rekord', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Kontakte',
     description: 'Halte den Ball so lange wie möglich in der Luft. Fuß, Oberschenkel, Kopf – alles zählt.',
     steps: ['Kurz aufwärmen: 20 Ballkontakte am Boden.', 'Mehrere Versuche, dein bester zählt.', 'Trage deine höchste Zahl ein.'],
     stages: { EASY: 'Ball fallen lassen, einmal hochspielen, fangen: 10-mal.', MEDIUM: 'Ball so lange wie möglich in der Luft halten, bester Versuch zählt.', HARD: 'Jonglieren nur mit dem schwachen Fuß und dem Oberschenkel.' },
     safety: null },
-  { id: 'sk-wand-schwach', sport: 'FUSSBALL', title: 'Wandpässe mit dem schwachen Fuß', category: 'SKILLS', difficulty: 'MEDIUM', durationMin: 15,
+  { id: 'sk-wand-schwach', sport: 'FUSSBALL', title: 'Wandpässe mit dem schwachen Fuß', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Pässe',
     description: 'Spiel den Ball nur mit deinem schwächeren Fuß gegen eine Wand und nimm ihn wieder an.',
     steps: ['Abstand zur Wand so, wie deine Stufe sagt.', 'Nur der schwache Fuß spielt.', 'Zähle deine sauberen Pässe.'],
     stages: { EASY: '20 Pässe mit dem schwachen Fuß, der Ball darf liegen bleiben.', MEDIUM: 'Saubere Pässe in 10 Minuten zählen, Abstand 3 bis 5 Meter.', HARD: 'Direkt zurückspielen ohne Annahme, Abstand 5 bis 8 Meter.' },
     safety: 'Nur an einer Wand, an der du spielen darfst. Keine Fenster, keine Autos in der Nähe.' },
-  { id: 'sk-hundert-kontakte', sport: 'FUSSBALL', title: 'Ballkontakte', category: 'SKILLS', difficulty: 'EASY', durationMin: 10,
-    skills: ['SKILLS'], completion: 'CONFIRM',
+  { id: 'sk-hundert-kontakte', sport: 'FUSSBALL', title: 'Ballkontakte', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Kontakte',
     description: 'Sohle, Innenseite, Außenseite: Ballkontakte im Stand und in kleinen Schritten.',
     steps: ['Abwechselnd mit der Sohle.', 'Mit der Innenseite hin und her.', 'Mit der Außenseite.', 'Zähl mit, bis du die Zahl deiner Stufe geschafft hast.'],
     stages: { EASY: '40 Kontakte mit Sohle und Innenseite.', MEDIUM: '100 Kontakte: Sohle, innen, außen, frei.', HARD: '200 Kontakte, davon 50 mit Blick nach vorn statt auf den Ball.' },
     safety: null },
-  { id: 'sk-drei-moves', sport: 'FUSSBALL', title: 'Neue Moves', category: 'SKILLS', difficulty: 'HARD', durationMin: 20,
+  { id: 'sk-drei-moves', sport: 'FUSSBALL', title: 'Neue Moves', category: 'GESCHICK', difficulty: 'HARD', durationMin: 20,
     skills: ['SKILLS', 'COURAGE'], completion: 'CONFIRM',
     description: 'Lerne Tricks, die du noch nicht kannst – zum Beispiel Übersteiger, Sohlenzieher, Cruyff-Drehung.',
     steps: ['Wähle deine Moves aus.', 'Jeden Move erst langsam, dann schneller üben.', 'Geschafft, wenn du jeden Move fünfmal sauber kannst.'],
@@ -868,12 +867,12 @@ const CHALLENGES_RAW = [
     safety: null },
   /* Fußball, ab Phase 17 */
   { id: 'fb-dribbel-slalom', sport: 'FUSSBALL', title: 'Dribbel-Slalom', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
-    skills: ['SKILLS', 'MOVEMENT'], completion: 'CONFIRM',
+    skills: ['SKILLS', 'MOVEMENT'], completion: 'COUNT', unit: 'Durchgänge',
     description: 'Den Ball eng am Fuß um Hütchen oder Flaschen führen.',
     steps: ['5 Hütchen oder Flaschen in eine Reihe stellen, je 1 bis 2 Schritte Abstand.', 'Langsam starten, der Ball bleibt nah am Fuß.', 'Durchgänge wie in deiner Stufe.'],
     stages: { EASY: 'Fünfmal durch den Slalom, mit dem starken Fuß.', MEDIUM: 'Hin mit dem starken, zurück mit dem schwachen Fuß, fünfmal.', HARD: 'Nur mit der Außenseite, dann nur mit der Sohle, je fünfmal.' },
     safety: null },
-  { id: 'fb-ballannahme', sport: 'FUSSBALL', title: 'Ballannahme', category: 'SKILLS', difficulty: 'EASY', durationMin: 10,
+  { id: 'fb-ballannahme', sport: 'FUSSBALL', title: 'Ballannahme', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Annahmen',
     description: 'Den Ball hochwerfen und so annehmen, dass er dir nicht wegspringt.',
     steps: ['Ball mit den Händen leicht hochwerfen.', 'Mit Fuß, Oberschenkel oder Brust abfedern.', 'Zähle, wie oft der Ball danach in deiner Nähe liegen bleibt.'],
@@ -972,7 +971,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Mit einer Person 20 Minuten spielen.', MEDIUM: 'Zu dritt 30 Minuten spielen.', HARD: 'Zu fünft oder mehr, Spiel selbst organisieren, 45 Minuten.' },
     safety: null },
   { id: 'tm-fuenfzig-paesse', title: 'Zuspiel ohne Fehler', category: 'TEAM', difficulty: 'HARD', durationMin: 20,
-    skills: ['TEAMWORK', 'SKILLS'], completion: 'CONFIRM',
+    skills: ['TEAMWORK', 'SKILLS'], completion: 'COUNT', unit: 'Zuspiele',
     description: 'Zu zweit hin und her spielen, ohne dass etwas herunterfällt: mit Hand oder Fuß, Ball, Frisbee oder Federball.',
     steps: ['Abstand wie in deiner Stufe.', 'Fangen oder annehmen, dann zurückspielen.', 'Bei einem Fehler wieder bei null anfangen.'],
     stages: { EASY: '20 Zuspiele hintereinander, Abstand 3 Meter.', MEDIUM: '30 Zuspiele hintereinander, Abstand 5 Meter.', HARD: '50 Zuspiele hintereinander, Abstand 5 bis 8 Meter.' },
@@ -1001,7 +1000,7 @@ const CHALLENGES_RAW = [
     steps: ['Kleiner Hüpfer auf die Fußballen (Split-Step).', 'Seitschritte nach links und rechts.', 'Runden wie in deiner Stufe, mit Pausen.'],
     stages: { EASY: '3-mal 30 Sekunden Split-Step und Seitschritte.', MEDIUM: '5-mal 30 Sekunden mit Schattenschlag.', HARD: '5-mal 45 Sekunden, eigenes Laufmuster wie im Spiel.' },
     safety: 'Nur kleine, flache Hüpfer. Rutschfester Boden.' },
-  { id: 'te-wandschlaege', sport: 'TENNIS', title: 'Wandschläge', category: 'SKILLS', difficulty: 'MEDIUM', durationMin: 15,
+  { id: 'te-wandschlaege', sport: 'TENNIS', title: 'Wandschläge', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Schläge',
     description: 'Gegen eine Wand spielen und den Ball immer wieder zurückschlagen.',
     steps: ['Abstand zur Wand etwa 5 Meter.', 'Ruhig schlagen, Technik vor Tempo.', 'Zähle deine Schläge am Stück.'],
@@ -1014,7 +1013,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: '5 Treffer aus 20 Schlägen.', MEDIUM: '10 Treffer aus 30 Schlägen.', HARD: '10 Treffer nur mit der Rückhand.' },
     safety: null },
   { id: 'te-ballwechsel', sport: 'TENNIS', title: 'Ballwechsel zu zweit', category: 'TEAM', difficulty: 'HARD', durationMin: 30,
-    skills: ['SKILLS', 'TEAMWORK'], completion: 'CONFIRM',
+    skills: ['SKILLS', 'TEAMWORK'], completion: 'COUNT', unit: 'Ballwechsel',
     description: 'Mit einer zweiten Person den Ball so lange wie möglich im Spiel halten.',
     steps: ['Platz oder freie Fläche suchen.', 'Ruhig zuspielen, nicht auf Punkte.', 'Bei einem Fehler wieder bei null anfangen.'],
     stages: { EASY: '10 Ballwechsel, eine Person wirft zu.', MEDIUM: '20 Ballwechsel am Stück im Kleinfeld.', HARD: '30 Ballwechsel am Stück von der Grundlinie.' },
@@ -1026,13 +1025,13 @@ const CHALLENGES_RAW = [
     steps: ['Platz zum Ausholen schaffen.', 'Ausholen, treffen, durchschwingen, langsam.', 'Nach jedem Schlag zurück in die Grundstellung.'],
     stages: { EASY: 'Je 10 Vorhand und Rückhand.', MEDIUM: 'Je 15 Vorhand, Rückhand und Volley, mit Seitschritt.', HARD: 'Je 20, dazu Aufschlagbewegung, und einen Ballwechsel nachspielen.' },
     safety: 'Genug Abstand zu Möbeln, Lampen und anderen Leuten.' },
-  { id: 'te-volley', sport: 'TENNIS', title: 'Volley', category: 'SKILLS', difficulty: 'EASY', durationMin: 15,
+  { id: 'te-volley', sport: 'TENNIS', title: 'Volley', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Volleys',
     description: 'Den Ball aus der Luft zurückspielen, kurz und ohne großes Ausholen.',
     steps: ['Jemand wirft dir den Ball locker zu, oder du spielst gegen eine Wand.', 'Schläger vor dem Körper, kleiner Schritt nach vorn.', 'Zähle deine sauberen Volleys.'],
     stages: { EASY: '10 Volleys, der Ball wird zugeworfen.', MEDIUM: '20 Volleys, abwechselnd Vorhand und Rückhand.', HARD: '10 Volleys am Stück gegen die Wand.' },
     safety: null },
-  { id: 'te-aufschlag', sport: 'TENNIS', title: 'Aufschlag', category: 'SKILLS', difficulty: 'MEDIUM', durationMin: 20,
+  { id: 'te-aufschlag', sport: 'TENNIS', title: 'Aufschlag', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 20,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Aufschläge',
     description: 'Den Aufschlag üben: Ball ruhig hochwerfen, treffen, ins Feld bringen.',
     steps: ['Erst nur den Ballwurf üben, bis er gerade nach oben geht.', 'Dann aufschlagen, Technik vor Tempo.', 'Zähle die Aufschläge, die im Feld landen.'],
@@ -1065,7 +1064,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: '3 Meter vorwärts auf der Linie.', MEDIUM: 'Vorwärts und rückwärts.', HARD: 'Mit einer Drehung in der Mitte und einem Buch auf dem Kopf.' },
     safety: 'Nur am Boden, nicht auf Mauern oder Bänken in der Höhe.' },
   { id: 'tu-rolle', sport: 'TURNEN', title: 'Rolle', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
-    skills: ['MOVEMENT', 'COURAGE'], completion: 'CONFIRM',
+    skills: ['MOVEMENT', 'COURAGE'], completion: 'COUNT', unit: 'Rollen',
     description: 'Die Rolle vorwärts und rückwärts sauber turnen.',
     steps: ['Kinn auf die Brust, rund machen wie ein Igel.', 'Mit den Händen abstützen, über den Rücken rollen.', 'Am Anfang mit Hilfe einer zweiten Person.'],
     stages: { EASY: 'Rolle vorwärts auf einer schrägen Matte, mit Hilfe.', MEDIUM: '3 saubere Rollen vorwärts.', HARD: 'Rolle vorwärts und rückwärts verbinden.' },
@@ -1102,7 +1101,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Bärenstand: Hände am Boden, Füße auf einer Stufe, 3-mal 10 Sekunden.', MEDIUM: 'Mit den Füßen die Wand hochlaufen, 3-mal 5 Sekunden halten.', HARD: 'Handstand mit dem Rücken zur Wand, mit Hilfe einer zweiten Person, 3-mal 10 Sekunden.' },
     safety: 'Nur auf weichem Boden und mit Platz zur Seite. Am Anfang mit Hilfe. Bei Schmerzen in Handgelenk oder Nacken aufhören.' },
   { id: 'tu-rad', sport: 'TURNEN', title: 'Rad', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
-    skills: ['MOVEMENT', 'SKILLS'], completion: 'CONFIRM',
+    skills: ['MOVEMENT', 'SKILLS'], completion: 'COUNT', unit: 'Räder',
     description: 'Das Rad turnen lernen, von der Vorübung bis zum Rad auf einer Linie.',
     steps: ['Linie auf den Boden legen oder malen.', 'Hand, Hand, Fuß, Fuß – langsam und nacheinander.', 'Erst ganz flach üben, dann gestreckter.'],
     stages: { EASY: 'Seitlich über die Linie: Hände aufsetzen, Beine gebeugt rüber.', MEDIUM: '3 Räder, Beine noch leicht gebeugt.', HARD: '3 gestreckte Räder auf der Linie, nach links und nach rechts.' },
@@ -1115,13 +1114,13 @@ const CHALLENGES_RAW = [
     safety: 'Alles am Boden, keine Kletter- oder Sprungstationen. Weiche Unterlage, genug Abstand zu Möbeln.' },
 
   /* --- Basketball --- */
-  { id: 'ba-dribbeln', sport: 'BASKETBALL', title: 'Dribbeln', category: 'SKILLS', difficulty: 'EASY', durationMin: 10,
+  { id: 'ba-dribbeln', sport: 'BASKETBALL', title: 'Dribbeln', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
     skills: ['SKILLS'], completion: 'CONFIRM',
     description: 'Den Ball mit links und rechts prellen, ohne hinzuschauen.',
     steps: ['Mit den Fingerspitzen prellen, nicht mit der flachen Hand.', 'Erst im Stand, dann in Bewegung.', 'Beide Hände üben.'],
     stages: { EASY: 'Je 30-mal rechts und links im Stand.', MEDIUM: 'Im Gehen mit Handwechsel.', HARD: 'Je 10-mal hinter dem Rücken und durch die Beine.' },
     safety: null },
-  { id: 'ba-wandpaesse', sport: 'BASKETBALL', title: 'Wandpässe', category: 'SKILLS', difficulty: 'EASY', durationMin: 10,
+  { id: 'ba-wandpaesse', sport: 'BASKETBALL', title: 'Wandpässe', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
     skills: ['SKILLS'], completion: 'COUNT', unit: 'Pässe',
     description: 'Brustpässe und Bodenpässe gegen eine Wand.',
     steps: ['Abstand wie in deiner Stufe.', 'Ball mit beiden Händen fangen.', 'Zähle deine Pässe.'],
@@ -1147,7 +1146,7 @@ const CHALLENGES_RAW = [
     safety: null },
   /* Basketball, ab Phase 17 */
   { id: 'ba-ballhandling', sport: 'BASKETBALL', title: 'Ballhandling', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
-    skills: ['SKILLS'], completion: 'CONFIRM',
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Achter',
     description: 'Den Ball um den Körper wandern lassen: um Kopf, Hüfte und Beine.',
     steps: ['Breit hinstellen, Knie leicht gebeugt.', 'Ball mit den Fingerspitzen weitergeben.', 'Beide Richtungen üben.'],
     stages: { EASY: 'Je 10 Runden um Hüfte und Kopf.', MEDIUM: 'Dazu 10 Achter durch die Beine.', HARD: 'Alles ohne Hinschauen, dann im Wechsel ohne Pause.' },
@@ -1158,7 +1157,7 @@ const CHALLENGES_RAW = [
     steps: ['Grundstellung: Füße breit, Knie gebeugt, Arme aktiv.', 'Seitlich gleiten, Füße nicht kreuzen.', 'Runden wie in deiner Stufe, mit Pausen.'],
     stages: { EASY: '3-mal 20 Sekunden hin und her.', MEDIUM: '5-mal 30 Sekunden, mit Richtungswechsel auf Zuruf.', HARD: '5-mal 45 Sekunden, dazu Rückwärtsschritte im Zickzack.' },
     safety: 'Rutschfester Boden. Pausen nach Bedarf.' },
-  { id: 'ba-korbleger', sport: 'BASKETBALL', title: 'Korbleger', category: 'SKILLS', difficulty: 'MEDIUM', durationMin: 20,
+  { id: 'ba-korbleger', sport: 'BASKETBALL', title: 'Korbleger', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 20,
     skills: ['SKILLS', 'MOVEMENT'], completion: 'COUNT', unit: 'Treffer',
     description: 'Den Ball nach zwei Schritten weich ans Brett legen. Ohne Korb: Ziel an einer Wand.',
     steps: ['Erst die Schrittfolge ohne Ball: rechts, links, Hand hoch (und umgekehrt).', 'Dann mit Ball, langsam anlaufen.', 'Zähle deine Treffer.'],
@@ -1171,7 +1170,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: '20 Brustpässe aus 3 Metern.', MEDIUM: '30 Pässe, alle drei Passarten.', HARD: '30 Pässe im Gehen über das Feld, ohne Fehler.' },
     safety: null },
   { id: 'ba-wurfrunde', sport: 'BASKETBALL', title: 'Wurfrunde um den Korb', category: 'GESCHICK', difficulty: 'HARD', durationMin: 30,
-    skills: ['SKILLS'], completion: 'CONFIRM',
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Treffer',
     description: 'Von Punkten im Halbkreis um den Korb werfen. Erst nach einem Treffer geht es zum nächsten Punkt.',
     steps: ['Punkte im Halbkreis markieren.', 'Vom ersten Punkt werfen, bis du triffst.', 'Dann weiter, bis du einmal rum bist.'],
     stages: { EASY: '5 Punkte nah am Korb.', MEDIUM: '7 Punkte in mittlerer Entfernung.', HARD: '7 Punkte hin und zurück.' },
@@ -1222,7 +1221,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Ein Lied, einmal tauschen.', MEDIUM: 'Zwei Lieder, öfter tauschen, ohne Absprache.', HARD: 'Zu dritt oder mehr: der Spiegel wandert durch die Gruppe.' },
     safety: null },
   { id: 'ta-drehungen', sport: 'TANZEN', title: 'Drehungen', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
-    skills: ['SKILLS'], completion: 'CONFIRM',
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Drehungen',
     description: 'Sauber drehen, ohne dass dir schwindelig wird: mit einem festen Blickpunkt.',
     steps: ['Blickpunkt an der Wand suchen.', 'Kopf bleibt lange beim Punkt und dreht zuletzt mit.', 'Beide Richtungen üben.'],
     stages: { EASY: 'Halbe Drehungen auf beiden Füßen, je 5 pro Richtung.', MEDIUM: 'Ganze Drehungen, je 5 pro Richtung.', HARD: 'Zwei Drehungen hintereinander, sicher stehen bleiben.' },
@@ -1279,7 +1278,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: '3 Bewegungen: rollen, prellen, fangen.', MEDIUM: '5 Bewegungen zu einer Folge verbinden.', HARD: 'Folge zu Musik, dabei einmal den Ball über den Rücken rollen.' },
     safety: null },
   { id: 'gy-tuecher', sport: 'GYMNASTIK', title: 'Jonglieren mit Tüchern', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
-    skills: ['SKILLS', 'COURAGE'], completion: 'CONFIRM',
+    skills: ['SKILLS', 'COURAGE'], completion: 'COUNT', unit: 'Würfe',
     description: 'Tücher fallen langsam, deshalb lernt man mit ihnen jonglieren. Auch Plastiktüten gehen.',
     steps: ['Mit einem Tuch: werfen, fangen, Hand wechseln.', 'Dann zwei, dann drei.', 'Immer von oben greifen.'],
     stages: { EASY: 'Ein Tuch, 20 Würfe von Hand zu Hand.', MEDIUM: 'Zwei Tücher, 10 Würfe am Stück.', HARD: 'Drei Tücher, 10 Würfe am Stück.' },
@@ -1374,7 +1373,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Reifendruck und Klingel prüfen, mit einem Erwachsenen.', MEDIUM: 'Bremsen, Licht, Reifen und Kette prüfen.', HARD: 'Kette ölen und Sattel richtig einstellen.' },
     safety: null },
   { id: 'ra-statt-auto', sport: 'RADFAHREN', ages: ['ERWACHSEN'], title: 'Rad statt Auto', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 30,
-    skills: ['MOVEMENT'], completion: 'CONFIRM',
+    skills: ['MOVEMENT'], completion: 'COUNT', unit: 'Wege',
     description: 'Wege, die du sonst mit dem Auto fährst, mit dem Rad erledigen.',
     steps: ['Wege aussuchen: Arbeit, Einkauf, Verein.', 'Helm auf.', 'Abhaken, wenn deine Stufe geschafft ist.'],
     stages: { EASY: 'Ein Weg mit dem Rad statt dem Auto.', MEDIUM: 'Drei Wege in einer Woche.', HARD: 'Eine Woche lang alle Wege unter 5 Kilometern mit dem Rad.' },
@@ -1399,7 +1398,7 @@ const CHALLENGES_RAW = [
     safety: 'Helm tragen, Licht an, Verkehrsregeln beachten. Wetter prüfen.' },
   /* Radfahren, ab Phase 17 */
   { id: 'ra-bremsen', sport: 'RADFAHREN', title: 'Sicher bremsen', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
-    skills: ['SKILLS'], completion: 'CONFIRM',
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Stopps',
     description: 'Genau an einer Linie anhalten, mit beiden Bremsen, ohne zu rutschen.',
     steps: ['Platz ohne Verkehr suchen, Linie mit Kreide malen.', 'Langsam anfahren, beide Bremsen gleichmäßig ziehen.', 'Vorderrad soll genau an der Linie stehen.'],
     stages: { EASY: '5-mal langsam an der Linie anhalten.', MEDIUM: '5-mal aus normalem Tempo, ohne dass das Hinterrad rutscht.', HARD: '5-mal an einer Stelle sicher anhalten, die jemand kurz vorher ruft.' },
@@ -1443,32 +1442,32 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Aufstehen und 10 Schritte gehen.', MEDIUM: '20 Meter rollen und mit dem Stopper bremsen.', HARD: 'Slalom um 5 Hütchen.' },
     safety: 'Nur mit Helm und Schonern, auf ebener Fläche ohne Verkehr.' },
   { id: 'sn-badminton', schnupper: true, title: 'Schnupper: Badminton', category: 'TEAM', difficulty: 'EASY', durationMin: 20,
-    skills: ['COURAGE', 'TEAMWORK'], completion: 'CONFIRM',
+    skills: ['COURAGE', 'TEAMWORK'], completion: 'COUNT', unit: 'Ballwechsel',
     description: 'Federball zu zweit: den Ball so lange wie möglich in der Luft halten.',
     steps: ['Partner und zwei Schläger suchen.', 'Locker zuspielen.', 'Ballwechsel zählen.'],
     stages: { EASY: '10 Ballwechsel zu zweit.', MEDIUM: '20 Ballwechsel.', HARD: '20 Ballwechsel über eine Schnur oder ein Netz.' },
     safety: null },
   { id: 'sn-tischtennis', schnupper: true, title: 'Schnupper: Tischtennis', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
-    skills: ['COURAGE', 'SKILLS'], completion: 'CONFIRM',
+    skills: ['COURAGE', 'SKILLS'], completion: 'COUNT', unit: 'Ballwechsel',
     description: 'Ein paar Ballwechsel an der Platte oder am Küchentisch.',
     steps: ['Schläger und Ball besorgen.', 'Erst den Ball auf dem Schläger tippen.', 'Dann ruhig hin und her spielen.'],
     stages: { EASY: 'Den Ball 20-mal auf dem Schläger tippen.', MEDIUM: '10 Ballwechsel an einer Platte oder einem Tisch.', HARD: '20 Ballwechsel, abwechselnd Vorhand und Rückhand.' },
     safety: null },
   { id: 'sn-frisbee', schnupper: true, title: 'Schnupper: Frisbee', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 20,
-    skills: ['COURAGE', 'TEAMWORK'], completion: 'CONFIRM',
+    skills: ['COURAGE', 'TEAMWORK'], completion: 'COUNT', unit: 'Fänge',
     description: 'Eine Frisbee werfen und fangen, so dass sie gerade fliegt.',
     steps: ['Partner und Frisbee suchen.', 'Flach aus dem Handgelenk werfen.', 'Abstand wie in deiner Stufe.'],
     stages: { EASY: '10-mal werfen und fangen aus 5 Metern.', MEDIUM: '10 gefangene Würfe aus 10 Metern.', HARD: 'Je 10 Rückhand- und Vorhandwürfe aus 15 Metern.' },
     safety: 'Nicht in Richtung anderer Leute werfen.' },
   /* Schnupper, ab Phase 17 */
   { id: 'sn-volleyball', schnupper: true, title: 'Schnupper: Volleyball', category: 'TEAM', difficulty: 'EASY', durationMin: 20,
-    skills: ['COURAGE', 'TEAMWORK'], completion: 'CONFIRM',
+    skills: ['COURAGE', 'TEAMWORK'], completion: 'COUNT', unit: 'Ballkontakte',
     description: 'Pritschen und baggern: den Ball zu zweit in der Luft halten. Ein weicher Ball reicht.',
     steps: ['Partner und weichen Ball suchen.', 'Pritschen: Ball über der Stirn mit den Fingern spielen.', 'Baggern: Arme gestreckt, Ball mit den Unterarmen spielen.'],
     stages: { EASY: 'Ball zuwerfen, einmal pritschen, fangen: 10-mal.', MEDIUM: '10 Ballkontakte zu zweit hintereinander.', HARD: '15 Kontakte über eine Schnur, pritschen und baggern.' },
     safety: 'Weicher Ball zum Üben. Finger vorher lockern.' },
   { id: 'sn-handball', schnupper: true, title: 'Schnupper: Handball', category: 'GESCHICK', difficulty: 'EASY', durationMin: 20,
-    skills: ['COURAGE', 'SKILLS'], completion: 'CONFIRM',
+    skills: ['COURAGE', 'SKILLS'], completion: 'COUNT', unit: 'Treffer',
     description: 'Prellen, fangen, werfen: die Grundlagen von Handball ausprobieren.',
     steps: ['Ball, Wand und Ziel suchen.', 'Mit einer Hand prellen, im Gehen.', 'Schlagwurf auf ein Ziel an der Wand.'],
     stages: { EASY: '10-mal gegen die Wand werfen und fangen.', MEDIUM: '3 Schritte prellen, dann auf ein Ziel werfen, 10-mal.', HARD: 'Zu zweit Pässe im Laufen, dann Wurf auf ein Ziel.' },
@@ -1492,7 +1491,128 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Eine Runde zu zweit.', MEDIUM: 'Drei Runden zu viert.', HARD: 'Ein kleines Turnier für Familie oder Freunde.' },
     safety: 'Nur werfen, wenn niemand im Feld steht.' },
 ];
-const CHALLENGES = CHALLENGES_RAW.map((c) => Object.freeze(Object.assign({}, c, { xp: CONFIG.xpByDifficulty[c.difficulty] })));
+/* Phase 20: Wo, mit wem, mit Material? Drei Zeichen je Challenge:
+   Ort i = drinnen, o = draußen, b = beides · Mit wem s = allein, g = mit anderen, b = beides · Material n = ohne, m = mit */
+const CHALLENGE_TAGS = {
+  'bw-draussen-30': 'osn',
+  'bw-lauf-20': 'osn',
+  'bw-drei-songs': 'bsn',
+  'sk-jonglier-rekord': 'bsm',
+  'sk-wand-schwach': 'bsm',
+  'sk-hundert-kontakte': 'bsm',
+  'sk-drei-moves': 'bsm',
+  'fb-dribbel-slalom': 'bsm',
+  'fb-ballannahme': 'bsm',
+  'fb-aufwaermen': 'bsn',
+  'fb-eins-gegen-eins': 'ogm',
+  'fb-fussballgolf': 'obm',
+  'fi-plank-leiter': 'bsn',
+  'fi-kniebeugen': 'bsn',
+  'fi-seilspringen': 'bsm',
+  'fi-beweglichkeit': 'bsn',
+  'ge-einbein-ball': 'bsn',
+  'ge-zielpaesse': 'osm',
+  'ge-koordination': 'bsn',
+  'ou-neuer-bolzplatz': 'osn',
+  'ou-naturrunde': 'osn',
+  'ou-wanderung': 'ogn',
+  'tm-zu-dritt': 'ogn',
+  'tm-fuenfzig-paesse': 'bgm',
+  'tm-spiel-erfinden': 'ogm',
+  'te-ball-tippen': 'bsm',
+  'te-beinarbeit': 'bsn',
+  'te-wandschlaege': 'osm',
+  'te-zielschlaege': 'osm',
+  'te-ballwechsel': 'ogm',
+  'te-schattenschlaege': 'bsn',
+  'te-volley': 'obm',
+  'te-aufschlag': 'osm',
+  'te-kleines-match': 'ogm',
+  'te-turnier': 'ogm',
+  'tu-koerperspannung': 'bsn',
+  'tu-balancieren': 'bsn',
+  'tu-rolle': 'bsn',
+  'tu-bruecke': 'bsn',
+  'tu-kuer': 'bbn',
+  'tu-tierlauf': 'bsn',
+  'tu-spagat': 'bsn',
+  'tu-handstand-wand': 'isn',
+  'tu-rad': 'bsn',
+  'tu-bewegungslandschaft': 'bgn',
+  'ba-dribbeln': 'bsm',
+  'ba-wandpaesse': 'bsm',
+  'ba-parcours': 'bsm',
+  'ba-wuerfe': 'bsm',
+  'ba-streetball': 'ogm',
+  'ba-ballhandling': 'bsm',
+  'ba-verteidigung': 'bsn',
+  'ba-korbleger': 'osm',
+  'ba-passspiel': 'bgm',
+  'ba-wurfrunde': 'osm',
+  'ta-grundschritt': 'bsn',
+  'ta-zusammen': 'bgn',
+  'ta-nachtanzen': 'bsn',
+  'ta-stile': 'bsn',
+  'ta-choreo': 'bbn',
+  'ta-freestyle': 'bsn',
+  'ta-spiegeltanz': 'bgn',
+  'ta-drehungen': 'bsn',
+  'ta-rhythmus': 'bsn',
+  'ta-workout': 'bsn',
+  'gy-morgenroutine': 'bsn',
+  'gy-ruecken': 'bsn',
+  'gy-band': 'bsn',
+  'gy-partner': 'bgn',
+  'gy-musik': 'bsn',
+  'gy-ball': 'bsm',
+  'gy-tuecher': 'bsn',
+  'gy-stuhl': 'isn',
+  'gy-park': 'osn',
+  'gy-zirkel': 'bsn',
+  'la-lauf-abc': 'osn',
+  'la-zusammen': 'ogn',
+  'la-5km': 'osn',
+  'la-neue-strecke': 'osn',
+  'la-langstrecke': 'osn',
+  'la-lauf-geh': 'osn',
+  'la-barfuss': 'osn',
+  'la-fahrtspiel': 'osn',
+  'la-kraeftigung': 'bsn',
+  'la-volkslauf': 'ogn',
+  'ra-check': 'bsm',
+  'ra-statt-auto': 'osm',
+  'ra-parcours': 'osm',
+  'ra-runden': 'osm',
+  'ra-tour': 'obm',
+  'ra-bremsen': 'osm',
+  'ra-handzeichen': 'osm',
+  'ra-flicken': 'bsm',
+  'ra-schalten': 'osm',
+  'ra-ausflug': 'ogm',
+  'sn-skateboard': 'osm',
+  'sn-inliner': 'osm',
+  'sn-badminton': 'ogm',
+  'sn-tischtennis': 'bgm',
+  'sn-frisbee': 'ogm',
+  'sn-volleyball': 'bgm',
+  'sn-handball': 'bsm',
+  'sn-yoga': 'bsn',
+  'sn-hockey': 'osm',
+  'sn-boule': 'ogm'
+};
+const WHERE = { i: 'IN', o: 'OUT', b: 'ANY' };
+const WITH = { s: 'SOLO', g: 'GROUP', b: 'ANY' };
+const CHALLENGES = CHALLENGES_RAW.map((c) => {
+  const t = CHALLENGE_TAGS[c.id] || 'bsn';
+  return Object.freeze(Object.assign({}, c, { xp: CONFIG.xpByDifficulty[c.difficulty], where: WHERE[t[0]], with: WITH[t[1]], gear: t[2] === 'm' }));
+});
+const WHERE_LABEL = { IN: 'Drinnen', OUT: 'Draußen', ANY: 'Drinnen oder draußen' };
+const WITH_LABEL = { SOLO: 'Allein', GROUP: 'Mit anderen', ANY: 'Allein oder mit anderen' };
+function tagChips(c) {
+  return `<span class="chip">${WHERE_LABEL[c.where]}</span><span class="chip">${WITH_LABEL[c.with]}</span><span class="chip">${c.gear ? 'Mit Material' : 'Ohne Material'}</span>`;
+}
+function indoorOk(c) { return c.where !== 'OUT'; }
+function isWinter(d) { const m = (d || new Date()).getMonth(); return m >= 10 || m <= 1; }   /* November bis Februar */
 const CHALLENGE_BY_ID = Object.fromEntries(CHALLENGES.map((c) => [c.id, c]));
 
 /* Sichtbarkeit (Phase 14): Kern und Schnupper für alle, Extra-Challenges nur für gewählte
@@ -1536,6 +1656,9 @@ function recommendations(state, count, today) {
   const cats = Object.keys(CONFIG.categories);
   const start = week % cats.length;
   let order = cats.slice(start).concat(cats.slice(0, start));
+  /* Winter-Regel (Phase 20): November bis Februar zuerst Challenges, die drinnen gehen; Outdoor kommt zuletzt */
+  const winter = isWinter(today);
+  if (winter) order = order.filter((k) => k !== 'OUTDOOR').concat(order.includes('OUTDOOR') ? ['OUTDOOR'] : []);
   /* Lieblingskategorie aus dem Profil kommt zuerst (Phase 5) */
   const fav = state.profile && state.profile.favoriteCategory;
   if (fav && cats.includes(fav)) order = [fav].concat(order.filter((k) => k !== fav));
@@ -1545,7 +1668,8 @@ function recommendations(state, count, today) {
   for (let round = 0; picked.length < count; round++) {
     let added = false;
     for (const cat of order) {
-      const open = pool.filter((c) => c.category === cat && !state.completed[c.id] && !picked.includes(c));
+      let open = pool.filter((c) => c.category === cat && !state.completed[c.id] && !picked.includes(c));
+      if (winter && open.some(indoorOk)) open = open.filter(indoorOk);
       if (!open.length) continue;
       picked.push(open[(week + round) % open.length]); added = true;
       if (picked.length === count) break;
@@ -1614,6 +1738,12 @@ const MIGRATIONS = {
     for (let i = 1; i < 50; i++) { need += Math.round(60 * Math.pow(1.08, i - 1)); if (xp >= need) lv = i + 1; else break; }
     const cardBest = OLD.reduce((t, [id, from]) => (lv >= from ? id : t), 'starter');
     return Object.assign({}, d, { schemaVersion: 9, weekly, cardBest });
+  },
+  /* 9 → 10 (Phase 20): Kategorie Skills gibt es nicht mehr, sie heißt jetzt Technik & Geschick */
+  9: (d) => {
+    const profile = Object.assign({}, d.profile);
+    if (profile.favoriteCategory === 'SKILLS') profile.favoriteCategory = 'GESCHICK';
+    return Object.assign({}, d, { schemaVersion: 10, profile });
   },
 };
 const Store = (() => {
@@ -2045,7 +2175,7 @@ const Backup = (() => {
     const profile = {
       name: nameCheck.ok ? nameCheck.value : 'Testprofil',
       color: Number.isInteger(pIn.color) && CONFIG.profile.colors[pIn.color] ? pIn.color : 0,
-      favoriteCategory: typeof pIn.favoriteCategory === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.categories, pIn.favoriteCategory) ? pIn.favoriteCategory : null,
+      favoriteCategory: pIn.favoriteCategory === 'SKILLS' ? 'GESCHICK' : typeof pIn.favoriteCategory === 'string' && Object.prototype.hasOwnProperty.call(CONFIG.categories, pIn.favoriteCategory) ? pIn.favoriteCategory : null,
       avatar: avatarById(pIn.avatar) ? pIn.avatar : null,
       sports: cleanSports(pIn.sports),
       ageGroup: cleanAge(pIn.ageGroup),
@@ -2880,7 +3010,7 @@ function activeBanner(s) {
 /* Kilometerseite (Phase 16): Eingabe bleibt beim Neuzeichnen, sichtbare Einträge */
 const KmDraft = { a: null, km: '', d: '' };
 const KmView = { limit: 10, step: 20 };
-const LibFilter = { category: 'ALL', difficulty: 'ALL', sport: 'ALL' };
+const LibFilter = { category: 'ALL', difficulty: 'ALL', sport: 'ALL', where: 'ALL', with: 'ALL', gear: 'ALL' };
 
 /* =========================================================================
    KLICK-TUTORIAL (Phase 13)
@@ -3025,6 +3155,7 @@ const Views = {
       </a>`}
       ${kmCard(computeProgress(s), 'kmLinkDiscover')}
       <h2 class="h2">Für dich diese Woche</h2>
+      ${isWinter() ? '<p class="small muted" id="winterTip" style="margin:-4px 0 8px">Winterzeit: Wir schlagen dir vor allem Challenges vor, die auch drinnen gehen.</p>' : ''}
       <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
       ${visibleChallenges(s).every((c) => s.completed[c.id]) && visibleChallenges(s).length ? `<p class="small muted" id="allDoneTip" style="margin:8px 0 0">Alles einmal geschafft! Weiter geht's mit neuen Stufen (halbe XP), Wiederholungen (${CONFIG.repeat.xp} XP, bis ${CONFIG.repeat.perWeek} pro Woche), dem <a href="#/km">Kilometerzähler</a> oder einer <a href="#/profile/sport">neuen Sportart</a>.</p>` : ''}
       <h2 class="h2">Schnell gemacht</h2>
@@ -3053,7 +3184,10 @@ const Views = {
     const sportOk = (c) => LibFilter.sport === 'ALL' || (LibFilter.sport === 'CORE' ? isCore(c) : LibFilter.sport === 'SCHNUPPER' ? !!c.schnupper : c.sport === LibFilter.sport);
     const list = vis.filter((c) => sportOk(c) &&
       (LibFilter.category === 'ALL' || c.category === LibFilter.category) &&
-      (LibFilter.difficulty === 'ALL' || c.difficulty === LibFilter.difficulty));
+      (LibFilter.difficulty === 'ALL' || c.difficulty === LibFilter.difficulty) &&
+      (LibFilter.where === 'ALL' || c.where === 'ANY' || c.where === LibFilter.where) &&
+      (LibFilter.with === 'ALL' || c.with === 'ANY' || c.with === LibFilter.with) &&
+      (LibFilter.gear === 'ALL' || !c.gear));
     const fchip = (group, val, label) =>
       `<button class="chip chip-filter" data-group="${group}" data-val="${val}" aria-pressed="${LibFilter[group] === val}">${esc(label)}</button>`;
     return `
@@ -3069,6 +3203,12 @@ const Views = {
       </div>
       <div class="filter-row" role="group" aria-label="Aufwand">
         ${fchip('difficulty', 'ALL', 'Jeder Aufwand')}${Object.entries(CONFIG.difficulties).map(([id, d]) => fchip('difficulty', id, `${d.short} · ${CONFIG.xpByDifficulty[id]} XP`)).join('')}
+      </div>
+      <div class="filter-row" role="group" aria-label="Ort" id="whereFilter">
+        ${fchip('where', 'ALL', 'Überall')}${fchip('where', 'IN', 'Drinnen')}${fchip('where', 'OUT', 'Draußen')}
+      </div>
+      <div class="filter-row" role="group" aria-label="Mit wem und Material" id="withFilter">
+        ${fchip('with', 'ALL', 'Mit jedem')}${fchip('with', 'SOLO', 'Allein')}${fchip('with', 'GROUP', 'Mit anderen')}${LibFilter.gear === 'NONE' ? fchip('gear', 'ALL', 'Ohne Material ✓') : fchip('gear', 'NONE', 'Ohne Material')}
       </div>
       <p class="small muted" style="margin:4px 0 12px">${list.length} ${list.length === 1 ? 'Challenge' : 'Challenges'}</p>
       <div class="cards">${list.map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Nichts gefunden</b>Probier einen anderen Filter.</div>'}</div>
@@ -3088,6 +3228,7 @@ const Views = {
         <p class="kicker">${esc(CONFIG.categories[c.category])}</p>
         <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
         <div class="chips" style="margin:12px 0">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
+        <div class="chips" id="tagChips" style="margin:0 0 12px">${tagChips(c)}</div>
         <p style="margin:0">${esc(c.description)}</p>
       </div>
       <h2 class="h2" id="stageLbl">Deine Stufe</h2>
@@ -3856,7 +3997,7 @@ const AfterRender = {
     const wn = root.querySelector('#whatsNewOk');
     if (wn) wn.addEventListener('click', () => { WhatsNew.done(); root.querySelector('#whatsNew').remove(); });
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
-      LibFilter.category = a.dataset.cat; LibFilter.difficulty = 'ALL'; LibFilter.sport = 'ALL';
+      LibFilter.category = a.dataset.cat; LibFilter.difficulty = 'ALL'; LibFilter.sport = 'ALL'; LibFilter.where = 'ALL'; LibFilter.with = 'ALL'; LibFilter.gear = 'ALL';
     }));
   },
   challenges(root) {

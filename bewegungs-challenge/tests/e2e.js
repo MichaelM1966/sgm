@@ -377,11 +377,13 @@ function check(id, name, ok, detail) {
   await pgC.waitForSelector('#restorePreview');
   await pgC.click('#restoreBtn'); await pgC.waitForSelector('#profileForm');
   check('9.12', 'Aus Sicherungsdatei wiederherstellen', await pgC.evaluate(() => Store.get().xp) === xpC);
+  await pgC.click('#pasteMore summary');
   await pgC.fill('#pasteInput', 'Hier: ' + clip9 + ' danke');
   await pgC.click('#pasteForm button[type="submit"]');
   await pgC.waitForSelector('#restorePreview');
   const pasteOk = await pgC.locator('#restoreReplace').count() === 1;
-  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#pasteForm');
+  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#pasteMore');
+  await pgC.click('#pasteMore summary');
   await pgC.fill('#pasteInput', 'https://example.org/');
   await pgC.click('#pasteForm button[type="submit"]');
   check('9.16', 'Eingefügter Sicherungs-Link öffnet die Vorschau, anderer Text gibt Hinweis', pasteOk && (await pgC.locator('#pasteError').innerText()).includes('kein Sicherungs-Link'));
@@ -1459,8 +1461,38 @@ function check(id, name, ok, detail) {
   await p25.evaluate(() => { location.hash = '#/privacy'; }); await p25.waitForSelector('#privShared');
   const priv25 = await p25.locator('#view').innerText();
   check('25.5', 'Passt auf 320 px; Datenschutzseite erklärt das Einschalten und sagt nicht mehr „nie dabei“', fit25 && /bei „Karte teilen“ selbst einschaltest/.test(priv25) && !/nie dabei/i.test(priv25));
-  check('25.6', 'Version 0.25.0, Cache passt, keine Fehler in der Konsole (Phase 25)', await p25.evaluate(() => CONFIG.appVersion === '0.25.0' && CONFIG.phase === 25) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.25.0'") && err25.length === 0, err25.join(' | '));
+  check('25.6', 'Keine Fehler in der Konsole (Phase 25)', err25.length === 0, err25.join(' | '));
   await c25.close();
+
+  /* ---------- Phase 26: Sicherungsbereich im Profil ---------- */
+  const c26 = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  await c26.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const p26 = await c26.newPage();
+  const err26 = [];
+  p26.on('pageerror', (e) => err26.push(e.message));
+  p26.on('console', (m) => { if (m.type() === 'error') err26.push(m.text()); });
+  await p26.goto(BASE + '#/profile'); await p26.waitForSelector('#backupCard');
+  const state26 = () => p26.getAttribute('#backupStatus', 'data-state');
+  const st26 = [await state26()];
+  await p26.evaluate(() => { Run.start('bw-draussen-30', 'MEDIUM'); Run.complete('bw-draussen-30', null); });
+  st26.push(await state26());
+  await p26.click('#copyBackup'); await p26.waitForFunction(() => Store.get().backup.lastAt);
+  await p26.waitForSelector('#backupStatus[data-state="ok"]'); st26.push(await state26());
+  await p26.evaluate(() => Store.update((s) => { for (let i = 0; i < 10; i++) s.history.unshift({ id: 'bw-draussen-30', at: new Date(Date.now() + 1000).toISOString(), repeat: true, xp: 0, stage: 'MEDIUM' }); }));
+  st26.push(await state26());
+  check('26.1', 'Status: nichts zu sichern, noch nicht gesichert, gesichert (sofort nach dem Kopieren), wieder fällig', st26.join() === 'empty,never,ok,due' && /10 neue Einträge/.test(await p26.locator('#backupStatus').innerText()), st26.join());
+  const parts26 = await p26.evaluate(() => ['#backupSave #sendBackup', '#backupSave #fileBackup', '#backupSave #copyBackup', '#backupLoad #pickRestore', '#backupLoad #pasteForm'].every((q) => document.querySelector(q)) && document.querySelectorAll('#backupCard .btn-primary').length === 1);
+  check('26.2', 'Sichern und Laden sind getrennt, nur ein Hauptknopf', parts26);
+  const closed26 = !await p26.isVisible('#pasteInput') && !await p26.isVisible('#twoPhones');
+  await p26.focus('#pasteMore summary'); await p26.keyboard.press('Enter');
+  await p26.click('#backupMore summary');
+  check('26.3', 'Link einfügen und „Gut zu wissen“ sind zugeklappt und öffnen per Tastatur und Tippen', closed26 && await p26.isVisible('#pasteInput') && await p26.isVisible('#twoPhones'));
+  check('26.4', 'Passt auf 320 px, Knöpfe und Aufklapper mind. 44 px', await p26.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('#backupCard .btn, #backupCard summary')].every((e) => e.getBoundingClientRect().height >= 44)));
+  await p26.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('nein')) } }));
+  await p26.click('#copyBackup'); await p26.waitForSelector('#toastHost .toast:has-text("Kopieren ging nicht")');
+  check('26.5', 'Kopieren fehlgeschlagen: Hinweis ohne Erfolgshäkchen', await p26.locator('#toastHost .toast.is-success').count() === 0);
+  check('26.6', 'Version 0.26.0, Cache passt, keine Fehler in der Konsole (Phase 26)', await p26.evaluate(() => CONFIG.appVersion === '0.26.0' && CONFIG.phase === 26) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.26.0'") && err26.length === 0, err26.join(' | '));
+  await c26.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

@@ -358,6 +358,14 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .text-input { width: 100%; min-height: var(--tap); border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: 600 var(--fs-m) var(--font); padding: 0 var(--s4); }
 .text-input[aria-invalid="true"] { border-color: var(--danger); }
 .field-label { font-weight: 700; font-size: var(--fs-s); margin: var(--s4) 0 var(--s2); display: block; }
+.more { border-top: 1px solid var(--line); margin-top: var(--s3); }
+.more summary { min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: var(--s2); font-weight: 700; font-size: var(--fs-s); cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary svg { width: 18px; height: 18px; flex: none; color: var(--text-2); transform: rotate(90deg); }
+.more[open] summary svg { transform: rotate(-90deg); }
+.more summary:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.more ul { margin: 0; padding-left: 18px; }
+.more li + li { margin-top: var(--s2); }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: var(--s2); }
 label.chip-filter { position: relative; display: inline-flex; align-items: center; }
 label.chip-filter:has(input:checked) { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -528,17 +536,17 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.25.0',
+  appVersion: '0.26.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
+    'Sicherung im Profil ist jetzt übersichtlicher: oben siehst du, ob alles gesichert ist, darunter „Fortschritt sichern“ und „Sicherung laden“.',
     'Zeig deinen Fortschritt: Im Profil macht „Karte teilen“ aus deiner Spielerkarte ein Bild für WhatsApp oder deinen Status.',
     'Neu: Hast du ein eigenes Profilbild, kannst du es beim Teilen mit auf die Karte nehmen. Ohne deinen Schalter bleibt dort dein Avatar.',
-    'Auch neu: ein eigenes Profilbild und 18 Helden-Figuren zum Aussuchen im Profil.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
   photoKey: 'reallife.photo',
-  phase: 25,
+  phase: 26,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -2408,7 +2416,7 @@ const Backup = (() => {
   async function sendLink() {
     const s = Store.get();
     const url = await link(s);
-    const text = `REAL LIFE Sicherung von ${s.profile.name} (Level ${computeProgress(s).level.level}). Gut aufheben und nicht weiterleiten. Zum Wiederherstellen den Link auf dem Handy öffnen:`;
+    const text = `REAL LIFE Sicherung von ${s.profile.name} (Level ${computeProgress(s).level.level}). Gut aufheben und nicht weiterleiten. Zum Laden den Link auf dem Handy öffnen:`;
     if (navigator.share) {
       try { await navigator.share({ title: 'REAL LIFE Sicherung', text, url }); markDone(); return 'shared'; }
       catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
@@ -2458,10 +2466,14 @@ const Backup = (() => {
   /* Erinnern, wenn seit der letzten Sicherung ein Level dazukam */
   /* Ab Phase 18 auch nach 10 neuen Einträgen (Challenges oder Kilometer) oder 14 Tagen mit neuen Einträgen */
   const DUE = { entries: 10, days: 14 };
-  function due(s, now) {
+  function newSince(s) {
     const last = s.backup.lastAt;
     const fresh = (e) => !last || String(e.at) > last;
-    const n = (s.history || []).filter(fresh).length + (s.km || []).filter(fresh).length;
+    return (s.history || []).filter(fresh).length + (s.km || []).filter(fresh).length;
+  }
+  function due(s, now) {
+    const last = s.backup.lastAt;
+    const n = newSince(s);
     if (!n) return false;
     const lv = computeProgress(s).level.level;
     if (s.backup.lastLevel == null ? lv > 1 : lv > s.backup.lastLevel) return true;
@@ -2470,7 +2482,7 @@ const Backup = (() => {
     return !isNaN(since) && ((now || Date.now()) - since) >= DUE.days * 864e5;
   }
   return {
-    encode, decode, sanitize, envelope, LINK_HISTORY, link, sendLink, copyLink, saveFile, readFile, restore, due, markDone,
+    encode, decode, sanitize, envelope, LINK_HISTORY, link, sendLink, copyLink, saveFile, readFile, restore, due, newSince, markDone,
     setPending(r) { pending = r; }, getPending: () => pending,
   };
 })();
@@ -2866,10 +2878,15 @@ function invitesSection(s) {
         </div>`; }).join('')}</div>` : ''}`;
 }
 
+/* Stand der Sicherung auf einen Blick: nie gesichert, wieder fällig oder in Ordnung */
 function backupStatus(s) {
   const b = s.backup;
-  if (!b.lastAt) return `<p class="small muted" id="backupStatus" style="margin:8px 0 0">Noch keine Sicherung.</p>`;
-  return `<p class="small muted" id="backupStatus" style="margin:8px 0 0">Letzte Sicherung: ${dateText(b.lastAt)} bei Level ${b.lastLevel}.</p>`;
+  const n = Backup.newSince(s);
+  const box = (state, title, text) => `<div class="notice ${state === 'ok' ? 'notice-info' : 'notice-warn'}" id="backupStatus" data-state="${state}">${icon(state === 'ok' ? 'check' : 'info')}<span><b>${title}</b><br>${text}</span></div>`;
+  if (!b.lastAt && !n) return box('empty', 'Noch nichts zu sichern', 'Nach deiner ersten Challenge kannst du hier deinen Fortschritt sichern.').replace('notice-warn', 'notice-info');
+  if (!b.lastAt) return box('never', 'Noch nicht gesichert', 'Dein Fortschritt ist nur auf diesem Handy.');
+  const since = n ? `Seitdem ${n === 1 ? 'ist 1 neuer Eintrag' : `sind ${n} neue Einträge`} dazugekommen.` : 'Seitdem ist nichts Neues dazugekommen.';
+  return box(Backup.due(s) ? 'due' : 'ok', `Letzte Sicherung: ${dateText(b.lastAt)}${b.lastLevel ? `, Level ${b.lastLevel}` : ''}`, since);
 }
 function bindBackup(root) {
   const send = root.querySelector('#sendBackup');
@@ -2879,11 +2896,12 @@ function bindBackup(root) {
     send.disabled = false;
     if (r === 'shared') toast('Sicherung verschickt.', 'success');
     else if (r === 'copied') toast(`Sicherungs-Link kopiert. Jetzt z. B. in WhatsApp an ${backupWho(Store.get()).acc} schicken.`, 'success');
-    else if (r === 'failed') toast('Teilen ging nicht. Bitte „Link kopieren“ oder die Sicherungsdatei nutzen.');
+    else if (r === 'failed') toast('Teilen ging nicht. Bitte im Profil „Als Datei sichern“ nutzen.');
   });
   const copy = root.querySelector('#copyBackup');
   if (copy) copy.addEventListener('click', async () => {
-    toast(await Backup.copyLink() ? 'Sicherungs-Link kopiert.' : 'Kopieren ging nicht. Bitte die Sicherungsdatei nutzen.', 'success');
+    if (await Backup.copyLink()) toast('Sicherungs-Link kopiert.', 'success');
+    else toast('Kopieren ging nicht. Bitte „Als Datei sichern“ nutzen.', 'error');
   });
   const file = root.querySelector('#fileBackup');
   if (file) file.addEventListener('click', async () => {
@@ -3982,35 +4000,49 @@ const Views = {
         <button class="btn btn-primary btn-block" id="saveProfile" type="submit" style="margin-top:16px">Speichern</button>
       </form>
 
+      <h2 class="h2" id="backupHead">Sicherung</h2>
+      <div id="backupCard">
+        ${backupStatus(s)}
+        <section class="card" id="backupSave" aria-labelledby="backupSaveHead" style="margin-top:12px">
+          <h3 class="h3" id="backupSaveHead">Fortschritt sichern</h3>
+          <p class="small muted" style="margin:0">Schick ${backupWho(s).dat} einen Link mit deinem Stand. Nicht in Gruppen teilen.</p>
+          <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
+          <button class="btn btn-secondary btn-block" id="fileBackup" type="button" style="margin-top:8px">Als Datei sichern</button>
+          <button class="btn btn-ghost btn-block" id="copyBackup" type="button" style="margin-top:4px">Nur Link kopieren</button>
+        </section>
+        <section class="card" id="backupLoad" aria-labelledby="backupLoadHead" style="margin-top:12px">
+          <h3 class="h3" id="backupLoadHead">Sicherung laden</h3>
+          <p class="small muted" style="margin:0">Neues Handy oder Fortschritt weg? Tipp einfach auf deinen Sicherungs-Link. Vor dem Laden siehst du immer erst eine Vorschau.</p>
+          <button class="btn btn-secondary btn-block" id="pickRestore" type="button" style="margin-top:12px">Sicherungsdatei laden</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" aria-label="Sicherungsdatei wählen" hidden>
+          <details class="more" id="pasteMore">
+            <summary>Link öffnet sich nicht in der App?${icon('chevron')}</summary>
+            <form id="pasteForm" novalidate>
+              <p class="small muted" id="pasteHint" style="margin:0 0 8px">Links aus WhatsApp öffnen sich oft im Browser statt in der App vom Startbildschirm. Kopier den Link dann und füg ihn hier ein.</p>
+              <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
+              <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
+              <p class="field-error" id="pasteError" role="alert"></p>
+              <button class="btn btn-secondary btn-block" type="submit">Link laden</button>
+            </form>
+          </details>
+        </section>
+        <details class="more" id="backupMore" style="border:0;margin-top:4px">
+          <summary>Gut zu wissen${icon('chevron')}</summary>
+          <ul class="small muted">
+            <li>In der Sicherung stehen dein Name und dein Fortschritt. Sie wird nicht auf einem Server gespeichert.</li>
+            <li id="twoPhones">Jedes Handy hat seinen eigenen Stand. Wer auf zwei Handys spielt, hat zwei getrennte Stände.</li>
+            ${photo ? '<li id="backupNoPhoto">Dein eigenes Bild ist nicht dabei. Auf einem neuen Handy wählst du es neu aus.</li>' : ''}
+            ${s.history.length > Backup.LINK_HISTORY ? `<li id="linkHistoryNote">Der Link enthält die neuesten ${Backup.LINK_HISTORY} Einträge deiner Historie, XP, Badges und Kilometer vollständig. Die Sicherungsdatei enthält alles.</li>` : ''}
+          </ul>
+        </details>
+      </div>
+
       <h2 class="h2">Deine Daten</h2>
       <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum, eingetragene Kilometer, deine Badges und, wenn du willst, ein eigenes Profilbild. Keine Anmeldung, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung, ein „Geschafft!“ oder deine Karte als Bild verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
       <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
       <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:8px">Tutorial noch mal ansehen</a>
       ${storageStatus(s)}
 
-      <h2 class="h2" id="backupHead">Sicherung</h2>
-      <div class="card" id="backupCard">
-        <p class="small" style="margin:0">Dein Fortschritt ist nur auf diesem Handy. Schick ${backupWho(s).dat} einen <b>Sicherungs-Link</b>. Wer ihn auf einem Handy öffnet, kann deinen Stand dort wiederherstellen.</p>
-        ${photo ? '<p class="small muted" id="backupNoPhoto" style="margin:8px 0 0">Dein eigenes Bild ist nicht dabei. Auf einem neuen Handy wählst du es neu aus.</p>' : ''}
-        ${backupStatus(s)}
-        <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
-        <div class="btn-row" style="margin-top:8px">
-          <button class="btn btn-secondary" id="copyBackup" type="button">Link kopieren</button>
-          <button class="btn btn-secondary" id="fileBackup" type="button">Sicherungsdatei</button>
-        </div>
-        <p class="small muted" style="margin:12px 0 0">Der Link enthält deinen Namen und deinen Fortschritt. Nur an ${backupWho(s).acc} schicken, nicht in Gruppen. Er wird nicht auf einem Server gespeichert.</p>
-        ${s.history.length > Backup.LINK_HISTORY ? `<p class="small muted" id="linkHistoryNote" style="margin:8px 0 0">Der Link enthält die neuesten ${Backup.LINK_HISTORY} Einträge deiner Historie, XP, Badges und Kilometer vollständig. Die Sicherungsdatei enthält alles.</p>` : ''}
-        <p class="small muted" id="twoPhones" style="margin:8px 0 0">Jedes Handy hat seinen eigenen Stand. Wer auf zwei Handys spielt, hat zwei getrennte Stände. Zum Umziehen auf ein neues Handy die Sicherung dort öffnen.</p>
-        <form id="pasteForm" novalidate style="margin-top:12px">
-          <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
-          <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
-          <p class="small muted" id="pasteHint" style="margin:6px 0 0">Für die App vom Startbildschirm: Ein Link aus WhatsApp öffnet sich oft im Browser statt in der App. Dann den Link kopieren und hier einfügen.</p>
-          <p class="field-error" id="pasteError" role="alert"></p>
-          <button class="btn btn-secondary btn-block" type="submit">Link öffnen</button>
-        </form>
-        <button class="btn btn-ghost btn-block" id="pickRestore" type="button" style="margin-top:8px">Aus Sicherungsdatei wiederherstellen</button>
-        <input type="file" id="restoreFile" accept="application/json,.json" aria-label="Sicherungsdatei wählen" hidden>
-      </div>
       ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dein Spielstand stammt aus einer neueren Version von REAL LIFE. Bitte die Seite neu laden; bis dahin wird nichts gespeichert.</span></div>` : ''}
 
       <h2 class="h2">Als App nutzen</h2>
@@ -4208,7 +4240,7 @@ const Views = {
   restore() {
     return `
       <p class="kicker">Sicherung</p>
-      <h1 class="h1">Fortschritt wiederherstellen</h1>
+      <h1 class="h1">Sicherung laden</h1>
       <div id="restoreBox" aria-live="polite"><div class="placeholder"><b>Sicherung wird geprüft …</b></div></div>
     `;
   },
@@ -4754,9 +4786,9 @@ const AfterRender = {
             <div class="list-item"><div class="grow"><p class="h3" style="margin:0;overflow-wrap:anywhere">Dieses Handy (${esc(cur.profile.name)})</p><p class="small muted" style="margin:0">Level ${cp.level.level} · ${cp.xp} XP · ${cp.count} Challenges · ${kmText(cp.km.all)}</p></div></div>
           </div>
         </div>
-        <div class="notice notice-warn" id="restoreReplace" data-older="${older}" style="margin-top:12px">${icon('info')}<span>${older ? '<b>Achtung:</b> Die Sicherung ist älter oder hat weniger Fortschritt als dieses Handy. Beim Wiederherstellen geht der neuere Stand hier verloren.' : 'Der Stand auf diesem Handy wird durch die Sicherung ersetzt.'}</span></div>` : ''}
+        <div class="notice notice-warn" id="restoreReplace" data-older="${older}" style="margin-top:12px">${icon('info')}<span>${older ? '<b>Achtung:</b> Die Sicherung ist älter oder hat weniger Fortschritt als dieses Handy. Beim Laden geht der neuere Stand hier verloren.' : 'Der Stand auf diesem Handy wird durch die Sicherung ersetzt.'}</span></div>` : ''}
         ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Bitte erst die Seite neu laden.</span></div>` : ''}
-        <button class="btn btn-primary btn-block" id="restoreBtn" type="button" style="margin-top:16px" ${Store.isNewer() ? 'disabled' : ''}>Wiederherstellen</button>
+        <button class="btn btn-primary btn-block" id="restoreBtn" type="button" style="margin-top:16px" ${Store.isNewer() ? 'disabled' : ''}>Sicherung laden</button>
         <a class="btn btn-secondary btn-block" id="restoreCancel" href="#/discover" style="margin-top:8px">Nicht übernehmen</a>`;
       box.querySelector('#restoreBtn').addEventListener('click', async () => {
         if (has) {
@@ -4825,7 +4857,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', km: 'Kilometer' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Sicherung laden', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', km: 'Kilometer' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

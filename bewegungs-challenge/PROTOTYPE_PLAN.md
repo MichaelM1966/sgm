@@ -286,3 +286,8 @@ Wunsch Michael: seine XP und seinen Fortschritt zeigen können.
 - Phase 25 (Wunsch Michael): eigenes Profilbild auf der Karte, nur per Schalter für dieses eine Teilen. `ShareCard.draw(s, photo)` nimmt das Bild nur, wenn es ausdrücklich übergeben wird.
 - Leitplanke angepasst: Fotos verlassen das Gerät nur auf der geteilten Karte, nie in Links, Gruppen oder Sicherungen.
 - Offen: gemeinsame Vereinssumme der XP (Weg noch nicht entschieden).
+
+## Phase 26 – Sicherung übersichtlicher (23.12.2026)
+Wunsch Michael: Sicherung, Sicherungsdatei und Laden im Profil klarer machen.
+- Reihenfolge: Stand auf einen Blick, „Fortschritt sichern“, „Sicherung laden“, „Gut zu wissen“ (zugeklappt).
+- Wörter: sichern und laden, nicht wiederherstellen. Format von Link und Datei unverändert.

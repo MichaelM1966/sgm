@@ -73,7 +73,7 @@ function check(id, name, ok, detail) {
     return { n: CHALLENGES.length, unique: ids.size === CHALLENGES.length, valid,
       cats: new Set(CHALLENGES.map((c) => c.category)).size, diffs: new Set(CHALLENGES.map((c) => c.difficulty)).size };
   });
-  check('2.1', '105 Challenges (ab Phase 17), Pflichtfelder gültig, IDs eindeutig', lib.n === 105 && lib.unique && lib.valid, JSON.stringify(lib));
+  check('2.1', '122 Challenges (ab Phase 21), Pflichtfelder gültig, IDs eindeutig', lib.n === 122 && lib.unique && lib.valid, JSON.stringify(lib));
   check('2.2', 'Alle 5 Kategorien (ab Phase 20) und 3 Stufen', lib.cats === 5 && lib.diffs === 3);
   check('2.3', 'Empfehlungen: 3 verschiedene Kategorien, ohne Zufall', await pg.evaluate(() => {
     const s = Store.get(); const a = recommendations(s, 3, new Date('2027-01-05')); const b = recommendations(s, 3, new Date('2027-01-05'));
@@ -82,7 +82,7 @@ function check(id, name, ok, detail) {
   await go('#/challenges');
   await pg.click('.chip-filter[data-val="OUTDOOR"]');
   await pg.click('.chip-filter[data-val="HARD"]');
-  check('2.4', 'Filter Outdoor + Schwer = 1 Treffer', await pg.locator('.challenge-card').count() === 1);
+  check('2.4', 'Filter Outdoor + Schwer = 2 Treffer (ab Phase 21)', await pg.locator('.challenge-card').count() === 2);
   await go('#/challenge/gibtsnicht');
   check('2.5', 'Unbekannte Challenge zeigt Hinweis', await pg.locator('text=Challenge nicht gefunden').count() === 1);
 
@@ -117,7 +117,7 @@ function check(id, name, ok, detail) {
   for (const [id, t] of all) await finish(id, t === 'CONFIRM' ? null : 10);
   await finish(all[0][0], null);
   const p4 = await pg.evaluate(() => { const p = computeProgress(Store.get()); return { xp: p.xp, stored: Store.get().xp, lv: p.level.level, badges: Object.keys(Store.get().badges).length }; });
-  check('4.1', 'Alle 105 Challenges + 1 Wiederholung = 3850 XP, Level 33 (Kurve ab Phase 19), 15 Badges', p4.xp === 3850 && p4.stored === 3850 && p4.lv === 33 && p4.badges === 15, JSON.stringify(p4));
+  check('4.1', 'Alle 122 Challenges + 1 Wiederholung = 4400 XP, Level 35, 15 Badges', p4.xp === 4400 && p4.stored === 4400 && p4.lv === 35 && p4.badges === 15, JSON.stringify(p4));
 
   /* ---------- Phase 5: Fortschritt und Profil ---------- */
   await go('#/progress');
@@ -740,11 +740,11 @@ function check(id, name, ok, detail) {
       schnCourage: CHALLENGES.filter((c) => c.schnupper).every((c) => c.skills[0] === 'COURAGE' && !c.sport && !c.ages),
       adult: CHALLENGES.filter((c) => c.ages).map((c) => c.id + ':' + c.ages.join()).sort().join() };
   });
-  check('14.1', 'Bibliothek: 15 Kern, 8 Sportarten mit je 10 (alle Aufwände), 10 Schnupper, 3 nur für Erwachsene',
-    lib14.core === 15 && lib14.sports === 8 && lib14.all8 && lib14.mix && lib14.schn === 10 && lib14.schnCourage && lib14.adult === 'la-langstrecke:ERWACHSEN,ra-statt-auto:ERWACHSEN,ra-tour:ERWACHSEN', JSON.stringify(lib14));
+  check('14.1', 'Bibliothek: 32 Kern (ab Phase 21), 8 Sportarten mit je 10 (alle Aufwände), 10 Schnupper, 3 nur für Erwachsene',
+    lib14.core === 32 && lib14.sports === 8 && lib14.all8 && lib14.mix && lib14.schn === 10 && lib14.schnCourage && lib14.adult === 'la-langstrecke:ERWACHSEN,ra-statt-auto:ERWACHSEN,ra-tour:ERWACHSEN', JSON.stringify(lib14));
   await go14('#/challenges');
   const n14a = await p14.locator('.challenge-card').count();
-  check('14.2', 'Neues Profil: 25 Challenges (Kern und Schnupper), keine Sportart-Extras', n14a === 25 && await p14.evaluate(() => visibleChallenges(Store.get()).every((c) => !c.sport)), n14a);
+  check('14.2', 'Neues Profil: 42 Challenges (Kern und Schnupper), keine Sportart-Extras', n14a === 42 && await p14.evaluate(() => visibleChallenges(Store.get()).every((c) => !c.sport)), n14a);
   await go14('#/discover');
   check('14.3', 'Entdecken lädt zum Wählen der Sportarten ein', await p14.locator('#sportTeaser').count() === 1);
   await p14.click('#sportTeaser');
@@ -764,10 +764,10 @@ function check(id, name, ok, detail) {
   await p14.click('.chip-filter[data-group="sport"][data-val="TENNIS"]');
   const nTen = await p14.locator('.challenge-card').count();
   const chipTen = await p14.locator('.challenge-card .chip-sport', { hasText: 'Tennis' }).count();
-  check('14.6', 'Jugend mit Tennis und Laufen: 44 Challenges, ohne Langstrecke; Filter Tennis = 10 mit Sportart-Chip', n14b === 44 && hasLang === 0 && nTen === 10 && chipTen === 10, `${n14b},${hasLang},${nTen},${chipTen}`);
+  check('14.6', 'Jugend mit Tennis und Laufen: 61 Challenges, ohne Langstrecke; Filter Tennis = 10 mit Sportart-Chip', n14b === 61 && hasLang === 0 && nTen === 10 && chipTen === 10, `${n14b},${hasLang},${nTen},${chipTen}`);
   await p14.click('.chip-filter[data-group="sport"][data-val="ALL"]');
   await p14.evaluate(() => Profile.save({ name: 'Sportler', color: 0, favoriteCategory: null, ageGroup: 'ERWACHSEN' }));
-  check('14.7', 'Erwachsen sieht die Langstrecke', await p14.evaluate(() => visibleChallenges(Store.get()).some((c) => c.id === 'la-langstrecke') && visibleChallenges(Store.get()).length === 45));
+  check('14.7', 'Erwachsen sieht die Langstrecke', await p14.evaluate(() => visibleChallenges(Store.get()).some((c) => c.id === 'la-langstrecke') && visibleChallenges(Store.get()).length === 62));
   const kid = await p14.evaluate(() => visibleChallenges({ completed: {}, profile: { sports: ['RADFAHREN'], ageGroup: 'KIND' } }).filter((c) => c.sport === 'RADFAHREN').map((c) => c.id).join());
   const none = await p14.evaluate(() => visibleChallenges({ completed: {}, profile: { sports: Object.keys(CONFIG.sports), ageGroup: null } }).some((c) => c.ages));
   check('14.8', 'Kind mit Radfahren: nur Rad-Challenges ohne Straße; ohne Altersgruppe nichts nur für Erwachsene', kid === 'ra-check,ra-parcours,ra-runden,ra-bremsen,ra-handzeichen,ra-flicken,ra-schalten,ra-ausflug' && !none, kid);
@@ -775,7 +775,7 @@ function check(id, name, ok, detail) {
   const keep = await p14.evaluate(() => ({ vis: visibleChallenges(Store.get()).some((c) => c.id === 'te-ball-tippen'), other: visibleChallenges(Store.get()).some((c) => c.id === 'te-wandschlaege'), xp: Store.get().xp }));
   check('14.9', 'Sportart abgewählt: Geschafftes bleibt sichtbar und zählt, der Rest verschwindet', keep.vis && !keep.other && keep.xp === 20, JSON.stringify(keep));
   const badge14 = await p14.evaluate(() => { const s = Store.get(); const p = computeProgress(s); const b = BADGES.find((x) => x.id === 'komplett'); return { total: p.total, target: badgeProgress(b, p).target, out: p.outdoorTotal }; });
-  check('14.10', 'Badge Komplett und Draußen zuhause zählen nur, was zum Profil passt', badge14.total === badge14.target && badge14.total === 36 && badge14.out === 8, JSON.stringify(badge14));
+  check('14.10', 'Badge Komplett und Draußen zuhause zählen nur, was zum Profil passt', badge14.total === badge14.target && badge14.total === 53 && badge14.out === 12, JSON.stringify(badge14));
   const rec14 = await p14.evaluate(() => { const s = Store.get(); return recommendations(s, 3, new Date('2027-01-05')).every((c) => visibleChallenges(s).includes(c)); });
   check('14.11', 'Empfehlungen nur aus passenden Challenges', rec14);
   const wk14 = await p14.evaluate(() => { let ok = true; for (let i = 0; i < 300; i++) { const c = Group.weekChallenge('G' + i + 'XYZ', new Date(2027, 0, 1 + i)); if (!isCore(c) && !c.schnupper) ok = false; } return ok; });
@@ -969,7 +969,7 @@ function check(id, name, ok, detail) {
     return document.documentElement.scrollWidth <= innerWidth;
   });
   check('17.5', 'Erfolgsseite mit langem Titel (Koordinationsparcours) passt auf 320 px', done17);
-  check('17.6', '105 Challenges sind weiter da (ab Phase 18 neue Version)', await p17.evaluate(() => CHALLENGES.length === 105));
+  check('17.6', 'Alle Challenges aus Phase 17 sind weiter da', await p17.evaluate(() => CHALLENGES.length >= 105));
   check('17.7', 'Keine Fehler in der Konsole (Phase 17)', err17.length === 0, err17.join(' | '));
   await c17.close();
 
@@ -1155,7 +1155,7 @@ function check(id, name, ok, detail) {
     return { b1, b2, g: s.weekly[Group.weekKey()].g, ok: s.xp === computeProgress(s).xp, inPool: WEEK_POOL.length, schn: WEEK_POOL.some((x) => x.schnupper), grow: s.xp - before };
   });
   check('19.10', 'Wochenchallenge der Gruppe: 20 Bonus-XP einmal pro Woche', grp19.b1 === 20 && grp19.b2 === 0 && grp19.g && grp19.ok, JSON.stringify(grp19));
-  check('19.11', 'Schnupper-Challenges sind im Pool der Wochenchallenge', grp19.schn && grp19.inPool === 25, JSON.stringify(grp19));
+  check('19.11', 'Schnupper-Challenges sind im Pool der Wochenchallenge', grp19.schn && grp19.inPool === 42, JSON.stringify(grp19));
 
   /* Nr. 17 und 13: neue Badges */
   check('19.12', 'Neue Badges: Drei Sterne, 5 Sterne-Challenges, Schnupper, Sportart komplett, Gruppe, Herausforderer', await p19.evaluate(() => ['alle-stufen', 'sterne-5', 'schnupper-5', 'sportart-komplett', 'gruppen-woche', 'herausforderer'].every((id) => BADGES.some((b) => b.id === id)) && !!Store.get().badges['alle-stufen'] && !!Store.get().badges['gruppen-woche']));
@@ -1224,10 +1224,50 @@ function check(id, name, ok, detail) {
     return { n, unit: c.unit, val: Store.get().completed[c.id].value };
   });
   await go20('#/progress');
-  check('20.10', '31 Challenges mit Anzahl, Wert landet in „Deine Werte“', cnt20.n === 31 && cnt20.val === 7 && /7 Fänge/.test(await p20.locator('#view').innerText()), JSON.stringify(cnt20));
-  check('20.11', 'Version mit Cache und „Was ist neu“', await p20.evaluate(() => CONFIG.whatsNew.length === 3 && CONFIG.phase === 20 && CONFIG.schemaVersion === 10));
+  check('20.10', '34 Challenges mit Anzahl (ab Phase 21), Wert landet in „Deine Werte“', cnt20.n === 34 && cnt20.val === 7 && /7 Fänge/.test(await p20.locator('#view').innerText()), JSON.stringify(cnt20));
+  check('20.11', 'Version mit Cache und „Was ist neu“', await p20.evaluate(() => CONFIG.whatsNew.length === 3 && CONFIG.phase >= 20 && CONFIG.schemaVersion >= 10));
   check('20.12', 'Keine Fehler in der Konsole (Phase 20)', err20.length === 0, err20.join(' | '));
   await c20.close();
+
+  /* ---------- Phase 21: Inhalte ---------- */
+  const c21 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p21 = await c21.newPage();
+  const err21 = [];
+  p21.on('pageerror', (e) => err21.push(e.message));
+  p21.on('console', (m) => { if (m.type() === 'error') err21.push(m.text()); });
+  const go21 = async (h) => { await p21.goto(BASE + h); await p21.waitForSelector('#view > *'); };
+  await go21('#/discover');
+  await p21.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); }); await p21.reload(); await p21.waitForSelector('#view > *');
+
+  const core21 = await p21.evaluate(() => {
+    const core = CHALLENGES.filter(isCore);
+    const gen = CHALLENGES.filter((c) => c.gen);
+    return { core: core.length, gen: gen.length, genCore: gen.every(isCore), neutral: core.every((c) => !c.ages), indoor: core.filter(indoorOk).length, cats: [...new Set(core.map((c) => c.category))].length };
+  });
+  check('21.1', 'Kern: 27 Challenges plus 5 für Jung und Alt, für alle Altersgruppen, alle 5 Kategorien', core21.core === 32 && core21.gen === 5 && core21.genCore && core21.neutral && core21.cats === 5, JSON.stringify(core21));
+  check('21.2', 'Im Kern gehen mindestens 18 Challenges auch drinnen (Winter)', core21.indoor >= 18, String(core21.indoor));
+  await go21('#/challenges');
+  await p21.click('.chip-filter[data-group="sport"][data-val="GEN"]');
+  check('21.3', 'Filter „Jung & Alt“ zeigt die 5 Generationen-Challenges', await p21.locator('.challenge-card').count() === 5);
+  await go21('#/challenge/gen-spiele-frueher');
+  check('21.4', 'Detailseite zeigt „Für Jung und Alt“', /Für Jung und Alt/.test(await p21.locator('#tagChips').innerText()));
+  /* Erwachsenen-Texte */
+  await go21('#/challenge/ou-neuer-bolzplatz');
+  const kid21 = await p21.evaluate(() => ({ h: document.querySelector('#view h1').textContent, g: document.querySelector('#stageGoal').textContent }));
+  await p21.evaluate(() => Profile.save({ name: 'Erwachsen21', color: 0, favoriteCategory: null, ageGroup: 'ERWACHSEN' }));
+  await go21('#/challenge/ou-neuer-bolzplatz');
+  await p21.click('.stage-opt:has(input[value="EASY"])');
+  const ad21 = await p21.evaluate(() => ({ h: document.querySelector('#view h1').textContent, g: document.querySelector('#stageGoal').textContent }));
+  check('21.5', 'Erwachsen: eigener Titel und Stufentext, sonst die bisherigen', kid21.h === 'Neuer Spielort' && ad21.h === 'Neuer Bewegungsort' && /noch nie Sport gemacht/.test(ad21.g), JSON.stringify([kid21, ad21]));
+  await go21('#/challenge/bw-draussen-30');
+  check('21.6', 'Erwachsen: Beschreibung ohne Roller', !/Roller/.test(await p21.locator('.card-hero').innerText()) && /Garten/.test(await p21.locator('.card-hero').innerText()));
+  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 6 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
+  /* Neue Anzahl-Challenge */
+  const cnt21 = await p21.evaluate(() => { Run.start('ge-zielwurf', 'MEDIUM'); Run.complete('ge-zielwurf', 12); return Store.get().completed['ge-zielwurf'].value; });
+  check('21.8', 'Zielwurf fragt Treffer ab', cnt21 === 12);
+  check('21.9', 'Version 0.21.0, Phase 21, Cache passt', await p21.evaluate(() => CONFIG.appVersion === '0.21.0' && CONFIG.phase === 21) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.21.0'"));
+  check('21.10', 'Keine Fehler in der Konsole (Phase 21)', err21.length === 0, err21.join(' | '));
+  await c21.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

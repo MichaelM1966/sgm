@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.21.0 – 23.12.2026 – Phase 21 (Inhalte, aus der kritischen Prüfung)
+- 12 neue Kern-Challenges (15 → 27), sportartneutral und für alle Altersgruppen: Treppen-Tag, Bewegte Pause, Zu Fuß erledigt, Wandsitzen, Liegestütz-Leiter, Fünf-Übungen-Runde, Werfen und Fangen, Andere Hand, Zielwurf, Parcours im Park, Bei jedem Wetter, Vorturnen. Viele gehen auch drinnen.
+- 5 Generationen-Challenges (`gen: true`, zählen zum Kern): Spiele von früher, Spaziergang mit Geschichten, Übungen tauschen, Gleichgewicht zu zweit, Familienausflug. Filter „Jung & Alt“ in der Bibliothek, Hinweis „Für Jung und Alt“ auf der Detailseite.
+- Erwachsenen-Texte (`adult` je Challenge): Wer im Profil „Erwachsen“ gewählt hat, sieht bei 6 Challenges eigene Titel, Beschreibungen oder Stufentexte (10 Stellen). Alle anderen sehen die bisherigen Texte.
+- Texte von Michael im Challenge-Doc freigegeben. Insgesamt 122 Challenges, 34 mit Anzahl. Die Wochenchallenge der Gruppen kommt jetzt aus 42 Challenges; während der Umstellung können Gruppenmitglieder mit älterer Version eine andere sehen.
+- Tests: 10 neue Prüfungen (21.1–21.10), insgesamt 237. Angepasst: 2.1, 2.4, 4.1 (4.400 XP, Level 35), 14.1, 14.2, 14.6, 14.7, 14.10, 17.6, 19.11, 20.10, 20.11 (neue Anzahlen).
+
 ## 0.20.0 – 22.12.2026 – Phase 20 (Bibliothek, aus der kritischen Prüfung)
 - Kategorien „Skills“ und „Geschicklichkeit“ sind zusammengelegt zu „Technik & Geschick“ (5 statt 6 Kategorien, 40 Challenges). Lieblingskategorie „Skills“ wird beim Laden und Wiederherstellen umgestellt (Spielstand-Version 10).
 - Jede Challenge hat Ort (drinnen, draußen, beides), Mit wem (allein, mit anderen, beides) und Material (mit, ohne) in `CHALLENGE_TAGS`. Neue Filter in der Bibliothek: Drinnen/Draußen, Allein/Mit anderen, Ohne Material. Die Detailseite zeigt die drei Angaben.

@@ -515,15 +515,15 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.20.0',
+  appVersion: '0.21.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Neue Filter in der Bibliothek: drinnen oder draußen, allein oder mit anderen, ohne Material.',
-    'Skills und Geschicklichkeit heißen jetzt zusammen „Technik & Geschick“. Im Winter schlägt dir die App vor allem Challenges für drinnen vor.',
-    'Bei 17 weiteren Challenges trägst du eine Anzahl ein und siehst unter „Deine Werte“, wie du besser wirst.',
+    '17 neue Challenges für alle: zum Beispiel Treppen-Tag, Bewegte Pause, Zielwurf und Bei jedem Wetter. Viele gehen auch drinnen.',
+    'Neu: Challenges für Jung und Alt, zum Beispiel Spiele von früher oder Spaziergang mit Geschichten. Filter „Jung & Alt“ in der Bibliothek.',
+    'Wer im Profil „Erwachsen“ gewählt hat, sieht bei einigen Challenges passendere Texte.',
   ],
   versionKey: 'reallife.version',
-  phase: 20,
+  phase: 21,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -806,7 +806,7 @@ function computeProgress(state) {
 
 /* =========================================================================
    CHALLENGE-BIBLIOTHEK
-   105 redaktionell vorbereitete Challenges (ab Phase 17: 15 Kern, je 10 pro Sportart,
+   122 redaktionell vorbereitete Challenges (ab Phase 21: 27 Kern + 5 Generationen, ab Phase 17: je 10 pro Sportart,
    10 Schnupper). Regeln (Vereinskonzept):
    allein oder mit Freunden machbar, höchstens ein Ball, keine Sprung-,
    Höhen-, Verkehrs- oder Mutproben-Aufgaben, keine Maximalbelastung auf Zeit.
@@ -826,6 +826,7 @@ const CHALLENGES_RAW = [
     description: 'Handy in die Tasche, raus an die frische Luft. Gehen, Roller, Ball – Hauptsache in Bewegung.',
     steps: ['Sag zu Hause Bescheid, wohin du gehst.', 'Bleib so lange draußen, wie deine Stufe sagt.', 'Komm zurück und hake die Challenge ab.'],
     stages: { EASY: '15 Minuten draußen spielen, mit einem Erwachsenen.', MEDIUM: '30 Minuten am Stück draußen unterwegs.', HARD: '60 Minuten draußen, davon 15 Minuten ohne Pause in Bewegung.' },
+    adult: { description: 'Handy in die Tasche, raus an die frische Luft. Spazieren, Garten, Rad – Hauptsache in Bewegung.', stages: { EASY: '15 Minuten draußen unterwegs, ohne aufs Handy zu schauen.' } },
     safety: null },
   { id: 'bw-lauf-20', title: 'Lockerer Lauf', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 20,
     skills: ['MOVEMENT'], completion: 'MINUTES', unit: 'Minuten',
@@ -921,6 +922,7 @@ const CHALLENGES_RAW = [
     description: 'Dehnen und Mobilisieren – ideal nach dem Training oder am Abend.',
     steps: ['Oberschenkel, Hüfte, Waden und Rücken lockern.', 'Jede Position ruhig halten und weiteratmen.', 'So lange, wie deine Stufe sagt.'],
     stages: { EASY: '5 Minuten Tierbewegungen: Katze, Bär, Flamingo.', MEDIUM: '10 Minuten Dehnen und Mobilisieren.', HARD: '15 Minuten eigene Mobility-Routine zusammenstellen.' },
+    adult: { stages: { EASY: '5 Minuten Nacken, Schultern und Hüfte lockern.' } },
     safety: 'Dehnen soll ziehen, nicht wehtun.' },
 
   /* --- Geschicklichkeit --- */
@@ -949,6 +951,7 @@ const CHALLENGES_RAW = [
     description: 'Beweg dich an einem Ort, an dem du noch nie warst: anderer Platz, Park, Wiese oder Sportanlage.',
     steps: ['Sag zu Hause Bescheid, wohin du gehst.', 'Am neuen Ort spielen oder üben, so lange deine Stufe sagt.', 'Merk dir, was dir dort gefallen hat.'],
     stages: { EASY: 'Mit einem Erwachsenen 20 Minuten an einem neuen Spielort.', MEDIUM: 'Neuer Ort, mindestens 30 Minuten spielen.', HARD: 'Neuen Ort finden, Freunde einladen und dort ein Spiel organisieren.' },
+    adult: { title: 'Neuer Bewegungsort', stages: { EASY: '20 Minuten an einem Ort, an dem du noch nie Sport gemacht hast.', HARD: 'Neuen Ort finden, andere einladen und dort gemeinsam trainieren.' } },
     safety: 'Nur Orte, die du sicher erreichen kannst. Keine Baustellen, keine Gleise, kein Wasser.' },
   { id: 'ou-naturrunde', title: 'Naturrunde', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 30,
     skills: ['MOVEMENT', 'CREATIVITY'], completion: 'CONFIRM',
@@ -961,6 +964,7 @@ const CHALLENGES_RAW = [
     description: 'Lange unterwegs mit Familie oder Freunden. Ziel aussuchen, Weg planen, losgehen.',
     steps: ['Ziel und Weg gemeinsam aussuchen.', 'Wasser und etwas zu essen mitnehmen.', 'Trage ein, wie lange ihr unterwegs wart.'],
     stages: { EASY: '1 Stunde mit der Familie.', MEDIUM: '2 Stunden mit Familie oder Freunden.', HARD: '3 Stunden, Weg selbst planen, mit Erlaubnis.' },
+    adult: { stages: { EASY: '1 Stunde, allein oder mit anderen.', HARD: '3 Stunden, Weg selbst planen, Proviant und Rückweg einplanen.' } },
     safety: 'Nur mit Erwachsenen oder mit Erlaubnis. Wetter prüfen, genug trinken.' },
 
   /* --- Kreativität / Team --- */
@@ -969,6 +973,7 @@ const CHALLENGES_RAW = [
     description: 'Verabrede dich mit anderen und spielt zusammen: ein Ballspiel, Fangen, Federball – egal ob mit Mitspielern, Freunden oder Geschwistern.',
     steps: ['Leute fragen und Treffpunkt ausmachen.', 'So lange zusammen spielen, wie deine Stufe sagt.', 'Jeder darf einmal das Spiel aussuchen.'],
     stages: { EASY: 'Mit einer Person 20 Minuten spielen.', MEDIUM: 'Zu dritt 30 Minuten spielen.', HARD: 'Zu fünft oder mehr, Spiel selbst organisieren, 45 Minuten.' },
+    adult: { stages: { MEDIUM: 'Zu dritt 30 Minuten Sport oder ein Spiel.' } },
     safety: null },
   { id: 'tm-fuenfzig-paesse', title: 'Zuspiel ohne Fehler', category: 'TEAM', difficulty: 'HARD', durationMin: 20,
     skills: ['TEAMWORK', 'SKILLS'], completion: 'COUNT', unit: 'Zuspiele',
@@ -982,6 +987,110 @@ const CHALLENGES_RAW = [
     steps: ['Regeln ausdenken, so viele wie deine Stufe sagt.', 'Feld mit Gegenständen abstecken.', 'Spielen und die Regeln verbessern.'],
     stages: { EASY: 'Eine neue Regel für ein bekanntes Spiel, 10 Minuten spielen.', MEDIUM: 'Neues Spiel mit zwei eigenen Regeln, 20 Minuten.', HARD: 'Neues Spiel mit Feld, Punkten und drei Regeln, anderen erklären, 30 Minuten.' },
     safety: null },
+  /* --- Kern ab Phase 21: 12 neue Challenges (15 → 27), viele auch drinnen --- */
+  { id: 'bw-treppen', title: 'Treppen-Tag', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
+    skills: ['MOVEMENT'], completion: 'CONFIRM',
+    description: 'Einen Tag lang Treppe statt Aufzug oder Rolltreppe. Kleine Wege, die sich summieren.',
+    steps: ['Achte heute auf jede Treppe, an der du vorbeikommst.', 'Nimm die Treppe in deinem Tempo, Geländer ist erlaubt.', 'Am Abend abhaken.'],
+    stages: { EASY: '3 Treppen am Tag zu Fuß statt Aufzug oder Rolltreppe.', MEDIUM: 'Einen ganzen Tag nur Treppen.', HARD: 'Einen Tag nur Treppen, dazu 5-mal ein Stockwerk extra.' },
+    safety: 'Halte dich am Geländer fest, wenn du unsicher bist. Nicht rennen.' },
+  { id: 'bw-pause', title: 'Bewegte Pause', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
+    skills: ['MOVEMENT'], completion: 'CONFIRM',
+    description: 'Beim Lernen oder Arbeiten kurz aufstehen und dich bewegen: strecken, hampeln, auf der Stelle gehen.',
+    steps: ['Stell dir eine Erinnerung für die Pausen.', 'In jeder Pause aufstehen und bewegen, so lange deine Stufe sagt.', 'Danach geht es frischer weiter.'],
+    stages: { EASY: '2 Pausen mit je 2 Minuten Bewegung beim Lernen oder Arbeiten.', MEDIUM: '3 Pausen mit je 3 Minuten.', HARD: '5 Pausen über den Tag, jede mit einer anderen Übung.' },
+    safety: null },
+  { id: 'bw-zu-fuss', title: 'Zu Fuß erledigt', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 30,
+    skills: ['MOVEMENT'], completion: 'COUNT', unit: 'Wege',
+    description: 'Wege, die du sonst mit Auto oder Bus machst, zu Fuß gehen: zum Training, zum Bäcker, zu Freunden.',
+    steps: ['Such dir Wege aus, die du gut zu Fuß schaffst.', 'Geh los, mit genug Zeit.', 'Trage ein, wie viele Wege du zu Fuß gegangen bist.'],
+    stages: { EASY: 'Einen Weg zu Fuß statt mit Auto oder Bus.', MEDIUM: '3 Wege in einer Woche zu Fuß.', HARD: '5 Wege in einer Woche, einer davon über 2 Kilometer.' },
+    safety: 'Nimm sichere Wege mit Gehweg. Im Dunkeln helle Kleidung oder Reflektoren.' },
+  { id: 'fi-wandsitzen', title: 'Wandsitzen', category: 'FITNESS', difficulty: 'EASY', durationMin: 10,
+    skills: ['MOVEMENT'], completion: 'CONFIRM',
+    description: 'Mit dem Rücken an der Wand sitzen, als wäre da ein Stuhl. Kräftigt die Beine, ganz ohne Gerät.',
+    steps: ['Rücken an die Wand, Füße etwa einen Schritt nach vorn.', 'Langsam runter, bis die Knie über den Füßen sind, nicht tiefer als ein Stuhl.', 'Halten so lange deine Stufe sagt, dazwischen Pause.'],
+    stages: { EASY: '3-mal 15 Sekunden mit dem Rücken an der Wand sitzen.', MEDIUM: '3-mal 30 Sekunden.', HARD: '3-mal 45 Sekunden, Knie über den Füßen.' },
+    safety: 'Bei Knieschmerzen höher bleiben oder aufhören.' },
+  { id: 'fi-liegestuetz', title: 'Liegestütz-Leiter', category: 'FITNESS', difficulty: 'MEDIUM', durationMin: 15,
+    skills: ['MOVEMENT'], completion: 'CONFIRM',
+    description: 'Liegestütze Schritt für Schritt: erst an der Wand, dann auf den Knien, dann ganz. Sauber vor schnell.',
+    steps: ['Hände etwas breiter als die Schultern.', 'Körper gerade wie ein Brett, langsam runter und hoch.', 'Zwischen den Runden 1 Minute Pause.'],
+    stages: { EASY: '3-mal 5 Liegestütze an Wand oder Tisch.', MEDIUM: '3-mal 5 auf den Knien.', HARD: '3-mal 8 Liegestütze, sauber und langsam.' },
+    safety: 'Bei Schmerzen in Schultern oder Handgelenken sofort aufhören.' },
+  { id: 'fi-fuenf-uebungen', title: 'Fünf-Übungen-Runde', category: 'FITNESS', difficulty: 'MEDIUM', durationMin: 15,
+    skills: ['MOVEMENT', 'CREATIVITY'], completion: 'CONFIRM',
+    description: 'Fünf Übungen nacheinander, zum Beispiel Hampelmann, Kniebeuge, Ausfallschritt, Unterarmstütz, Bergsteiger.',
+    steps: ['Such dir fünf Übungen aus.', 'Jede so lange, wie deine Stufe sagt, dann die nächste.', 'Pausen nach Bedarf, am Ende locker dehnen.'],
+    stages: { EASY: '5 Übungen je 20 Sekunden, Pausen nach Bedarf.', MEDIUM: '2 Runden, je 30 Sekunden.', HARD: '3 Runden je 40 Sekunden, Übungen selbst zusammenstellen.' },
+    safety: 'Bei Schmerzen sofort aufhören.' },
+  { id: 'ge-werfen-fangen', title: 'Werfen und Fangen', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Fänge',
+    description: 'Ball oder Sockenknäuel hochwerfen und fangen. Geht im Wohnzimmer genauso wie draußen.',
+    steps: ['Such dir Platz, wo nichts kaputtgehen kann.', 'Werfen und fangen, wie deine Stufe sagt.', 'Trage ein, wie viele Fänge du geschafft hast.'],
+    stages: { EASY: 'Ball oder Sockenknäuel 20-mal hochwerfen und fangen, rechts und links.', MEDIUM: 'Zwischen Wurf und Fang einmal klatschen, 20 Fänge.', HARD: 'Zwei Bälle abwechselnd, 10 Fänge am Stück.' },
+    safety: null },
+  { id: 'ge-andere-hand', title: 'Andere Hand', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
+    skills: ['SKILLS', 'COURAGE'], completion: 'CONFIRM',
+    description: 'Alltagsdinge mit der Hand machen, die du sonst nicht nimmst. Ungewohnt, aber gut fürs Gehirn.',
+    steps: ['Such dir Dinge aus, die sicher gehen.', 'Mach sie mit der anderen Hand, ganz in Ruhe.', 'Lachen ist erlaubt.'],
+    stages: { EASY: '3 Alltagsdinge mit der anderen Hand: Zähne putzen, Tür öffnen, Ball werfen.', MEDIUM: '5 Dinge, dazu 20 Würfe und Fänge mit der anderen Hand.', HARD: 'Einen Vormittag lang alles mit der anderen Hand, was sicher geht.' },
+    safety: 'Nichts mit Messern, heißem Wasser oder im Straßenverkehr.' },
+  { id: 'ge-zielwurf', title: 'Zielwurf', category: 'GESCHICK', difficulty: 'MEDIUM', durationMin: 15,
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Treffer',
+    description: 'Bälle oder Sockenknäuel in einen Eimer oder Wäschekorb werfen. Wie viele landen drin?',
+    steps: ['Eimer oder Korb aufstellen, Abstand wie deine Stufe sagt.', 'Werfen, einsammeln, weiterwerfen.', 'Trage ein, wie viele Treffer es waren.'],
+    stages: { EASY: '10 Würfe in Eimer oder Wäschekorb aus 2 Metern.', MEDIUM: '20 Würfe aus 3 Metern.', HARD: '20 Würfe aus 4 Metern, abwechselnd links und rechts.' },
+    safety: null },
+  { id: 'ou-parcours-park', title: 'Parcours im Park', category: 'OUTDOOR', difficulty: 'MEDIUM', durationMin: 30,
+    skills: ['MOVEMENT', 'CREATIVITY'], completion: 'CONFIRM',
+    description: 'Nutze, was der Park oder Spielplatz hergibt: Bänke, Baumstämme, Wege. Daraus wird dein Parcours.',
+    steps: ['Stationen suchen: balancieren, unter etwas durch, Slalom um Bäume.', 'Den Parcours in Ruhe durchgehen.', 'Runden wie deine Stufe sagt.'],
+    stages: { EASY: '3 Stationen: balancieren, unter etwas durch, Slalom.', MEDIUM: '5 Stationen, 2 Runden.', HARD: 'Eigenen Parcours mit 8 Stationen planen und jemandem zeigen.' },
+    safety: 'Nur, was niedrig und stabil ist. Nicht klettern, wo du nicht sicher runterkommst.' },
+  { id: 'ou-jedes-wetter', title: 'Bei jedem Wetter', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 20,
+    skills: ['MOVEMENT', 'COURAGE'], completion: 'CONFIRM',
+    description: 'Es gibt kein schlechtes Wetter, nur die falsche Kleidung. Raus bei Regen, Wind oder Kälte.',
+    steps: ['Zieh dich passend an: Mütze, Regenjacke, feste Schuhe.', 'Draußen in Bewegung bleiben, so lange deine Stufe sagt.', 'Danach aufwärmen und etwas Warmes trinken.'],
+    stages: { EASY: '15 Minuten raus bei Regen, Wind oder Kälte, warm angezogen.', MEDIUM: '30 Minuten.', HARD: '45 Minuten und jemanden mitnehmen.' },
+    safety: 'Nie bei Gewitter, Sturm oder Glätte. Wenn dir kalt wird, nach Hause.' },
+  { id: 'tm-vorturnen', title: 'Vorturnen', category: 'TEAM', difficulty: 'MEDIUM', durationMin: 20,
+    skills: ['TEAMWORK', 'COURAGE'], completion: 'CONFIRM',
+    description: 'Du bist heute Trainerin oder Trainer: Zeig anderen Übungen und macht sie zusammen.',
+    steps: ['Übungen aussuchen, die du gut kannst.', 'Vormachen, erklären, zusammen machen.', 'Am Ende fragen, welche Übung am meisten Spaß gemacht hat.'],
+    stages: { EASY: '3 Übungen jemandem zeigen und zusammen machen.', MEDIUM: '10 Minuten mit 5 Übungen anleiten.', HARD: '20 Minuten für 3 oder mehr Personen anleiten.' },
+    safety: null },
+  /* --- Generationen-Challenges ab Phase 21: für Jung und Alt zusammen (gen), zählen zum Kern --- */
+  { id: 'gen-spiele-frueher', gen: true, title: 'Spiele von früher', category: 'TEAM', difficulty: 'MEDIUM', durationMin: 30,
+    skills: ['TEAMWORK', 'COURAGE'], completion: 'CONFIRM',
+    description: 'Jemand Älteres zeigt dir ein Bewegungsspiel aus der eigenen Kindheit: Gummitwist, Hüpfekästchen, Fangspiele.',
+    steps: ['Frag Oma, Opa, Eltern oder Nachbarn nach ihren Lieblingsspielen von früher.', 'Lass dir die Regeln erklären.', 'Spielt es zusammen.'],
+    stages: { EASY: 'Jemand Älteres erklärt ein Bewegungsspiel aus der eigenen Kindheit, 10 Minuten spielen.', MEDIUM: '20 Minuten spielen, zum Beispiel Gummitwist, Hüpfekästchen oder Fangspiele.', HARD: 'Zwei Spiele lernen und anderen beibringen.' },
+    safety: null },
+  { id: 'gen-spaziergang', gen: true, title: 'Spaziergang mit Geschichten', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 40,
+    skills: ['MOVEMENT', 'TEAMWORK'], completion: 'CONFIRM',
+    description: 'Zwei Generationen gehen zusammen spazieren und erzählen sich etwas: von früher, von heute, von Lieblingsorten.',
+    steps: ['Verabrede dich mit jemandem aus einer anderen Generation.', 'Geht in einem Tempo, das für beide passt.', 'Unterwegs erzählt jede Person etwas.'],
+    stages: { EASY: '20 Minuten zusammen gehen, jede Person erzählt von früher oder heute.', MEDIUM: '40 Minuten, jede Person zeigt einen Ort, der ihr wichtig ist.', HARD: '60 Minuten, Runde gemeinsam planen, beide Orte besuchen.' },
+    safety: null },
+  { id: 'gen-uebungen-tauschen', gen: true, title: 'Übungen tauschen', category: 'FITNESS', difficulty: 'MEDIUM', durationMin: 15,
+    skills: ['MOVEMENT', 'TEAMWORK'], completion: 'CONFIRM',
+    description: 'Jung zeigt Alt eine Übung, Alt zeigt Jung eine. Dehnen, Tanzschritt, Rückenübung: alles geht.',
+    steps: ['Jede Person sucht sich Übungen aus, die sie gut kann.', 'Abwechselnd vormachen und zusammen machen.', 'Jeder macht nur so weit mit, wie es gut tut.'],
+    stages: { EASY: 'Jede Generation zeigt der anderen eine Übung.', MEDIUM: 'Je 3 Übungen, zusammen 10 Minuten.', HARD: 'Gemeinsame Folge aus 6 Übungen, 15 Minuten, zweimal in einer Woche.' },
+    safety: 'Bei Schmerzen aufhören. Jede Person bestimmt ihr eigenes Tempo.' },
+  { id: 'gen-gleichgewicht', gen: true, title: 'Gleichgewicht zu zweit', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
+    skills: ['SKILLS', 'TEAMWORK'], completion: 'CONFIRM',
+    description: 'Gleichgewicht üben, nebeneinander: Einbeinstand, Fersengang, Linie gehen. Gut für jedes Alter.',
+    steps: ['Stellt einen Stuhl oder Tisch zum Festhalten in Reichweite.', 'Übungen nebeneinander machen, langsam und ruhig.', 'Abwechselnd eine Übung aussuchen.'],
+    stages: { EASY: '3 Gleichgewichtsübungen nebeneinander, Stuhl in Reichweite.', MEDIUM: '5 Übungen.', HARD: '5 Übungen und dabei einen Ball zuwerfen.' },
+    safety: 'Immer etwas zum Festhalten in Reichweite. Bei Schwindel hinsetzen.' },
+  { id: 'gen-familienausflug', gen: true, title: 'Familienausflug', category: 'OUTDOOR', difficulty: 'HARD', durationMin: 90,
+    skills: ['MOVEMENT', 'TEAMWORK', 'CREATIVITY'], completion: 'CONFIRM',
+    description: 'Zwei oder drei Generationen gemeinsam unterwegs, zu Fuß oder mit dem Rad. Jeder darf mitbestimmen.',
+    steps: ['Ziel und Weg gemeinsam aussuchen, passend für alle.', 'Wasser und etwas zu essen mitnehmen.', 'Unterwegs Pausen machen, das Tempo bestimmt die langsamste Person.'],
+    stages: { EASY: 'Zwei Generationen 30 Minuten zu Fuß oder mit dem Rad unterwegs.', MEDIUM: '60 Minuten, Ziel zusammen aussuchen.', HARD: 'Drei Generationen, Ausflug gemeinsam planen, jede Person sucht eine Station aus.' },
+    safety: 'Mit dem Rad: Helm tragen, Kinder auf Wegen ohne Autoverkehr.' },
   /* =======================================================================
      Ab Phase 14: Extra-Challenges je Sportart (sport) und Schnupper-Challenges
      für Randsportarten (schnupper). ages = nur für diese Altersgruppen.
@@ -1426,6 +1535,7 @@ const CHALLENGES_RAW = [
     description: 'Ein Ausflug zu einem Ziel, das ihr euch aussucht: See, Spielplatz, Aussichtspunkt. Auf Radwegen ohne Autos.',
     steps: ['Ziel und Weg auf einer Karte suchen, möglichst Radwege abseits der Straße.', 'Rad prüfen, Wasser und etwas zu essen mitnehmen.', 'Am Ziel Pause machen und zurückfahren.'],
     stages: { EASY: 'Mit der Familie, bis 10 Kilometer hin und zurück.', MEDIUM: 'Bis 20 Kilometer, Weg selbst mitplanen.', HARD: 'Bis 40 Kilometer, Weg selbst planen, mit Pause am Ziel.' },
+    adult: { description: 'Ein Ausflug zu einem Ziel, das du dir aussuchst: See, Café, Aussichtspunkt. Auf Radwegen und ruhigen Straßen.' },
     safety: 'Helm tragen. Kinder nur mit Erwachsenen und auf Wegen ohne Autoverkehr. Wetter prüfen.' },
 
   /* --- Schnupper-Challenges (für alle sichtbar, Neues ausprobieren) --- */
@@ -1495,6 +1605,9 @@ const CHALLENGES_RAW = [
    Ort i = drinnen, o = draußen, b = beides · Mit wem s = allein, g = mit anderen, b = beides · Material n = ohne, m = mit */
 const CHALLENGE_TAGS = {
   'bw-draussen-30': 'osn',
+  'bw-treppen': 'bsn', 'bw-pause': 'isn', 'bw-zu-fuss': 'osn', 'fi-wandsitzen': 'isn', 'fi-liegestuetz': 'bsn', 'fi-fuenf-uebungen': 'bsn',
+  'ge-werfen-fangen': 'isn', 'ge-andere-hand': 'isn', 'ge-zielwurf': 'bsn', 'ou-parcours-park': 'obn', 'ou-jedes-wetter': 'osn', 'tm-vorturnen': 'bgn',
+  'gen-spiele-frueher': 'ogn', 'gen-spaziergang': 'ogn', 'gen-uebungen-tauschen': 'ign', 'gen-gleichgewicht': 'ign', 'gen-familienausflug': 'ogn',
   'bw-lauf-20': 'osn',
   'bw-drei-songs': 'bsn',
   'sk-jonglier-rekord': 'bsm',
@@ -1609,7 +1722,7 @@ const CHALLENGES = CHALLENGES_RAW.map((c) => {
 const WHERE_LABEL = { IN: 'Drinnen', OUT: 'Draußen', ANY: 'Drinnen oder draußen' };
 const WITH_LABEL = { SOLO: 'Allein', GROUP: 'Mit anderen', ANY: 'Allein oder mit anderen' };
 function tagChips(c) {
-  return `<span class="chip">${WHERE_LABEL[c.where]}</span><span class="chip">${WITH_LABEL[c.with]}</span><span class="chip">${c.gear ? 'Mit Material' : 'Ohne Material'}</span>`;
+  return `<span class="chip">${WHERE_LABEL[c.where]}</span><span class="chip">${WITH_LABEL[c.with]}</span><span class="chip">${c.gear ? 'Mit Material' : 'Ohne Material'}</span>${c.gen ? '<span class="chip">Für Jung und Alt</span>' : ''}`;
 }
 function indoorOk(c) { return c.where !== 'OUT'; }
 function isWinter(d) { const m = (d || new Date()).getMonth(); return m >= 10 || m <= 1; }   /* November bis Februar */
@@ -2676,7 +2789,7 @@ function groupCard(s, code) {
   return `
         <a class="card is-interactive group-card" href="#/group/${code}" data-group="${code}">
           <p class="kicker" style="margin:0">${esc(g.name)} · Wochenchallenge</p>
-          <p class="h3" style="margin:4px 0">${esc(c.title)}</p>
+          <p class="h3" style="margin:4px 0">${esc(ttl(c))}</p>
           <p class="small muted" style="margin:0">${me ? 'Du hast es geschafft ✓' : 'Noch offen für dich'} · ${n === 1 ? '1 hat' : `${n} haben`} es geschafft</p>
         </a>`;
 }
@@ -2715,13 +2828,13 @@ function invitesSection(s) {
       <div class="list" id="sentList">${sent.map(([, v]) => { const c = CHALLENGE_BY_ID[v.id]; return `
         <a class="list-item" href="#/challenge/${c.id}">
           <span class="icon-tile">${icon('bolt')}</span>
-          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">Stufe ${esc(stageLabel(v.stage))} · ${dateText(v.at)}${v.replies.length ? ` · geschafft: ${v.replies.map((r) => esc(r.name)).join(', ')}` : ' · noch keine Antwort'}</p></div>
+          <div class="grow"><p class="h3">${esc(ttl(c))}</p><p class="small muted" style="margin:0">Stufe ${esc(stageLabel(v.stage))} · ${dateText(v.at)}${v.replies.length ? ` · geschafft: ${v.replies.map((r) => esc(r.name)).join(', ')}` : ' · noch keine Antwort'}</p></div>
           ${v.replies.length ? `<span class="chip chip-xp">${v.replies.length} ✓</span>` : ''}
         </a>`; }).join('')}</div>` : ''}
       ${rec.length ? `<div class="list" id="recList" style="margin-top:8px">${rec.map(([i, v]) => { const c = CHALLENGE_BY_ID[v.id]; const ok = !!s.completed[v.id]; return `
         <div class="list-item">
           <span class="icon-tile">${icon('star')}</span>
-          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">Von ${esc(v.from)} · Stufe ${esc(stageLabel(v.stage))}${v.answeredAt ? ' · Antwort geschickt' : ok ? '' : ' · noch offen'}</p></div>
+          <div class="grow"><p class="h3">${esc(ttl(c))}</p><p class="small muted" style="margin:0">Von ${esc(v.from)} · Stufe ${esc(stageLabel(v.stage))}${v.answeredAt ? ' · Antwort geschickt' : ok ? '' : ' · noch offen'}</p></div>
           ${!v.answeredAt && ok ? `<button class="btn btn-secondary" type="button" data-answer="${esc(i)}">Antworten</button>` : ''}
         </div>`; }).join('')}</div>` : ''}`;
 }
@@ -2952,7 +3065,12 @@ function diffChip(d) {
   return `<span class="chip ${x.css}"><span class="dot"></span>${x.label}</span>`;
 }
 function stageLabel(st) { return (CONFIG.stages[st] || CONFIG.stages[CONFIG.defaultStage]).label; }
-function stageText(c, st) { return (c.stages && c.stages[st]) || c.description; }
+/* Erwachsenen-Texte (Phase 21): wer im Profil „Erwachsen“ gewählt hat, sieht c.adult, sonst die bisherigen Texte */
+function isAdultProfile() { try { return Store.get().profile.ageGroup === 'ERWACHSEN'; } catch (e) { return false; } }
+function adultPart(c) { return (c && c.adult && isAdultProfile()) ? c.adult : null; }
+function ttl(c) { const a = adultPart(c); return (a && a.title) || c.title; }
+function desc(c) { const a = adultPart(c); return (a && a.description) || c.description; }
+function stageText(c, st) { const a = adultPart(c); return (a && a.stages && a.stages[st]) || (c.stages && c.stages[st]) || desc(c); }
 /* Gewählte Stufe je Challenge, nur für diese Sitzung */
 const StageChoice = {};
 function durationChip(min) {
@@ -2984,7 +3102,7 @@ function challengeCard(c, state) {
     <div class="card-row" style="align-items:flex-start">
       <div class="grow">
         <p class="kicker" style="margin-bottom:6px">${esc(CONFIG.categories[c.category])}</p>
-        <p class="h3" style="font-size:18px;margin-bottom:10px">${esc(c.title)}</p>
+        <p class="h3" style="font-size:18px;margin-bottom:10px">${esc(ttl(c))}</p>
         <div class="chips">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span>${sportLabel(c) ? `<span class="chip chip-sport">${esc(sportLabel(c))}</span>` : ''}</div>
       </div>
       ${done ? `<span class="chip chip-easy done-stars">${starsHtml(done)}</span>` : `<span class="muted" style="margin-top:2px">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span>`}
@@ -3003,7 +3121,7 @@ function activeBanner(s) {
   if (!c) return '';
   return `<a class="card is-interactive active-banner" href="#/run">
     <div class="card-row"><span class="pulse-dot" aria-hidden="true"></span>
-    <div class="grow"><p class="kicker" style="margin:0">Läuft gerade</p><p class="h3" style="margin:0">${esc(c.title)}</p></div>
+    <div class="grow"><p class="kicker" style="margin:0">Läuft gerade</p><p class="h3" style="margin:0">${esc(ttl(c))}</p></div>
     <span class="chip chip-xp">Weiter</span></div></a>`;
 }
 /* Filter der Bibliothek (nur für diese Sitzung) */
@@ -3082,7 +3200,7 @@ const TOUR = [
     art: () => `<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div>` },
   { title: 'Challenge aussuchen',
     text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
-    art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(c.title)}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c.durationMin)}</div></div>
+    art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(ttl(c))}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c.durationMin)}</div></div>
       <div class="card"><p class="kicker">${esc(CONFIG.categories[CHALLENGES[1].category])}</p><p class="h3">${esc(CHALLENGES[1].title)}</p><div class="chips"><span class="chip chip-xp">+${CHALLENGES[1].xp} XP</span>${durationChip(CHALLENGES[1].durationMin)}</div></div></div>`; } },
   { title: 'Deine Stufe wählst du selbst',
     text: 'Jede Challenge gibt es leicht, mittel und schwer. Nimm, was zu dir passt. Jede Stufe bringt gleich viele XP, du musst dich also nicht überfordern.',
@@ -3163,7 +3281,7 @@ const Views = {
       <div class="scroller">${visibleChallenges(s).filter((c) => c.durationMin <= 10 && !s.completed[c.id]).map((c) => `
         <a class="card is-interactive mini" href="#/challenge/${c.id}">
           <p class="kicker" style="margin-bottom:6px">${esc(CONFIG.categories[c.category])}</p>
-          <p class="h3">${esc(c.title)}</p>
+          <p class="h3">${esc(ttl(c))}</p>
           <span class="chip chip-xp">+${c.xp} XP</span>
         </a>`).join('')}</div>
       <h2 class="h2">Kategorien</h2>
@@ -3178,10 +3296,10 @@ const Views = {
     const s = Store.get();
     const vis = visibleChallenges(s);
     /* Sportart-Filter: Alle, Für alle (Kern), Schnupper oder eine gewählte Sportart */
-    const sportOpts = [['ALL', 'Alle'], ['CORE', 'Für alle']].concat(Object.keys(CONFIG.sports).filter((k) => vis.some((c) => c.sport === k)).map((k) => [k, CONFIG.sports[k]]), [['SCHNUPPER', 'Schnupper']]);
+    const sportOpts = [['ALL', 'Alle'], ['CORE', 'Für alle'], ['GEN', 'Jung & Alt']].concat(Object.keys(CONFIG.sports).filter((k) => vis.some((c) => c.sport === k)).map((k) => [k, CONFIG.sports[k]]), [['SCHNUPPER', 'Schnupper']]);
     if (!sportOpts.some(([k]) => k === LibFilter.sport)) LibFilter.sport = 'ALL';
     if (LibFilter.category !== 'ALL' && !vis.some((c) => c.category === LibFilter.category)) LibFilter.category = 'ALL';
-    const sportOk = (c) => LibFilter.sport === 'ALL' || (LibFilter.sport === 'CORE' ? isCore(c) : LibFilter.sport === 'SCHNUPPER' ? !!c.schnupper : c.sport === LibFilter.sport);
+    const sportOk = (c) => LibFilter.sport === 'ALL' || (LibFilter.sport === 'CORE' ? isCore(c) : LibFilter.sport === 'GEN' ? !!c.gen : LibFilter.sport === 'SCHNUPPER' ? !!c.schnupper : c.sport === LibFilter.sport);
     const list = vis.filter((c) => sportOk(c) &&
       (LibFilter.category === 'ALL' || c.category === LibFilter.category) &&
       (LibFilter.difficulty === 'ALL' || c.difficulty === LibFilter.difficulty) &&
@@ -3226,10 +3344,10 @@ const Views = {
       <a class="btn btn-ghost back" href="#/challenges">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Bibliothek</a>
       <div class="card card-hero" style="margin-top:8px">
         <p class="kicker">${esc(CONFIG.categories[c.category])}</p>
-        <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
+        <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
         <div class="chips" style="margin:12px 0">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
         <div class="chips" id="tagChips" style="margin:0 0 12px">${tagChips(c)}</div>
-        <p style="margin:0">${esc(c.description)}</p>
+        <p style="margin:0">${esc(desc(c))}</p>
       </div>
       <h2 class="h2" id="stageLbl">Deine Stufe</h2>
       ${running ? '' : `<div class="chips-wrap" role="radiogroup" aria-labelledby="stageLbl">${Object.entries(CONFIG.stages).map(([k, st]) => `
@@ -3270,7 +3388,7 @@ const Views = {
     const lim = VALUE_LIMITS[c.completion];
     return `
       <p class="kicker">Läuft · ${esc(CONFIG.categories[c.category])} · Stufe ${esc(stageLabel(s.active.stage))}</p>
-      <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
+      <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
       <div class="card stage-goal" style="margin-bottom:12px"><p class="kicker" style="margin:0">Dein Ziel</p><p class="h3" style="margin:4px 0 0" id="runGoal">${esc(stageText(c, s.active.stage))}</p></div>
       <div class="card run-clock">
         <div class="card-row">
@@ -3314,7 +3432,7 @@ const Views = {
       <div class="done-hero ${r.xp > 0 || r.bonus ? 'is-new' : ''}">
         <div class="done-badge">${icon('check')}</div>
         <p class="kicker" style="margin-top:16px">${r.repeat ? 'Wiederholt' : 'Challenge geschafft'}</p>
-        <h1 class="h1" style="font-size:30px">${esc(c.title)}</h1>
+        <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
         ${r.xp > 0 ? `<p class="xp-gain">+${r.xp} XP</p>` : ''}
         ${r.kind === 'stage' ? `<p class="muted" id="doneKind">Neue Stufe geschafft: ${starsHtml(s.completed[c.id])}</p>`
           : r.repeat ? `<p class="muted" id="doneKind">${r.xp > 0 ? `Stark, dass du dranbleibst! Wiederholung ${Math.min(r.repeatNo || 1, CONFIG.repeat.perWeek)} von ${CONFIG.repeat.perWeek} diese Woche.` : `Stark, dass du dranbleibst! Die ${CONFIG.repeat.perWeek} Wiederholungen mit XP sind für diese Woche schon voll, ab Montag gibt es wieder XP.`}</p>` : ''}
@@ -3490,7 +3608,7 @@ const Views = {
       <div class="list">${bests.map((o) => `
         <a class="list-item hist-item" href="#/challenge/${o.c.id}">
           <span class="icon-tile">${icon('bolt')}</span>
-          <div class="grow"><p class="h3">${esc(o.c.title)}</p><p class="small muted" style="margin:0">${o.tries} ${o.tries === 1 ? 'Eintrag' : 'Einträge'}${o.first != null && o.best > o.first ? ` · erster Wert ${valueText(o.c, o.first)}` : ''}</p></div>
+          <div class="grow"><p class="h3">${esc(ttl(o.c))}</p><p class="small muted" style="margin:0">${o.tries} ${o.tries === 1 ? 'Eintrag' : 'Einträge'}${o.first != null && o.best > o.first ? ` · erster Wert ${valueText(o.c, o.first)}` : ''}</p></div>
           <span class="chip chip-xp">${esc(valueText(o.c, o.best))}</span>
         </a>`).join('')}</div>` : ''}
 
@@ -3500,7 +3618,7 @@ const Views = {
       ${hist.length ? `<div class="list" id="histList">${shown.map((h) => { const c = CHALLENGE_BY_ID[h.id]; return `
         <a class="list-item hist-item" href="#/challenge/${c.id}">
           <span class="icon-tile">${icon(h.repeat ? 'repeat' : 'check')}</span>
-          <div class="grow"><p class="h3">${esc(c.title)}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(stageLabel(h.stage))} · ${esc(valueText(c, h.value))}</p></div>
+          <div class="grow"><p class="h3">${esc(ttl(c))}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(stageLabel(h.stage))} · ${esc(valueText(c, h.value))}</p></div>
           ${(h.xp || 0) + (h.bonus || 0) > 0 ? `<span class="chip chip-xp">+${(h.xp || 0) + (h.bonus || 0)} XP</span>` : '<span class="chip">Wiederholung</span>'}
         </a>`; }).join('')}</div>
       ${hist.length > shown.length ? `<button class="btn btn-secondary btn-block" id="moreHist" style="margin-top:12px">Mehr zeigen (${hist.length - shown.length} weitere)</button>` : ''}`
@@ -3705,7 +3823,7 @@ const Views = {
       <h1 class="h1" style="overflow-wrap:anywhere">${esc(g.name)}</h1>
       <div class="card card-hero" id="weekCard">
         <p class="kicker">Wochenchallenge · noch ${left} ${left === 1 ? 'Tag' : 'Tage'}</p>
-        <p class="h3" style="font-size:22px;margin:0" id="weekTitle">${esc(c.title)}</p>
+        <p class="h3" style="font-size:22px;margin:0" id="weekTitle">${esc(ttl(c))}</p>
         <p class="small muted" style="margin:6px 0 0">Jeder wählt seine Stufe selbst. Einmal pro Woche gibt es +${CONFIG.groupBonus} Bonus-XP dafür, auch wenn du sie schon kennst.</p>
         ${me
           ? `<p class="small" style="margin:12px 0 0">${icon('check').replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"')} Du hast sie geschafft (Stufe ${esc(stageLabel(me.stage))}).</p>
@@ -3734,7 +3852,7 @@ const Views = {
       <p class="kicker">Gruppe</p>
       <h1 class="h1" style="overflow-wrap:anywhere" id="joinName">${esc(res.name)}</h1>
       <p class="muted">${res.by ? `${esc(res.by)} lädt dich ein. ` : ''}Jede Woche eine gemeinsame Challenge, jeder in seiner Stufe. Keine Rangliste.</p>
-      <div class="card"><p class="small muted" style="margin:0">Diese Woche</p><p class="h3" style="margin:4px 0 0">${esc(Group.weekChallenge(res.g).title)}</p></div>
+      <div class="card"><p class="small muted" style="margin:0">Diese Woche</p><p class="h3" style="margin:4px 0 0">${esc(ttl(Group.weekChallenge(res.g)))}</p></div>
       ${member ? `<a class="btn btn-primary btn-block" href="#/group/${res.g}" style="margin-top:16px">Du bist schon dabei: zur Gruppe</a>`
         : `<button class="btn btn-primary btn-block" type="button" id="joinBtn" style="margin-top:16px">Beitreten</button>
            <a class="btn btn-secondary btn-block" href="#/discover" style="margin-top:8px">Nicht jetzt</a>`}
@@ -3763,12 +3881,12 @@ const Views = {
       <h1 class="h1" id="inviteFrom" style="overflow-wrap:anywhere">${esc(inv.n)} fordert dich heraus!</h1>
       <div class="card card-hero" id="invitePreview">
         <p class="kicker">${esc(CONFIG.categories[c.category])} · Stufe ${esc(stageLabel(inv.s))}</p>
-        <h2 class="h1" style="font-size:26px;margin:0">${esc(c.title)}</h2>
+        <h2 class="h1" style="font-size:26px;margin:0">${esc(ttl(c))}</h2>
         <p style="margin:8px 0 0">${esc(stageText(c, inv.s))}</p>
         <div class="chips" style="margin-top:12px">${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
       </div>
       ${c.safety ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(c.safety)}</span></div>` : ''}
-      ${other ? `<p class="small muted" style="margin:12px 0 0">„${esc(other.title)}“ läuft gerade und wird abgebrochen. Das hat keinen Nachteil.</p>` : ''}
+      ${other ? `<p class="small muted" style="margin:12px 0 0">„${esc(ttl(other))}“ läuft gerade und wird abgebrochen. Das hat keinen Nachteil.</p>` : ''}
       ${Profile.isCustom(s) ? '' : `
       <label class="field-label" for="inviteName">Dein Spitzname (für die Antwort an ${esc(inv.n)})</label>
       <input class="text-input" id="inviteName" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" aria-describedby="inviteNameError">

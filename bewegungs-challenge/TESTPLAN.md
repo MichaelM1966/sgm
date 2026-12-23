@@ -356,6 +356,23 @@ Angepasst: 3.5, 3.6, 4.1, 5.1, 8.7, 13.11, 13.13, 14.12, 16.8, 18.18.
 
 Angepasst: 2.2, 14.16, 19.13.
 
+## Phase 21 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 237 von 237 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 21.1 | Kern 27 plus 5 Jung und Alt, alle Altersgruppen, 5 Kategorien | bestanden |
+| 21.2 | Mindestens 18 Kern-Challenges gehen drinnen | bestanden |
+| 21.3 | Filter „Jung & Alt“ = 5 | bestanden |
+| 21.4 | Detailseite „Für Jung und Alt“ | bestanden |
+| 21.5 | Erwachsen: eigener Titel und Stufentext | bestanden |
+| 21.6 | Erwachsen: eigene Beschreibung | bestanden |
+| 21.7 | Erwachsenen-Texte zeigen auf vorhandene Stufen | bestanden |
+| 21.8 | Zielwurf fragt Treffer ab | bestanden |
+| 21.9 | Version 0.21.0, Cache | bestanden |
+| 21.10 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 2.1, 2.4, 4.1, 14.1, 14.2, 14.6, 14.7, 14.10, 17.6, 19.11, 20.10, 20.11.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

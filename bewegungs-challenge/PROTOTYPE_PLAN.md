@@ -308,3 +308,8 @@ Wunsch Michael: Link und Text für „Der Gruppe melden“ kürzen.
 - `#/w/<code>`: Tag (3, Base36, Tage seit 1970), Challenge (3, Hash der Kennung), Stufe (E/M/H), Gruppen-Code (6), Personen-Kennung (8), Prüfzeichen (2), dann Spitzname und Gruppenname (Base64url).
 - `Group.readWall` liest beide Formate, alte Links `#/wall/…` (JSON) gelten weiter.
 - Neue Challenges brauchen ein eigenes Kürzel; Prüfung 29.5 schlägt bei einer Überschneidung an.
+
+## Phase 30 – Jubel und Konfetti (23.12.2026)
+Wunsch Michael: Jubel und Konfetti, wenn eine Challenge geschafft ist.
+- `Party.arm()` läuft direkt im Tippen auf „Abschließen“, weil Handys Ton nur nach einer Berührung erlauben. `Party.start()` feiert dann genau einmal auf der Erfolgsseite.
+- Gefeiert wird jede geschaffte Challenge gleich, unabhängig von Stufe oder Ergebnis. Nur ein Level-Up ist etwas größer. Keine Zufallsbelohnung.

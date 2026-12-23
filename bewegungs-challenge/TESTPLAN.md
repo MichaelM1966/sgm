@@ -494,3 +494,20 @@ Angepasst: 6.8 (Grenze 400 KB, jetzt 366 KB), 26.6.
 | 29.7 | Version, Cache, keine Konsolenfehler | bestanden |
 
 Angepasst: 11.6 (neue Adresse).
+
+## Phase 30 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 311 von 311 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 30.1 | Abschließen startet Konfetti und Ton | bestanden |
+| 30.2 | Blockiert kein Tippen, passt auf 320 px | bestanden |
+| 30.3 | Verschwindet von selbst, kein neuer Jubel beim Neuladen oder Zurückgehen | bestanden |
+| 30.4 | Auch bei Wiederholung, Ende beim Verlassen | bestanden |
+| 30.5 | Ton direkt ausschaltbar, bleibt aus | bestanden |
+| 30.6 | Schalter im Profil, nicht im Spielstand | bestanden |
+| 30.7 | „Bewegung reduzieren“: kein Konfetti | bestanden |
+| 30.8 | Ton hörbar, nicht übersteuert, höchstens 3 s | bestanden |
+| 30.9 | Browser ohne Web Audio | bestanden |
+| 30.10 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Nur am echten Handy prüfbar: Klang und Lautstärke (siehe `GERAETETEST.md`, 5.4 und 5.5).

@@ -525,7 +525,7 @@ function check(id, name, ok, detail) {
   await q2.click('#weekCard [data-report]'); await q2.waitForTimeout(150);
   const wText = await q2.evaluate(() => navigator.clipboard.readText());
   const wUrl = wText.slice(wText.indexOf('http'));
-  check('11.6', 'Erfolgsseite und Gruppe bieten „Der Gruppe melden“; eigener Eintrag als „Du“; Meldung braucht Spitzname', !noName11.includes('#/wall/') && /Du/.test(selfWall) && wUrl.includes('#/wall/') && wText.includes('Lena'));
+  check('11.6', 'Erfolgsseite und Gruppe bieten „Der Gruppe melden“; eigener Eintrag als „Du“; Meldung braucht Spitzname', !noName11.includes('#/w/') && /Du/.test(selfWall) && wUrl.includes('#/w/') && wText.includes('Lena'));
 
   await q1.goto(wUrl); await q1.waitForSelector('#wallStatus');
   const st11 = await q1.locator('#wallStatus').getAttribute('data-status');
@@ -1587,6 +1587,49 @@ function check(id, name, ok, detail) {
   await p28.setViewportSize({ width: 390, height: 844 });
   if (process.env.SHOT) await p28.screenshot({ path: process.env.SHOT });
   await c28.close();
+
+  /* ---------- Phase 29: Kurzer Gruppenwand-Link ---------- */
+  const c29 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Berlin' });
+  await c29.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await c29.addInitScript(() => { try { delete Navigator.prototype.share; } catch (e) {} });
+  const p29 = await c29.newPage();
+  const err29 = [];
+  p29.on('pageerror', (e) => err29.push(e.message));
+  p29.on('console', (m) => { if (m.type() === 'error') err29.push(m.text()); });
+  await p29.goto(BASE + '#/groups'); await p29.waitForSelector('#createGroup');
+  const s29 = await p29.evaluate(async () => {
+    Profile.save({ name: 'Jörg', color: 0, favoriteCategory: null });
+    const g = Group.create('Müller & Söhne').code;
+    const wc = Group.weekChallenge(g);
+    Run.start(wc.id, 'HARD'); Run.complete(wc.id, wc.completion === 'CONFIRM' ? null : 2);
+    await Group.shareDone(g);
+    const h = Group.selfDone(Store.get(), g);
+    const old = Invite.enc({ v: 1, r: 1, g, m: 'Müller & Söhne', w: Group.weekKey(), c: wc.id, s: 'HARD', n: 'Jörg', u: Store.get().uid, t: h.at });
+    return { g, id: wc.id, title: wc.title, uid: Store.get().uid, wk: Group.weekKey(), day: new Date(h.at).toDateString(), text: await navigator.clipboard.readText(), old };
+  });
+  const url29 = s29.text.slice(s29.text.indexOf('http'));
+  const code29 = url29.split('#/w/')[1];
+  const oldUrl29 = BASE + '#/wall/' + s29.old;
+  check('29.1', 'Kurzer Link ohne index.html, höchstens halb so lang wie bisher (ab #)', !!code29 && !url29.includes('index.html') && url29.slice(url29.indexOf('#')).length * 2 <= oldUrl29.slice(oldUrl29.indexOf('#')).length, `${oldUrl29.length} → ${url29.length} Zeichen`);
+  check('29.2', 'Kurzer Text mit Spitzname, Challenge und Gruppe', s29.text === `Geschafft! 💪 Jörg hat „${s29.title}“ gemeistert. Für die Gruppenwand von „Müller & Söhne“ hier tippen: ${url29}`, s29.text);
+  const r29 = await p29.evaluate(([c, o]) => { const a = Group.readWall(c), b = Group.readWall(o); return { a, b, day: new Date(a.t).toDateString() }; }, [code29, s29.old]);
+  check('29.3', 'Kurzer und alter Link ergeben dasselbe (Umlaute, Woche, Stufe, Kennung, Tag)', ['ok', 'g', 'name', 'w', 'c', 's', 'n', 'u'].every((k) => r29.a[k] === r29.b[k]) && r29.a.n === 'Jörg' && r29.a.name === 'Müller & Söhne' && r29.a.u === s29.uid && r29.a.w === s29.wk && r29.a.c === s29.id && r29.day === s29.day, JSON.stringify(r29));
+  const d29 = await p29.evaluate((c) => {
+    const bad = []; for (let i = 0; i < c.length; i++) { if (Group.readWall(c.slice(0, i)).ok) bad.push('kurz' + i); const x = c.slice(0, i) + (c[i] === 'a' ? 'b' : 'a') + c.slice(i + 1); if (Group.readWall(x).ok) bad.push('falsch' + i); }
+    return bad;
+  }, code29);
+  check('29.4', 'Abgeschnittene und veränderte Links werden erkannt', d29.length === 0, d29.join());
+  const keys29 = await p29.evaluate(() => { const h = (s) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193); } return (x >>> 0) % 46656; }; return [new Set(CHALLENGES.map((c) => h(c.id))).size, CHALLENGES.length]; });
+  check('29.5', 'Jede Challenge hat ein eigenes Kürzel im Link', keys29[0] === keys29[1], keys29.join('/'));
+  const f29 = await browser.newContext(); const o29 = await f29.newPage();
+  o29.on('pageerror', (e) => err29.push(e.message));
+  await o29.goto(url29); await o29.waitForSelector('#wallJoin'); await o29.click('#wallJoin'); await o29.waitForSelector('#wallStatus[data-status="added"]');
+  await o29.goto(oldUrl29); await o29.waitForSelector('#wallStatus[data-status="known"]').catch(() => {});
+  const w29 = await o29.evaluate((g) => ({ st: document.querySelector('#wallStatus').dataset.status, n: Store.get().groups[g].wall[Group.weekKey()].length, name: Store.get().groups[g].name }), s29.g);
+  check('29.6', 'Kurzer Link füllt die Gruppenwand, der alte Link derselben Person zählt nicht doppelt', w29.st === 'known' && w29.n === 1 && w29.name === 'Müller & Söhne', JSON.stringify(w29));
+  await f29.close();
+  check('29.7', 'Phase 29 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 29)', await p29.evaluate(() => CONFIG.phase >= 29) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p29.evaluate(() => CONFIG.appVersion)}'`) && err29.length === 0, err29.join(' | '));
+  await c29.close();
 
   /* ---------- Phase 30: Jubel und Konfetti ---------- */
   const c30 = await browser.newContext({ viewport: { width: 320, height: 740 } });

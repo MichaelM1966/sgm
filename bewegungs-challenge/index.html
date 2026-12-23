@@ -565,8 +565,8 @@ const CONFIG = {
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
     'Neu: Jubel und Konfetti, wenn du eine Challenge schaffst. Den Ton kannst du dort oder im Profil ausschalten.',
+    'Der Link für die Gruppenwand ist jetzt viel kürzer, der Text dazu auch. Alte Links gehen weiter.',
     'Neu: Suche in der Bibliothek. Tipp zum Beispiel „Seil“, „Balance“ oder „Tennis“ ein, dann siehst du sofort passende Challenges.',
-    'Das Wappen des FSV 1966 Zöbingen ist jetzt dabei: oben in der App, auf deiner Spielerkarte und auf dem Bild, das du teilst.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
@@ -2535,20 +2535,28 @@ const Invite = (() => {
     return Array.from(a, (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
   }
   function enc(obj) {
-    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    return toB64(JSON.stringify(obj));
+  }
+  /* Text <-> Base64 für Links */
+  function toB64(str) {
     let bin = '';
-    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    new TextEncoder().encode(str).forEach((b) => { bin += String.fromCharCode(b); });
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
-  function dec(code) {
-    if (typeof code !== 'string' || !code || code.length > MAX.code || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+  function fromB64(code) {
     try {
       let b = code.replace(/-/g, '+').replace(/_/g, '/');
       while (b.length % 4) b += '=';
       const bin = atob(b);
       const out = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      const o = JSON.parse(new TextDecoder().decode(out));
+      return new TextDecoder().decode(out);
+    } catch (e) { return null; }
+  }
+  function dec(code) {
+    if (typeof code !== 'string' || !code || code.length > MAX.code || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+    try {
+      const o = JSON.parse(fromB64(code));
       return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
     } catch (e) { return null; }
   }
@@ -2662,7 +2670,7 @@ const Invite = (() => {
     trim(out.sent, MAX.sent); trim(out.received, MAX.received);
     return out;
   }
-  return { send, accept, answer, readInvite, readReply, receiveReply, openFor, cleanAll, enc, share };
+  return { send, accept, answer, readInvite, readReply, receiveReply, openFor, cleanAll, enc, toB64, fromB64, share };
 })();
 
 /* =========================================================================
@@ -2742,6 +2750,8 @@ const Group = (() => {
     } catch (e) { return null; }
   }
   const base = () => location.href.split('#')[0];
+  /* Im Web reicht die Adresse des Ordners; beim Öffnen als Datei muss index.html stehen bleiben */
+  const shortBase = () => (/^https?:$/.test(location.protocol) ? base().replace(/\/index\.html(?=$|\?)/, '/') : base());
   const broken = { ok: false, error: 'Dieser Gruppen-Link ist unvollständig oder beschädigt. Bitte den ganzen Link öffnen.' };
 
   function readJoin(code) {
@@ -2750,8 +2760,34 @@ const Group = (() => {
     const nm = validateGroupName(o.m);
     return { ok: true, g: o.g, name: nm.ok ? nm.value : `Gruppe ${o.g}`, by: nameOf(o.n) };
   }
+  /* Kurzer Wand-Link (Phase 29): Tag (3) + Challenge (3) + Stufe (1) + Gruppen-Code (6) + Kennung (8) + Prüfzeichen (2),
+     dahinter Spitzname und Gruppenname. Woche und Datum stecken im Tag. Alte JSON-Links beginnen mit „eyJ“ und passen nie auf SHORT_RE. */
+  const SHORT_RE = /^([0-9a-z]{3})([0-9a-z]{3})([EMH])([A-HJ-NP-Z2-9]{6})([a-z0-9]{8})([0-9a-z]{2})([A-Za-z0-9_-]+)$/;
+  const STAGE_CHAR = { EASY: 'E', MEDIUM: 'M', HARD: 'H' };
+  const b36 = (n, len) => (n % (36 ** len)).toString(36).padStart(len, '0');
+  const challengeKey = (id) => b36(hash(id), 3);
+  function packWall(e) {
+    const d = new Date(e.t);
+    const day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+    const head = b36(day, 3) + challengeKey(e.c) + STAGE_CHAR[e.s] + e.g + e.u;
+    const names = Invite.toB64(`${e.n}\n${e.m}`);
+    return head + b36(hash(head + names), 2) + names;
+  }
+  /* Ergibt dieselben Felder wie ein alter Link oder null */
+  function unpackWall(m) {
+    const [, day, key, st, g, u, sum, names] = m;
+    if (b36(hash(day + key + st + g + u + names), 2) !== sum) return null;
+    const c = CHALLENGES.find((x) => challengeKey(x.id) === key);
+    const text = Invite.fromB64(names);
+    if (!c || text === null) return null;
+    const [n, name] = text.split('\n');
+    const utc = new Date(parseInt(day, 36) * 864e5);
+    const at = new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate(), 12);
+    return { v: V, r: 1, g, m: name, w: weekKey(at), c: c.id, s: Object.keys(STAGE_CHAR).find((k) => STAGE_CHAR[k] === st), n, u, t: at.toISOString() };
+  }
   function readWall(code) {
-    const o = dec(code);
+    const short = typeof code === 'string' && code.length <= 1000 ? SHORT_RE.exec(code) : null;
+    const o = short ? unpackWall(short) : dec(code);
     if (!o || o.v !== V || o.r !== 1 || !CODE_RE.test(o.g) || typeof o.w !== 'string' || !/^\d{4}-W\d{2}$/.test(o.w) || !stageOk(o.s)) return broken;
     const n = nameOf(o.n);
     if (!n || typeof o.c !== 'string' || !CHALLENGE_BY_ID[o.c]) return broken;
@@ -2820,8 +2856,8 @@ const Group = (() => {
     const h = selfDone(s, code);
     if (!h) return 'failed';
     const c = CHALLENGE_BY_ID[h.id];
-    const url = `${base()}#/wall/${enc({ v: V, r: 1, g: code, m: g.name, w: weekKey(), c: c.id, s: h.stage, n: s.profile.name, u: s.uid, t: h.at })}`;
-    return Invite.share('REAL LIFE: Geschafft!', `Geschafft! ${s.profile.name} hat die Wochenchallenge „${c.title}“ der Gruppe „${g.name}“ gemeistert. Tippe auf den Link, dann steht es auf eurer Gruppenwand:`, url);
+    const url = `${shortBase()}#/w/${packWall({ g: code, m: g.name, c: c.id, s: stageOk(h.stage) ? h.stage : CONFIG.defaultStage, n: s.profile.name, u: s.uid, t: h.at })}`;
+    return Invite.share('REAL LIFE: Geschafft!', `Geschafft! 💪 ${s.profile.name} hat „${c.title}“ gemeistert. Für die Gruppenwand von „${g.name}“ hier tippen:`, url);
   }
   function cleanAll(raw) {
     const out = {};
@@ -4445,7 +4481,7 @@ const Views = {
            <a class="btn btn-secondary btn-block" href="#/discover" style="margin-top:8px">Nicht jetzt</a>`}
     `;
   },
-  /* „Geschafft!“ für die Gruppenwand (#/wall/<code>) */
+  /* „Geschafft!“ für die Gruppenwand (#/w/<code>, früher #/wall/<code>) */
   wall(code) {
     const res = Group.readWall(code);
     if (!res.ok) return `<p class="kicker">Gruppenwand</p><h1 class="h1">Ups</h1><div class="notice notice-warn" id="wallError">${icon('info')}<span>${esc(res.error)}</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/discover">Zur Startseite</a>`;
@@ -5121,6 +5157,7 @@ const AfterRender = {
 
 function parseRoute() {
   const parts = (location.hash.replace(/^#\/?/, '') || 'discover').split('/');
+  if (parts[0] === 'w') parts[0] = 'wall';   /* kurzer Wand-Link (Phase 29) */
   const name = Views[parts[0]] ? parts[0] : 'discover';
   let param;
   try { param = parts[1] ? decodeURIComponent(parts[1]) : undefined; } catch (e) { param = parts[1]; }   /* kaputte %-Zeichen */

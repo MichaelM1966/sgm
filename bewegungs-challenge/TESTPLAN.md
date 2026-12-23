@@ -481,7 +481,21 @@ Angepasst: 6.8 (Grenze 400 KB, jetzt 366 KB), 26.6.
 | 28.10 | Filter beim Suchen eingeklappt | bestanden |
 | 28.11 | Andere Wörter für dasselbe | bestanden |
 
-## Phase 30 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 304 von 304 bestanden)
+## Phase 29 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 301 von 301 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 29.1 | Link ohne index.html, höchstens halb so lang | bestanden |
+| 29.2 | Kurzer Text | bestanden |
+| 29.3 | Kurzer und alter Link ergeben dasselbe | bestanden |
+| 29.4 | Abgeschnittene und veränderte Links erkannt | bestanden |
+| 29.5 | Eigenes Kürzel je Challenge | bestanden |
+| 29.6 | Gruppenwand über kurzen Link, alter Link zählt nicht doppelt | bestanden |
+| 29.7 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: 11.6 (neue Adresse).
+
+## Phase 30 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 311 von 311 bestanden)
 
 | Nr | Prüfung | Ergebnis |
 |---|---|---|

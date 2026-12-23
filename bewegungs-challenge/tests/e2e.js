@@ -665,7 +665,7 @@ function check(id, name, ok, detail) {
   /* Avatare */
   await p13.goto(BASE + '#/profile'); await p13.waitForSelector('#avatarGrid');
   const av13 = await p13.evaluate(() => {
-    const opts = [...document.querySelectorAll('#avatarGrid input')];
+    const opts = [...document.querySelectorAll('#avatarGrid input:not([value="foto"])')];
     return { n: opts.length, locked: opts.filter((i) => i.disabled).map((i) => i.value), named: opts.every((i) => i.getAttribute('aria-label')) };
   });
   const lockedIds = await p13.evaluate(() => CONFIG.avatars.filter((a) => (a.level || 1) > 1).map((a) => a.id));
@@ -1286,7 +1286,7 @@ function check(id, name, ok, detail) {
   });
   check('22.1', '18 Heldenfiguren, 12 sofort frei, 6 ab Level 2 bis 45, Kennungen eindeutig', h22.n === 18 && h22.free === 12 && h22.lv === '2,7,12,18,35,45' && h22.ids, JSON.stringify(h22));
   check('22.2', 'Jede Heldenfigur ist in der Auswahl gezeichnet', h22.drawn);
-  check('22.3', 'Auswahl passt auf 320 px, Felder mind. 44 px', await p22.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('.avatar-opt')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
+  check('22.3', 'Auswahl passt auf 320 px, Felder mind. 44 px', await p22.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('.avatar-opt:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
   await p22.fill('#nameInput', 'Held22');
   await p22.locator('#avatarGrid label[title="Ninja"]').click();
   const live22 = await p22.locator('#playerCard .avatar.is-hero svg').count();
@@ -1298,9 +1298,70 @@ function check(id, name, ok, detail) {
     return [Store.get().profile.avatar, r.ok && r.state.profile.avatar];
   });
   check('22.5', 'Gesperrte Heldenfigur wird nicht gespeichert, gewählte steckt in der Sicherung', s22.join() === 'ninja,ninja', s22.join());
-  check('22.6', 'Version 0.22.0, Phase 22, Cache passt', await p22.evaluate(() => CONFIG.appVersion === '0.22.0' && CONFIG.phase === 22) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.22.0'"));
+  check('22.6', 'Phase 22 oder neuer, Cache passt zur Version', await p22.evaluate(() => CONFIG.phase >= 22) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p22.evaluate(() => CONFIG.appVersion)}'`));
   check('22.7', 'Keine Fehler in der Konsole (Phase 22)', err22.length === 0, err22.join(' | '));
   await c22.close();
+
+  /* ---------- Phase 23: Eigenes Profilbild ---------- */
+  const c23 = await browser.newContext({ viewport: { width: 320, height: 700 }, acceptDownloads: true });
+  const p23 = await c23.newPage();
+  const err23 = [];
+  p23.on('pageerror', (e) => err23.push(e.message));
+  p23.on('console', (m) => { if (m.type() === 'error') err23.push(m.text()); });
+  const req23 = [];
+  await p23.goto(BASE + '#/discover'); await p23.waitForSelector('#view > *');
+  await p23.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); });
+  await p23.goto(BASE + '#/profile'); await p23.reload(); await p23.waitForSelector('#avatarGrid');
+  p23.on('request', (r) => { if (/^http/.test(r.url())) req23.push(r.method() + ' ' + r.url()); });
+  /* Testbild: links rot, rechts blau, doppelt so breit wie hoch */
+  const png23 = Buffer.from((await p23.evaluate(() => { const c = document.createElement('canvas'); c.width = 800; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#e00000'; g.fillRect(0, 0, 400, 400); g.fillStyle = '#0000e0'; g.fillRect(400, 0, 400, 400); return c.toDataURL('image/png'); })).split(',')[1], 'base64');
+  const pick23 = () => p23.setInputFiles('#photoFile', { name: 'bild.png', mimeType: 'image/png', buffer: png23 });
+  await p23.fill('#nameInput', 'Bild23');
+  await p23.locator('#avatarGrid label[title="Ninja"]').click();
+  await p23.click('#saveProfile');
+  await p23.setInputFiles('#photoFile', { name: 'kaputt.png', mimeType: 'image/png', buffer: Buffer.from('kein bild') });
+  await p23.waitForFunction(() => document.querySelector('#photoError').textContent.length > 0);
+  check('23.1', 'Datei, die kein Bild ist: verständliche Meldung, kein Zuschnitt', await p23.locator('#photoEdit').isHidden());
+  await pick23(); await p23.waitForSelector('#photoEdit:not([hidden])');
+  const px23 = () => p23.evaluate(() => { const c = document.querySelector('#photoCanvas'); const g = c.getContext('2d'); return [10, 310].map((x) => { const d = g.getImageData(x, 160, 1, 1).data; return d[0] > 128 ? 'rot' : 'blau'; }).join(); });
+  const mid23 = await px23();
+  const box23 = await p23.locator('#photoCanvas').boundingBox();
+  await p23.mouse.move(box23.x + 40, box23.y + 100); await p23.mouse.down(); await p23.mouse.move(box23.x + 200, box23.y + 100, { steps: 4 }); await p23.mouse.up();
+  const left23 = await px23();
+  check('23.2', 'Zuschneiden: startet in der Mitte, Schieben ändert den Ausschnitt', mid23 === 'rot,blau' && left23 === 'rot,rot', mid23 + ' | ' + left23);
+  check('23.3', 'Zuschnitt passt auf 320 px, Bedienelemente mind. 44 px', await p23.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('#photoEdit button, #photoEdit input, #pickPhoto')].every((e) => e.getBoundingClientRect().height >= 44)));
+  const before23 = await p23.evaluate(() => localStorage.getItem(CONFIG.photoKey));
+  await p23.click('#photoOk');
+  const live23 = await p23.locator('#playerCard .avatar.is-photo img').count();
+  await p23.reload(); await p23.waitForSelector('#avatarGrid');
+  const saved23 = await p23.evaluate(() => ({ jpg: Photo.get().startsWith('data:image/jpeg;base64,'), len: Photo.get().length, av: Store.get().profile.avatar }));
+  check('23.4', 'Vor „Bild speichern“ wird nichts abgelegt, danach zeigt die Karte das Bild, auch nach dem Neuladen', before23 === null && live23 === 1 && saved23.jpg && saved23.len < 100000 && await p23.locator('#playerCard .avatar.is-photo img').count() === 1 && await p23.locator('#photoOpt input').isChecked(), JSON.stringify(saved23));
+  const leak23 = await p23.evaluate(async () => {
+    const link = await Backup.link(Store.get());
+    const dec = await Backup.decode(link.split('#/restore/')[1]);
+    return { state: localStorage.getItem(CONFIG.storageKey).includes('data:image'), file: JSON.stringify(Backup.envelope(Store.get())).includes('data:image'), dec: JSON.stringify(dec).includes('data:image'), av: dec.state.profile.avatar, other: avatar(dec.state).includes('<img') };
+  });
+  check('23.5', 'Bild steckt nicht in Spielstand, Sicherungs-Link oder Datei; dort bleibt die Figur', !leak23.state && !leak23.file && !leak23.dec && !leak23.other && leak23.av === 'ninja', JSON.stringify(leak23));
+  check('23.6', 'Beim Wählen und Speichern geht nichts ins Netz außer den App-Dateien', req23.every((r) => r.startsWith('GET ' + BASE.split('#')[0].replace(/[^/]*$/, ''))), req23.join(' '));
+  check('23.7', 'Nur ein gültiges JPEG wird angezeigt', await p23.evaluate(() => { const k = CONFIG.photoKey, old = localStorage.getItem(k); localStorage.setItem(k, 'data:image/svg+xml,"><script>'); const r = Photo.get() === ''; localStorage.setItem(k, old); return r; }));
+  await p23.fill('#nameInput', 'Bild23b'); await p23.click('#saveProfile');
+  const keep23 = await p23.evaluate(() => !!Photo.get());
+  await p23.locator('#avatarGrid label[title="Ritter"]').click(); await p23.click('#saveProfile');
+  check('23.8', 'Anderes ändern behält das Bild, eine Figur speichern löscht es', keep23 && await p23.evaluate(() => localStorage.getItem(CONFIG.photoKey) === null && Store.get().profile.avatar === 'ritter'));
+  const wipe23 = await p23.evaluate(() => {
+    const put = () => Photo.set('data:image/jpeg;base64,AAAA'); const s = Store.get(); const r = [];
+    put(); Store.replace(JSON.parse(JSON.stringify(s))); r.push(!!Photo.get());
+    Store.replace(Object.assign(JSON.parse(JSON.stringify(s)), { uid: 'zzzz9999' })); r.push(!!Photo.get());
+    put(); Store.reset(); r.push(!!Photo.get());
+    return r.join();
+  });
+  check('23.9', 'Eigene Sicherung behält das Bild, fremder Stand und Zurücksetzen löschen es', wipe23 === 'true,false,false', wipe23);
+  await p23.goto(BASE + '#/privacy'); await p23.waitForSelector('#privStored');
+  const priv23 = await p23.locator('#view').innerText();
+  check('23.10', 'Datenschutzseite erklärt das eigene Bild, keine alte Aussage „keine Fotos“', /Eigenes Profilbild/.test(priv23) && /keinem Link und in keiner Sicherung/.test(priv23) && !/keine Fotos/i.test(priv23 + fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
+  check('23.11', 'Version 0.23.0, Phase 23, Cache passt', await p23.evaluate(() => CONFIG.appVersion === '0.23.0' && CONFIG.phase === 23) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.23.0'"));
+  check('23.12', 'Keine Fehler in der Konsole (Phase 23)', err23.length === 0, err23.join(' | '));
+  await c23.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

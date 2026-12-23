@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.23.0 – 23.12.2026 – Phase 23 (Eigenes Profilbild, Wunsch Michael)
+- Neu: Eigenes Bild als Profilbild, freiwillig und für alle Altersgruppen. Im Profil unter „Avatar“ auf „Eigenes Bild“ tippen, Ausschnitt schieben und Größe wählen, speichern.
+- Das Bild bleibt nur auf dem Gerät (`Photo`, eigener Schlüssel `reallife.photo`). Es steckt nicht im Spielstand, in keinem Link und in keiner Sicherung. In Sicherungen steht weiter die zuletzt gewählte Figur.
+- Gespeichert wird nur der Ausschnitt als JPEG mit 320 × 320 Bildpunkten. Zusatzdaten der Aufnahme wie Ort und Zeit fallen weg.
+- Gelöscht wird das Bild, wenn man eine Figur speichert, das Profil zurücksetzt oder den Stand einer anderen Person übernimmt.
+- Datenschutzseite ergänzt: was gespeichert wird, was nie mitgeschickt wird, Bilder von anderen, Hinweis für Eltern. Die Aussage „keine Fotos“ ist überall ersetzt.
+- Spielstand-Version bleibt 10.
+- Tests: 12 neue Prüfungen (23.1–23.12), insgesamt 256. Angepasst: 13.7, 22.3 (ohne das Feld für das eigene Bild), 22.6 (ohne feste Version).
+
 ## 0.22.0 – 23.12.2026 – Phase 22 (Helden-Avatare, Wunsch Michael)
 - 18 neue Avatare als eigene Zeichnungen (SVG in `HERO_ART`): Helden und Fantasy-Figuren. Erwachsener Comic-Stil mit ernsten Gesichtern, Licht und Schatten (erste, rundere Fassung auf Wunsch von Michael ersetzt). 12 sofort frei, 6 ab Level 2, 7, 12, 18, 35 und 45. Zusammen mit den Emoji-Figuren 42 Avatare.
 - Bewusst keine Figuren, Namen oder Zeichen aus Comics und Filmen (Marken- und Urheberrecht).

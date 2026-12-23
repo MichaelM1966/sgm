@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.31.0 – 23.12.2026 – Phase 31 (Alle Links kurz, Wunsch Michael)
+- Auch die Links für Herausforderung (`#/h/…`), Antwort (`#/a/…`) und Gruppeneinladung (`#/g/…`) sind jetzt kurz und ohne `index.html`. Abgeschnittene Links werden erkannt.
+- Alle bisherigen Links funktionieren weiter. Die Texte sind unverändert.
+- Sicherungs-Links bleiben, wie sie sind, denn sie enthalten den ganzen Spielstand.
+- Alle kurzen Links laufen über einen gemeinsamen Baustein (`ShortLink`). Spielstand-Version bleibt 10.
+- Tests: 6 neue Prüfungen (31.1–31.6). Angepasst: 10.2, 10.5, 11.3 (neue Adressen). Insgesamt 317.
+
 ## 0.30.0 – 23.12.2026 – Phase 30 (Jubel und Konfetti, Wunsch Michael)
 - Neu: Wer eine Challenge abschließt, bekommt rund 3 Sekunden Konfetti und einen kurzen Jubel mit Fanfare, Menge und Klatschen. Bei einem Level-Up gibt es mehr davon. Auch Wiederholungen werden gefeiert.
 - Der Jubel entsteht auf dem Gerät (Web Audio, `Party.compose`): keine Tondatei, keine fremden Rechte, geht offline.

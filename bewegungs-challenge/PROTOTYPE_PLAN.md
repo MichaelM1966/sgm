@@ -313,3 +313,8 @@ Wunsch Michael: Link und Text für „Der Gruppe melden“ kürzen.
 Wunsch Michael: Jubel und Konfetti, wenn eine Challenge geschafft ist.
 - `Party.arm()` läuft direkt im Tippen auf „Abschließen“, weil Handys Ton nur nach einer Berührung erlauben. `Party.start()` feiert dann genau einmal auf der Erfolgsseite.
 - Gefeiert wird jede geschaffte Challenge gleich, unabhängig von Stufe oder Ergebnis. Nur ein Level-Up ist etwas größer. Keine Zufallsbelohnung.
+
+## Phase 31 – Alle Links kurz (23.12.2026)
+Wunsch Michael: Herausfordern-, Antwort- und Einladungs-Links genauso kürzen.
+- `ShortLink` baut und liest alle kurzen Links (`#/w/`, `#/h/`, `#/a/`, `#/g/`), der Aufbau steht im Kommentar darüber. Die Art des Links steckt im Prüfzeichen.
+- Alte JSON-Links gelten weiter, `Invite.dec` liest sie.

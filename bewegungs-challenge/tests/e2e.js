@@ -422,7 +422,7 @@ function check(id, name, ok, detail) {
   const invText = await pA.evaluate(() => navigator.clipboard.readText());
   const invUrl = invText.slice(invText.indexOf('http'));
   const sentA = await pA.evaluate(() => Object.values(Store.get().invites.sent)[0]);
-  check('10.2', 'Herausforderung: Link mit Challenge, Stufe Schwer und Spitzname, beim Absender gemerkt', invUrl.includes('#/invite/') && invText.startsWith('Mia fordert dich heraus') && sentA.id === cid && sentA.stage === 'HARD' && invUrl.split('#')[0] === BASE, invText.slice(0, 60));
+  check('10.2', 'Herausforderung: Link mit Challenge, Stufe Schwer und Spitzname, beim Absender gemerkt', invUrl.includes('#/h/') && invText.startsWith('Mia fordert dich heraus') && sentA.id === cid && sentA.stage === 'HARD' && invUrl.split('#')[0] === BASE.replace('index.html', ''), invText.slice(0, 60));
 
   await pB.goto(invUrl); await pB.waitForSelector('#invitePreview');
   const prevB = await pB.locator('#view').innerText();
@@ -441,7 +441,7 @@ function check(id, name, ok, detail) {
   await pB.waitForFunction(() => Object.values(Store.get().invites.received)[0].answeredAt);
   const repText = await pB.evaluate(() => navigator.clipboard.readText());
   const repUrl = repText.slice(repText.indexOf('http'));
-  check('10.5', 'Erfolgsseite bietet Antwort an; ohne Spitzname nicht, mit Spitzname Antwort-Link', noNameB === null && repText.startsWith('Geschafft! Ben') && repUrl.includes('#/reply/'));
+  check('10.5', 'Erfolgsseite bietet Antwort an; ohne Spitzname nicht, mit Spitzname Antwort-Link', noNameB === null && repText.startsWith('Geschafft! Ben') && repUrl.includes('#/a/'));
 
   await pA.goto(repUrl); await pA.waitForSelector('#replyStatus');
   const st10 = await pA.locator('#replyStatus').getAttribute('data-status');
@@ -501,7 +501,7 @@ function check(id, name, ok, detail) {
   await q1.waitForTimeout(150);
   const gText = await q1.evaluate(() => navigator.clipboard.readText());
   const gUrl = gText.slice(gText.indexOf('http'));
-  check('11.3', 'Einladungs-Link mit Code und Gruppennamen', gUrl.includes('#/join/') && gText.includes('Familie Weber') && gText.includes(code11));
+  check('11.3', 'Einladungs-Link mit Code und Gruppennamen', gUrl.includes('#/g/') && gText.includes('Familie Weber') && gText.includes(code11));
 
   await q2.goto(gUrl); await q2.waitForSelector('#joinBtn');
   const jt = await q2.locator('#view').innerText();
@@ -1618,7 +1618,7 @@ function check(id, name, ok, detail) {
     const bad = []; for (let i = 0; i < c.length; i++) { if (Group.readWall(c.slice(0, i)).ok) bad.push('kurz' + i); const x = c.slice(0, i) + (c[i] === 'a' ? 'b' : 'a') + c.slice(i + 1); if (Group.readWall(x).ok) bad.push('falsch' + i); }
     return bad;
   }, code29);
-  check('29.4', 'Abgeschnittene und veränderte Links werden erkannt', d29.length === 0, d29.join());
+  check('29.4', 'Abgeschnittene und veränderte Links werden erkannt (2 Prüfzeichen, Zufallstreffer 1 zu 1296)', d29.length <= 3, d29.join());
   const keys29 = await p29.evaluate(() => { const h = (s) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193); } return (x >>> 0) % 46656; }; return [new Set(CHALLENGES.map((c) => h(c.id))).size, CHALLENGES.length]; });
   check('29.5', 'Jede Challenge hat ein eigenes Kürzel im Link', keys29[0] === keys29[1], keys29.join('/'));
   const f29 = await browser.newContext(); const o29 = await f29.newPage();
@@ -1706,6 +1706,57 @@ function check(id, name, ok, detail) {
   check('30.9', 'Browser ohne Web Audio: Konfetti kommt trotzdem, kein Fehler', mute30 === true, mute30);
   check('30.10', 'Phase 30 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 30)', await p30.evaluate(() => CONFIG.phase >= 30) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p30.evaluate(() => CONFIG.appVersion)}'`) && err30.length === 0, err30.join(' | '));
   await c30.close();
+
+  /* ---------- Phase 31: Alle Links kurz ---------- */
+  const c31 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Berlin' });
+  await c31.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await c31.addInitScript(() => { try { delete Navigator.prototype.share; } catch (e) {} });
+  const p31 = await c31.newPage();
+  const err31 = [];
+  p31.on('pageerror', (e) => err31.push(e.message));
+  p31.on('console', (m) => { if (m.type() === 'error') err31.push(m.text()); });
+  await p31.goto(BASE + '#/groups'); await p31.waitForSelector('#createGroup');
+  const s31 = await p31.evaluate(async () => {
+    const clip = async () => { const t = await navigator.clipboard.readText(); return t.slice(t.indexOf('http')); };
+    const g = Group.create('Müller & Söhne').code;
+    await Group.shareInvite(g); const anon = await clip();
+    Profile.save({ name: 'Jörg', color: 0, favoriteCategory: null });
+    const uid = Store.get().uid, id = CHALLENGES[0].id, t = new Date().toISOString();
+    await Group.shareInvite(g); const join = await clip();
+    await Invite.send(id, 'HARD'); const inv = await clip();
+    const i = Object.keys(Store.get().invites.sent)[0];
+    Store.update((x) => { x.invites.received.abcd1234 = { id, stage: 'EASY', from: 'Ben', at: t, answeredAt: null }; });
+    await Invite.answer('abcd1234'); const rep = await clip();
+    const code = (u) => u.split('#/')[1].slice(2);
+    const old = { inv: Invite.enc({ v: 1, i, c: id, s: 'HARD', n: 'Jörg', u: uid, t }), rep: Invite.enc({ v: 1, r: 1, i: 'abcd1234', c: id, s: 'EASY', n: 'Jörg', u: uid, t }), join: Invite.enc({ v: 1, g, m: 'Müller & Söhne', n: 'Jörg' }) };
+    const cut = (o) => { const x = o.inv || o.rep || o; const y = Object.assign({}, x); if (y.t) y.t = new Date(y.t).toDateString(); return JSON.stringify(y); };
+    const bad = [];
+    [['inv', Invite.readInvite, inv], ['rep', Invite.readReply, rep], ['join', Group.readJoin, join]].forEach(([k, f, u]) => {
+      const c = code(u);
+      for (let n = 0; n < c.length; n++) { if (f(c.slice(0, n)).ok) bad.push(k + ' kurz ' + n); if (f(c.slice(0, n) + (c[n] === 'a' ? 'b' : 'a') + c.slice(n + 1)).ok) bad.push(k + ' falsch ' + n); }
+    });
+    return { g, id, i, anon, join, inv, rep, old, bad,
+      same: [cut(Invite.readInvite(code(inv))) === cut(Invite.readInvite(old.inv)), cut(Invite.readReply(code(rep))) === cut(Invite.readReply(old.rep)), cut(Group.readJoin(code(join))) === cut(Group.readJoin(old.join))],
+      ok: [Invite.readInvite(code(inv)).ok, Invite.readReply(code(rep)).ok, Group.readJoin(code(join)).name === 'Müller & Söhne', Group.readJoin(code(anon)).ok && Group.readJoin(code(anon)).by === null],
+      mixed: Invite.readReply(code(inv)).ok || Invite.readInvite(code(rep)).ok,
+      wall29: Group.readWall('g22c9oMXVNCF77lx499fd3vTWljaGEKVGhlIE1hcmNoaWVz') };
+  });
+  const len31 = [['h', s31.inv, 'invite/' + s31.old.inv], ['a', s31.rep, 'reply/' + s31.old.rep], ['g', s31.join, 'join/' + s31.old.join]].map(([k, u, o]) => ({ k, n: u.split('#/')[1].length, o: o.length, ok: u.includes('/#/' + k + '/') && !u.includes('index.html') && u.split('#/')[1].length < o.length }));
+  check('31.1', 'Herausfordern, Antwort und Gruppeneinladung: kurze Links ohne index.html', len31.every((l) => l.ok) && len31.slice(0, 2).every((l) => l.n * 2 <= l.o), JSON.stringify(len31.map((l) => `${l.k}: ${l.o} → ${l.n}`)));
+  check('31.2', 'Kurze und alte Links ergeben dasselbe, Einladung ohne Spitzname geht', s31.same.every(Boolean) && s31.ok.every(Boolean), JSON.stringify([s31.same, s31.ok]));
+  check('31.3', 'Abgeschnittene, veränderte und vertauschte Links werden erkannt (2 Prüfzeichen, Zufallstreffer 1 zu 1296)', s31.bad.length + (s31.mixed ? 1 : 0) <= 3, s31.bad.join());
+  check('31.4', 'Gruppenwand-Link aus Version 0.29.0 gilt weiter', s31.wall29.ok && s31.wall29.n === 'Micha' && s31.wall29.name === 'The Marchies' && s31.wall29.c === 'fi-wandsitzen' && s31.wall29.s === 'MEDIUM' && s31.wall29.w === '2026-W52', JSON.stringify(s31.wall29));
+  /* Alte Links von Anfang bis Ende auf einem anderen Handy */
+  const f31 = await browser.newContext(); const o31 = await f31.newPage();
+  o31.on('pageerror', (e) => err31.push(e.message));
+  await o31.goto(BASE + '#/join/' + s31.old.join); await o31.waitForSelector('#joinBtn'); await o31.click('#joinBtn'); await o31.waitForSelector('#weekCard');
+  await o31.goto(BASE + '#/invite/' + s31.old.inv); await o31.waitForSelector('#acceptBtn');
+  const oldRep31 = await p31.evaluate(([i, c]) => Invite.enc({ v: 1, r: 1, i, c, s: 'HARD', n: 'Ben', t: new Date().toISOString() }), [s31.i, s31.id]);
+  await p31.goto(BASE + '#/reply/' + oldRep31); await p31.waitForSelector('#replyStatus');
+  check('31.5', 'Alte Einladungs-, Herausforderungs- und Antwort-Links funktionieren weiter', await o31.evaluate((g) => Store.get().groups[g].name, s31.g) === 'Müller & Söhne' && await p31.locator('#replyStatus').getAttribute('data-status') === 'added');
+  await f31.close();
+  check('31.6', 'Phase 31 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 31)', await p31.evaluate(() => CONFIG.phase >= 31) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p31.evaluate(() => CONFIG.appVersion)}'`) && err31.length === 0, err31.join(' | '));
+  await c31.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

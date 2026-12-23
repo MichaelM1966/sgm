@@ -318,3 +318,10 @@ Wunsch Michael: Jubel und Konfetti, wenn eine Challenge geschafft ist.
 Wunsch Michael: Herausfordern-, Antwort- und Einladungs-Links genauso kürzen.
 - `ShortLink` baut und liest alle kurzen Links (`#/w/`, `#/h/`, `#/a/`, `#/g/`), der Aufbau steht im Kommentar darüber. Die Art des Links steckt im Prüfzeichen.
 - Alte JSON-Links gelten weiter, `Invite.dec` liest sie.
+
+## Phase 32 – Fünf klare Bereiche (23.12.2026)
+Wunsch Michael: App klarer strukturieren. „Entdecken“ mit Slogan und Level bleibt auf seinen Wunsch.
+- Bereiche: Entdecken, Challenges, Gruppen, Fortschritt, Profil (`TABS`).
+- Unterseiten: `#/progress/badges`, `#/progress/verlauf`, `#/profile/edit`, `/sport`, `/backup`, `/settings` (`ProfilePages`).
+- `discoverHint` wählt genau einen Hinweis: Update vor Sicherung vor Startbildschirm. Neue Hinweise dort einreihen, nicht zusätzlich auf Entdecken stellen.
+- `Profile.save` ändert nur, was übergeben wird. Profil und Sportarten werden getrennt gespeichert.

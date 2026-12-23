@@ -1,5 +1,15 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.32.0 – 23.12.2026 – Phase 32 (Fünf klare Bereiche, Wunsch Michael)
+- Neu unten in der Leiste: „Gruppen“. Dort stehen Gruppen und Herausforderungen (bisher im Fortschritt).
+- Entdecken: Slogan und „Dein Level“ bleiben. Darunter kommen gleich die Vorschläge. Kürzere Begrüßung. Hinweise (Update, Sicherung, Startbildschirm) erscheinen höchstens einzeln und erst nach den Vorschlägen.
+- Challenges: Suche und Sportart sind sofort da, alle anderen Filter liegen hinter dem Knopf „Filter“. Aktive Filter stehen über der Liste und lassen sich dort einzeln entfernen.
+- Fortschritt: drei Reiter Übersicht, Badges und Verlauf.
+- Profil: Karte und ein Menü. Profil bearbeiten, Sportarten, Sicherung sowie Einstellungen & Hilfe haben eigene Seiten.
+- Der Block „Übersicht“ im Profil entfällt. Die Zahlen stehen auf der Karte und im Fortschritt. Die Kartenstufen stehen jetzt bei „Alle Karten“.
+- Alle Links und Spielstände gelten weiter. Spielstand-Version bleibt 10.
+- Tests: 11 neue Prüfungen (32.1–32.11) und Gruppen in 1.1, viele ältere an die neuen Seiten angepasst. Insgesamt 329.
+
 ## 0.31.0 – 23.12.2026 – Phase 31 (Alle Links kurz, Wunsch Michael)
 - Auch die Links für Herausforderung (`#/h/…`), Antwort (`#/a/…`) und Gruppeneinladung (`#/g/…`) sind jetzt kurz und ohne `index.html`. Abgeschnittene Links werden erkannt.
 - Alle bisherigen Links funktionieren weiter. Die Texte sind unverändert.

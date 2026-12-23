@@ -524,3 +524,21 @@ Nur am echten Handy prüfbar: Klang und Lautstärke (siehe `GERAETETEST.md`, 5.4
 | 31.6 | Version, Cache, keine Konsolenfehler | bestanden |
 
 Angepasst: 10.2, 10.5, 11.3 (neue Adressen).
+
+## Phase 32 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 329 von 329 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 32.1 | Fünf Bereiche, Beschriftung passt auf 320 px | bestanden |
+| 32.2 | Unterseiten markieren den richtigen Bereich | bestanden |
+| 32.3 | Profil: Karte und Menü mit eigener Gruppe | bestanden |
+| 32.4 | Profil und Sportarten getrennt gespeichert | bestanden |
+| 32.5 | Entdecken: nur ein Hinweis, nach den Vorschlägen | bestanden |
+| 32.6 | Entdecken behält Slogan und Level | bestanden |
+| 32.7 | Filter eingeklappt, aktive Filter entfernbar | bestanden |
+| 32.8 | Gruppen: Formulare auf Knopfdruck | bestanden |
+| 32.9 | Fortschritt mit Reitern | bestanden |
+| 32.10 | Unbekannte Unterseite zeigt das Profil | bestanden |
+| 32.11 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: Prüfungen zu Profil, Sicherung, Fortschritt und Filtern öffnen jetzt die neuen Unterseiten.

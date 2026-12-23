@@ -278,3 +278,9 @@ Wunsch Michael: eigenes Bild für alle Altersgruppen, Hinweis auf der Datenschut
 - Leitplanke neu: Fotos nur als Profilbild und nur auf dem eigenen Gerät. In Challenges, Links, Gruppen und Sicherungen gibt es weiter keine Fotos.
 - `avatar(s)` zeigt das Bild nur beim eigenen Stand. Wer die Figur braucht (z. B. zum Teilen), übergibt `photo: ''`.
 - Kommt später ein Server dazu, muss das neu geprüft werden.
+
+## Phase 24 – Spielerkarte teilen (23.12.2026)
+Wunsch Michael: seine XP und seinen Fortschritt zeigen können.
+- Die Karte wird auf ein Canvas gezeichnet. Farben je Kartenstufe stehen in `ShareCard` (`LOOK`) und müssen zu `.tier-…` im CSS passen.
+- Das Bild ist fertig, bevor man auf „Bild teilen“ tippt, weil iPhones das Teilen-Menü nur direkt nach dem Tippen erlauben.
+- Offen: gemeinsame Vereinssumme der XP (Weg noch nicht entschieden).

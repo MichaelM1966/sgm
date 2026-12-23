@@ -1359,9 +1359,65 @@ function check(id, name, ok, detail) {
   await p23.goto(BASE + '#/privacy'); await p23.waitForSelector('#privStored');
   const priv23 = await p23.locator('#view').innerText();
   check('23.10', 'Datenschutzseite erklärt das eigene Bild, keine alte Aussage „keine Fotos“', /Eigenes Profilbild/.test(priv23) && /keinem Link und in keiner Sicherung/.test(priv23) && !/keine Fotos/i.test(priv23 + fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
-  check('23.11', 'Version 0.23.0, Phase 23, Cache passt', await p23.evaluate(() => CONFIG.appVersion === '0.23.0' && CONFIG.phase === 23) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.23.0'"));
+  check('23.11', 'Phase 23 oder neuer, Cache passt zur Version', await p23.evaluate(() => CONFIG.phase >= 23) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p23.evaluate(() => CONFIG.appVersion)}'`));
   check('23.12', 'Keine Fehler in der Konsole (Phase 23)', err23.length === 0, err23.join(' | '));
   await c23.close();
+
+  /* ---------- Phase 24: Spielerkarte teilen ---------- */
+  const c24 = await browser.newContext({ viewport: { width: 320, height: 700 }, acceptDownloads: true });
+  const p24 = await c24.newPage();
+  const err24 = [];
+  p24.on('pageerror', (e) => err24.push(e.message));
+  p24.on('console', (m) => { if (m.type() === 'error') err24.push(m.text()); });
+  await p24.goto(BASE + '#/discover'); await p24.waitForSelector('#view > *');
+  await p24.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); });
+  await p24.goto(BASE + '#/share'); await p24.reload(); await p24.waitForSelector('#view > *');
+  check('24.1', 'Ohne Spitznamen: Hinweis statt Bild', await p24.locator('#shareNoName').count() === 1 && await p24.locator('#shareCardBtn').count() === 0);
+  await p24.evaluate(() => Profile.save({ name: 'Karte24', color: 1, favoriteCategory: null, avatar: 'ninja' }));
+  const req24 = [];
+  p24.on('request', (r) => { if (/^http/.test(r.url())) req24.push(r.method() + ' ' + r.url()); });
+  await p24.evaluate(() => { location.hash = '#/profile'; });
+  await p24.click('#shareCardLink'); await p24.waitForSelector('#shareImg');
+  await p24.waitForFunction(() => document.querySelector('#shareImg').naturalWidth > 0);
+  const img24 = await p24.evaluate(() => { const i = document.querySelector('#shareImg'); return { w: i.naturalWidth, h: i.naturalHeight, alt: i.alt }; });
+  check('24.2', 'Profil → „Karte teilen“ zeigt das fertige Bild, 1080 × 1350', img24.w === 1080 && img24.h === 1350 && /Karte24, Level 1/.test(img24.alt), JSON.stringify(img24));
+  check('24.3', 'Seite passt auf 320 px, Knöpfe mind. 44 px', await p24.evaluate(() => document.documentElement.scrollWidth <= 320 && ['#shareCardBtn', '#saveCardBtn'].every((q) => document.querySelector(q).getBoundingClientRect().height >= 44)));
+  await p24.evaluate(() => {
+    window.__sent = [];
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { if (window.__abort) throw new DOMException('x', 'AbortError'); window.__sent.push([Object.keys(d).join(), d.files.length, d.files[0].type, d.files[0].name, d.files[0].size > 10000].join('|')); } });
+  });
+  await p24.click('#shareCardBtn'); await p24.waitForFunction(() => window.__sent.length > 0);
+  const sent24 = await p24.evaluate(() => window.__sent.join(';'));
+  check('24.4', 'Teilen-Menü bekommt genau ein PNG, sonst nichts', sent24 === 'files|1|image/png|reallife-spielerkarte.png|true', sent24);
+  const res24 = await p24.evaluate(async () => { window.__abort = true; const b = await ShareCard.draw(Store.get()); return ShareCard.share(b); });
+  await p24.evaluate(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false }));
+  const [dl24] = await Promise.all([p24.waitForEvent('download'), p24.click('#shareCardBtn')]);
+  check('24.5', 'Ohne Teilen-Menü wird das Bild gespeichert, Abbrechen speichert nichts', res24 === 'aborted' && dl24.suggestedFilename() === 'reallife-spielerkarte.png', res24);
+  const same24 = await p24.evaluate(async () => {
+    const bytes = async () => [...new Uint8Array(await (await ShareCard.draw(Store.get())).arrayBuffer())].join();
+    const a = await bytes();
+    const c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#e00000'; g.fillRect(0, 0, 320, 320);
+    const put = Photo.set(c.toDataURL('image/jpeg')) && !!Photo.get();
+    const b = await bytes(); Photo.clear();
+    Profile.save({ name: 'Karte24', color: 1, favoriteCategory: null, avatar: 'ritter' });
+    return { put, same: a === b, differs: a !== await bytes() };
+  });
+  check('24.6', 'Eigenes Profilbild kommt nicht auf das Bild, die gewählte Figur schon', same24.put && same24.same && same24.differs, JSON.stringify(same24));
+  const all24 = await p24.evaluate(async () => {
+    const out = [];
+    for (const [i, t] of CONFIG.cardTiers.entries()) for (const av of [null, 'fuchs', 'ritter']) {
+      const s = JSON.parse(JSON.stringify(Store.get())); s.cardBest = t.id; s.profile.avatar = av; s.profile.name = 'W'.repeat(20);
+      CHALLENGES.slice(0, i * 20).forEach((c) => { s.completed[c.id] = { at: '2026-12-01T10:00:00.000Z', xp: c.xp, stages: { EASY: 1 } }; });
+      out.push((await ShareCard.draw(s)).size > 10000);
+    }
+    return out;
+  });
+  check('24.7', 'Alle 6 Kartenstufen mit Buchstabe, Emoji und Heldenfigur lassen sich zeichnen', all24.length === 18 && all24.every(Boolean));
+  await p24.evaluate(() => { location.hash = '#/privacy'; }); await p24.waitForSelector('#privShared');
+  check('24.8', 'Datenschutzseite nennt das Bild; Version 0.24.0, Cache passt', /Spielerkarte als Bild/.test(await p24.locator('#privShared').innerText()) && await p24.evaluate(() => CONFIG.appVersion === '0.24.0' && CONFIG.phase === 24) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.24.0'"));
+  check('24.9', 'Nichts geht ins Netz, keine Fehler in der Konsole (Phase 24)', req24.length === 0 && err24.length === 0, req24.concat(err24).join(' | '));
+  await c24.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

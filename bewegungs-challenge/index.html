@@ -528,17 +528,17 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.23.0',
+  appVersion: '0.24.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Du kannst jetzt ein eigenes Bild als Profilbild nehmen: im Profil unter „Avatar“ auf „Eigenes Bild“ tippen.',
-    'Dein Bild bleibt nur auf diesem Handy. Es steckt in keinem Link und in keiner Sicherung.',
-    'Schon gesehen? Im Profil gibt es auch 18 neue Helden- und Fantasy-Figuren.',
+    'Zeig deinen Fortschritt: Im Profil macht „Karte teilen“ aus deiner Spielerkarte ein Bild für WhatsApp oder deinen Status.',
+    'Auf dem Bild ist immer dein Avatar, nie dein eigenes Foto. Du entscheidest, wer es bekommt.',
+    'Auch neu: ein eigenes Profilbild, das nur auf diesem Handy bleibt, und 18 Helden-Figuren.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
   photoKey: 'reallife.photo',
-  phase: 23,
+  phase: 24,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -3091,6 +3091,136 @@ function playerCard(s, forceTier) {
     </div>
   </div>`;
 }
+/* =========================================================================
+   SPIELERKARTE TEILEN (Phase 24)
+   Zeichnet die eigene Karte als Bild (PNG, 1080 × 1350) direkt auf dem Handy.
+   Auf dem Bild: Spitzname, Avatar, Level, XP, Skills, Anzahl Challenges und
+   Badges. Immer die gewählte Figur oder der Anfangsbuchstabe, nie ein eigenes
+   Foto. Nichts wird hochgeladen, geteilt wird nur über das Teilen-Menü.
+   ========================================================================= */
+const ShareCard = (() => {
+  const W = 1080, H = 1350;
+  /* Farben je Kartenstufe, passend zu .tier-… im CSS: Rahmen, Fläche innen/außen, Schrift, Level-Zahl, Avatar-Ring */
+  const LOOK = {
+    starter: { frame: ['#2a3448', '#3a4762', '#2a3448'], face: ['#1a2131', '#131824'], ink: '#eef2f8', lv: ['#eef2f8'], ring: '#3a4762' },
+    bronze: { frame: ['#f0b27a', '#8a4b24', '#e8a065', '#6e3a1a'], face: ['#6d3f22', '#2a1a12'], ink: '#ffeede', lv: ['#f3b585'], ring: '#d08a52' },
+    silber: { frame: ['#ffffff', '#8d97a8', '#e9eef5', '#6b7487'], face: ['#56627a', '#1b2130'], ink: '#f4f7fc', lv: ['#e6ecf5'], ring: '#cfd7e4' },
+    gold: { frame: ['#fff3b0', '#c99a1e', '#ffe27a', '#8f6410'], face: ['#7a5a12', '#2a1f08'], ink: '#fff8dc', lv: ['#ffe27a'], ring: '#ffd75a' },
+    holo: { frame: ['#5ad1ff', '#c39bff', '#ff8a65', '#ffd166', '#c8f560'], face: ['#2c2f6b', '#0f1124'], ink: '#f3f0ff', lv: ['#5ad1ff', '#c39bff', '#ffd166'], ring: '#c39bff' },
+    legende: { frame: ['#ffe27a', '#ff8a65', '#c39bff', '#5ad1ff', '#c8f560', '#ffe27a'], face: ['#3a2a05', '#0b0e14'], ink: '#fffaf0', lv: ['#fff3b0', '#ffd166', '#ff8a65'], ring: '#ffe27a' },
+  };
+  const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  function ramp(g, colors) { colors.forEach((c, i) => g.addColorStop(colors.length > 1 ? i / (colors.length - 1) : 0, c)); return g; }
+  /* Abgerundetes Rechteck selbst zeichnen: roundRect fehlt auf älteren iPhones */
+  function box(x, l, t, w, h, r) {
+    x.beginPath(); x.moveTo(l + r, t);
+    x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r);
+    x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath();
+  }
+  function text(x, str, px, py, size, weight, color, align, max) {
+    let s = size;
+    do { x.font = `${weight} ${s}px ${FONT}`; s -= 2; } while (max && s > 20 && x.measureText(str).width > max);
+    x.fillStyle = color; x.textAlign = align || 'left'; x.fillText(str, px, py);
+  }
+  function svgImage(svg) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img); img.onerror = reject;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" '));
+    });
+  }
+  async function draw(s) {
+    const pr = computeProgress(s);
+    const lv = pr.level;
+    const tier = cardTier(lv.level, s.cardBest);
+    const k = LOOK[tier.id] || LOOK.starter;
+    const col = CONFIG.profile.colors[s.profile.color] || CONFIG.profile.colors[0];
+    const fig = avatarById(s.profile.avatar);
+    const hero = fig && fig.hero ? await svgImage(heroArt(fig.id)) : null;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    const maxed = lv.level >= CONFIG.levels.max;
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = '#0b0e14'; x.fillRect(0, 0, W, H);
+    /* Rahmen und Fläche */
+    const L = 60, T = 60, CW = W - 120, CH = 1090;
+    x.save(); x.shadowColor = k.ring; x.shadowBlur = tier.id === 'starter' ? 0 : 50;
+    x.fillStyle = ramp(x.createLinearGradient(L, T, L + CW, T + CH), k.frame); box(x, L, T, CW, CH, 64); x.fill(); x.restore();
+    x.fillStyle = ramp(x.createRadialGradient(W / 2, T, 0, W / 2, T, CH * .85), k.face); box(x, L + 12, T + 12, CW - 24, CH - 24, 54); x.fill();
+    /* Level und Kartenstufe */
+    x.font = `900 150px ${FONT}`;
+    const lvText = String(lv.level);
+    const lvFill = k.lv.length > 1 ? ramp(x.createLinearGradient(120, 0, 120 + x.measureText(lvText).width, 0), k.lv) : k.lv[0];
+    text(x, lvText, 116, 240, 150, 900, lvFill);
+    text(x, 'LEVEL', 122, 286, 34, 800, k.ink);
+    const label = tier.label.toUpperCase();
+    x.font = `800 34px ${FONT}`;
+    const pw = x.measureText(label).width + 64;
+    x.fillStyle = 'rgba(0,0,0,.32)'; box(x, W - 116 - pw, 122, pw, 70, 35); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.stroke();
+    text(x, label, W - 116 - pw / 2, 169, 34, 800, k.ink, 'center');
+    /* Avatar: Heldenfigur, Emoji oder Anfangsbuchstabe */
+    const ax = W / 2, ay = 400, ar = 180;
+    const disc = (r, c) => { x.beginPath(); x.arc(ax, ay, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); };
+    disc(ar + 20, k.ring); disc(ar + 12, 'rgba(0,0,0,.55)'); disc(ar, col);
+    if (hero) {
+      x.save(); x.beginPath(); x.arc(ax, ay, ar - 9, 0, Math.PI * 2); x.clip();
+      x.drawImage(hero, ax - ar + 9, ay - ar + 9, (ar - 9) * 2, (ar - 9) * 2); x.restore();
+    } else {
+      if (fig) disc(ar - 9, '#1a2131');
+      x.textBaseline = 'middle';
+      text(x, fig ? fig.e : (s.profile.name || '?').trim().charAt(0).toUpperCase(), ax, ay + 10, fig ? 190 : 200, fig ? 400 : 900, '#10150a', 'center');
+      x.textBaseline = 'alphabetic';
+    }
+    /* Name, XP, Fortschritt zum nächsten Level */
+    text(x, s.profile.name, W / 2, 690, 84, 900, k.ink, 'center', CW - 120);
+    text(x, `${pr.xp.toLocaleString('de-DE')} XP`, W / 2, 768, 56, 800, '#c8f560', 'center');
+    const bl = 140, bw = W - 280;
+    x.fillStyle = 'rgba(0,0,0,.4)'; box(x, bl, 806, bw, 22, 11); x.fill();
+    const pct = maxed ? 100 : Math.max(0, Math.min(100, lv.pct));
+    if (pct > 0) { x.fillStyle = '#c8f560'; box(x, bl, 806, Math.max(22, bw * pct / 100), 22, 11); x.fill(); }
+    x.globalAlpha = .8;
+    text(x, maxed ? 'Höchstes Level erreicht' : `Noch ${lv.to - pr.xp} XP bis Level ${lv.level + 1}`, W / 2, 874, 32, 600, k.ink, 'center');
+    x.globalAlpha = 1;
+    /* Skills */
+    x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(116, 908, W - 232, 2);
+    const keys = Object.keys(CONFIG.skills);
+    const step = (W - 232) / keys.length;
+    keys.forEach((id, i) => {
+      const cx = 116 + step * (i + .5);
+      text(x, String(skillLevel(pr.skills[id]).level), cx, 988, 64, 900, k.ink, 'center');
+      x.globalAlpha = .8; text(x, SKILL_SHORT[id] || id, cx, 1028, 28, 800, k.ink, 'center'); x.globalAlpha = 1;
+    });
+    const earned = BADGES.filter((b) => s.badges[b.id]).length;
+    text(x, `${pr.count} ${pr.count === 1 ? 'Challenge' : 'Challenges'}`, 122, 1100, 34, 700, k.ink);
+    text(x, `${earned} ${earned === 1 ? 'Badge' : 'Badges'}`, W - 122, 1100, 34, 700, k.ink, 'right');
+    /* Fußzeile mit Adresse der App */
+    text(x, 'REAL LIFE', W / 2, 1230, 54, 900, '#c8f560', 'center');
+    text(x, 'Play to Level Up', W / 2, 1272, 32, 700, '#eef2f8', 'center');
+    if (/^https?:$/.test(location.protocol)) text(x, (location.host + location.pathname).replace(/\/(index\.html)?$/, ''), W / 2, 1314, 26, 500, '#a7b2c6', 'center', W - 160);
+    return new Promise((resolve, reject) => cv.toBlob((b) => (b ? resolve(b) : reject(new Error('Kein Bild'))), 'image/png'));
+  }
+  function save(blob) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'reallife-spielerkarte.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  /* Teilen-Menü mit Bild; wo es das nicht gibt, wird das Bild gespeichert */
+  async function share(blob) {
+    let file = null;
+    try { file = new File([blob], 'reallife-spielerkarte.png', { type: 'image/png' }); } catch (e) { /* alter Browser */ }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
+    }
+    save(blob);
+    return 'saved';
+  }
+  return { draw, share, save, W, H };
+})();
 function tierRow(level, best) {
   const now = cardTier(level, best);
   const got = (t) => tierIndex(t) <= tierIndex(now);
@@ -3779,6 +3909,7 @@ const Views = {
       <h1 class="h1" style="font-size:28px;overflow-wrap:anywhere">${esc(s.profile.name)}</h1>
       <p class="small muted" style="margin:-4px 0 12px">Level ${pr.level.level} · ${pr.xp} XP · dabei seit ${new Date(s.createdAt).toLocaleDateString('de-DE')}</p>
       <div id="playerCard">${playerCard(s)}</div>
+      <a class="btn btn-primary btn-block" href="#/share" id="shareCardLink" style="margin-top:12px">Karte teilen</a>
       <h2 class="h2" style="margin-top:16px">Deine Kartenstufen</h2>
       <p class="small muted" style="margin-top:-6px">Mit jedem Level-Up wird deine Karte schicker. Nichts davon kann man verlieren.</p>
       ${tierRow(pr.level.level, s.cardBest)}
@@ -3924,6 +4055,7 @@ const Views = {
         ${row('Nie dabei: dein eigenes Bild', 'Andere sehen nur deinen Spitznamen. Zeigst du jemandem dein Handy oder machst einen Screenshot, ist das Bild natürlich zu sehen.')}
         ${row('Herausforderung', 'Challenge, Stufe, dein Spitzname und deine zufällige Kennung.')}
         ${row('„Geschafft!“-Antwort und Gruppenmeldung', 'Challenge, Stufe, dein Spitzname, deine zufällige Kennung und das Datum.')}
+        ${row('Spielerkarte als Bild', 'Spitzname, Avatar, Level, XP, Skills und Anzahl der Challenges und Badges. Das Bild entsteht auf deinem Handy, ein eigenes Foto ist nie dabei.')}
         ${row('Gruppen-Einladung', 'Gruppen-Code, Gruppenname und dein Spitzname.')}
       </div>
       <p class="small muted" style="margin:8px 0 0">Wer einen Link per WhatsApp verschickt, gibt ihn an WhatsApp weiter. Dort gelten die Regeln von WhatsApp.</p>
@@ -4076,6 +4208,24 @@ const Views = {
       <p class="kicker">Sicherung</p>
       <h1 class="h1">Fortschritt wiederherstellen</h1>
       <div id="restoreBox" aria-live="polite"><div class="placeholder"><b>Sicherung wird geprüft …</b></div></div>
+    `;
+  },
+  /* Spielerkarte als Bild (Phase 24): erst ansehen, dann selbst verschicken */
+  share() {
+    const s = Store.get();
+    const named = Profile.isCustom(s);
+    return `
+      <a class="btn btn-ghost back" href="#/profile">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Profil</a>
+      <p class="kicker">Spielerkarte</p>
+      <h1 class="h1">Karte teilen</h1>
+      ${named ? `
+      <p class="muted">Das ist dein Bild, zum Beispiel für WhatsApp oder deinen Status.</p>
+      <div id="shareBox" aria-live="polite"><div class="placeholder"><b>Bild wird gezeichnet …</b></div></div>
+      <button class="btn btn-primary btn-block" id="shareCardBtn" type="button" style="margin-top:16px" disabled>Bild teilen</button>
+      <button class="btn btn-secondary btn-block" id="saveCardBtn" type="button" style="margin-top:8px" disabled>Bild speichern</button>
+      <div class="notice notice-info" style="margin-top:12px">${icon('shield')}<span>Auf dem Bild stehen dein Spitzname, dein Avatar, Level, XP, Skills und wie viele Challenges und Badges du hast. Ein eigenes Foto ist nie dabei. Du entscheidest, wer es bekommt. Deinen Status sehen oft alle deine Kontakte.</span></div>` : `
+      <div class="notice notice-info" id="shareNoName">${icon('info')}<span>Trag zuerst im Profil deinen Spitznamen ein, dann steht er auf der Karte.</span></div>
+      <a class="btn btn-primary btn-block" href="#/profile" style="margin-top:12px">Zum Profil</a>`}
     `;
   },
   /* Alle Kartenstufen mit den eigenen Werten (Phase 13) */
@@ -4404,6 +4554,35 @@ const AfterRender = {
       if (ok) { HistView.limit = HistView.step; Store.reset(); toast('Testprofil zurückgesetzt.'); }
     });
   },
+  share(root) {
+    const box = root.querySelector('#shareBox');
+    if (!box) return;
+    const go = root.querySelector('#shareCardBtn');
+    const sv = root.querySelector('#saveCardBtn');
+    const s = Store.get();
+    /* Bild schon vorher zeichnen: iPhones erlauben das Teilen-Menü nur direkt nach dem Tippen */
+    ShareCard.draw(s).then((blob) => {
+      if (!box.isConnected) return;
+      const img = new Image();
+      img.id = 'shareImg';
+      img.alt = `Spielerkarte von ${s.profile.name}, Level ${computeProgress(s).level.level}, ${s.xp} XP`;
+      img.style.cssText = 'display:block;width:100%;height:auto;border-radius:var(--r-l)';
+      img.onload = () => URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(blob);
+      box.replaceChildren(img);
+      go.disabled = sv.disabled = false;
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        const r = await ShareCard.share(blob);
+        go.disabled = false;
+        if (r === 'shared') toast('Karte geteilt.', 'success');
+        else if (r === 'saved') toast('Bild gespeichert. Jetzt kannst du es verschicken.', 'success');
+      });
+      sv.addEventListener('click', () => { ShareCard.save(blob); toast('Bild gespeichert.', 'success'); });
+    }).catch(() => {
+      if (box.isConnected) box.innerHTML = `<div class="notice notice-warn" id="shareError">${icon('info')}<span>Das Bild konnte nicht gezeichnet werden. Bitte mach stattdessen einen Screenshot von deiner Karte im Profil.</span></div>`;
+    });
+  },
   groups(root) {
     const cf = root.querySelector('#createGroup');
     cf.addEventListener('submit', (e) => {
@@ -4608,7 +4787,7 @@ function parseRoute() {
   return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' || route === 'privacy' || route === 'cards' ? 'profile' : route === 'reply' || route === 'km' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
+  const active = route === 'design' || route === 'restore' || route === 'privacy' || route === 'cards' || route === 'share' ? 'profile' : route === 'reply' || route === 'km' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -4622,7 +4801,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', tutorial: 'Tutorial', km: 'Kilometer' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Wiederherstellen', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', km: 'Kilometer' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();

@@ -33,6 +33,7 @@ Bitte bei jedem Punkt notieren: ✓ geht, ✗ geht nicht (mit kurzer Beschreibun
 | 3.2 | B: Link antippen | „Papa fordert dich heraus!“, Stufe Schwer | – | |
 | 3.3 | B: „Annehmen und starten“, Challenge abschließen | Erfolgsseite mit „„Geschafft!“ an Papa schicken“ | – | |
 | 3.4 | B: Antwort an A schicken, A tippt den Link | „Lena hat es geschafft!“, unter Fortschritt „geschafft: Lena“ | | – |
+| 3.5 | Beide: Profil → „Karte teilen“ → „Bild teilen“ → WhatsApp | Bild kommt vollständig an, mit Avatar | | |
 
 ## 4. Gruppen
 | Nr | Schritt | Erwartet | A | B |

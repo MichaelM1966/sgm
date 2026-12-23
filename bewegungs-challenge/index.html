@@ -89,6 +89,7 @@ a { color: var(--info); }
 .topbar-inner { width: 100%; max-width: var(--maxw); display: flex; align-items: center; gap: var(--s3); }
 .brand { font-weight: 800; letter-spacing: .06em; font-size: var(--fs-s); line-height: 1.1; }
 .brand small { display: block; color: var(--text-3); font-weight: 600; letter-spacing: .12em; font-size: 10px; }
+.brand small span { white-space: nowrap; }
 .brand b { color: var(--accent); }
 .topbar .spacer { flex: 1; }
 /* Vereinswappen (Phase 27): Seitenverhältnis bleibt immer erhalten */
@@ -399,6 +400,19 @@ body.is-offline .offline-chip { display: inline-flex; }
 .skip-link:focus { left: 8px; }
 main.view:focus { outline: none; }
 
+/* ---------- Hilfe (Phase 33) ---------- */
+.help-btn { flex: none; width: var(--tap); height: var(--tap); margin: 0 -6px; display: grid; place-items: center; text-decoration: none; }
+.help-btn span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 800; }
+.help-btn[aria-current] span { background: var(--text); color: var(--bg); }
+.help-btn:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; border-radius: 50%; }
+@media (max-width: 379px) { .topbar-inner { gap: var(--s2); } body.is-offline #topCrest { display: none; } }
+@media (max-width: 479px) { body.is-offline .brand small { display: none; } }
+.help-list { padding-top: 0; padding-bottom: 0; }
+.help-list .more { margin-top: 0; }
+.help-list .more:first-child { border-top: 0; }
+.help-list .more summary { font-size: var(--fs-m); padding: var(--s2) 0; }
+.help-list .more p { margin: 0 0 var(--s3); }
+
 /* ---------- Reiter, Menü, Filterknopf (Phase 32) ---------- */
 a.list-item { color: inherit; text-decoration: none; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s1); padding: var(--s1); margin: var(--s2) 0 var(--s4); border-radius: var(--r-pill); background: var(--surface-2); }
@@ -548,12 +562,13 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
   <header class="topbar">
     <div class="topbar-inner">
       <span id="topCrest" hidden></span>
-      <div class="brand">REAL <b>LIFE</b><small>PLAY MORE. SCROLL LESS.</small></div>
+      <div class="brand">REAL <b>LIFE</b><small><span>PLAY MORE.</span> <span>SCROLL LESS.</span></small></div>
       <div class="spacer"></div>
       <span class="offline-chip" id="offlineChip" role="status">Offline</span>
       <a class="xp-pill" href="#/progress" id="xpPill" aria-label="Fortschritt">
         <span class="lv" id="xpPillLevel">1</span><span id="xpPillXp">0 XP</span>
       </a>
+      <a class="help-btn" href="#/help" id="helpBtn" aria-label="Hilfe zu dieser Seite"><span aria-hidden="true">?</span></a>
     </div>
   </header>
 
@@ -578,19 +593,19 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
 const CREST = 'data:image/png;base64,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';
 const CONFIG = {
   club: 'FSV 1966 Zöbingen',
-  appVersion: '0.32.0',
+  appVersion: '0.33.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Die App ist neu aufgeteilt. Gruppen und Herausforderungen haben jetzt unten einen eigenen Bereich.',
-    'Dein Profil ist aufgeräumt: oben deine Karte, darunter ein kurzes Menü für Avatar, Sportarten, Sicherung und Einstellungen.',
-    'Der Fortschritt hat drei Reiter, und bei den Challenges liegen die Filter hinter einem Knopf. Dein Spielstand und alle Links bleiben, wie sie sind.',
+    'Neu: Hilfe. Tipp oben rechts auf das Fragezeichen, dann siehst du zuerst die Antwort, die zur Seite passt.',
+    'Darunter stehen häufige Fragen und Lösungen, zum Beispiel wenn du keinen Jubel hörst oder noch die alte Version siehst.',
+    'Geht ein Link aus WhatsApp nicht in der App auf? Kopier ihn und füg ihn in der Hilfe ein.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
   photoKey: 'reallife.photo',
   /* Jubel-Ton (Phase 30): Einstellung dieses Handys, steht nicht im Spielstand. Leer = an, „0“ = aus. */
   soundKey: 'reallife.sound',
-  phase: 32,
+  phase: 33,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -3999,7 +4014,8 @@ const ProfilePages = {
     return `
       ${backLink('#/profile', 'Profil')}
       <h1 class="h1" style="font-size:28px">Einstellungen & Hilfe</h1>
-      <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:12px">Tutorial noch mal ansehen</a>
+      <a class="btn btn-primary btn-block" href="#/help" id="helpLink" style="margin-top:12px">Hilfe und häufige Fragen</a>
+      <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:8px">Tutorial noch mal ansehen</a>
 
       <h2 class="h2">Jubel</h2>
       <section class="card" id="soundCard">
@@ -4029,6 +4045,69 @@ const ProfilePages = {
     `;
   },
 };
+/* =========================================================================
+   HILFE (Phase 33)
+   Das „?“ in der Kopfzeile führt zu #/help/<Thema>. HELP_FOR ordnet jeder Seite ein Thema zu.
+   Zahlen kommen aus CONFIG, damit die Texte bei Änderungen stimmen. fix = steht unter „Etwas klappt nicht?“.
+   ========================================================================= */
+const HELP = [
+  { id: 'start', q: 'Wie fange ich an?',
+    a: () => `<p>Such dir unter <a href="#/discover">Entdecken</a> eine Challenge aus, wähl deine Stufe und tippe auf „Challenge starten“. Mach die Schritte, hak sie ab und tippe auf „Abschließen“. Dann bekommst du XP.</p><p>Die Vorschläge auf Entdecken wechseln jede Woche.</p>` },
+  { id: 'finden', q: 'Wie finde ich passende Challenges?',
+    a: () => `<p>Unter <a href="#/challenges">Challenges</a> kannst du suchen, zum Beispiel nach „Balance“. Hinter „Filter“ stellst du ein, ob du drinnen oder draußen, allein oder mit anderen loslegen willst.</p><p>Wählst du im Profil <a href="#/profile/sport">deine Sportarten</a>, kommen zu jeder Sportart 10 Extra-Challenges dazu.</p>` },
+  { id: 'stufe', q: 'Welche Stufe passt zu mir?',
+    a: () => `<p><b>Leicht</b> ist zum Einstieg und für Jüngere, <b>Mittel</b> ist die normale Challenge, <b>Schwer</b> ist für Geübte. Jede Stufe bringt gleich viele XP, du musst dich also nicht überfordern.</p><p>Schaffst du später noch eine andere Stufe, gibt es dafür einmal die halben XP. Bei Schmerzen hör sofort auf. Abbrechen hat keinen Nachteil.</p>` },
+  { id: 'xp', q: 'Wie bekomme ich XP und Level?',
+    a: () => `<ul><li>Neue Challenge: ${CONFIG.xpByDifficulty.EASY}, ${CONFIG.xpByDifficulty.MEDIUM} oder ${CONFIG.xpByDifficulty.HARD} XP, je nach Aufwand</li><li>Weitere Stufe derselben Challenge: einmal die halben XP</li><li>Wiederholung: ${CONFIG.repeat.xp} XP, bis zu ${CONFIG.repeat.perWeek}-mal pro Woche</li><li>Wochenchallenge deiner Gruppe: einmal pro Woche ${CONFIG.groupBonus} XP extra</li><li>Meilensteine im <a href="#/km">Kilometerzähler</a></li></ul><p style="margin-top:12px">Mit genug XP steigst du ein Level auf, bis Level ${CONFIG.levels.max}. Machst du Pause, verlierst du nichts.</p>` },
+  { id: 'badges', q: 'Wie bekomme ich Badges?',
+    a: () => `<p>Badges schaltest du von allein frei, zum Beispiel für deine erste Challenge oder für 100 Kilometer. Unter <a href="#/progress/badges">Badges</a> siehst du bei jedem, was noch fehlt.</p>` },
+  { id: 'karte', q: 'Wie wird meine Spielerkarte besser?',
+    a: () => `<p>Die Karte wächst mit deinem Level: ${CONFIG.cardTiers.slice(1).map((c) => `${esc(c.label)} ab Level ${c.from}`).join(', ')}. Eine erreichte Karte behältst du.</p><p>Name, Avatar und Farbe änderst du unter <a href="#/profile/edit">Profil bearbeiten</a>. Mit <a href="#/share">Karte teilen</a> verschickst du sie als Bild.</p>` },
+  { id: 'km', q: 'Wie funktioniert der Kilometerzähler?',
+    a: () => `<p>Du trägst selbst ein, wie weit du gelaufen, gegangen oder geradelt bist. Die App misst nichts und kennt deinen Standort nicht. XP gibt es für Meilensteine, den ersten bei ${CONFIG.km.milestones[0][0]} km.</p><p>Vertippt? Lösch den Eintrag unten beim <a href="#/km">Kilometerzähler</a> mit dem ✕ und trag ihn neu ein.</p>` },
+  { id: 'gruppen', q: 'Wie funktionieren Gruppen und Links?',
+    a: () => `<p>Gründe unter <a href="#/groups">Gruppen</a> eine Gruppe und schick den Einladungs-Link oder den Code weiter. Alle in der Gruppe bekommen jede Woche dieselbe Challenge.</p><p>Die App hat keinen Server. Darum erfährt die Gruppe nur per Link, dass du es geschafft hast: Tippe auf „Der Gruppe melden“ und schick den Link in euren Chat. Wer ihn antippt, sieht dich auf seiner Gruppenwand.</p>` },
+  { id: 'herausfordern', q: 'Wie fordere ich jemanden heraus?',
+    a: () => `<p>Öffne eine Challenge, wähl die Stufe und tippe auf „Jemanden herausfordern“. Der Link geht zum Beispiel per WhatsApp raus.</p><p>Hat die andere Person es geschafft, schickt sie dir einen Antwort-Link. Tippst du ihn an, steht das Ergebnis unter <a href="#/groups">Gruppen</a>. Eine Rangliste gibt es nicht.</p>` },
+  { id: 'handy', q: 'Wie nehme ich meinen Stand auf ein neues Handy mit?',
+    a: (s) => `<ol><li>Altes Handy: Öffne <a href="#/profile/backup">Sicherung</a> und schick ${backupWho(s).dat} den Sicherungs-Link.</li><li>Neues Handy: Tippe auf den Link, schau dir die Vorschau an und übernimm den Stand.</li></ol><p style="margin-top:12px">Ein eigenes Profilbild ist nicht dabei, das wählst du neu aus. Danach hat jedes Handy seinen eigenen Stand, sie gleichen sich nicht ab.</p>` },
+  { id: 'offline', q: 'Geht das auch ohne Internet?',
+    a: () => `<p>Ja. Einmal mit Internet öffnen, danach läuft die App auch ohne. Nur zum Verschicken von Links und für neue Versionen brauchst du Netz.</p><p>Am besten legst du REAL LIFE auf den Startbildschirm. Wie das geht, steht in den <a href="#/profile/settings">Einstellungen</a>.</p>` },
+  { id: 'daten', q: 'Wer sieht meine Daten?',
+    a: () => `<p>Nur du. Alles bleibt auf deinem Handy, ohne Anmeldung. Andere sehen nur, was du selbst als Link, Datei oder Karte verschickst. Mehr steht beim <a href="#/privacy">Datenschutz</a>.</p>` },
+  { id: 'link', fix: 1, q: 'Ein Link öffnet sich nicht in der App',
+    a: () => `<p>Links aus WhatsApp gehen oft im Browser auf statt in der App vom Startbildschirm. Auf dem iPhone haben beide einen eigenen Stand. Halte den Link im Chat gedrückt, kopier ihn und füg ihn hier ein:</p>
+      <form id="helpLinkForm" novalidate>
+        <label class="field-label" for="helpLinkInput" style="margin-top:0">REAL-LIFE-Link einfügen</label>
+        <input class="text-input" id="helpLinkInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="helpLinkError">
+        <p class="field-error" id="helpLinkError" role="alert"></p>
+        <button class="btn btn-secondary btn-block" type="submit" style="margin-bottom:12px">Link öffnen</button>
+      </form>
+      <p>Steht da „unvollständig oder beschädigt“, wurde der Link beim Kopieren abgeschnitten. Lass ihn dir noch einmal schicken.</p>` },
+  { id: 'version', fix: 1, q: 'Ich sehe noch die alte Version',
+    a: () => `<p>Schließ die App ganz und öffne sie mit Internet wieder. Kommt der Hinweis „Neue Version da“, tippe auf „Neu laden“. Dein Fortschritt bleibt. Du hast gerade Version ${CONFIG.appVersion}.</p>` },
+  { id: 'ton', fix: 1, q: 'Ich höre keinen Jubel',
+    a: () => `<p>Schau, ob das Handy laut gestellt ist, beim iPhone auch, ob der Stummmodus aus ist. In den <a href="#/profile/settings">Einstellungen</a> muss der Jubel-Ton eingeschaltet sein.</p>` },
+  { id: 'fertig', fix: 1, q: 'Ich kann eine Challenge nicht abschließen',
+    a: () => `<p>Hak zuerst alle Schritte ab. Je nach Challenge trägst du danach dein Ergebnis ein oder bestätigst, dass du es geschafft hast. Dann lässt sich „Abschließen“ antippen. Ging es sehr schnell, fragt die App einmal nach: Tippe dann noch einmal.</p>` },
+  { id: 'weg', fix: 1, q: 'Mein Fortschritt ist weg',
+    a: () => `<p>Öffne REAL LIFE so wie sonst: Browser und App vom Startbildschirm können getrennte Stände haben, und im privaten Modus wird nichts dauerhaft gespeichert.</p><p>Hast du eine Sicherung, tippe auf deinen Sicherungs-Link oder lade die Datei unter <a href="#/profile/backup">Sicherung</a>. Ohne Sicherung lässt sich der Stand leider nicht zurückholen.</p>` },
+];
+/* Seite → Thema. Erst „Seite/Unterseite“, dann die Seite. */
+const HELP_FOR = {
+  discover: 'start', challenges: 'finden', challenge: 'stufe', run: 'fertig', done: 'xp',
+  groups: 'gruppen', group: 'gruppen', join: 'gruppen', wall: 'gruppen', invite: 'herausfordern', reply: 'herausfordern',
+  progress: 'xp', 'progress/badges': 'badges', km: 'km',
+  profile: 'karte', cards: 'karte', share: 'karte', 'profile/sport': 'finden', 'profile/backup': 'handy', restore: 'handy', 'profile/settings': 'offline', privacy: 'daten',
+};
+function helpTopic(route, param) { return HELP_FOR[`${route}/${param}`] || HELP_FOR[route] || ''; }
+/* Woher man kam (für „Zurück“) und was aufgeklappt ist, nur für diese Sitzung */
+const HelpState = { from: '#/profile/settings', tab: 'profile', open: new Set() };
+/* Eingefügter Link: nur bekannte Link-Arten, geprüft wird der Inhalt wie immer auf der Zielseite */
+function pastedHash(raw) {
+  const m = /#\/(?:h|a|g|w|invite|reply|join|wall|restore)\/[^\s#]+/.exec(String(raw || ''));
+  return m ? m[0] : '';
+}
 const Views = {
   discover() {
     const s = Store.get();
@@ -4678,6 +4757,24 @@ const Views = {
         ${playerCard(s, t)}`).join('')}</div>
     `;
   },
+  /* Hilfe (Phase 33): #/help oder #/help/<Thema>. Das Thema zur Seite steht zuerst und ist aufgeklappt. */
+  help(topic) {
+    const s = Store.get();
+    const own = HELP.find((h) => h.id === topic);
+    const item = (h) => `<details class="more" data-help="${h.id}" ${HelpState.open.has(h.id) ? 'open' : ''}><summary>${esc(h.q)}${icon('chevron')}</summary><div class="small">${h.a(s)}</div></details>`;
+    const list = (fix) => HELP.filter((h) => !!h.fix === fix && h !== own).map(item).join('');
+    return `
+      ${backLink(HelpState.from, 'Zurück')}
+      <h1 class="h1">Hilfe</h1>
+      ${own ? `<h2 class="h2" style="margin-top:0">Zu dieser Seite</h2><section class="card help-list" id="helpOwn">${item(own)}</section>` : ''}
+      <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="helpTour" style="margin-top:16px">Tutorial ansehen (1 Minute)</a>
+      <h2 class="h2">Häufige Fragen</h2>
+      <section class="card help-list" id="helpFaq">${list(false)}</section>
+      <h2 class="h2">Etwas klappt nicht?</h2>
+      <section class="card help-list" id="helpFix">${list(true)}</section>
+      <p class="small muted" style="text-align:center;margin-top:24px"><a href="#/profile/settings">Einstellungen</a> · <a href="#/privacy">Datenschutz</a> · Version ${CONFIG.appVersion}</p>
+    `;
+  },
   /* Klick-Tutorial (Phase 13): ein Schritt pro Seite, Adresse #/tutorial/1 … */
   tutorial(param) {
     const n = TOUR.length;
@@ -5240,6 +5337,18 @@ const AfterRender = {
     if (code) Backup.decode(code).then(show);
     else show(Backup.getPending());
   },
+  help(root) {
+    root.querySelectorAll('details[data-help]').forEach((d) => d.addEventListener('toggle', () => { HelpState.open[d.open ? 'add' : 'delete'](d.dataset.help); }));
+    const input = root.querySelector('#helpLinkInput'), err = root.querySelector('#helpLinkError');
+    root.querySelector('#helpLinkForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const h = pastedHash(input.value);
+      if (h) { location.hash = h; return; }
+      err.textContent = 'Das ist kein Link aus REAL LIFE. Kopier den ganzen Link aus dem Chat.';
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    });
+  },
   tutorial(root, param) {
     const step = parseInt(root.querySelector('#tour').dataset.step, 10);
     const go = (k) => { if (k >= 1 && k <= TOUR.length) location.hash = '#/tutorial/' + k; };
@@ -5294,7 +5403,7 @@ function renderHeader() {
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Sicherung laden', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', km: 'Kilometer' };
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Sicherung laden', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', help: 'Hilfe', km: 'Kilometer' };
 const SUB_TITLES = { 'progress/badges': 'Badges', 'progress/verlauf': 'Verlauf', 'profile/edit': 'Profil bearbeiten', 'profile/sport': 'Deine Sportarten', 'profile/backup': 'Sicherung', 'profile/settings': 'Einstellungen & Hilfe' };
 function render() {
   const { name: route, param, key } = parseRoute();
@@ -5303,6 +5412,8 @@ function render() {
   document.body.classList.toggle('is-tour', route === 'tutorial');
   if (route !== 'tutorial') Tour.keys = null;
   if (route !== 'done') Party.stop();
+  if (route !== 'help' && route !== 'tutorial') { HelpState.from = key || '#/discover'; HelpState.tab = route; }
+  if (route === 'help' && key !== lastRoute) HelpState.open = new Set([param]);
   view.innerHTML = Views[route](param);
   if (key !== lastRoute) {
     view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
@@ -5313,8 +5424,11 @@ function render() {
     document.title = `${SUB_TITLES[`${route}/${param}`] || ROUTE_TITLES[route] || 'Start'} · REAL LIFE`;
   }
   if (AfterRender[route]) AfterRender[route](view, param);
-  renderTabs(route);
+  renderTabs(route === 'help' ? HelpState.tab : route);
   renderHeader();
+  const hb = document.getElementById('helpBtn'), topic = route === 'help' ? param : helpTopic(route, param);
+  hb.setAttribute('href', '#/help' + (topic ? '/' + encodeURIComponent(topic) : ''));
+  if (route === 'help') hb.setAttribute('aria-current', 'page'); else hb.removeAttribute('aria-current');
 }
 
 window.addEventListener('hashchange', render);

@@ -54,6 +54,7 @@ Bitte bei jedem Punkt notieren: ✓ geht, ✗ geht nicht (mit kurzer Beschreibun
 | 5.3 | Handy quer halten | Seite bleibt bedienbar | | |
 | 5.4 | Ton an, eine Challenge abschließen | Konfetti und kurzer Jubel, Lautstärke angenehm | | |
 | 5.5 | „Jubel-Ton ausschalten“ tippen, noch eine Challenge abschließen | Konfetti ohne Ton | | |
+| 5.6 | Herausforderungs-Link in WhatsApp kopieren, App öffnen → „?“ → „Ein Link öffnet sich nicht in der App“ → einfügen → „Link öffnen“ | Die Herausforderung erscheint in der App | | |
 
 ## Ergebnis
 - Gerät A (Modell, Android-Version, Chrome-Version):

@@ -91,6 +91,14 @@ a { color: var(--info); }
 .brand small { display: block; color: var(--text-3); font-weight: 600; letter-spacing: .12em; font-size: 10px; }
 .brand b { color: var(--accent); }
 .topbar .spacer { flex: 1; }
+/* Vereinswappen (Phase 27): Seitenverhältnis bleibt immer erhalten */
+.crest { display: block; object-fit: contain; flex: none; }
+.topbar .crest { width: 34px; height: 38px; }
+.topbar .xp-pill { white-space: nowrap; flex: none; }
+@media (max-width: 379px) { #topCrest:not([hidden]) + .brand small { display: none; } }
+.pcard-crest { position: absolute; top: 58px; right: var(--s4); width: 44px; height: 48px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
+.tour-club { display: flex; align-items: center; justify-content: center; gap: var(--s5); }
+.club-foot { display: flex; flex-direction: column; align-items: center; gap: var(--s2); margin-top: var(--s6, 24px); }
 
 main.view {
   width: 100%; max-width: var(--maxw); flex: 1;
@@ -510,6 +518,7 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
 <div class="app">
   <header class="topbar">
     <div class="topbar-inner">
+      <span id="topCrest" hidden></span>
       <div class="brand">REAL <b>LIFE</b><small>PLAY MORE. SCROLL LESS.</small></div>
       <div class="spacer"></div>
       <span class="offline-chip" id="offlineChip" role="status">Offline</span>
@@ -535,7 +544,11 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Zentrale Stellschrauben. Levelkurve und Skill-Berechnung werden in
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
+/* Vereinswappen (Phase 27): Original des Vereins als Data-URI, damit es offline und auf der geteilten Karte
+   immer da ist. Leer = die App zeigt nirgends ein Wappen. */
+const CREST = '';
 const CONFIG = {
+  club: 'FSV 1966 Zöbingen',
   appVersion: '0.26.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
@@ -3088,6 +3101,8 @@ function cardTier(level, best) {
 const tierIndex = (t) => CONFIG.cardTiers.indexOf(t);
 function bumpCard(s, level) { s.cardBest = cardTier(level, s.cardBest).id; }
 const SKILL_SHORT = { MOVEMENT: 'BEW', SKILLS: 'TEC', TEAMWORK: 'TEAM', CREATIVITY: 'KREA', COURAGE: 'NEU' };
+/* Wappen als <img>; ohne Text ist es Schmuck und wird nicht vorgelesen */
+const crest = (cls, w, h, alt) => (CREST ? `<img class="crest ${cls}" src="${CREST}" width="${w}" height="${h}" alt="${esc(alt || '')}">` : '');
 function playerCard(s, forceTier) {
   const pr = computeProgress(s);
   const lv = pr.level;
@@ -3100,6 +3115,7 @@ function playerCard(s, forceTier) {
         <div class="pcard-lv"><b>${lv.level}</b><span>LEVEL</span></div>
         <span class="pcard-tier">${esc(tier.label)}</span>
       </div>
+      ${crest('pcard-crest', 44, 48)}
       <div class="pcard-av">${avatar(s)}</div>
       <p class="pcard-name">${esc(s.profile.name)}</p>
       <p class="pcard-sub">${pr.xp} XP${maxed ? '' : ` · noch ${lv.to - pr.xp} bis Level ${lv.level + 1}`}</p>
@@ -3180,6 +3196,13 @@ const ShareCard = (() => {
     x.fillStyle = 'rgba(0,0,0,.32)'; box(x, W - 116 - pw, 122, pw, 70, 35); x.fill();
     x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.stroke();
     text(x, label, W - 116 - pw / 2, 169, 34, 800, k.ink, 'center');
+    /* Vereinswappen unter der Kartenstufe, rechtsbündig, höchstens 120 × 130 */
+    if (CREST) {
+      const c = await loadImage(CREST);
+      const f = Math.min(120 / c.naturalWidth, 130 / c.naturalHeight);
+      const cw = c.naturalWidth * f, ch = c.naturalHeight * f;
+      x.drawImage(c, W - 116 - cw, 212, cw, ch);
+    }
     /* Avatar: eigenes Bild, Heldenfigur, Emoji oder Anfangsbuchstabe */
     const ax = W / 2, ay = 400, ar = 180;
     const disc = (r, c) => { x.beginPath(); x.arc(ax, ay, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); };
@@ -3487,7 +3510,7 @@ const tourFig = (s, tier, e, label) => `<div class="pcard tier-${tier}" style="w
 const TOUR = [
   { title: 'Willkommen bei <span class="accent">REAL LIFE</span>',
     text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst. In einer Minute weißt du, wie alles geht.',
-    art: () => `<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div>` },
+    art: () => `<div class="tour-club">${crest('', 112, 124)}<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div></div>` },
   { title: 'Challenge aussuchen',
     text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
     art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(ttl(c))}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c.durationMin)}</div></div>
@@ -4058,6 +4081,7 @@ const Views = {
         </a>
       </div>
       <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
+      ${CREST ? `<div class="club-foot" id="clubFoot">${crest('', 72, 80, 'Vereinswappen ' + CONFIG.club)}<p class="small" style="margin:0;font-weight:700">${esc(CONFIG.club)}</p></div>` : ''}
       <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
     `;
   },
@@ -4849,6 +4873,8 @@ function renderTabs(route) {
   ).join('');
 }
 function renderHeader() {
+  const top = document.getElementById('topCrest');
+  if (CREST && top.hidden) { top.innerHTML = crest('', 34, 38, 'Vereinswappen ' + CONFIG.club); top.hidden = false; }
   const s = Store.get();
   document.getElementById('xpPillLevel').textContent = computeProgress(s).level.level;
   document.getElementById('xpPillXp').textContent = `${s.xp} XP`;

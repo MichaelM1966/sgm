@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.33.0 – 23.12.2026 – Phase 33 (Hilfe, Wunsch Michael)
+- Neu: „?“ oben rechts auf jeder Seite. Es öffnet die Hilfe, die Frage zur aktuellen Seite steht zuerst und ist aufgeklappt. „Zurück“ führt wieder dorthin.
+- 12 häufige Fragen (XP, Stufen, Gruppen, neues Handy, offline …) und 5 Lösungen unter „Etwas klappt nicht?“. Dazu der Weg zum Tutorial.
+- Neu: Kopierte Links (Herausforderung, Antwort, Gruppe, Gruppenwand, Sicherung) lassen sich in der Hilfe einfügen. Das hilft, wenn WhatsApp sie im Browser statt in der App öffnet.
+- Hilfe auch unter Profil → Einstellungen & Hilfe. Auf schmalen Handys rückt die Kopfzeile zusammen, offline ohne Slogan.
+- Noch nicht enthalten: Ansprechpartner im Verein und Erklärvideo.
+- Spielstand-Version bleibt 10. Tests: 9 neue Prüfungen (33.1–33.9), Größengrenze in 6.8 jetzt 440 KB. Insgesamt 338.
+
 ## 0.32.0 – 23.12.2026 – Phase 32 (Fünf klare Bereiche, Wunsch Michael)
 - Neu unten in der Leiste: „Gruppen“. Dort stehen Gruppen und Herausforderungen (bisher im Fortschritt).
 - Entdecken: Slogan und „Dein Level“ bleiben. Darunter kommen gleich die Vorschläge. Kürzere Begrüßung. Hinweise (Update, Sicherung, Startbildschirm) erscheinen höchstens einzeln und erst nach den Vorschlägen.

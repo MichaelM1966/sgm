@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–32).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–33).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -177,7 +177,7 @@ function check(id, name, ok, detail) {
   const t0 = Date.now(); await pg.goto(BASE + '#/discover'); await pg.waitForSelector('#view h1');
   const loadMs = Date.now() - t0;
   const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
-  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 400 KB (ab Phase 27: Vereinswappen)', loadMs < 1000 && bytes < 400 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
+  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 440 KB (ab Phase 33: Hilfe)', loadMs < 1000 && bytes < 440 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
 
   const man = await (await pg.request.get(BASE.replace('index.html', 'manifest.webmanifest'))).json();
   const iconsOk = await Promise.all(man.icons.map(async (i) => (await pg.request.get(BASE.replace('index.html', i.src))).ok()));
@@ -1814,6 +1814,54 @@ function check(id, name, ok, detail) {
   check('32.10', 'Unbekannte Unterseite zeigt das Profil', await p32.locator('#profileMenu').count() === 1);
   check('32.11', 'Version mit Cache, keine Fehler in der Konsole (Phase 32)', err32.length === 0 && await p32.evaluate(() => CONFIG.phase >= 32), err32.join(' | '));
   await c32.close();
+
+  /* ---------- Phase 33: Hilfe ---------- */
+  const c33 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p33 = await c33.newPage();
+  const err33 = [];
+  p33.on('pageerror', (e) => err33.push(e.message));
+  p33.on('console', (m) => { if (m.type() === 'error') err33.push(m.text()); });
+  const go33 = async (h) => { await p33.goto(BASE + h); await p33.waitForSelector('#view > *'); };
+  await go33('#/discover');
+  const map33 = await p33.evaluate(async () => {
+    const g = Group.create('Familie Muster').code, c = CHALLENGES[0].id, out = {};
+    for (const r of ['discover', 'challenges', 'challenge/' + c, 'run', 'groups', 'group/' + g, 'progress', 'progress/badges', 'km', 'profile', 'profile/sport', 'profile/backup', 'profile/settings', 'privacy', 'cards', 'share', 'restore']) {
+      location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 60)); out[r.replace(g, 'x').replace(c, 'x')] = document.getElementById('helpBtn').getAttribute('href').replace('#/help/', '');
+    }
+    return { out, known: Object.values(HELP_FOR).every((t) => HELP.some((h) => h.id === t)), unique: new Set(HELP.map((h) => h.id)).size === HELP.length };
+  });
+  const m33 = map33.out;
+  check('33.1', '„?“ auf jeder Seite, führt zum passenden Thema', map33.known && map33.unique && m33.discover === 'start' && m33['challenge/x'] === 'stufe' && m33.run === 'fertig' && m33['group/x'] === 'gruppen' && m33['progress/badges'] === 'badges' && m33.km === 'km' && m33['profile/backup'] === 'handy' && Object.values(m33).every((v) => !v.startsWith('#')), JSON.stringify(m33));
+  await go33('#/groups'); await p33.click('#helpBtn'); await p33.waitForSelector('#helpOwn');
+  const own33 = await p33.evaluate(() => ({ open: [...document.querySelectorAll('details[data-help]')].filter((d) => d.open).map((d) => d.dataset.help).join(), own: document.querySelector('#helpOwn details').dataset.help, twice: document.querySelectorAll('[data-help="gruppen"]').length, tab: document.querySelector('.tab[aria-current]').innerText.trim(), title: document.title }));
+  check('33.2', 'Hilfe aus Gruppen: Gruppenfrage steht zuerst und ist als einzige aufgeklappt', own33.open === 'gruppen' && own33.own === 'gruppen' && own33.twice === 1 && own33.tab === 'Gruppen' && own33.title.startsWith('Hilfe'), JSON.stringify(own33));
+  await p33.click('[data-help="xp"] summary'); await p33.waitForTimeout(80); await p33.evaluate(() => Bus.emit('change'));
+  check('33.3', 'Aufgeklapptes bleibt offen, wenn die Seite neu gezeichnet wird', await p33.evaluate(() => document.querySelector('[data-help="xp"]').open && document.querySelector('[data-help="gruppen"]').open));
+  await p33.click('#view .back'); await p33.waitForSelector('#createGroup', { state: 'attached' });
+  check('33.4', '„Zurück“ führt zur Seite, von der man kam', p33.url().endsWith('#/groups'));
+  /* Eingefügte Links: bekannte Arten öffnen, Fremdes ablehnen */
+  const inv33 = await p33.evaluate(() => { Profile.save({ name: 'Alex', color: 0, favoriteCategory: null, avatar: null, sports: [], ageGroup: null }); return Invite.enc({ v: 1, i: 'abcdefgh', c: CHALLENGES[0].id, s: 'EASY', n: 'Mia' }); });
+  await go33('#/help/link'); await p33.fill('#helpLinkInput', 'https://example.org/#/design'); await p33.click('#helpLinkForm button');
+  const bad33 = [p33.url().endsWith('#/help/link'), (await p33.locator('#helpLinkError').innerText()).length > 0];
+  await p33.fill('#helpLinkInput', `Mia fordert dich heraus: https://michaelm1966.github.io/sgm/bewegungs-challenge/#/invite/${inv33} Viel Spaß`); await p33.click('#helpLinkForm button'); await p33.waitForSelector('#acceptBtn');
+  const back33 = await p33.evaluate(async () => (await Backup.link(Store.get())));
+  await go33('#/help/link'); await p33.fill('#helpLinkInput', back33); await p33.click('#helpLinkForm button'); await p33.waitForSelector('#restoreBtn');
+  check('33.5', 'Kopierter Link (auch mit Text drumherum) öffnet sich, fremder Link wird abgelehnt', bad33.every(Boolean), bad33.join());
+  await go33('#/help/gibtsnicht');
+  check('33.6', 'Unbekanntes Thema zeigt die Hilfe ohne eigene Frage', await p33.locator('#helpOwn').count() === 0 && await p33.locator('#helpFaq details').count() + await p33.locator('#helpFix details').count() === await p33.evaluate(() => HELP.length));
+  const links33 = await p33.evaluate(() => [...document.querySelectorAll('#view a[href^="#/"]')].map((a) => a.getAttribute('href').slice(2).split('/')).filter(([r, x]) => !Views[r] || (r === 'profile' && x && !ProfilePages[x])).length);
+  check('33.7', 'Alle Links in der Hilfe führen zu echten Seiten', links33 === 0, links33);
+  const fit33 = await p33.evaluate(async () => {
+    document.querySelectorAll('details[data-help]').forEach((d) => { d.open = true; });
+    const out = [];
+    for (const off of [false, true]) { document.body.classList.toggle('is-offline', off); document.getElementById('xpPillXp').textContent = '8747 XP'; const b = document.getElementById('helpBtn').getBoundingClientRect(); out.push(document.documentElement.scrollWidth <= 320 && b.right <= 320 && b.width >= 44 && b.height >= 44); }
+    document.body.classList.remove('is-offline');
+    out.push([...document.querySelectorAll('#view .btn, #view summary, #view .text-input')].every((e) => e.getBoundingClientRect().height >= 44));
+    return out;
+  });
+  check('33.8', '320 px: Kopfzeile passt auch offline mit viel XP, nichts scrollt seitlich, Tippflächen mind. 44 px', fit33.every(Boolean), fit33.join());
+  check('33.9', 'Version mit Cache, keine Fehler in der Konsole (Phase 33)', err33.length === 0 && await p33.evaluate(() => CONFIG.phase >= 33) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p33.evaluate(() => CONFIG.appVersion)}'`), err33.join(' | '));
+  await c33.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

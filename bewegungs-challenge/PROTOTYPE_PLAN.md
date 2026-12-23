@@ -325,3 +325,9 @@ Wunsch Michael: App klarer strukturieren. „Entdecken“ mit Slogan und Level b
 - Unterseiten: `#/progress/badges`, `#/progress/verlauf`, `#/profile/edit`, `/sport`, `/backup`, `/settings` (`ProfilePages`).
 - `discoverHint` wählt genau einen Hinweis: Update vor Sicherung vor Startbildschirm. Neue Hinweise dort einreihen, nicht zusätzlich auf Entdecken stellen.
 - `Profile.save` ändert nur, was übergeben wird. Profil und Sportarten werden getrennt gespeichert.
+
+## Phase 33 – Hilfe (23.12.2026)
+Wunsch Michael: interne Hilfe über ein „?“ auf jeder Seite.
+- Texte stehen in `HELP`, `HELP_FOR` ordnet jeder Seite ein Thema zu. Zahlen kommen aus `CONFIG`. Neue Seite = neuer Eintrag in `HELP_FOR`.
+- Eingefügte Links prüft `pastedHash` auf bekannte Arten, den Inhalt prüft wie immer die Zielseite.
+- Offen: Ansprechpartner im Verein, Link zum Erklärvideo (beides wartet auf Michael).

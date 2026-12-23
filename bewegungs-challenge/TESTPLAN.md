@@ -542,3 +542,19 @@ Angepasst: 10.2, 10.5, 11.3 (neue Adressen).
 | 32.11 | Version, Cache, keine Konsolenfehler | bestanden |
 
 Angepasst: Prüfungen zu Profil, Sicherung, Fortschritt und Filtern öffnen jetzt die neuen Unterseiten.
+
+## Phase 33 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 338 von 338 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 33.1 | „?“ auf jeder Seite führt zum passenden Thema | bestanden |
+| 33.2 | Frage zur Seite zuerst und als einzige aufgeklappt | bestanden |
+| 33.3 | Aufgeklapptes bleibt beim Neuzeichnen offen | bestanden |
+| 33.4 | „Zurück“ führt zur vorigen Seite | bestanden |
+| 33.5 | Kopierte Links öffnen, fremde ablehnen | bestanden |
+| 33.6 | Unbekanntes Thema | bestanden |
+| 33.7 | Links in der Hilfe führen zu echten Seiten | bestanden |
+| 33.8 | 320 px, Kopfzeile auch offline, Tippflächen | bestanden |
+| 33.9 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: 6.8 (Größengrenze 440 KB). Am echten Handy prüfen: `GERAETETEST.md`, 5.6.

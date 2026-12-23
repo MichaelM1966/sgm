@@ -52,6 +52,8 @@ Bitte bei jedem Punkt notieren: ✓ geht, ✗ geht nicht (mit kurzer Beschreibun
 | 5.1 | A: TalkBack an, B: VoiceOver an; Profil und eine Challenge durchwischen | Alle Knöpfe werden sinnvoll vorgelesen | | |
 | 5.2 | Schrift im Handy auf sehr groß stellen | Nichts abgeschnitten, kein seitliches Scrollen | | |
 | 5.3 | Handy quer halten | Seite bleibt bedienbar | | |
+| 5.4 | Ton an, eine Challenge abschließen | Konfetti und kurzer Jubel, Lautstärke angenehm | | |
+| 5.5 | „Jubel-Ton ausschalten“ tippen, noch eine Challenge abschließen | Konfetti ohne Ton | | |
 
 ## Ergebnis
 - Gerät A (Modell, Android-Version, Chrome-Version):

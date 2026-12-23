@@ -10,6 +10,7 @@ Bitte bei jedem Punkt notieren: ✓ geht, ✗ geht nicht (mit kurzer Beschreibun
 | 1.1 | Adresse öffnen | Startseite „Raus aus dem Feed“, Karte „REAL LIFE auf den Startbildschirm“ | | |
 | 1.2 | A: „App installieren“ bzw. Menü ⋮ → App installieren. B: Teilen → Zum Home-Bildschirm | Symbol auf dem Startbildschirm, App öffnet ohne Adressleiste | | |
 | 1.3 | Im Profil Spitznamen eintragen (A „Papa“, B „Lena“) | „Profil gespeichert“ | | |
+| 1.3b | Profil → „Eigenes Bild“: einmal aus der Galerie, einmal mit der Kamera | Bild steht richtig herum, Ausschnitt lässt sich schieben, Karte zeigt es | | |
 | 1.4 | Flugmodus an, App schließen und neu öffnen | App lädt, oben „Offline“ | | |
 | 1.5 | Offline eine Challenge in Stufe Leicht machen | XP steigen, Erfolgsseite erscheint | | |
 | 1.6 | Flugmodus aus | „Offline“ verschwindet | | |

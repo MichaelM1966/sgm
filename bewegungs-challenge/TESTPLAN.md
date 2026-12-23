@@ -387,6 +387,25 @@ Angepasst: 2.1, 2.4, 4.1, 14.1, 14.2, 14.6, 14.7, 14.10, 17.6, 19.11, 20.10, 20.
 
 Angepasst: 6.8, 21.9.
 
+## Phase 23 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 256 von 256 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 23.1 | Kaputte Datei: verständliche Meldung | bestanden |
+| 23.2 | Zuschneiden: Mitte, Schieben | bestanden |
+| 23.3 | Passt auf 320 px, mind. 44 px | bestanden |
+| 23.4 | Speichern, Karte, Neuladen | bestanden |
+| 23.5 | Nicht in Spielstand, Link oder Sicherungsdatei | bestanden |
+| 23.6 | Kein Netzverkehr außer App-Dateien | bestanden |
+| 23.7 | Nur gültiges JPEG wird angezeigt | bestanden |
+| 23.8 | Andere Änderungen behalten das Bild, Figur löscht es | bestanden |
+| 23.9 | Eigene Sicherung behält es, fremder Stand und Zurücksetzen löschen es | bestanden |
+| 23.10 | Datenschutzseite erklärt das Bild | bestanden |
+| 23.11 | Version 0.23.0, Cache | bestanden |
+| 23.12 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 13.7, 22.3, 22.6.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

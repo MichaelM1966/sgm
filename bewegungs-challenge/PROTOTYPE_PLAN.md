@@ -296,3 +296,9 @@ Wunsch Michael: Sicherung, Sicherungsdatei und Laden im Profil klarer machen.
 Wunsch Michael: das FSV-Wappen an verschiedenen Stellen der App.
 - Ein Bild für alle Stellen: `CREST` (Data-URI), ausgegeben über `crest()`. Ist `CREST` leer, zeigt die App nirgends ein Wappen.
 - Das Wappen wird nicht umgefärbt oder verzerrt. Der weiße Rand gehört zur Originaldatei und hebt es vom dunklen Grund ab.
+
+## Phase 28 – Suche in der Bibliothek (23.12.2026)
+Wunsch Michael: Suchfunktion für Challenges.
+- `Search` durchsucht die Challenges direkt auf dem Gerät. Andere Wörter für dasselbe stehen in `Search.also` und lassen sich dort ergänzen.
+- Titel und Schlagwörter zählen auch mitten im Wort, Beschreibung, Schritte und Stufen nur am Wortanfang.
+- Beim Tippen wird nur die Trefferliste neu gezeichnet (`libResults`), damit die Tastatur offen bleibt.

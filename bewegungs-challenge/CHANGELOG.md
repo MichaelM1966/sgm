@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.28.0 – 23.12.2026 – Phase 28 (Suche in der Bibliothek, Wunsch Michael)
+- Neu: Suchfeld oben in der Bibliothek. Die Treffer erscheinen beim Tippen, die besten (Wort im Titel) zuerst. Durchsucht werden Titel, Kategorie, Sportart, Skills, Ort/Mit wem/Material, Beschreibung, Schritte und Stufen.
+- Groß- und Kleinschreibung, Umlaute und ß sind egal. Einige andere Wörter für dasselbe sind hinterlegt (z. B. „Balance“ und „Gleichgewicht“, „joggen“ und „Lauf“).
+- Suche und Filter wirken zusammen. Beim Suchen sind die Filter eingeklappt, damit die Treffer nicht unter der Handy-Tastatur liegen. Blenden Filter Treffer aus, hilft „Ohne Filter suchen“.
+- Passt die Suche zu einer Sportart, die im Profil nicht gewählt ist, nennt die App sie mit Link zur Auswahl.
+- Spielstand-Version bleibt 10, gespeichert wird die Suche nicht.
+- Tests: 11 neue Prüfungen (28.1–28.11), insgesamt 294.
+
 ## 0.27.0 – 23.12.2026 – Phase 27 (Vereinswappen, Wunsch Michael)
 - Neu: Das Wappen des FSV 1966 Zöbingen steht in der Kopfzeile, in der Begrüßung (Tutorial, Schritt 1), auf der Spielerkarte, auf dem geteilten Bild und am Ende des Profils.
 - Original des Vereins, nur zugeschnitten und verkleinert (320 × 371, 9 KB). Es steckt als `CREST` in `index.html` und ist damit auch offline da.

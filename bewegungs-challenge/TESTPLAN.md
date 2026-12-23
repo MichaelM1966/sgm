@@ -464,3 +464,19 @@ Angepasst: 6.8 (Grenze 400 KB, jetzt 366 KB), 26.6.
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.
+
+## Phase 28 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 294 von 294 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 28.1 | Tippen filtert sofort, Fokus bleibt | bestanden |
+| 28.2 | Groß/klein, Umlaute, Wortfolge egal | bestanden |
+| 28.3 | Titel zuerst, „rad“ findet nicht „gerade“ | bestanden |
+| 28.4 | Suche und Filter zusammen, „Ohne Filter suchen“ | bestanden |
+| 28.5 | Hinweis auf nicht gewählte Sportart | bestanden |
+| 28.6 | Kein Treffer, Sonderzeichen, Suche leeren | bestanden |
+| 28.7 | Suche bleibt nach „Zurück“, Kachel startet ohne Suche | bestanden |
+| 28.8 | Passt auf 320 px, mind. 44 px, Schrift 16 px | bestanden |
+| 28.9 | Version, Cache, keine Konsolenfehler | bestanden |
+| 28.10 | Filter beim Suchen eingeklappt | bestanden |
+| 28.11 | Andere Wörter für dasselbe | bestanden |

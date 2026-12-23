@@ -1,12 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
 ## 0.22.0 – 23.12.2026 – Phase 22 (Helden-Avatare, Wunsch Michael)
-- 18 neue Avatare als eigene Zeichnungen (SVG in `HERO_ART`): Helden und Fantasy-Figuren. 12 sofort frei, 6 ab Level 2, 7, 12, 18, 35 und 45. Zusammen mit den Emoji-Figuren 42 Avatare.
+- 18 neue Avatare als eigene Zeichnungen (SVG in `HERO_ART`): Helden und Fantasy-Figuren. Erwachsener Comic-Stil mit ernsten Gesichtern, Licht und Schatten (erste, rundere Fassung auf Wunsch von Michael ersetzt). 12 sofort frei, 6 ab Level 2, 7, 12, 18, 35 und 45. Zusammen mit den Emoji-Figuren 42 Avatare.
 - Bewusst keine Figuren, Namen oder Zeichen aus Comics und Filmen (Marken- und Urheberrecht).
 - Auswahl im Profil in zwei Gruppen: „Helden & Fantasy“ und „Tiere & Symbole“. Bisher gewählte Avatare bleiben.
 - Behoben: Das Profil nannte 5 statt 10 Extra-Challenges je Sportart.
 - Spielstand-Version bleibt 10.
-- Tests: 7 neue Prüfungen (22.1–22.7), insgesamt 244. Angepasst: 6.8 (Grenze 360 statt 320 KB, jetzt 320 KB), 21.9 (ohne feste Version).
+- Tests: 7 neue Prüfungen (22.1–22.7), insgesamt 244. Angepasst: 6.8 (Grenze 360 statt 320 KB, jetzt 328 KB), 21.9 (ohne feste Version).
 
 ## 0.21.0 – 23.12.2026 – Phase 21 (Inhalte, aus der kritischen Prüfung)
 - 12 neue Kern-Challenges (15 → 27), sportartneutral und für alle Altersgruppen: Treppen-Tag, Bewegte Pause, Zu Fuß erledigt, Wandsitzen, Liegestütz-Leiter, Fünf-Übungen-Runde, Werfen und Fangen, Andere Hand, Zielwurf, Parcours im Park, Bei jedem Wetter, Vorturnen. Viele gehen auch drinnen.

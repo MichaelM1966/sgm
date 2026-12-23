@@ -1282,7 +1282,7 @@ function check(id, name, ok, detail) {
     const h = CONFIG.avatars.filter((a) => a.hero);
     return { n: h.length, free: h.filter((a) => !a.level).length, lv: h.filter((a) => a.level).map((a) => a.level).join(),
       ids: new Set(CONFIG.avatars.map((a) => a.id)).size === CONFIG.avatars.length,
-      drawn: h.every((a) => { const s = document.querySelector(`#avatarGrid input[value="${a.id}"]`).parentNode.querySelector('svg.hero-svg'); return s && s.querySelectorAll('g > *').length > 5 && !/undefined|NaN/.test(s.outerHTML); }) };
+      drawn: h.every((a) => { const s = document.querySelector(`#avatarGrid input[value="${a.id}"]`).parentNode.querySelector('svg.hero-svg'); return s && s.querySelectorAll('path').length > 15 && !/undefined|NaN/.test(s.outerHTML); }) };
   });
   check('22.1', '18 Heldenfiguren, 12 sofort frei, 6 ab Level 2 bis 45, Kennungen eindeutig', h22.n === 18 && h22.free === 12 && h22.lv === '2,7,12,18,35,45' && h22.ids, JSON.stringify(h22));
   check('22.2', 'Jede Heldenfigur ist in der Auswahl gezeichnet', h22.drawn);

@@ -435,6 +435,19 @@ Angepasst: 23.11.
 
 Angepasst: 24.8.
 
+## Phase 26 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 277 von 277 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 26.1 | Status zeigt alle vier Zustände und aktualisiert sich sofort | bestanden |
+| 26.2 | Sichern und Laden getrennt, nur ein Hauptknopf | bestanden |
+| 26.3 | Aufklapper zu, öffnen per Tastatur und Tippen | bestanden |
+| 26.4 | Passt auf 320 px, mind. 44 px | bestanden |
+| 26.5 | Kopieren fehlgeschlagen: kein Erfolgshäkchen | bestanden |
+| 26.6 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: 9.16, 25.6.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.26.0 – 23.12.2026 – Phase 26 (Sicherung übersichtlicher, Wunsch Michael)
+- Profil: Der Bereich „Sicherung“ ist neu aufgeteilt. Oben steht der Stand auf einen Blick (nichts zu sichern, noch nicht gesichert, letzte Sicherung mit Zahl der neuen Einträge), darunter getrennt „Fortschritt sichern“ und „Sicherung laden“.
+- Link einfügen und die Hinweise („Gut zu wissen“) sind zugeklappt. Der Bereich steht jetzt vor „Deine Daten“.
+- Einheitliche Wörter: „Als Datei sichern“, „Sicherungsdatei laden“, „Sicherung laden“ statt „Sicherungsdatei“ und „Wiederherstellen“.
+- Behoben: Schlug „Link kopieren“ fehl, zeigte der Hinweis trotzdem ein Erfolgshäkchen.
+- Links und Dateien haben dasselbe Format wie bisher, alte Sicherungen gehen weiter. Spielstand-Version bleibt 10.
+- Tests: 6 neue Prüfungen (26.1–26.6), insgesamt 277. Angepasst: 9.16 (erst aufklappen), 25.6 (ohne feste Version).
+
 ## 0.25.0 – 23.12.2026 – Phase 25 (Eigenes Bild auf der geteilten Karte, Wunsch Michael)
 - Neu: Wer ein eigenes Profilbild hat, sieht unter „Karte teilen“ den Schalter „Eigenes Bild zeigen“. Er ist bei jedem Öffnen aus und wird nicht gespeichert. Die Vorschau zeigt sofort, was verschickt wird.
 - Hinweis am Schalter, dass das Bild mitgeschickt wird und weitergegeben werden kann; bei Kind und Jugend zusätzlich „frag vorher deine Eltern“.

@@ -21,10 +21,10 @@ Bitte bei jedem Punkt notieren: ✓ geht, ✗ geht nicht (mit kurzer Beschreibun
 |---|---|---|---|---|
 | 2.1 | Profil → „Sicherungs-Link senden“ | Teilen-Menü geht auf, WhatsApp wählbar | | |
 | 2.2 | Link an sich selbst schicken (WhatsApp „Notiz an mich“ oder Mail) | Nachricht mit Link kommt an | | |
-| 2.3 | Link in WhatsApp antippen | Seite „Fortschritt wiederherstellen“ mit Name und Level. **iPhone: öffnet sich in Safari oder in der App?** | | |
-| 2.4 | B: Link in WhatsApp lange drücken → Kopieren, App öffnen → Profil → „Sicherungs-Link einfügen“ → „Link öffnen“ | Vorschau erscheint in der App | | |
-| 2.5 | „Sicherungsdatei“ antippen | A: Teilen-Menü mit Datei oder Download. B: Teilen-Menü mit Datei („In Dateien sichern“) | | |
-| 2.6 | „Testprofil zurücksetzen“, dann „Aus Sicherungsdatei wiederherstellen“ und die Datei wählen | Stand ist wieder da | | |
+| 2.3 | Link in WhatsApp antippen | Seite „Sicherung laden“ mit Name und Level. **iPhone: öffnet sich in Safari oder in der App?** | | |
+| 2.4 | B: Link in WhatsApp lange drücken → Kopieren, App öffnen → Profil → „Link öffnet sich nicht in der App?“ → einfügen → „Link laden“ | Vorschau erscheint in der App | | |
+| 2.5 | „Als Datei sichern“ antippen | A: Teilen-Menü mit Datei oder Download. B: Teilen-Menü mit Datei („In Dateien sichern“) | | |
+| 2.6 | „Testprofil zurücksetzen“, dann „Sicherungsdatei laden“ und die Datei wählen | Stand ist wieder da | | |
 
 ## 3. Herausfordern
 | Nr | Schritt | Erwartet | A | B |

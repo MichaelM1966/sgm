@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.29.0 – 23.12.2026 – Phase 29 (Kurzer Gruppenwand-Link, Wunsch Michael)
+- Der Link „Der Gruppe melden“ ist deutlich kürzer: `#/w/…` statt `#/wall/…`, die Daten sind kompakt gepackt, `index.html` fällt weg (außer beim Öffnen als Datei). Ein Prüfzeichen erkennt abgeschnittene Links.
+- Der Text dazu ist knapper: „Geschafft! 💪 Micha hat „Wandsitzen“ gemeistert. Für die Gruppenwand von „…“ hier tippen:“
+- Statt der genauen Uhrzeit steht nur noch der Tag im Link.
+- Alte Links funktionieren weiter. Wer noch eine ältere App-Version offen hat, muss sie einmal neu laden, damit der kurze Link klappt.
+- Herausforderungen, Antworten, Gruppeneinladungen und Sicherungen sind unverändert. Spielstand-Version bleibt 10.
+- Tests: 7 neue Prüfungen (29.1–29.7), insgesamt 301. Angepasst: 11.6 (neue Adresse).
+
 ## 0.28.0 – 23.12.2026 – Phase 28 (Suche in der Bibliothek, Wunsch Michael)
 - Neu: Suchfeld oben in der Bibliothek. Die Treffer erscheinen beim Tippen, die besten (Wort im Titel) zuerst. Durchsucht werden Titel, Kategorie, Sportart, Skills, Ort/Mit wem/Material, Beschreibung, Schritte und Stufen.
 - Groß- und Kleinschreibung, Umlaute und ß sind egal. Einige andere Wörter für dasselbe sind hinterlegt (z. B. „Balance“ und „Gleichgewicht“, „joggen“ und „Lauf“).

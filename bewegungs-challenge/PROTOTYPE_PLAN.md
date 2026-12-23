@@ -302,3 +302,9 @@ Wunsch Michael: Suchfunktion für Challenges.
 - `Search` durchsucht die Challenges direkt auf dem Gerät. Andere Wörter für dasselbe stehen in `Search.also` und lassen sich dort ergänzen.
 - Titel und Schlagwörter zählen auch mitten im Wort, Beschreibung, Schritte und Stufen nur am Wortanfang.
 - Beim Tippen wird nur die Trefferliste neu gezeichnet (`libResults`), damit die Tastatur offen bleibt.
+
+## Phase 29 – Kurzer Gruppenwand-Link (23.12.2026)
+Wunsch Michael: Link und Text für „Der Gruppe melden“ kürzen.
+- `#/w/<code>`: Tag (3, Base36, Tage seit 1970), Challenge (3, Hash der Kennung), Stufe (E/M/H), Gruppen-Code (6), Personen-Kennung (8), Prüfzeichen (2), dann Spitzname und Gruppenname (Base64url).
+- `Group.readWall` liest beide Formate, alte Links `#/wall/…` (JSON) gelten weiter.
+- Neue Challenges brauchen ein eigenes Kürzel; Prüfung 29.5 schlägt bei einer Überschneidung an.

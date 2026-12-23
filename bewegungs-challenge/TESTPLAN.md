@@ -406,6 +406,22 @@ Angepasst: 6.8, 21.9.
 
 Angepasst: 13.7, 22.3, 22.6.
 
+## Phase 24 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 265 von 265 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 24.1 | Ohne Spitznamen: Hinweis statt Bild | bestanden |
+| 24.2 | Profil → „Karte teilen“ zeigt das Bild, 1080 × 1350 | bestanden |
+| 24.3 | Passt auf 320 px, Knöpfe mind. 44 px | bestanden |
+| 24.4 | Teilen-Menü bekommt genau ein PNG, sonst nichts | bestanden |
+| 24.5 | Ohne Teilen-Menü wird gespeichert, Abbrechen meldet nichts | bestanden |
+| 24.6 | Eigenes Profilbild ist nicht auf dem Bild | bestanden |
+| 24.7 | Alle Kartenstufen und Avatar-Arten lassen sich zeichnen | bestanden |
+| 24.8 | Datenschutzseite, Version, Cache | bestanden |
+| 24.9 | Kein Netzverkehr, keine Konsolenfehler | bestanden |
+
+Angepasst: 23.11.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

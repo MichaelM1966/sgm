@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.24.0 – 23.12.2026 – Phase 24 (Spielerkarte teilen, Wunsch Michael)
+- Neu: Im Profil macht „Karte teilen“ (`#/share`) aus der Spielerkarte ein Bild (PNG, 1080 × 1350) in den Farben der Kartenstufe. Erst ansehen, dann über das Teilen-Menü verschicken oder speichern.
+- Auf dem Bild: Spitzname, Avatar, Level, XP, Skills, Anzahl Challenges und Badges, dazu die Adresse der App. Ein eigenes Profilbild kommt nie darauf, dann steht dort die gewählte Figur oder der Anfangsbuchstabe.
+- Das Bild entsteht auf dem Handy (`ShareCard`), es wird nichts hochgeladen. Ohne Spitznamen bittet die App zuerst um einen.
+- Datenschutzseite ergänzt. Spielstand-Version bleibt 10.
+- Tests: 9 neue Prüfungen (24.1–24.9), insgesamt 265. Angepasst: 23.11 (ohne feste Version).
+
 ## 0.23.0 – 23.12.2026 – Phase 23 (Eigenes Profilbild, Wunsch Michael)
 - Neu: Eigenes Bild als Profilbild, freiwillig und für alle Altersgruppen. Im Profil unter „Avatar“ auf „Eigenes Bild“ tippen, Ausschnitt schieben und Größe wählen, speichern.
 - Das Bild bleibt nur auf dem Gerät (`Photo`, eigener Schlüssel `reallife.photo`). Es steckt nicht im Spielstand, in keinem Link und in keiner Sicherung. In Sicherungen steht weiter die zuletzt gewählte Figur.

@@ -272,3 +272,9 @@ Nr. 7 und 15 aus der kritischen Prüfung. Entwurf im Challenge-Doc (Abschnitt �
 Wunsch Michael: weitere Avatare im Stil von Superhelden.
 - Eigene SVG-Zeichnungen statt geschützter Comic-Figuren. `HERO_ART` baut sie aus gemeinsamen Teilen (Kopf, Maske, Umhang, Zeichen).
 - Neue Figur: Eintrag in `HERO_ART` und in `CONFIG.avatars` mit `hero: 1`, optional `level`.
+
+## Phase 23 – Eigenes Profilbild (23.12.2026)
+Wunsch Michael: eigenes Bild für alle Altersgruppen, Hinweis auf der Datenschutzseite.
+- Leitplanke neu: Fotos nur als Profilbild und nur auf dem eigenen Gerät. In Challenges, Links, Gruppen und Sicherungen gibt es weiter keine Fotos.
+- `avatar(s)` zeigt das Bild nur beim eigenen Stand. Wer die Figur braucht (z. B. zum Teilen), übergibt `photo: ''`.
+- Kommt später ein Server dazu, muss das neu geprüft werden.

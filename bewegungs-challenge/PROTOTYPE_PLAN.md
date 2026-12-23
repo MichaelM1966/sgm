@@ -283,4 +283,6 @@ Wunsch Michael: eigenes Bild für alle Altersgruppen, Hinweis auf der Datenschut
 Wunsch Michael: seine XP und seinen Fortschritt zeigen können.
 - Die Karte wird auf ein Canvas gezeichnet. Farben je Kartenstufe stehen in `ShareCard` (`LOOK`) und müssen zu `.tier-…` im CSS passen.
 - Das Bild ist fertig, bevor man auf „Bild teilen“ tippt, weil iPhones das Teilen-Menü nur direkt nach dem Tippen erlauben.
+- Phase 25 (Wunsch Michael): eigenes Profilbild auf der Karte, nur per Schalter für dieses eine Teilen. `ShareCard.draw(s, photo)` nimmt das Bild nur, wenn es ausdrücklich übergeben wird.
+- Leitplanke angepasst: Fotos verlassen das Gerät nur auf der geteilten Karte, nie in Links, Gruppen oder Sicherungen.
 - Offen: gemeinsame Vereinssumme der XP (Weg noch nicht entschieden).

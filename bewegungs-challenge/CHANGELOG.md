@@ -1,5 +1,11 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.25.0 – 23.12.2026 – Phase 25 (Eigenes Bild auf der geteilten Karte, Wunsch Michael)
+- Neu: Wer ein eigenes Profilbild hat, sieht unter „Karte teilen“ den Schalter „Eigenes Bild zeigen“. Er ist bei jedem Öffnen aus und wird nicht gespeichert. Die Vorschau zeigt sofort, was verschickt wird.
+- Hinweis am Schalter, dass das Bild mitgeschickt wird und weitergegeben werden kann; bei Kind und Jugend zusätzlich „frag vorher deine Eltern“.
+- Links und Sicherungen enthalten das Bild weiterhin nie. Datenschutzseite und Profil angepasst. Spielstand-Version bleibt 10.
+- Tests: 6 neue Prüfungen (25.1–25.6), insgesamt 271. Angepasst: 24.8 (ohne feste Version).
+
 ## 0.24.0 – 23.12.2026 – Phase 24 (Spielerkarte teilen, Wunsch Michael)
 - Neu: Im Profil macht „Karte teilen“ (`#/share`) aus der Spielerkarte ein Bild (PNG, 1080 × 1350) in den Farben der Kartenstufe. Erst ansehen, dann über das Teilen-Menü verschicken oder speichern.
 - Auf dem Bild: Spitzname, Avatar, Level, XP, Skills, Anzahl Challenges und Badges, dazu die Adresse der App. Ein eigenes Profilbild kommt nie darauf, dann steht dort die gewählte Figur oder der Anfangsbuchstabe.

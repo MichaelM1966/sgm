@@ -1,5 +1,10 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.33.1 – 23.12.2026 – Korrektur
+- Der Hinweis „Das ging schnell. Hast du die Challenge wirklich geschafft?“ stand bei laufenden Challenges von Anfang an da. Jetzt kommt er wieder nur, wenn man unter 2 Minuten abschließt.
+- Ursache: Eine CSS-Klasse hat das Ausblenden überschrieben. `hidden` gilt jetzt überall.
+- Tests: 1 neue Prüfung (33.10), insgesamt 339.
+
 ## 0.33.0 – 23.12.2026 – Phase 33 (Hilfe, Wunsch Michael)
 - Neu: „?“ oben rechts auf jeder Seite. Es öffnet die Hilfe, die Frage zur aktuellen Seite steht zuerst und ist aufgeklappt. „Zurück“ führt wieder dorthin.
 - 12 häufige Fragen (XP, Stufen, Gruppen, neues Handy, offline …) und 5 Lösungen unter „Etwas klappt nicht?“. Dazu der Weg zum Tutorial.

@@ -4,7 +4,7 @@
    Bei neuer Version CACHE ändern (gleich CONFIG.appVersion in index.html).
    Alte Caches werden nur gelöscht, wenn sie mit „reallife-“ beginnen, damit
    die anderen Apps unter derselben Adresse unberührt bleiben. */
-const CACHE = 'reallife-v0.21.0';
+const CACHE = 'reallife-v0.22.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

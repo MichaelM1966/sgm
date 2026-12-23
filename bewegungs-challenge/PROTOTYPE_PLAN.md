@@ -267,3 +267,8 @@ Nr. 18, 12, 14 aus der kritischen Prüfung. Entscheidung Michael: Skills und Ges
 Nr. 7 und 15 aus der kritischen Prüfung. Entwurf im Challenge-Doc (Abschnitt „Entwurf Phase 21“), von Michael am 23.12. freigegeben.
 - Kern 27 + 5 Generationen-Challenges (`gen`), Erwachsenen-Texte über `adult: { title, description, stages }`, angezeigt mit `ttl()`, `desc()`, `stageText()` nur bei Altersgruppe Erwachsen.
 - Damit sind alle 20 Maßnahmen der kritischen Prüfung umgesetzt (Phasen 18 bis 21).
+
+## Phase 22 – Helden-Avatare (23.12.2026)
+Wunsch Michael: weitere Avatare im Stil von Superhelden.
+- Eigene SVG-Zeichnungen statt geschützter Comic-Figuren. `HERO_ART` baut sie aus gemeinsamen Teilen (Kopf, Maske, Umhang, Zeichen).
+- Neue Figur: Eintrag in `HERO_ART` und in `CONFIG.avatars` mit `hero: 1`, optional `level`.

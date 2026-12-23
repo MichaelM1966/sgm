@@ -175,7 +175,7 @@ function check(id, name, ok, detail) {
   const t0 = Date.now(); await pg.goto(BASE + '#/discover'); await pg.waitForSelector('#view h1');
   const loadMs = Date.now() - t0;
   const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
-  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 320 KB (ab Phase 17: 105 Challenges)', loadMs < 1000 && bytes < 320 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
+  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 360 KB (ab Phase 22: Helden-Avatare)', loadMs < 1000 && bytes < 360 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
 
   const man = await (await pg.request.get(BASE.replace('index.html', 'manifest.webmanifest'))).json();
   const iconsOk = await Promise.all(man.icons.map(async (i) => (await pg.request.get(BASE.replace('index.html', i.src))).ok()));
@@ -1265,9 +1265,42 @@ function check(id, name, ok, detail) {
   /* Neue Anzahl-Challenge */
   const cnt21 = await p21.evaluate(() => { Run.start('ge-zielwurf', 'MEDIUM'); Run.complete('ge-zielwurf', 12); return Store.get().completed['ge-zielwurf'].value; });
   check('21.8', 'Zielwurf fragt Treffer ab', cnt21 === 12);
-  check('21.9', 'Version 0.21.0, Phase 21, Cache passt', await p21.evaluate(() => CONFIG.appVersion === '0.21.0' && CONFIG.phase === 21) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.21.0'"));
+  check('21.9', 'Phase 21 oder neuer, Cache passt zur Version', await p21.evaluate(() => CONFIG.phase >= 21) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p21.evaluate(() => CONFIG.appVersion)}'`));
   check('21.10', 'Keine Fehler in der Konsole (Phase 21)', err21.length === 0, err21.join(' | '));
   await c21.close();
+
+  /* ---------- Phase 22: Helden-Avatare ---------- */
+  const c22 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p22 = await c22.newPage();
+  const err22 = [];
+  p22.on('pageerror', (e) => err22.push(e.message));
+  p22.on('console', (m) => { if (m.type() === 'error') err22.push(m.text()); });
+  await p22.goto(BASE + '#/discover'); await p22.waitForSelector('#view > *');
+  await p22.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); });
+  await p22.goto(BASE + '#/profile'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
+  const h22 = await p22.evaluate(() => {
+    const h = CONFIG.avatars.filter((a) => a.hero);
+    return { n: h.length, free: h.filter((a) => !a.level).length, lv: h.filter((a) => a.level).map((a) => a.level).join(),
+      ids: new Set(CONFIG.avatars.map((a) => a.id)).size === CONFIG.avatars.length,
+      drawn: h.every((a) => { const s = document.querySelector(`#avatarGrid input[value="${a.id}"]`).parentNode.querySelector('svg.hero-svg'); return s && s.querySelectorAll('path').length > 15 && !/undefined|NaN/.test(s.outerHTML); }) };
+  });
+  check('22.1', '18 Heldenfiguren, 12 sofort frei, 6 ab Level 2 bis 45, Kennungen eindeutig', h22.n === 18 && h22.free === 12 && h22.lv === '2,7,12,18,35,45' && h22.ids, JSON.stringify(h22));
+  check('22.2', 'Jede Heldenfigur ist in der Auswahl gezeichnet', h22.drawn);
+  check('22.3', 'Auswahl passt auf 320 px, Felder mind. 44 px', await p22.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('.avatar-opt')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
+  await p22.fill('#nameInput', 'Held22');
+  await p22.locator('#avatarGrid label[title="Ninja"]').click();
+  const live22 = await p22.locator('#playerCard .avatar.is-hero svg').count();
+  await p22.click('#saveProfile'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
+  check('22.4', 'Heldenfigur wählen: Karte zeigt sie sofort und nach dem Neuladen', live22 === 1 && await p22.locator('#playerCard .avatar.is-hero svg').count() === 1 && await p22.evaluate(() => Store.get().profile.avatar) === 'ninja');
+  const s22 = await p22.evaluate(async () => {
+    Profile.save({ name: 'Held22', color: 0, favoriteCategory: null, avatar: 'galaxieheldin' });
+    const r = await Backup.decode((await Backup.link(Store.get())).split('#/restore/')[1]);
+    return [Store.get().profile.avatar, r.ok && r.state.profile.avatar];
+  });
+  check('22.5', 'Gesperrte Heldenfigur wird nicht gespeichert, gewählte steckt in der Sicherung', s22.join() === 'ninja,ninja', s22.join());
+  check('22.6', 'Version 0.22.0, Phase 22, Cache passt', await p22.evaluate(() => CONFIG.appVersion === '0.22.0' && CONFIG.phase === 22) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.22.0'"));
+  check('22.7', 'Keine Fehler in der Konsole (Phase 22)', err22.length === 0, err22.join(' | '));
+  await c22.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

@@ -373,6 +373,20 @@ Angepasst: 2.2, 14.16, 19.13.
 
 Angepasst: 2.1, 2.4, 4.1, 14.1, 14.2, 14.6, 14.7, 14.10, 17.6, 19.11, 20.10, 20.11.
 
+## Phase 22 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 244 von 244 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 22.1 | 18 Heldenfiguren, 12 frei, 6 ab Level 2 bis 45 | bestanden |
+| 22.2 | Jede Figur ist gezeichnet | bestanden |
+| 22.3 | Auswahl passt auf 320 px, mind. 44 px | bestanden |
+| 22.4 | Wählen, Karte, Neuladen | bestanden |
+| 22.5 | Gesperrte nicht speicherbar, Sicherung enthält Auswahl | bestanden |
+| 22.6 | Version 0.22.0, Cache | bestanden |
+| 22.7 | Keine Konsolenfehler | bestanden |
+
+Angepasst: 6.8, 21.9.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

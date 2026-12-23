@@ -262,3 +262,8 @@ Nr. 18, 12, 14 aus der kritischen Prüfung. Entscheidung Michael: Skills und Ges
 - Winter (Nov. bis Feb.): `recommendations` bevorzugt `indoorOk`.
 - 17 Challenges von Häkchen auf Anzahl umgestellt.
 - Nächste Phase 21: Kern 25–30, Erwachsenen-Texte, Generationen-Challenges (Entwürfe zuerst im Challenge-Doc).
+
+## Phase 21 – Inhalte (23.12.2026)
+Nr. 7 und 15 aus der kritischen Prüfung. Entwurf im Challenge-Doc (Abschnitt „Entwurf Phase 21“), von Michael am 23.12. freigegeben.
+- Kern 27 + 5 Generationen-Challenges (`gen`), Erwachsenen-Texte über `adult: { title, description, stages }`, angezeigt mit `ttl()`, `desc()`, `stageText()` nur bei Altersgruppe Erwachsen.
+- Damit sind alle 20 Maßnahmen der kritischen Prüfung umgesetzt (Phasen 18 bis 21).

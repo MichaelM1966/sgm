@@ -2,8 +2,16 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hallenplaner</title>
+<meta name="theme-color" content="#1d6b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hallenplaner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +40,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-te
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#app{max-width:1400px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:14px}
+#app{max-width:1400px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
 h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance}
 h1{font-size:30px;line-height:1.05}
 h2{font-size:22px}
@@ -1448,6 +1456,17 @@ function init(){
   return initLocal();
 }
 init();
+})();
+</script>
+<script>
+/* App-Modus: Service Worker nur über https bzw. localhost (nicht bei file:// und nicht in der Trainer-Ansicht) */
+(function(){
+  try{
+    if(!("serviceWorker" in navigator))return;
+    if(!(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))return;
+    var pd=document.getElementById("plan-data");if(pd&&/"readonly":\s*true/.test(pd.textContent))return;
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+  }catch(e){}
 })();
 </script>
 </body>

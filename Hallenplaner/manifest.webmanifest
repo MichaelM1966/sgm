@@ -1,0 +1,17 @@
+{
+  "name": "Hallenplaner – Hallen- und Platzbelegung",
+  "short_name": "Hallenplaner",
+  "description": "Musterwoche der Hallen- und Platzbelegung von Halle Zöbingen und den Sportplätzen – gemeinsam über SharePoint.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2f0",
+  "theme_color": "#1d6b57",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

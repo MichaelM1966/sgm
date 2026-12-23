@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–17).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–28).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -1534,6 +1534,59 @@ function check(id, name, ok, detail) {
   check('27.5', 'Geteiltes Bild enthält das Wappen (Schwarz und Weiß unter der Kartenstufe)', share27.white > 2000 && share27.black > 1000, JSON.stringify(share27));
   check('27.6', 'Phase 27 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 27)', await p27.evaluate(() => CONFIG.phase >= 27) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p27.evaluate(() => CONFIG.appVersion)}'`) && err27.length === 0, err27.join(' | '));
   await c27.close();
+
+  /* ---------- Phase 28: Suche in der Bibliothek ---------- */
+  const c28 = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  const p28 = await c28.newPage();
+  const err28 = [];
+  p28.on('pageerror', (e) => err28.push(e.message));
+  p28.on('console', (m) => { if (m.type() === 'error') err28.push(m.text()); });
+  const ids28 = () => p28.$$eval('#libResults .challenge-card', (l) => l.map((e) => e.dataset.id));
+  const q28 = async (q) => { await p28.fill('#libQ', q); return ids28(); };
+  await p28.goto(BASE + '#/challenges'); await p28.waitForSelector('#libQ');
+  const all28 = (await ids28()).length;
+  await p28.click('#libQ'); await p28.keyboard.type('wandsitzen');
+  check('28.1', 'Tippen filtert sofort, das Feld behält den Fokus', (await ids28()).join() === 'fi-wandsitzen' && all28 > 1 && await p28.evaluate(() => document.activeElement.id === 'libQ') && /1 Treffer für „wandsitzen“/.test(await p28.locator('#libCount').innerText()));
+  const uml28 = [await q28('LIEGESTÜTZ'), await q28('liegestutz'), await q28('liegestuetz')].map((l) => l.join());
+  const word28 = await q28('hand andere');
+  check('28.2', 'Groß/klein, Umlaute und Reihenfolge der Wörter sind egal', uml28[0].includes('fi-liegestuetz') && new Set(uml28).size === 1 && word28[0] === 'ge-andere-hand', JSON.stringify([uml28, word28]));
+  const rank28 = await p28.evaluate(() => {
+    const t = Search.terms('rad'), sc = CHALLENGES.map((c) => Search.score(c, t));
+    const found = Search.find(CHALLENGES, 'rad').map((c) => Search.score(c, t));
+    const only = Object.assign({}, CHALLENGES[0], { title: 'X', description: 'Bleib gerade stehen.', steps: ['Gerade.'], stages: null, adult: null });
+    return { sorted: found.every((n, i) => !i || found[i - 1] >= n), n: found.length === sc.filter(Boolean).length && found.length > 0, gerade: Search.score(only, t) };
+  });
+  check('28.3', 'Treffer im Titel zuerst, „rad“ findet nicht „gerade“', rank28.sorted && rank28.n && rank28.gerade === 0, JSON.stringify(rank28));
+  await q28('wandsitzen'); 
+  const fold28 = [await p28.isVisible('#libFilters'), (await p28.locator('#libResults .challenge-card').first().boundingBox()).y < 420];
+  await p28.click('#libToggle'); await p28.click('.chip-filter[data-val="OUTDOOR"]');
+  fold28.push(await p28.isVisible('#libFilters'), /1 aktiv/.test(await p28.locator('#libToggle').innerText()));
+  const hid28 = [(await ids28()).length, await p28.inputValue('#libQ'), await p28.locator('#libReset').count()];
+  await p28.click('#libReset');
+  check('28.4', 'Suche und Filter wirken zusammen; „Ohne Filter suchen“ zeigt ausgeblendete Treffer', hid28.join() === '0,wandsitzen,1' && (await ids28()).join() === 'fi-wandsitzen' && await p28.locator('#libReset').count() === 0, hid28.join());
+  await q28('tennis');
+  const oth28 = await p28.locator('#libOther').innerText();
+  await p28.evaluate(() => Store.update((s) => { s.profile.sports = ['TENNIS']; }));
+  await p28.waitForFunction(() => document.querySelectorAll('#libResults [data-id^="te-"]').length > 0);
+  check('28.5', 'Hinweis auf nicht gewählte Sportart, verschwindet nach der Wahl', /Tennis \(10\)/.test(oth28) && await p28.locator('#libOther').count() === 0 && (await ids28()).filter((i) => i.startsWith('te-')).length === 10, oth28);
+  const none28 = await q28('<b>xyz'); const txt28 = await p28.locator('#libResults').innerText();
+  const odd28 = (await q28('???')).length;
+  await p28.click('#libClear');
+  check('28.6', 'Kein Treffer: Hinweis, Eingabe bleibt reiner Text; × leert die Suche', none28.length === 0 && odd28 === 0 && /<b>xyz/.test(txt28) && /Nichts gefunden/.test(txt28) && (await ids28()).length > all28 && !await p28.isVisible('#libClear') && await p28.evaluate(() => document.activeElement.id === 'libQ'));
+  await q28('wandsitzen'); await p28.click('#libResults .challenge-card'); await p28.waitForSelector('#stageGoal'); await p28.goBack(); await p28.waitForSelector('#libQ');
+  const back28 = await p28.inputValue('#libQ');
+  await p28.evaluate(() => { location.hash = '#/discover'; }); await p28.click('.cat-tile[data-cat="FITNESS"]'); await p28.waitForSelector('#libQ');
+  check('28.7', 'Suche bleibt nach „Zurück“ stehen, eine Kategorie-Kachel startet ohne Suche', back28 === 'wandsitzen' && await p28.inputValue('#libQ') === '' && (await ids28()).length > 1, back28);
+  const syn28 = {};
+  for (const w of ['Balance', 'joggen', 'Fahrrad', 'wandern', 'Oma', 'Seil']) syn28[w] = await p28.evaluate((w) => Search.find(CHALLENGES, w).length, w);
+  check('28.10', 'Beim Suchen sind die Filter eingeklappt (Treffer oberhalb der Tastatur), aufklappbar mit Zahl der aktiven', fold28.join() === 'false,true,true,true', fold28.join());
+  check('28.11', 'Andere Wörter für dasselbe finden Treffer', Object.values(syn28).every((n) => n > 0), JSON.stringify(syn28));
+  await q28('ball');
+  check('28.8', 'Passt auf 320 px, Feld und × mind. 44 px, Schrift 16 px', await p28.evaluate(() => { const h = (q) => document.querySelector(q).getBoundingClientRect().height >= 44; return document.documentElement.scrollWidth <= 320 && h('#libQ') && h('#libClear') && h('#libToggle') && parseFloat(getComputedStyle(document.querySelector('#libQ')).fontSize) >= 16; }));
+  check('28.9', 'Phase 28 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 28)', await p28.evaluate(() => CONFIG.phase >= 28) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p28.evaluate(() => CONFIG.appVersion)}'`) && err28.length === 0, err28.join(' | '));
+  await p28.setViewportSize({ width: 390, height: 844 });
+  if (process.env.SHOT) await p28.screenshot({ path: process.env.SHOT });
+  await c28.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

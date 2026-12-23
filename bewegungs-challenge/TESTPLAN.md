@@ -494,3 +494,16 @@ Angepasst: 6.8 (Grenze 400 KB, jetzt 366 KB), 26.6.
 | 29.7 | Version, Cache, keine Konsolenfehler | bestanden |
 
 Angepasst: 11.6 (neue Adresse).
+
+## Phase 31 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 307 von 307 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 31.1 | Kurze Links ohne index.html | bestanden |
+| 31.2 | Kurze und alte Links ergeben dasselbe | bestanden |
+| 31.3 | Abgeschnittene, veränderte, vertauschte Links erkannt | bestanden |
+| 31.4 | Gruppenwand-Link aus 0.29.0 gilt weiter | bestanden |
+| 31.5 | Alte Links von Anfang bis Ende | bestanden |
+| 31.6 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: 10.2, 10.5, 11.3 (neue Adressen).

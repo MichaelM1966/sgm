@@ -308,3 +308,8 @@ Wunsch Michael: Link und Text für „Der Gruppe melden“ kürzen.
 - `#/w/<code>`: Tag (3, Base36, Tage seit 1970), Challenge (3, Hash der Kennung), Stufe (E/M/H), Gruppen-Code (6), Personen-Kennung (8), Prüfzeichen (2), dann Spitzname und Gruppenname (Base64url).
 - `Group.readWall` liest beide Formate, alte Links `#/wall/…` (JSON) gelten weiter.
 - Neue Challenges brauchen ein eigenes Kürzel; Prüfung 29.5 schlägt bei einer Überschneidung an.
+
+## Phase 31 – Alle Links kurz (23.12.2026)
+Wunsch Michael: Herausfordern-, Antwort- und Einladungs-Links genauso kürzen.
+- `ShortLink` baut und liest alle kurzen Links (`#/w/`, `#/h/`, `#/a/`, `#/g/`), der Aufbau steht im Kommentar darüber. Die Art des Links steckt im Prüfzeichen.
+- Alte JSON-Links gelten weiter, `Invite.dec` liest sie.

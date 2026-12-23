@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.31.0 – 23.12.2026 – Phase 31 (Alle Links kurz, Wunsch Michael)
+- Auch die Links für Herausforderung (`#/h/…`), Antwort (`#/a/…`) und Gruppeneinladung (`#/g/…`) sind jetzt kurz und ohne `index.html`. Abgeschnittene Links werden erkannt.
+- Alle bisherigen Links funktionieren weiter. Die Texte sind unverändert.
+- Sicherungs-Links bleiben, wie sie sind, denn sie enthalten den ganzen Spielstand.
+- Alle kurzen Links laufen über einen gemeinsamen Baustein (`ShortLink`). Spielstand-Version bleibt 10.
+- Tests: 6 neue Prüfungen (31.1–31.6). Angepasst: 10.2, 10.5, 11.3 (neue Adressen).
+
 ## 0.29.0 – 23.12.2026 – Phase 29 (Kurzer Gruppenwand-Link, Wunsch Michael)
 - Der Link „Der Gruppe melden“ ist deutlich kürzer: `#/w/…` statt `#/wall/…`, die Daten sind kompakt gepackt, `index.html` fällt weg (außer beim Öffnen als Datei). Ein Prüfzeichen erkennt abgeschnittene Links.
 - Der Text dazu ist knapper: „Geschafft! 💪 Micha hat „Wandsitzen“ gemeistert. Für die Gruppenwand von „…“ hier tippen:“

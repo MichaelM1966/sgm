@@ -291,3 +291,8 @@ Wunsch Michael: seine XP und seinen Fortschritt zeigen können.
 Wunsch Michael: Sicherung, Sicherungsdatei und Laden im Profil klarer machen.
 - Reihenfolge: Stand auf einen Blick, „Fortschritt sichern“, „Sicherung laden“, „Gut zu wissen“ (zugeklappt).
 - Wörter: sichern und laden, nicht wiederherstellen. Format von Link und Datei unverändert.
+
+## Phase 27 – Vereinswappen (23.12.2026)
+Wunsch Michael: das FSV-Wappen an verschiedenen Stellen der App.
+- Ein Bild für alle Stellen: `CREST` (Data-URI), ausgegeben über `crest()`. Ist `CREST` leer, zeigt die App nirgends ein Wappen.
+- Das Wappen wird nicht umgefärbt oder verzerrt. Der weiße Rand gehört zur Originaldatei und hebt es vom dunklen Grund ab.

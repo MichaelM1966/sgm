@@ -175,7 +175,7 @@ function check(id, name, ok, detail) {
   const t0 = Date.now(); await pg.goto(BASE + '#/discover'); await pg.waitForSelector('#view h1');
   const loadMs = Date.now() - t0;
   const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
-  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 360 KB (ab Phase 22: Helden-Avatare)', loadMs < 1000 && bytes < 360 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
+  check('6.8', 'Ladezeit lokal unter 1 s, Datei unter 400 KB (ab Phase 27: Vereinswappen)', loadMs < 1000 && bytes < 400 * 1024, `${loadMs} ms, ${Math.round(bytes / 1024)} KB`);
 
   const man = await (await pg.request.get(BASE.replace('index.html', 'manifest.webmanifest'))).json();
   const iconsOk = await Promise.all(man.icons.map(async (i) => (await pg.request.get(BASE.replace('index.html', i.src))).ok()));
@@ -1491,8 +1491,49 @@ function check(id, name, ok, detail) {
   await p26.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('nein')) } }));
   await p26.click('#copyBackup'); await p26.waitForSelector('#toastHost .toast:has-text("Kopieren ging nicht")');
   check('26.5', 'Kopieren fehlgeschlagen: Hinweis ohne Erfolgshäkchen', await p26.locator('#toastHost .toast.is-success').count() === 0);
-  check('26.6', 'Version 0.26.0, Cache passt, keine Fehler in der Konsole (Phase 26)', await p26.evaluate(() => CONFIG.appVersion === '0.26.0' && CONFIG.phase === 26) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.26.0'") && err26.length === 0, err26.join(' | '));
+  check('26.6', 'Phase 26 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 26)', await p26.evaluate(() => CONFIG.phase >= 26) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p26.evaluate(() => CONFIG.appVersion)}'`) && err26.length === 0, err26.join(' | '));
   await c26.close();
+
+  /* ---------- Phase 27: Vereinswappen ---------- */
+  const c27 = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  const p27 = await c27.newPage();
+  const err27 = [];
+  p27.on('pageerror', (e) => err27.push(e.message));
+  p27.on('console', (m) => { if (m.type() === 'error') err27.push(m.text()); });
+  const crest27 = (q) => p27.evaluate(async (sel) => {
+    const i = document.querySelector(sel);
+    if (!i) return 'fehlt';
+    await i.decode();
+    const r = i.getBoundingClientRect();
+    return i.naturalWidth > 0 && r.width > 20 && r.height > 20 && getComputedStyle(i).objectFit === 'contain' ? 'ok' : 'falsch';
+  }, q);
+  await p27.goto(BASE + '#/tutorial/1'); await p27.waitForSelector('#tour');
+  check('27.1', 'Wappen in der Begrüßung', await crest27('.tour-art img.crest') === 'ok');
+  await p27.evaluate(() => { localStorage.setItem('reallife.tour', '1'); Profile.save({ name: 'Wappen27', color: 1, favoriteCategory: null, avatar: 'ritter' }); location.hash = '#/profile'; });
+  await p27.waitForSelector('#clubFoot');
+  const spots27 = [await crest27('#topCrest img.crest'), await crest27('#playerCard img.crest'), await crest27('#clubFoot img.crest')];
+  check('27.2', 'Wappen in Kopfzeile, Spielerkarte und Profil', spots27.every((v) => v === 'ok'), spots27.join());
+  const lay27 = await p27.evaluate(() => {
+    const box = (q) => document.querySelector(q).getBoundingClientRect();
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const c = box('#playerCard .pcard-crest');
+    return { wide: document.documentElement.scrollWidth <= 320, av: !hit(c, box('#playerCard .avatar')), tier: !hit(c, box('#playerCard .pcard-tier')), pill: !hit(box('.brand'), box('#xpPill')) };
+  });
+  check('27.3', 'Passt auf 320 px, Wappen verdeckt weder Avatar noch Kartenstufe', Object.values(lay27).every(Boolean), JSON.stringify(lay27));
+  const alt27 = await p27.evaluate(() => [document.querySelector('#topCrest img').alt, document.querySelector('#clubFoot img').alt, document.querySelector('#playerCard .pcard-crest').alt].join('|'));
+  check('27.4', 'Vorlesetext nennt den Verein, auf der Karte ist das Wappen nur Schmuck', alt27 === 'Vereinswappen FSV 1966 Zöbingen|Vereinswappen FSV 1966 Zöbingen|', alt27);
+  const share27 = await p27.evaluate(async () => {
+    const b = await createImageBitmap(await ShareCard.draw(Store.get()));
+    const c = document.createElement('canvas'); c.width = b.width; c.height = b.height;
+    const g = c.getContext('2d'); g.drawImage(b, 0, 0);
+    const d = g.getImageData(850, 212, 114, 130).data;
+    let white = 0, black = 0;
+    for (let i = 0; i < d.length; i += 4) { const m = d[i] + d[i + 1] + d[i + 2]; if (m > 720) white++; if (m < 24) black++; }
+    return { white, black };
+  });
+  check('27.5', 'Geteiltes Bild enthält das Wappen (Schwarz und Weiß unter der Kartenstufe)', share27.white > 2000 && share27.black > 1000, JSON.stringify(share27));
+  check('27.6', 'Phase 27 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 27)', await p27.evaluate(() => CONFIG.phase >= 27) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p27.evaluate(() => CONFIG.appVersion)}'`) && err27.length === 0, err27.join(' | '));
+  await c27.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

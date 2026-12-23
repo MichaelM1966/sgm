@@ -1415,9 +1415,52 @@ function check(id, name, ok, detail) {
   });
   check('24.7', 'Alle 6 Kartenstufen mit Buchstabe, Emoji und Heldenfigur lassen sich zeichnen', all24.length === 18 && all24.every(Boolean));
   await p24.evaluate(() => { location.hash = '#/privacy'; }); await p24.waitForSelector('#privShared');
-  check('24.8', 'Datenschutzseite nennt das Bild; Version 0.24.0, Cache passt', /Spielerkarte als Bild/.test(await p24.locator('#privShared').innerText()) && await p24.evaluate(() => CONFIG.appVersion === '0.24.0' && CONFIG.phase === 24) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.24.0'"));
+  check('24.8', 'Datenschutzseite nennt das Bild; Phase 24 oder neuer, Cache passt', /Spielerkarte als Bild/.test(await p24.locator('#privShared').innerText()) && await p24.evaluate(() => CONFIG.phase >= 24) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p24.evaluate(() => CONFIG.appVersion)}'`));
   check('24.9', 'Nichts geht ins Netz, keine Fehler in der Konsole (Phase 24)', req24.length === 0 && err24.length === 0, req24.concat(err24).join(' | '));
   await c24.close();
+
+  /* ---------- Phase 25: eigenes Bild auf der geteilten Karte ---------- */
+  const c25 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p25 = await c25.newPage();
+  const err25 = [];
+  p25.on('pageerror', (e) => err25.push(e.message));
+  p25.on('console', (m) => { if (m.type() === 'error') err25.push(m.text()); });
+  await p25.goto(BASE + '#/discover'); await p25.waitForSelector('#view > *');
+  const open25 = async () => { await p25.evaluate(() => { location.hash = '#/profile'; }); await p25.waitForSelector('#shareCardLink'); await p25.click('#shareCardLink'); await p25.waitForSelector('#shareCardBtn:not([disabled])'); };
+  await p25.evaluate(() => Profile.save({ name: 'Bild25', color: 1, favoriteCategory: null, avatar: 'ninja', ageGroup: 'ERWACHSEN' }));
+  await open25();
+  check('25.1', 'Ohne eigenes Bild gibt es keinen Schalter', await p25.locator('#sharePhoto').count() === 0);
+  await p25.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#00d000'; g.fillRect(0, 0, 320, 320); Photo.set(c.toDataURL('image/jpeg'));
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__file = d.files[0]; } });
+  });
+  /* Was wirklich verschickt wird: Bildpunkt in der Mitte des Avatars (540, 400) der geteilten Datei */
+  const sent25 = async () => {
+    await p25.waitForSelector('#shareCardBtn:not([disabled])'); await p25.evaluate(() => { window.__file = null; }); await p25.click('#shareCardBtn'); await p25.waitForFunction(() => window.__file);
+    return p25.evaluate(async () => { const b = await createImageBitmap(window.__file); const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(540, 400, 1, 1).data; return d[1] > 180 && d[0] < 60 && d[2] < 60 ? 'bild' : 'figur'; });
+  };
+  await open25();
+  const off25 = await p25.isChecked('#sharePhoto');
+  const s25a = await sent25();
+  check('25.2', 'Mit eigenem Bild: Schalter ist aus, verschickt wird die Figur', !off25 && s25a === 'figur', s25a);
+  await p25.check('#sharePhoto');
+  const s25b = await sent25(); const alt25 = await p25.getAttribute('#shareImg', 'alt');
+  await p25.uncheck('#sharePhoto');
+  const s25c = await sent25();
+  await p25.check('#sharePhoto'); await p25.uncheck('#sharePhoto'); await p25.check('#sharePhoto');
+  const s25d = await sent25();
+  check('25.3', 'Einschalten nimmt das eigene Bild mit, Ausschalten wieder heraus, auch bei schnellem Umschalten', s25b === 'bild' && /mit eigenem Bild/.test(alt25) && s25c === 'figur' && s25d === 'bild', [s25b, s25c, s25d].join());
+  const adult25 = await p25.locator('#sharePhotoHint').innerText();
+  await p25.evaluate(() => Store.update((s) => { s.profile.ageGroup = 'KIND'; }));
+  await open25();
+  check('25.4', 'Beim nächsten Öffnen wieder aus; Eltern-Hinweis nur bei Kind und Jugend', !await p25.isChecked('#sharePhoto') && !/Eltern/.test(adult25) && /Eltern/.test(await p25.locator('#sharePhotoHint').innerText()));
+  const fit25 = await p25.evaluate(() => document.documentElement.scrollWidth <= 320 && document.querySelector('label[for="sharePhoto"]').getBoundingClientRect().height >= 44);
+  await p25.evaluate(() => { location.hash = '#/privacy'; }); await p25.waitForSelector('#privShared');
+  const priv25 = await p25.locator('#view').innerText();
+  check('25.5', 'Passt auf 320 px; Datenschutzseite erklärt das Einschalten und sagt nicht mehr „nie dabei“', fit25 && /bei „Karte teilen“ selbst einschaltest/.test(priv25) && !/nie dabei/i.test(priv25));
+  check('25.6', 'Version 0.25.0, Cache passt, keine Fehler in der Konsole (Phase 25)', await p25.evaluate(() => CONFIG.appVersion === '0.25.0' && CONFIG.phase === 25) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'reallife-v0.25.0'") && err25.length === 0, err25.join(' | '));
+  await c25.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

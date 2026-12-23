@@ -422,6 +422,19 @@ Angepasst: 13.7, 22.3, 22.6.
 
 Angepasst: 23.11.
 
+## Phase 25 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 271 von 271 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 25.1 | Ohne eigenes Bild kein Schalter | bestanden |
+| 25.2 | Schalter ist aus, Karte zeigt die Figur | bestanden |
+| 25.3 | Einschalten: eigenes Bild in Vorschau und verschickter Datei, Ausschalten nimmt es weg | bestanden |
+| 25.4 | Nach erneutem Öffnen wieder aus; Eltern-Hinweis nur bei Kind und Jugend | bestanden |
+| 25.5 | Passt auf 320 px; Datenschutzseite passt | bestanden |
+| 25.6 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: 24.8.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

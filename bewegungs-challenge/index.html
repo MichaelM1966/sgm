@@ -528,17 +528,17 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.24.0',
+  appVersion: '0.25.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
     'Zeig deinen Fortschritt: Im Profil macht „Karte teilen“ aus deiner Spielerkarte ein Bild für WhatsApp oder deinen Status.',
-    'Auf dem Bild ist immer dein Avatar, nie dein eigenes Foto. Du entscheidest, wer es bekommt.',
-    'Auch neu: ein eigenes Profilbild, das nur auf diesem Handy bleibt, und 18 Helden-Figuren.',
+    'Neu: Hast du ein eigenes Profilbild, kannst du es beim Teilen mit auf die Karte nehmen. Ohne deinen Schalter bleibt dort dein Avatar.',
+    'Auch neu: ein eigenes Profilbild und 18 Helden-Figuren zum Aussuchen im Profil.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
   photoKey: 'reallife.photo',
-  phase: 24,
+  phase: 25,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -600,7 +600,7 @@ const CONFIG = {
     maxLevel: 10,
   },
   /* Profil: nur Spitzname, Farbe und Lieblingskategorie (Vereinskonzept:
-     so wenig Daten wie möglich). Ein eigenes Bild ist freiwillig und bleibt auf dem Gerät (Photo). */
+     so wenig Daten wie möglich). Ein eigenes Bild ist freiwillig und bleibt auf dem Gerät (Photo), außer man nimmt es selbst mit auf die geteilte Karte. */
   profile: {
     nameMax: 20,
     colors: ['#c8f560', '#5ad1ff', '#ffd166', '#c39bff', '#ff8a65', '#6ee7a8'],
@@ -3095,8 +3095,8 @@ function playerCard(s, forceTier) {
    SPIELERKARTE TEILEN (Phase 24)
    Zeichnet die eigene Karte als Bild (PNG, 1080 × 1350) direkt auf dem Handy.
    Auf dem Bild: Spitzname, Avatar, Level, XP, Skills, Anzahl Challenges und
-   Badges. Immer die gewählte Figur oder der Anfangsbuchstabe, nie ein eigenes
-   Foto. Nichts wird hochgeladen, geteilt wird nur über das Teilen-Menü.
+   Badges. Ein eigenes Foto nur, wenn man es für dieses eine Teilen einschaltet
+   (Phase 25), sonst die gewählte Figur oder der Anfangsbuchstabe. Nichts wird hochgeladen, geteilt wird nur über das Teilen-Menü.
    ========================================================================= */
 const ShareCard = (() => {
   const W = 1080, H = 1350;
@@ -3122,21 +3122,23 @@ const ShareCard = (() => {
     do { x.font = `${weight} ${s}px ${FONT}`; s -= 2; } while (max && s > 20 && x.measureText(str).width > max);
     x.fillStyle = color; x.textAlign = align || 'left'; x.fillText(str, px, py);
   }
-  function svgImage(svg) {
+  function loadImage(src) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img); img.onerror = reject;
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" '));
+      img.src = src;
     });
   }
-  async function draw(s) {
+  const svgImage = (svg) => loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" ')));
+  /* photo: eigenes Bild (Phase 25), nur wenn man es beim Teilen einschaltet. Ohne Angabe nie dabei. */
+  async function draw(s, photo) {
     const pr = computeProgress(s);
     const lv = pr.level;
     const tier = cardTier(lv.level, s.cardBest);
     const k = LOOK[tier.id] || LOOK.starter;
     const col = CONFIG.profile.colors[s.profile.color] || CONFIG.profile.colors[0];
     const fig = avatarById(s.profile.avatar);
-    const hero = fig && fig.hero ? await svgImage(heroArt(fig.id)) : null;
+    const pic = photo ? await loadImage(photo) : fig && fig.hero ? await svgImage(heroArt(fig.id)) : null;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
@@ -3160,13 +3162,13 @@ const ShareCard = (() => {
     x.fillStyle = 'rgba(0,0,0,.32)'; box(x, W - 116 - pw, 122, pw, 70, 35); x.fill();
     x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.stroke();
     text(x, label, W - 116 - pw / 2, 169, 34, 800, k.ink, 'center');
-    /* Avatar: Heldenfigur, Emoji oder Anfangsbuchstabe */
+    /* Avatar: eigenes Bild, Heldenfigur, Emoji oder Anfangsbuchstabe */
     const ax = W / 2, ay = 400, ar = 180;
     const disc = (r, c) => { x.beginPath(); x.arc(ax, ay, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); };
     disc(ar + 20, k.ring); disc(ar + 12, 'rgba(0,0,0,.55)'); disc(ar, col);
-    if (hero) {
+    if (pic) {
       x.save(); x.beginPath(); x.arc(ax, ay, ar - 9, 0, Math.PI * 2); x.clip();
-      x.drawImage(hero, ax - ar + 9, ay - ar + 9, (ar - 9) * 2, (ar - 9) * 2); x.restore();
+      x.drawImage(pic, ax - ar + 9, ay - ar + 9, (ar - 9) * 2, (ar - 9) * 2); x.restore();
     } else {
       if (fig) disc(ar - 9, '#1a2131');
       x.textBaseline = 'middle';
@@ -3955,7 +3957,7 @@ const Views = {
             <button class="btn btn-primary" id="photoOk" type="button">Bild speichern</button>
           </div>
         </div>
-        <p class="small muted" id="photoNote" style="margin:8px 0 0">Ein eigenes Bild bleibt nur auf diesem Handy und wird nie mitgeschickt. Speicherst du eine Figur, wird es gelöscht. <a href="#/privacy">Mehr zum Datenschutz</a></p>
+        <p class="small muted" id="photoNote" style="margin:8px 0 0">Ein eigenes Bild bleibt auf diesem Handy. Verschickt wird es nur, wenn du es bei „Karte teilen“ einschaltest. Speicherst du eine Figur, wird es gelöscht. <a href="#/privacy">Mehr zum Datenschutz</a></p>
         <p class="small muted" style="margin:8px 0 0">Manche Figuren gibt es ab einem bestimmten Level.</p>
         <span class="field-label" id="colorLbl">Farbe</span>
         <div class="chips-wrap" role="radiogroup" aria-labelledby="colorLbl">${CONFIG.profile.colors.map((col, i) => `
@@ -3981,7 +3983,7 @@ const Views = {
       </form>
 
       <h2 class="h2">Deine Daten</h2>
-      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum, eingetragene Kilometer, deine Badges und, wenn du willst, ein eigenes Profilbild. Keine Anmeldung, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung oder ein „Geschafft!“ verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
+      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum, eingetragene Kilometer, deine Badges und, wenn du willst, ein eigenes Profilbild. Keine Anmeldung, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung, ein „Geschafft!“ oder deine Karte als Bild verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
       <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
       <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:8px">Tutorial noch mal ansehen</a>
       ${storageStatus(s)}
@@ -4040,7 +4042,7 @@ const Views = {
       <h2 class="h2">Was auf deinem Handy gespeichert ist</h2>
       <div class="list" id="privStored">
         ${row('Profil', 'Dein Spitzname, eine Farbe und deine Lieblingskategorie. Kein Nachname, keine E-Mail, kein Geburtsdatum, kein Standort.')}
-        ${row('Eigenes Profilbild (freiwillig)', 'Nur wenn du eins auswählst. Die App speichert einen kleinen Ausschnitt in diesem Browser, ohne Ort und Zeit der Aufnahme. Das Bild steckt in keinem Link und in keiner Sicherung. Der Verein und andere bekommen es nicht. Du löschst es, indem du eine Figur oder den Buchstaben wählst und speicherst.')}
+        ${row('Eigenes Profilbild (freiwillig)', 'Nur wenn du eins auswählst. Die App speichert einen kleinen Ausschnitt in diesem Browser, ohne Ort und Zeit der Aufnahme. Das Bild steckt in keinem Link und in keiner Sicherung. Andere bekommen es nur, wenn du es bei „Karte teilen“ selbst einschaltest und die Karte verschickst. Du löschst es, indem du eine Figur oder den Buchstaben wählst und speicherst.')}
         ${row('Fortschritt', 'Erledigte Challenges mit Stufe, Datum und eingetragenem Wert, XP, Level und Badges.')}
         ${row('Kilometer', 'Die Kilometer, die du selbst einträgst, mit Aktivität und Tag. Kein GPS, keine Strecke, kein Standort, keine Uhrzeit.')}
         ${row('Herausforderungen und Gruppen', 'Wen du herausgefordert hast, wer es geschafft hat, deine Gruppen und die Namen auf der Gruppenwand.')}
@@ -4052,10 +4054,10 @@ const Views = {
       <p class="small" style="margin:0 0 8px">Nur was du selbst mit „Teilen“ oder „Kopieren“ verschickst. Die Daten stehen im Link hinter dem Zeichen <b>#</b>. Dieser Teil wird beim Öffnen nie an einen Server geschickt, aber jeder, der den Link bekommt, kann ihn lesen.</p>
       <div class="list" id="privShared">
         ${row('Sicherungs-Link und Sicherungsdatei', 'Dein ganzer Stand mit Spitzname. Nur an dich selbst oder deine Familie schicken, bei Kindern an die Eltern.')}
-        ${row('Nie dabei: dein eigenes Bild', 'Andere sehen nur deinen Spitznamen. Zeigst du jemandem dein Handy oder machst einen Screenshot, ist das Bild natürlich zu sehen.')}
+        ${row('Dein eigenes Bild: nur, wenn du willst', 'Es steckt nie in einem Link oder einer Sicherung. Nur bei „Karte teilen“ kannst du es für dieses eine Mal einschalten. Dann ist es auf der Karte, und wer sie bekommt, kann sie weiterschicken. Zeigst du jemandem dein Handy oder machst einen Screenshot, ist das Bild natürlich zu sehen.')}
         ${row('Herausforderung', 'Challenge, Stufe, dein Spitzname und deine zufällige Kennung.')}
         ${row('„Geschafft!“-Antwort und Gruppenmeldung', 'Challenge, Stufe, dein Spitzname, deine zufällige Kennung und das Datum.')}
-        ${row('Spielerkarte als Bild', 'Spitzname, Avatar, Level, XP, Skills und Anzahl der Challenges und Badges. Das Bild entsteht auf deinem Handy, ein eigenes Foto ist nie dabei.')}
+        ${row('Spielerkarte als Bild', 'Spitzname, Avatar, Level, XP, Skills und Anzahl der Challenges und Badges. Das Bild entsteht auf deinem Handy. Dein eigenes Profilbild ist nur dabei, wenn du es einschaltest.')}
         ${row('Gruppen-Einladung', 'Gruppen-Code, Gruppenname und dein Spitzname.')}
       </div>
       <p class="small muted" style="margin:8px 0 0">Wer einen Link per WhatsApp verschickt, gibt ihn an WhatsApp weiter. Dort gelten die Regeln von WhatsApp.</p>
@@ -4064,7 +4066,7 @@ const Views = {
       <p class="small" style="margin:0">Die App-Dateien kommen von GitHub Pages. Wie bei jeder Webseite sieht GitHub dabei technische Daten wie die IP-Adresse. Deine Spieldaten bekommt GitHub nicht.</p>
 
       <h2 class="h2">Für Eltern</h2>
-      <p class="small" style="margin:0">Unter 16 Jahren sollten Kinder REAL LIFE mit Wissen der Eltern nutzen. Bitte besprecht zusammen: ob ein eigenes Profilbild sein soll und welches, echten Nachnamen nie als Spitzname, Sicherungs-Links nur an die Familie, Herausforderungen nur an Leute, die man kennt.</p>
+      <p class="small" style="margin:0">Unter 16 Jahren sollten Kinder REAL LIFE mit Wissen der Eltern nutzen. Bitte besprecht zusammen: ob ein eigenes Profilbild sein soll und welches, ob es auf einer geteilten Karte zu sehen sein darf, echten Nachnamen nie als Spitzname, Sicherungs-Links nur an die Familie, Herausforderungen nur an Leute, die man kennt.</p>
       ${CONFIG.privacyContact ? `<p class="small" style="margin:8px 0 0">Fragen an den Verein: ${esc(CONFIG.privacyContact)}</p>` : ''}
 
       <h2 class="h2">Bilder von anderen</h2>
@@ -4221,9 +4223,17 @@ const Views = {
       ${named ? `
       <p class="muted">Das ist dein Bild, zum Beispiel für WhatsApp oder deinen Status.</p>
       <div id="shareBox" aria-live="polite"><div class="placeholder"><b>Bild wird gezeichnet …</b></div></div>
+      ${Photo.get() ? `
+      <div class="card" style="margin-top:12px">
+        <label class="card-row" for="sharePhoto" style="cursor:pointer;min-height:var(--tap)">
+          <input type="checkbox" id="sharePhoto" aria-describedby="sharePhotoHint" style="width:24px;height:24px;flex:none;accent-color:var(--accent)">
+          <span class="h3 grow" style="margin:0">Eigenes Bild zeigen</span>
+        </label>
+        <p class="small muted" id="sharePhotoHint" style="margin:4px 0 0">Dein Bild wird dann mit der Karte verschickt. Wer sie bekommt, kann sie speichern und weiterschicken.${['KIND', 'JUGEND'].includes(s.profile.ageGroup) ? ' Bitte frag vorher deine Eltern.' : ''}</p>
+      </div>` : ''}
       <button class="btn btn-primary btn-block" id="shareCardBtn" type="button" style="margin-top:16px" disabled>Bild teilen</button>
       <button class="btn btn-secondary btn-block" id="saveCardBtn" type="button" style="margin-top:8px" disabled>Bild speichern</button>
-      <div class="notice notice-info" style="margin-top:12px">${icon('shield')}<span>Auf dem Bild stehen dein Spitzname, dein Avatar, Level, XP, Skills und wie viele Challenges und Badges du hast. Ein eigenes Foto ist nie dabei. Du entscheidest, wer es bekommt. Deinen Status sehen oft alle deine Kontakte.</span></div>` : `
+      <div class="notice notice-info" style="margin-top:12px">${icon('shield')}<span>Auf dem Bild stehen dein Spitzname, dein Avatar, Level, XP, Skills und wie viele Challenges und Badges du hast. Dein eigenes Profilbild ist nur dabei, wenn du es einschaltest. Du entscheidest, wer es bekommt. Deinen Status sehen oft alle deine Kontakte.</span></div>` : `
       <div class="notice notice-info" id="shareNoName">${icon('info')}<span>Trag zuerst im Profil deinen Spitznamen ein, dann steht er auf der Karte.</span></div>
       <a class="btn btn-primary btn-block" href="#/profile" style="margin-top:12px">Zum Profil</a>`}
     `;
@@ -4560,28 +4570,42 @@ const AfterRender = {
     const go = root.querySelector('#shareCardBtn');
     const sv = root.querySelector('#saveCardBtn');
     const s = Store.get();
-    /* Bild schon vorher zeichnen: iPhones erlauben das Teilen-Menü nur direkt nach dem Tippen */
-    ShareCard.draw(s).then((blob) => {
-      if (!box.isConnected) return;
-      const img = new Image();
-      img.id = 'shareImg';
-      img.alt = `Spielerkarte von ${s.profile.name}, Level ${computeProgress(s).level.level}, ${s.xp} XP`;
-      img.style.cssText = 'display:block;width:100%;height:auto;border-radius:var(--r-l)';
-      img.onload = () => URL.revokeObjectURL(img.src);
-      img.src = URL.createObjectURL(blob);
-      box.replaceChildren(img);
-      go.disabled = sv.disabled = false;
-      go.addEventListener('click', async () => {
-        go.disabled = true;
-        const r = await ShareCard.share(blob);
-        go.disabled = false;
-        if (r === 'shared') toast('Karte geteilt.', 'success');
-        else if (r === 'saved') toast('Bild gespeichert. Jetzt kannst du es verschicken.', 'success');
-      });
-      sv.addEventListener('click', () => { ShareCard.save(blob); toast('Bild gespeichert.', 'success'); });
-    }).catch(() => {
-      if (box.isConnected) box.innerHTML = `<div class="notice notice-warn" id="shareError">${icon('info')}<span>Das Bild konnte nicht gezeichnet werden. Bitte mach stattdessen einen Screenshot von deiner Karte im Profil.</span></div>`;
+    const own = root.querySelector('#sharePhoto');
+    let blob = null;
+    let run = 0;
+    /* Bild schon vorher zeichnen: iPhones erlauben das Teilen-Menü nur direkt nach dem Tippen.
+       Der Schalter gilt nur für diesen Besuch der Seite und wird nicht gespeichert. */
+    const paint = async () => {
+      const n = ++run;
+      blob = null;
+      go.disabled = sv.disabled = true;
+      try {
+        const b = await ShareCard.draw(s, own && own.checked ? Photo.get() : '');
+        if (n !== run || !box.isConnected) return;   /* inzwischen umgeschaltet oder Seite verlassen */
+        blob = b;
+        const img = new Image();
+        img.id = 'shareImg';
+        img.alt = `Spielerkarte von ${s.profile.name}, Level ${computeProgress(s).level.level}, ${s.xp} XP${own && own.checked ? ', mit eigenem Bild' : ''}`;
+        img.style.cssText = 'display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:var(--r-l)';
+        img.onload = () => URL.revokeObjectURL(img.src);
+        img.src = URL.createObjectURL(b);
+        box.replaceChildren(img);
+        go.disabled = sv.disabled = false;
+      } catch (e) {
+        if (n === run && box.isConnected) box.innerHTML = `<div class="notice notice-warn" id="shareError">${icon('info')}<span>Das Bild konnte nicht gezeichnet werden. Bitte mach stattdessen einen Screenshot von deiner Karte im Profil.</span></div>`;
+      }
+    };
+    if (own) own.addEventListener('change', paint);
+    go.addEventListener('click', async () => {
+      if (!blob) return;
+      go.disabled = true;
+      const r = await ShareCard.share(blob);
+      go.disabled = !blob;
+      if (r === 'shared') toast('Karte geteilt.', 'success');
+      else if (r === 'saved') toast('Bild gespeichert. Jetzt kannst du es verschicken.', 'success');
     });
+    sv.addEventListener('click', () => { if (blob) { ShareCard.save(blob); toast('Bild gespeichert.', 'success'); } });
+    paint();
   },
   groups(root) {
     const cf = root.querySelector('#createGroup');

@@ -1,5 +1,12 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.27.0 – 23.12.2026 – Phase 27 (Vereinswappen, Wunsch Michael)
+- Neu: Das Wappen des FSV 1966 Zöbingen steht in der Kopfzeile, in der Begrüßung (Tutorial, Schritt 1), auf der Spielerkarte, auf dem geteilten Bild und am Ende des Profils.
+- Original des Vereins, nur zugeschnitten und verkleinert (320 × 371, 9 KB). Es steckt als `CREST` in `index.html` und ist damit auch offline da.
+- Auf Handys unter 380 px Breite entfällt der Spruch in der Kopfzeile, damit alles in eine Zeile passt.
+- App-Symbol und Farben bleiben. Spielstand-Version bleibt 10.
+- Tests: 6 neue Prüfungen (27.1–27.6), insgesamt 283. Angepasst: 6.8 (Grenze 400 statt 360 KB, jetzt 366 KB), 26.6 (ohne feste Version).
+
 ## 0.26.0 – 23.12.2026 – Phase 26 (Sicherung übersichtlicher, Wunsch Michael)
 - Profil: Der Bereich „Sicherung“ ist neu aufgeteilt. Oben steht der Stand auf einen Blick (nichts zu sichern, noch nicht gesichert, letzte Sicherung mit Zahl der neuen Einträge), darunter getrennt „Fortschritt sichern“ und „Sicherung laden“.
 - Link einfügen und die Hinweise („Gut zu wissen“) sind zugeklappt. Der Bereich steht jetzt vor „Deine Daten“.

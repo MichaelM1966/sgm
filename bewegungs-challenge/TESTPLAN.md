@@ -448,6 +448,19 @@ Angepasst: 24.8.
 
 Angepasst: 9.16, 25.6.
 
+## Phase 27 (23.12.2026, Chromium/Playwright, `node tests/e2e.js`, 283 von 283 bestanden)
+
+| Nr | Prüfung | Ergebnis |
+|---|---|---|
+| 27.1 | Wappen in der Begrüßung | bestanden |
+| 27.2 | Wappen in Kopfzeile, Spielerkarte und Profil | bestanden |
+| 27.3 | Passt auf 320 px, verdeckt nichts | bestanden |
+| 27.4 | Vorlesetext nennt den Verein | bestanden |
+| 27.5 | Geteiltes Bild enthält das Wappen | bestanden |
+| 27.6 | Version, Cache, keine Konsolenfehler | bestanden |
+
+Angepasst: 6.8 (Grenze 400 KB, jetzt 366 KB), 26.6.
+
 ## Noch offen
 - Test auf echtem Android- und iPhone-Gerät (Installation, Offline, Bildschirmleser).
 - Abnahmekriterien aus dem ursprünglichen Auftrag liegen nicht im Repository.

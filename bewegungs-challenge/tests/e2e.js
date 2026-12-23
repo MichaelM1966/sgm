@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–30).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–32).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -58,7 +58,7 @@ function check(id, name, ok, detail) {
 
   /* ---------- Phase 1: Rahmen ---------- */
   await fresh();
-  for (const r of ['discover', 'challenges', 'progress', 'profile', 'design']) {
+  for (const r of ['discover', 'challenges', 'groups', 'progress', 'profile', 'design']) {
     await go('#/' + r);
     check('1.1', `Bereich ${r} öffnet`, await pg.locator('#view h1').count() > 0);
   }
@@ -80,7 +80,7 @@ function check(id, name, ok, detail) {
     return a.length === 3 && new Set(a.map((c) => c.category)).size === 3 && a.every((c, i) => c === b[i]);
   }));
   await go('#/challenges');
-  await pg.click('.chip-filter[data-val="OUTDOOR"]');
+  await pg.click('#libToggle'); await pg.click('.chip-filter[data-val="OUTDOOR"]');
   await pg.click('.chip-filter[data-val="HARD"]');
   check('2.4', 'Filter Outdoor + Schwer = 2 Treffer (ab Phase 21)', await pg.locator('.challenge-card').count() === 2);
   await go('#/challenge/gibtsnicht');
@@ -120,15 +120,17 @@ function check(id, name, ok, detail) {
   check('4.1', 'Alle 122 Challenges + 1 Wiederholung = 4400 XP, Level 35, 15 Badges', p4.xp === 4400 && p4.stored === 4400 && p4.lv === 35 && p4.badges === 15, JSON.stringify(p4));
 
   /* ---------- Phase 5: Fortschritt und Profil ---------- */
-  await go('#/progress');
+  await go('#/progress/badges');
   check('5.1', 'Galerie zeigt 15 freigeschaltete Badges', await pg.locator('.badge-tile.is-earned').count() === 15);
+  await go('#/progress/verlauf');
   check('5.2', 'Historie zeigt 10 Einträge und „Mehr zeigen“', await pg.locator('#histList .hist-item').count() === 10 && await pg.locator('#moreHist').count() === 1);
-  await go('#/profile');
+  await go('#/profile/edit');
   await pg.fill('#nameInput', 'max@web.de'); await pg.click('#saveProfile');
   check('5.3', 'E-Mail als Name abgelehnt', await pg.evaluate(() => Store.get().profile.name === 'Testprofil'));
-  await pg.fill('#nameInput', 'Kicker7'); await pg.click('label.chip-filter:has-text("Fitness")'); await pg.click('#saveProfile');
+  await pg.fill('#nameInput', 'Kicker7'); await pg.click('#saveProfile');
+  await go('#/profile/sport'); await pg.click('label.chip-filter:has-text("Fitness")'); await pg.click('#saveSports');
   check('5.4', 'Profil gespeichert', await pg.evaluate(() => Store.get().profile.name === 'Kicker7' && Store.get().profile.favoriteCategory === 'FITNESS'));
-  await pg.click('#resetBtn'); await pg.click('dialog button[value=yes]');
+  await go('#/profile/settings'); await pg.click('#resetBtn'); await pg.click('dialog button[value=yes]');
   check('5.5', 'Zurücksetzen löscht alles', await pg.evaluate(() => { const s = Store.get(); return s.profile.name === 'Testprofil' && !s.history.length && !Object.keys(s.badges).length; }));
 
   /* ---------- Phase 6: Robustheit, Barrierefreiheit, Offline ---------- */
@@ -144,7 +146,7 @@ function check(id, name, ok, detail) {
   check('6.4', 'Fokus springt beim Bereichswechsel an den Inhalt', await pg.evaluate(() => document.activeElement && document.activeElement.id === 'view'));
   const a11y = await pg.evaluate(async () => {
     const out = { noName: [], small: [] };
-    for (const r of ['discover', 'challenges', 'progress', 'profile', 'challenge/' + CHALLENGES[0].id]) {
+    for (const r of ['discover', 'challenges', 'progress', 'progress/badges', 'progress/verlauf', 'groups', 'profile', 'profile/edit', 'profile/sport', 'profile/backup', 'profile/settings', 'challenge/' + CHALLENGES[0].id]) {
       location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 50));
       document.querySelectorAll('button, a, input:not(.sr-only)').forEach((el) => {
         const name = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('placeholder') || '').trim()
@@ -162,7 +164,7 @@ function check(id, name, ok, detail) {
     await pg.setViewportSize({ width: w, height: h });
     const over = await pg.evaluate(async () => {
       const bad = [];
-      for (const r of ['discover', 'challenges', 'progress', 'profile', 'design', 'challenge/' + CHALLENGES[0].id]) {
+      for (const r of ['discover', 'challenges', 'progress', 'progress/badges', 'progress/verlauf', 'groups', 'profile', 'profile/edit', 'profile/sport', 'profile/backup', 'profile/settings', 'design', 'challenge/' + CHALLENGES[0].id]) {
         location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 50));
         if (document.documentElement.scrollWidth > innerWidth) bad.push(r);
       }
@@ -220,7 +222,7 @@ function check(id, name, ok, detail) {
   check('7.4', 'Hinweis Startbildschirm auf Entdecken sichtbar', await pg.locator('#installCard').count() === 1);
   await pg.click('#hideInstall'); await pg.reload(); await pg.waitForSelector('#view > *');
   check('7.5', '„Später“ blendet den Hinweis dauerhaft aus', await pg.locator('#installCard').count() === 0);
-  await go('#/profile');
+  await go('#/profile/settings');
   check('7.6', 'Im Profil bleibt der Hinweis erreichbar', await pg.locator('#installCard').count() === 1);
 
   /* Eigene Kontexte: Startbildschirm-App, iPhone, Speicherschutz */
@@ -229,7 +231,7 @@ function check(id, name, ok, detail) {
   const pgApp = await ctxApp.newPage();
   await pgApp.goto(BASE + '#/discover'); await pgApp.waitForSelector('#view > *');
   const appDisc = await pgApp.locator('#installCard').count();
-  await pgApp.goto(BASE + '#/profile'); await pgApp.waitForSelector('#view > *');
+  await pgApp.goto(BASE + '#/profile/settings'); await pgApp.waitForSelector('#view > *');
   check('7.7', 'Als App gestartet: kein Hinweis, Profil sagt „als App“', appDisc === 0 && await pgApp.locator('#installCard').count() === 0 && await pgApp.locator('#standaloneNote').count() === 1);
   await ctxApp.close();
 
@@ -255,7 +257,7 @@ function check(id, name, ok, detail) {
   await pgSt.waitForTimeout(100);
   const st7 = await pgSt.evaluate(() => ({ calls: window.__persistCalls, asked: Store.get().device.persistAsked }));
   check('7.9', 'Dauerhafter Speicher erst nach der ersten Challenge, nur einmal erfragt', before7 === 0 && st7.calls === 1 && st7.asked, JSON.stringify(st7));
-  await pgSt.goto(BASE + '#/profile'); await pgSt.waitForSelector('#view > *');
+  await pgSt.goto(BASE + '#/profile/settings'); await pgSt.waitForSelector('#view > *');
   check('7.10', 'Profil zeigt „Speicher geschützt“', (await pgSt.locator('#storageStatus').innerText()).includes('geschützt') && stErr.length === 0, stErr.join(' | '));
   await ctxSt.close();
   check('7.11', 'Keine Fehler in der Konsole (Phase 7)', errors.filter((e) => !/net::ERR_INTERNET_DISCONNECTED/.test(e)).length === 0, errors.join(' | '));
@@ -317,9 +319,10 @@ function check(id, name, ok, detail) {
   await pg9.goto(link9); await pg9.waitForSelector('#restorePreview');
   const prev9 = await pg9.locator('#restorePreview').innerText();
   check('9.4', 'Neues Handy: Vorschau zeigt Name und Level, keine Ersetzen-Warnung', prev9.includes('Mia') && prev9.includes('Level') && (await pg9.locator('#restoreReplace').count()) === 0);
-  await pg9.click('#restoreBtn'); await pg9.waitForSelector('#profileForm');
+  await pg9.click('#restoreBtn'); await pg9.waitForSelector('#profileMenu');
   const got9 = await pg9.evaluate(() => { const s = Store.get(); return { xp: s.xp, n: Object.keys(s.completed).length, name: s.profile.name, hash: location.hash, saved: JSON.parse(localStorage.getItem('reallife.v1')).xp }; });
   check('9.5', 'Wiederhergestellt und gespeichert, Link verschwindet aus der Adresse', got9.xp === src9.xp && got9.n === src9.n && got9.name === 'Mia' && got9.hash === '#/profile' && got9.saved === src9.xp, JSON.stringify(got9));
+  await pg9.goto(BASE + '#/profile/backup'); await pg9.waitForSelector('#backupStatus');
   check('9.6', 'Nach dem Wiederherstellen gilt der Stand als gesichert', (await pg9.locator('#backupStatus').innerText()).includes('Letzte Sicherung'));
 
   /* Handy mit eigenem Stand: Warnung, Abbrechen behält, Ersetzen übernimmt */
@@ -328,7 +331,7 @@ function check(id, name, ok, detail) {
   const warn9 = (await pg9.locator('#restoreCompare').innerText()) + (await pg9.locator('#restoreReplace').innerText());
   await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="no"]');
   const kept9 = await pg9.evaluate(() => Store.get().profile.name);
-  await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="yes"]'); await pg9.waitForSelector('#profileForm');
+  await pg9.click('#restoreBtn'); await pg9.click('dialog button[value="yes"]'); await pg9.waitForSelector('#profileMenu');
   const repl9 = await pg9.evaluate(() => Store.get().profile.name);
   check('9.7', 'Vorhandener Stand: Warnung, Abbrechen behält, Ersetzen übernimmt', warn9.includes('Ben') && kept9 === 'Ben' && repl9 === 'Mia', `${kept9}/${repl9}`);
 
@@ -363,7 +366,7 @@ function check(id, name, ok, detail) {
   check('9.10', 'Level-Up: Erinnerung, Senden kopiert den Link, Erinnerung verschwindet', upId && rem9 === 1 && clip9.includes('#/restore/1') && rem9b === 0, `${rem9}/${rem9b}`);
 
   /* Sicherungsdatei */
-  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#backupCard');
+  await pgC.goto(BASE + '#/profile/backup'); await pgC.waitForSelector('#backupCard');
   const dl = pgC.waitForEvent('download');
   await pgC.click('#fileBackup');
   const file9 = await dl;
@@ -372,17 +375,18 @@ function check(id, name, ok, detail) {
   check('9.11', 'Sicherungsdatei: JSON mit Spielstand, ohne Gerätedaten', /^reallife-sicherung-.*\.json$/.test(file9.suggestedFilename()) && fjson.app === 'reallife' && fjson.data.xp > 0 && !fjson.data.device);
   const xpC = await pgC.evaluate(() => Store.get().xp);
   await pgC.evaluate(() => { localStorage.clear(); Store.reset(); });
-  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#backupCard');
+  await pgC.goto(BASE + '#/profile/backup'); await pgC.waitForSelector('#backupCard');
   await pgC.setInputFiles('#restoreFile', fpath);
   await pgC.waitForSelector('#restorePreview');
-  await pgC.click('#restoreBtn'); await pgC.waitForSelector('#profileForm');
+  await pgC.click('#restoreBtn'); await pgC.waitForSelector('#profileMenu');
   check('9.12', 'Aus Sicherungsdatei wiederherstellen', await pgC.evaluate(() => Store.get().xp) === xpC);
+  await pgC.goto(BASE + '#/profile/backup'); await pgC.waitForSelector('#pasteMore');
   await pgC.click('#pasteMore summary');
   await pgC.fill('#pasteInput', 'Hier: ' + clip9 + ' danke');
   await pgC.click('#pasteForm button[type="submit"]');
   await pgC.waitForSelector('#restorePreview');
   const pasteOk = await pgC.locator('#restoreReplace').count() === 1;
-  await pgC.goto(BASE + '#/profile'); await pgC.waitForSelector('#pasteMore');
+  await pgC.goto(BASE + '#/profile/backup'); await pgC.waitForSelector('#pasteMore');
   await pgC.click('#pasteMore summary');
   await pgC.fill('#pasteInput', 'https://example.org/');
   await pgC.click('#pasteForm button[type="submit"]');
@@ -436,7 +440,7 @@ function check(id, name, ok, detail) {
   await pB.waitForTimeout(150);
   const noNameB = await pB.evaluate(() => Object.values(Store.get().invites.received)[0].answeredAt);
   await pB.evaluate(() => Profile.save({ name: 'Ben', color: 0, favoriteCategory: null }));
-  await pB.goto(BASE + '#/progress'); await pB.waitForSelector('#recList');
+  await pB.goto(BASE + '#/groups'); await pB.waitForSelector('#recList');
   await pB.click('#recList [data-answer]');
   await pB.waitForFunction(() => Object.values(Store.get().invites.received)[0].answeredAt);
   const repText = await pB.evaluate(() => navigator.clipboard.readText());
@@ -450,8 +454,8 @@ function check(id, name, ok, detail) {
   await pA.goto(BASE + '#/discover'); await pA.goto(repUrl); await pA.waitForSelector('#replyStatus');
   await pA.reload(); await pA.waitForSelector('#replyStatus');
   check('10.7', 'Dieselbe Antwort zählt nur einmal', await pA.evaluate(() => Object.values(Store.get().invites.sent)[0].replies.length) === 1);
-  await pA.goto(BASE + '#/progress'); await pA.waitForSelector('#sentList');
-  check('10.8', 'Fortschritt zeigt verschickte Herausforderungen mit „geschafft: Ben“, ohne Rangliste', (await pA.locator('#sentList').innerText()).includes('geschafft: Ben'));
+  await pA.goto(BASE + '#/groups'); await pA.waitForSelector('#sentList');
+  check('10.8', 'Bereich Gruppen zeigt verschickte Herausforderungen mit „geschafft: Ben“, ohne Rangliste', (await pA.locator('#sentList').innerText()).includes('geschafft: Ben'));
   await pB.goto(repUrl); await pB.waitForSelector('#replyStatus');
   check('10.9', 'Antwort auf fremdem Handy wird nicht eingetragen', await pB.locator('#replyStatus').getAttribute('data-status') === 'foreign');
 
@@ -508,9 +512,9 @@ function check(id, name, ok, detail) {
   await q2.click('#joinBtn'); await q2.waitForSelector('#weekCard');
   const same = await q2.locator('#weekTitle').innerText() === await q1.locator('#weekTitle').innerText();
   check('11.4', 'Beitreten per Link: Name, Einladender, gleiche Wochenchallenge', jt.includes('Familie Weber') && jt.includes('Papa lädt dich ein') && same);
-  await q2.goto(BASE + '#/groups'); await q2.waitForSelector('#joinGroup');
-  await q2.fill('#groupCode', code11.toLowerCase()); await q2.click('#joinGroup button'); await q2.waitForSelector('#weekCard');
-  await q2.goto(BASE + '#/groups'); await q2.fill('#groupCode', 'XYZ'); await q2.click('#joinGroup button');
+  await q2.goto(BASE + '#/groups'); await q2.waitForSelector('#groupList');
+  await q2.click('[data-form="joinGroup"]'); await q2.fill('#groupCode', code11.toLowerCase()); await q2.click('#joinGroup button[type="submit"]'); await q2.waitForSelector('#weekCard');
+  await q2.goto(BASE + '#/groups'); await q2.click('[data-form="joinGroup"]'); await q2.fill('#groupCode', 'XYZ'); await q2.click('#joinGroup button');
   check('11.5', 'Beitreten per Code (klein geschrieben geht), falscher Code gibt Hinweis, keine doppelte Gruppe', (await q2.locator('#groupCodeError').innerText()).includes('6 Zeichen') && await q2.evaluate(() => Object.keys(Store.get().groups).length) === 1);
 
   /* Kind schafft die Wochenchallenge und meldet sie */
@@ -613,7 +617,7 @@ function check(id, name, ok, detail) {
   }
   await p12.setViewportSize({ width: 390, height: 844 });
   check('12.2', 'Neue Seiten: kein seitliches Scrollen bei 320 und 1280 px', over12.length === 0, over12.join(','));
-  await p12.goto(BASE + '#/profile'); await p12.waitForSelector('#privacyLink');
+  await p12.goto(BASE + '#/profile/settings'); await p12.waitForSelector('#privacyLink');
   await p12.click('#privacyLink'); await p12.waitForSelector('#privShared');
   const priv = await p12.locator('#view').innerText();
   check('12.3', 'Datenschutzseite aus dem Profil: gespeichert, geteilt, GitHub, Eltern, Löschen', ['Spitzname', 'WhatsApp', 'GitHub', 'Eltern', 'zurücksetzen', 'Cookies'].every((w) => priv.includes(w)) && (await p12.title()).startsWith('Datenschutz'));
@@ -653,10 +657,10 @@ function check(id, name, ok, detail) {
   check('13.2', `Durchklicken: ${n13} Schritte mit Weiter, Zurück und Pfeiltaste`, n13 >= 6 && seen13.join() === Array.from({ length: n13 }, (_, k) => k + 1).join() && dots13 === `Schritt ${n13} von ${n13}`, seen13.join() + ' ' + dots13);
   const h13 = await p13.evaluate(() => [...document.querySelectorAll('#tour')].length === 1 && TOUR.every((t) => t.title && t.text.length > 40));
   await p13.click('#tourDone'); await p13.waitForSelector('#profileForm');
-  check('13.3', 'Ende ohne Spitzname führt ins Profil, Tutorial gilt als gesehen', h13 && (await p13.evaluate(() => location.hash)) === '#/profile' && await p13.evaluate(() => !!localStorage.getItem(CONFIG.tourKey)));
+  check('13.3', 'Ende ohne Spitzname führt ins Profil, Tutorial gilt als gesehen', h13 && (await p13.evaluate(() => location.hash)) === '#/profile/edit' && await p13.evaluate(() => !!localStorage.getItem(CONFIG.tourKey)));
   await p13.goto(BASE); await p13.waitForSelector('#view > *');
   check('13.4', 'Nach dem Ansehen kommt es beim Start nicht wieder', (await p13.evaluate(() => location.hash)) !== '#/tutorial/1' && await p13.locator('#tour').count() === 0);
-  await p13.goto(BASE + '#/profile'); await p13.click('#tourLink'); await p13.waitForSelector('#tour[data-step="1"]');
+  await p13.goto(BASE + '#/profile/settings'); await p13.click('#tourLink'); await p13.waitForSelector('#tour[data-step="1"]');
   await p13.click('#tourSkip'); await p13.waitForSelector('#view h1');
   check('13.5', 'Im Profil wieder aufrufbar, Überspringen führt zu Entdecken', (await p13.evaluate(() => location.hash)) === '#/discover');
   await p13.evaluate(() => localStorage.removeItem(CONFIG.tourKey));
@@ -665,7 +669,7 @@ function check(id, name, ok, detail) {
   await p13.evaluate(() => localStorage.setItem(CONFIG.tourKey, 'x'));
 
   /* Avatare */
-  await p13.goto(BASE + '#/profile'); await p13.waitForSelector('#avatarGrid');
+  await p13.goto(BASE + '#/profile/edit'); await p13.waitForSelector('#avatarGrid');
   const av13 = await p13.evaluate(() => {
     const opts = [...document.querySelectorAll('#avatarGrid input:not([value="foto"])')];
     return { n: opts.length, locked: opts.filter((i) => i.disabled).map((i) => i.value), named: opts.every((i) => i.getAttribute('aria-label')) };
@@ -674,10 +678,10 @@ function check(id, name, ok, detail) {
   check('13.7', 'Avatar-Auswahl: Buchstabe plus alle Figuren, höhere nur mit Level gesperrt', av13.n === lockedIds.length + 1 + (await p13.evaluate(() => CONFIG.avatars.length)) - lockedIds.length && av13.locked.join() === lockedIds.join() && av13.named, JSON.stringify(av13));
   await p13.fill('#nameInput', 'Kicker7');
   await p13.locator('#avatarGrid label[title="Fuchs"]').click();
-  const live13 = await p13.locator('#playerCard .avatar').innerText();
+  const live13 = await p13.locator('#avatarPreview .avatar').innerText();
   await p13.click('#saveProfile');
   const saved13 = await p13.evaluate(() => Store.get().profile.avatar);
-  check('13.8', 'Avatar wählen: Karte zeigt ihn sofort, Speichern behält ihn', live13.includes('🦊') && saved13 === 'fuchs' && (await p13.locator('#playerCard .avatar').innerText()).includes('🦊'), `${live13} ${saved13}`);
+  check('13.8', 'Avatar wählen: Karte zeigt ihn sofort, Speichern behält ihn', live13.includes('🦊') && saved13 === 'fuchs' && (await p13.locator('#avatarPreview .avatar').innerText()).includes('🦊'), `${live13} ${saved13}`);
   const lockTry = await p13.evaluate(() => { Profile.save({ name: 'Kicker7', color: 0, favoriteCategory: null, avatar: 'krone' }); const a = Store.get().profile.avatar; Profile.save({ name: 'Kicker7', color: 0, favoriteCategory: null, avatar: 'gibtsnicht' }); return [a, Store.get().profile.avatar]; });
   check('13.9', 'Gesperrte oder unbekannte Avatare werden nicht gespeichert', lockTry.join() === 'fuchs,fuchs', lockTry.join());
   const bk13 = await p13.evaluate(async () => {
@@ -691,7 +695,7 @@ function check(id, name, ok, detail) {
   /* Spielerkarte */
   const tiers13 = await p13.evaluate(() => [1, 2, 3, 4, 6, 8, 10, 50].map((l) => cardTier(l).id).join());
   check('13.11', 'Kartenstufen (ab Phase 19): Starter 1, Bronze 3, Silber 8, Gold 15, Holo 25, Legende 40', tiers13 === 'starter,starter,bronze,bronze,bronze,silber,silber,legende' && await p13.evaluate(() => [14, 15, 25, 39, 40].map((l) => cardTier(l).id).join()) === 'silber,gold,holo,holo,legende', tiers13);
-  check('13.12', 'Neues Profil hat die Starter-Karte', (await p13.locator('#playerCard .pcard').getAttribute('data-tier')) === 'starter');
+  check('13.12', 'Neues Profil hat die Starter-Karte', (await p13.evaluate(() => playerCard(Store.get()))).includes('data-tier="starter"'));
   /* bis zum ersten Level-Up spielen und die Erfolgsseite ansehen */
   const up13 = await p13.evaluate(() => {
     for (const c of CHALLENGES) { if (Store.get().completed[c.id]) continue; Run.start(c.id, 'MEDIUM'); Run.complete(c.id, c.completion === 'CONFIRM' ? null : 5); const r = Store.get().lastResult; if (r.tierUp) return c.id; }
@@ -700,7 +704,7 @@ function check(id, name, ok, detail) {
   await p13.goto(BASE + '#/done/' + up13); await p13.waitForSelector('#view h1');
   const tierUp = await p13.locator('#tierUp').innerText().catch(() => '');
   await p13.goto(BASE + '#/profile'); await p13.waitForSelector('#playerCard');
-  check('13.13', 'Level-Up auf eine neue Stufe: Erfolgsseite meldet es, Profil zeigt Bronze', tierUp.includes('Bronze') && (await p13.locator('#playerCard .pcard').getAttribute('data-tier')) === 'bronze' && (await p13.locator('#tierRow .is-now').innerText()).includes('Bronze'), tierUp);
+  check('13.13', 'Level-Up auf eine neue Stufe: Erfolgsseite meldet es, Profil zeigt Bronze', tierUp.includes('Bronze') && (await p13.locator('#playerCard .pcard').getAttribute('data-tier')) === 'bronze' && (await p13.locator('#cardsLink').innerText()).includes('Bronze'), tierUp);
   await p13.click('#cardsLink'); await p13.waitForSelector('#cardsPreview');
   const prev13 = await p13.evaluate(() => [...document.querySelectorAll('#cardsPreview .pcard')].map((e) => e.dataset.tier).join());
   check('13.14', 'Seite „Alle Karten“ zeigt alle 6 Stufen mit den eigenen Werten', prev13 === (await p13.evaluate(() => CONFIG.cardTiers.map((t) => t.id).join())) && (await p13.locator('#cardsPreview').innerText()).includes('Kicker7'), prev13);
@@ -752,10 +756,12 @@ function check(id, name, ok, detail) {
   await p14.click('#sportTeaser');
   await p14.waitForSelector('#sportGrid');
   const inView = await p14.evaluate(() => { const r = document.querySelector('#sportLbl').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
-  check('14.4', '#/profile/sport springt zu den Sportarten', inView && p14.url().endsWith('#/profile/sport'));
-  await p14.fill('#nameInput', 'Sportler');
+  check('14.4', '#/profile/sport öffnet die Sportarten', inView && p14.url().endsWith('#/profile/sport'));
   await p14.click('#sportGrid label:has(input[value="TENNIS"])');
   await p14.click('#sportGrid label:has(input[value="LAUFEN"])');
+  await p14.click('#saveSports');
+  await go14('#/profile/edit');
+  await p14.fill('#nameInput', 'Sportler');
   await p14.click('#ageGrid label:has(input[value="JUGEND"])');
   await p14.click('#saveProfile');
   const prof14 = await p14.evaluate(() => Store.get().profile);
@@ -799,7 +805,7 @@ function check(id, name, ok, detail) {
   check('14.14', 'Sicherung: Sportarten und Altersgruppe bleiben, falsche Werte werden verworfen', san14.a === 'TENNIS' && san14.b === 'ERWACHSEN' && san14.c === 0 && san14.d === null, JSON.stringify(san14));
   await p14.setViewportSize({ width: 320, height: 700 });
   const over14 = await p14.evaluate(async () => { const bad = []; for (const r of ['challenges', 'profile/sport', 'discover']) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 100)); if (document.documentElement.scrollWidth > innerWidth) bad.push(r); } return bad; });
-  const small14 = await p14.evaluate(() => { location.hash = '#/profile'; return new Promise((res) => setTimeout(() => res([...document.querySelectorAll('#sportGrid label, #ageGrid label, .filter-row button')].filter((e) => e.getBoundingClientRect().height < 44).length), 100)); });
+  const small14 = await p14.evaluate(async () => { let n = 0; for (const [r, q] of [['profile/sport', '#sportGrid label'], ['profile/edit', '#ageGrid label'], ['challenges', '.filter-row button']]) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 100)); if (r === 'challenges') { LibFilter.open = true; render(); } const els = [...document.querySelectorAll(q)]; n += els.length ? els.filter((e) => e.getBoundingClientRect().height < 44).length : 99; } LibFilter.open = false; return n; });
   check('14.15', 'Kein seitliches Scrollen bei 320 px, Sportart- und Alterswahl mind. 44 px', !over14.length && small14 === 0, over14.join() + ' klein:' + small14);
   const ver14 = await p14.evaluate(() => CONFIG.appVersion);
   check('14.16', 'Version (ab 0.14) und Cache passen zusammen, Spielstand-Version ab 7', /^0\.(1[4-9]|[2-9]\d)\./.test(ver14) && await p14.evaluate(() => CONFIG.schemaVersion >= 7) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${ver14}'`), ver14);
@@ -811,7 +817,7 @@ function check(id, name, ok, detail) {
   const pAge = await cAge.newPage();
   await pAge.goto(BASE + '#/tutorial/' + n13); await pAge.waitForSelector('#tour');
   const tourAge = await pAge.locator('#tour').innerText();
-  const cardFor = async (age) => { await pAge.evaluate((a) => Store.update((st) => { st.profile.ageGroup = a; }), age); await pAge.goto(BASE + '#/profile'); await pAge.waitForSelector('#backupCard'); return pAge.locator('#backupCard').innerText(); };
+  const cardFor = async (age) => { await pAge.evaluate((a) => Store.update((st) => { st.profile.ageGroup = a; }), age); await pAge.goto(BASE + '#/profile/backup'); await pAge.waitForSelector('#backupCard'); return pAge.locator('#backupCard').innerText(); };
   const kidB = await cardFor('KIND'); const adultB = await cardFor('ERWACHSEN'); const noneB = await cardFor(null);
   check('14.18', 'Tutorial und Sicherung nennen Eltern nur bei Kind und Jugend', !tourAge.includes('Eltern') && tourAge.includes('Familie') && kidB.includes('Eltern') && !adultB.includes('Eltern') && !noneB.includes('Eltern') && adultB.includes('Familie'));
   await cAge.close();
@@ -1094,7 +1100,7 @@ function check(id, name, ok, detail) {
   check('18.16', 'Sicherungs-Link: neueste 500 Einträge der Historie, Datei vollständig', link19.n === 500 && link19.newest && link19.file === 900, JSON.stringify(link19));
 
   /* Nr. 20: Hinweise und Version */
-  await go18('#/profile');
+  await go18('#/profile/backup');
   const two18 = await p18.locator('#twoPhones').count();
   await go18('#/privacy');
   check('18.17', 'Hinweis „jedes Handy eigener Stand“ im Profil, Datenschutz nennt die Kennung', two18 === 1 && /zufällige Kennung/.test(await p18.locator('#view').innerText()));
@@ -1199,7 +1205,7 @@ function check(id, name, ok, detail) {
   const tag20 = await p20.evaluate(() => ({ bad: CHALLENGES.filter((c) => !['IN', 'OUT', 'ANY'].includes(c.where) || !['SOLO', 'GROUP', 'ANY'].includes(c.with) || typeof c.gear !== 'boolean').map((c) => c.id), untagged: CHALLENGES.filter((c) => !CHALLENGE_TAGS[c.id]).map((c) => c.id) }));
   check('20.3', 'Jede Challenge hat Ort, Mit wem und Material', !tag20.bad.length && !tag20.untagged.length, JSON.stringify(tag20));
   await go20('#/challenges');
-  await p20.click('#whereFilter [data-val="IN"]');
+  await p20.click('#libToggle'); await p20.click('#whereFilter [data-val="IN"]');
   const in20 = await p20.evaluate(() => [...document.querySelectorAll('.challenge-card')].map((a) => CHALLENGE_BY_ID[a.dataset.id].where));
   check('20.4', 'Filter Drinnen zeigt keine Draußen-Challenges', in20.length > 0 && !in20.includes('OUT'), in20.length + '');
   await p20.click('#withFilter [data-val="SOLO"]'); await p20.click('#withFilter [data-val="NONE"]');
@@ -1225,7 +1231,7 @@ function check(id, name, ok, detail) {
     Run.start(c.id, 'MEDIUM'); Run.complete(c.id, 7);
     return { n, unit: c.unit, val: Store.get().completed[c.id].value };
   });
-  await go20('#/progress');
+  await go20('#/progress/verlauf');
   check('20.10', '34 Challenges mit Anzahl (ab Phase 21), Wert landet in „Deine Werte“', cnt20.n === 34 && cnt20.val === 7 && /7 Fänge/.test(await p20.locator('#view').innerText()), JSON.stringify(cnt20));
   check('20.11', 'Version mit Cache und „Was ist neu“', await p20.evaluate(() => CONFIG.whatsNew.length === 3 && CONFIG.phase >= 20 && CONFIG.schemaVersion >= 10));
   check('20.12', 'Keine Fehler in der Konsole (Phase 20)', err20.length === 0, err20.join(' | '));
@@ -1279,7 +1285,7 @@ function check(id, name, ok, detail) {
   p22.on('console', (m) => { if (m.type() === 'error') err22.push(m.text()); });
   await p22.goto(BASE + '#/discover'); await p22.waitForSelector('#view > *');
   await p22.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); });
-  await p22.goto(BASE + '#/profile'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
+  await p22.goto(BASE + '#/profile/edit'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
   const h22 = await p22.evaluate(() => {
     const h = CONFIG.avatars.filter((a) => a.hero);
     return { n: h.length, free: h.filter((a) => !a.level).length, lv: h.filter((a) => a.level).map((a) => a.level).join(),
@@ -1291,9 +1297,9 @@ function check(id, name, ok, detail) {
   check('22.3', 'Auswahl passt auf 320 px, Felder mind. 44 px', await p22.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('.avatar-opt:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
   await p22.fill('#nameInput', 'Held22');
   await p22.locator('#avatarGrid label[title="Ninja"]').click();
-  const live22 = await p22.locator('#playerCard .avatar.is-hero svg').count();
+  const live22 = await p22.locator('#avatarPreview .avatar.is-hero svg').count();
   await p22.click('#saveProfile'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
-  check('22.4', 'Heldenfigur wählen: Karte zeigt sie sofort und nach dem Neuladen', live22 === 1 && await p22.locator('#playerCard .avatar.is-hero svg').count() === 1 && await p22.evaluate(() => Store.get().profile.avatar) === 'ninja');
+  check('22.4', 'Heldenfigur wählen: Karte zeigt sie sofort und nach dem Neuladen', live22 === 1 && await p22.locator('#avatarPreview .avatar.is-hero svg').count() === 1 && await p22.evaluate(() => Store.get().profile.avatar) === 'ninja');
   const s22 = await p22.evaluate(async () => {
     Profile.save({ name: 'Held22', color: 0, favoriteCategory: null, avatar: 'galaxieheldin' });
     const r = await Backup.decode((await Backup.link(Store.get())).split('#/restore/')[1]);
@@ -1313,7 +1319,7 @@ function check(id, name, ok, detail) {
   const req23 = [];
   await p23.goto(BASE + '#/discover'); await p23.waitForSelector('#view > *');
   await p23.evaluate(() => { localStorage.clear(); localStorage.setItem('reallife.tour', '1'); });
-  await p23.goto(BASE + '#/profile'); await p23.reload(); await p23.waitForSelector('#avatarGrid');
+  await p23.goto(BASE + '#/profile/edit'); await p23.reload(); await p23.waitForSelector('#avatarGrid');
   p23.on('request', (r) => { if (/^http/.test(r.url())) req23.push(r.method() + ' ' + r.url()); });
   /* Testbild: links rot, rechts blau, doppelt so breit wie hoch */
   const png23 = Buffer.from((await p23.evaluate(() => { const c = document.createElement('canvas'); c.width = 800; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#e00000'; g.fillRect(0, 0, 400, 400); g.fillStyle = '#0000e0'; g.fillRect(400, 0, 400, 400); return c.toDataURL('image/png'); })).split(',')[1], 'base64');
@@ -1334,10 +1340,10 @@ function check(id, name, ok, detail) {
   check('23.3', 'Zuschnitt passt auf 320 px, Bedienelemente mind. 44 px', await p23.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('#photoEdit button, #photoEdit input, #pickPhoto')].every((e) => e.getBoundingClientRect().height >= 44)));
   const before23 = await p23.evaluate(() => localStorage.getItem(CONFIG.photoKey));
   await p23.click('#photoOk');
-  const live23 = await p23.locator('#playerCard .avatar.is-photo img').count();
+  const live23 = await p23.locator('#avatarPreview .avatar.is-photo img').count();
   await p23.reload(); await p23.waitForSelector('#avatarGrid');
   const saved23 = await p23.evaluate(() => ({ jpg: Photo.get().startsWith('data:image/jpeg;base64,'), len: Photo.get().length, av: Store.get().profile.avatar }));
-  check('23.4', 'Vor „Bild speichern“ wird nichts abgelegt, danach zeigt die Karte das Bild, auch nach dem Neuladen', before23 === null && live23 === 1 && saved23.jpg && saved23.len < 100000 && await p23.locator('#playerCard .avatar.is-photo img').count() === 1 && await p23.locator('#photoOpt input').isChecked(), JSON.stringify(saved23));
+  check('23.4', 'Vor „Bild speichern“ wird nichts abgelegt, danach zeigt die Karte das Bild, auch nach dem Neuladen', before23 === null && live23 === 1 && saved23.jpg && saved23.len < 100000 && await p23.locator('#avatarPreview .avatar.is-photo img').count() === 1 && await p23.locator('#photoOpt input').isChecked(), JSON.stringify(saved23));
   const leak23 = await p23.evaluate(async () => {
     const link = await Backup.link(Store.get());
     const dec = await Backup.decode(link.split('#/restore/')[1]);
@@ -1471,7 +1477,7 @@ function check(id, name, ok, detail) {
   const err26 = [];
   p26.on('pageerror', (e) => err26.push(e.message));
   p26.on('console', (m) => { if (m.type() === 'error') err26.push(m.text()); });
-  await p26.goto(BASE + '#/profile'); await p26.waitForSelector('#backupCard');
+  await p26.goto(BASE + '#/profile/backup'); await p26.waitForSelector('#backupCard');
   const state26 = () => p26.getAttribute('#backupStatus', 'data-state');
   const st26 = [await state26()];
   await p26.evaluate(() => { Run.start('bw-draussen-30', 'MEDIUM'); Run.complete('bw-draussen-30', null); });
@@ -1560,7 +1566,7 @@ function check(id, name, ok, detail) {
   await q28('wandsitzen'); 
   const fold28 = [await p28.isVisible('#libFilters'), (await p28.locator('#libResults .challenge-card').first().boundingBox()).y < 420];
   await p28.click('#libToggle'); await p28.click('.chip-filter[data-val="OUTDOOR"]');
-  fold28.push(await p28.isVisible('#libFilters'), /1 aktiv/.test(await p28.locator('#libToggle').innerText()));
+  fold28.push(await p28.isVisible('#libFilters'), /\(1\)/.test(await p28.locator('#libToggle').innerText()));
   const hid28 = [(await ids28()).length, await p28.inputValue('#libQ'), await p28.locator('#libReset').count()];
   await p28.click('#libReset');
   check('28.4', 'Suche und Filter wirken zusammen; „Ohne Filter suchen“ zeigt ausgeblendete Treffer', hid28.join() === '0,wandsitzen,1' && (await ids28()).join() === 'fi-wandsitzen' && await p28.locator('#libReset').count() === 0, hid28.join());
@@ -1672,7 +1678,7 @@ function check(id, name, ok, detail) {
   await p30.reload(); await p30.waitForSelector('.done-hero');
   await do30(p30); off30.push(await conf30(), await p30.evaluate(() => Party.ctx === null));
   check('30.5', 'Ton direkt ausschaltbar, bleibt nach Neuladen aus, Konfetti bleibt', off30.join() === 'false,Jubel-Ton einschalten,1,true' && tall30 >= 44, off30.join() + ` (${tall30} px)`);
-  await p30.goto(BASE + '#/profile'); await p30.waitForSelector('#soundOpt');
+  await p30.goto(BASE + '#/profile/settings'); await p30.waitForSelector('#soundOpt');
   const prof30 = [await p30.isChecked('#soundOpt')];
   await p30.click('#soundOpt'); prof30.push(await p30.evaluate(() => Party.soundOn()));
   await p30.click('#soundOpt'); prof30.push(await p30.evaluate(() => Party.soundOn()));
@@ -1757,6 +1763,57 @@ function check(id, name, ok, detail) {
   await f31.close();
   check('31.6', 'Phase 31 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 31)', await p31.evaluate(() => CONFIG.phase >= 31) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p31.evaluate(() => CONFIG.appVersion)}'`) && err31.length === 0, err31.join(' | '));
   await c31.close();
+
+  /* ---------- Phase 32: fünf Bereiche ---------- */
+  const c32 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p32 = await c32.newPage();
+  const err32 = [];
+  p32.on('pageerror', (e) => err32.push(e.message));
+  p32.on('console', (m) => { if (m.type() === 'error') err32.push(m.text()); });
+  const go32 = async (h) => { await p32.goto(BASE + h); await p32.waitForSelector('#view > *'); };
+  await go32('#/discover');
+  const tabs32 = await p32.evaluate(() => { const t = [...document.querySelectorAll('.tab')]; return { l: t.map((a) => a.innerText.trim()).join(), fit: t.every((a) => a.querySelector('span').getBoundingClientRect().width < a.getBoundingClientRect().width - 2) }; });
+  check('32.1', 'Fünf Bereiche unten, Beschriftung passt auf 320 px', tabs32.l === 'Entdecken,Challenges,Gruppen,Fortschritt,Profil' && tabs32.fit, JSON.stringify(tabs32));
+  const active32 = await p32.evaluate(async () => {
+    const g = Group.create('Familie Muster').code; const out = {};
+    for (const r of ['groups', 'group/' + g, 'km', 'progress/badges', 'profile/edit', 'privacy', 'challenge/' + CHALLENGES[0].id]) { location.hash = '#/' + r; await new Promise((res) => setTimeout(res, 80)); out[r.split('/').slice(0, r.startsWith('p') ? 2 : 1).join('/')] = (document.querySelector('.tab[aria-current]') || {}).innerText; }
+    return out;
+  });
+  check('32.2', 'Unterseiten markieren den richtigen Bereich', active32.groups === 'Gruppen' && active32.group === 'Gruppen' && active32.km === 'Fortschritt' && active32['progress/badges'] === 'Fortschritt' && active32['profile/edit'] === 'Profil' && active32.privacy === 'Profil' && active32.challenge === 'Challenges', JSON.stringify(active32));
+  await go32('#/profile');
+  const menu32 = await p32.evaluate(() => [...document.querySelectorAll('#profileMenu a')].map((a) => a.getAttribute('href')).join());
+  check('32.3', 'Profil: Karte, Menü mit 6 Punkten, nennt die eigene Gruppe', menu32 === '#/profile/edit,#/profile/sport,#/groups,#/profile/backup,#/cards,#/profile/settings' && (await p32.locator('#groupsLink').innerText()).includes('Familie Muster') && await p32.locator('#playerCard .pcard').count() === 1, menu32);
+  /* Getrennt speichern: Sportarten ändern lässt Name, Avatar, Farbe und Alter stehen und umgekehrt */
+  await p32.evaluate(() => Profile.save({ name: 'Alex', color: 2, favoriteCategory: 'FITNESS', avatar: 'ninja', sports: ['TENNIS'], ageGroup: 'JUGEND' }));
+  await go32('#/profile/sport'); await p32.click('#sportGrid label:has(input[value="LAUFEN"])'); await p32.click('#saveSports');
+  const sv32a = await p32.evaluate(() => { const p = Store.get().profile; return [p.name, p.color, p.favoriteCategory, p.avatar, p.sports.join('+'), p.ageGroup].join(); });
+  await go32('#/profile/edit'); await p32.fill('#nameInput', 'Alexa'); await p32.click('#saveProfile');
+  const sv32b = await p32.evaluate(() => { const p = Store.get().profile; return [p.name, p.color, p.favoriteCategory, p.avatar, p.sports.join('+'), p.ageGroup].join(); });
+  check('32.4', 'Profil und Sportarten getrennt gespeichert, nichts geht verloren', sv32a === 'Alex,2,FITNESS,ninja,TENNIS+LAUFEN,JUGEND' && sv32b === 'Alexa,2,FITNESS,ninja,TENNIS+LAUFEN,JUGEND', `${sv32a} | ${sv32b}`);
+  /* Höchstens ein Hinweis auf Entdecken, unter den Vorschlägen */
+  await p32.evaluate(() => { Store.update((s) => { s.backup.lastAt = null; for (let i = 0; i < 12; i++) s.history.unshift({ id: 'bw-draussen-30', at: new Date().toISOString(), repeat: true, xp: 0, stage: 'MEDIUM', value: null }); }); localStorage.setItem(CONFIG.versionKey, '0.31.0'); });
+  await go32('#/discover'); await p32.reload(); await p32.waitForSelector('#whatsNew');
+  const hint32 = () => p32.evaluate(() => ({ ids: ['whatsNew', 'backupReminder', 'installCard'].filter((i) => document.getElementById(i)).join(), below: (() => { const h = document.querySelector('#whatsNew, #backupReminder, #installCard'); const c = document.querySelector('.challenge-card'); return !!h && h.getBoundingClientRect().top > c.getBoundingClientRect().top; })() }));
+  const h32 = [await hint32()];
+  await p32.click('#whatsNewOk'); h32.push(await hint32());
+  await p32.evaluate(() => Store.update((s) => { s.backup.lastAt = new Date().toISOString(); s.backup.lastLevel = 50; })); h32.push(await hint32());
+  check('32.5', 'Entdecken zeigt immer nur einen Hinweis und erst nach den Vorschlägen', h32.map((h) => h.ids).join() === 'whatsNew,backupReminder,installCard' && h32.every((h) => h.below), JSON.stringify(h32));
+  check('32.6', 'Entdecken behält Slogan und Level', /Raus aus dem Feed/.test(await p32.locator('#view h1').innerText()) && /Hi Alexa! Worauf hast du heute Lust/.test(await p32.locator('#view').innerText()) && await p32.locator('.card-hero .level-ring').count() === 1);
+  /* Filterknopf: zu, Kategorie-Kachel zeigt den aktiven Filter, einzeln entfernbar */
+  await p32.click('.cat-tile[data-cat="FITNESS"]'); await p32.waitForSelector('#libActive');
+  const f32 = [await p32.isVisible('#libFilters'), await p32.locator('#libActive').innerText(), await p32.locator('.challenge-card').count()];
+  await p32.click('#libActive [data-off="category"]');
+  check('32.7', 'Filter eingeklappt, aktiver Filter sichtbar und mit einem Tipp weg', f32[0] === false && f32[1].includes('Fitness') && await p32.locator('#libActive').count() === 0 && await p32.locator('.challenge-card').count() > f32[2], JSON.stringify(f32));
+  await go32('#/groups');
+  const g32 = [await p32.isVisible('#createGroup'), await p32.isVisible('#joinGroup')];
+  await p32.click('[data-form="createGroup"]'); g32.push(await p32.isVisible('#createGroup')); await p32.click('[data-form="joinGroup"]'); g32.push(await p32.isVisible('#createGroup'), await p32.isVisible('#joinGroup'));
+  check('32.8', 'Gruppen: Formulare öffnen sich erst auf Knopfdruck, immer nur eins', g32.join() === 'false,false,true,false,true', g32.join());
+  await go32('#/progress'); await p32.click('.seg a:has-text("Verlauf")'); await p32.waitForSelector('#histList');
+  check('32.9', 'Fortschritt mit Reitern, Zurück führt zur Übersicht', (await p32.title()).startsWith('Verlauf') && await (async () => { await p32.goBack(); return await p32.waitForSelector('[data-cat-progress]').then(() => true).catch(() => false); })());
+  await go32('#/profile/gibtsnicht');
+  check('32.10', 'Unbekannte Unterseite zeigt das Profil', await p32.locator('#profileMenu').count() === 1);
+  check('32.11', 'Version mit Cache, keine Fehler in der Konsole (Phase 32)', err32.length === 0 && await p32.evaluate(() => CONFIG.phase >= 32), err32.join(' | '));
+  await c32.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

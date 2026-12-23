@@ -116,7 +116,7 @@ main.view {
   padding-bottom: env(safe-area-inset-bottom);
   display: flex; justify-content: center;
 }
-.tabbar-inner { width: 100%; max-width: var(--maxw); display: grid; grid-template-columns: repeat(4, 1fr); }
+.tabbar-inner { width: 100%; max-width: var(--maxw); display: grid; grid-template-columns: repeat(5, 1fr); }
 .tab {
   height: var(--nav-h); border: 0; background: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -128,6 +128,8 @@ main.view {
 .tab[aria-current="page"]::after {
   content: ""; width: 18px; height: 3px; border-radius: 3px; background: var(--accent); margin-top: 2px;
 }
+
+@media (max-width: 379px) { .tab { font-size: 10px; letter-spacing: 0; } }
 
 /* ---------- Typografie ---------- */
 .kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0 0 var(--s1); }
@@ -296,7 +298,6 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .stars i.is-on { color: var(--warn, #ffd166); }
 .chip-sport { background: var(--surface-2, rgba(255,255,255,.08)); }
 .check-opt { cursor: pointer; }
-#sportLbl { scroll-margin-top: 72px; }
 .badge-tile { min-width: 0; }
 .badge-tile .h3 { overflow-wrap: anywhere; hyphens: auto; }
 .check-opt:has(input:checked), .check-opt:has(input:focus-visible) { outline: 2px solid var(--accent, #c8f560); }
@@ -311,7 +312,7 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .search-box input::placeholder { color: var(--text-2); opacity: 1; font-weight: 400; }
 .search-box input::-webkit-search-cancel-button { display: none; }
 .search-clear { position: absolute; right: 2px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border: 0; background: none; color: var(--text-2); font-size: 24px; line-height: 1; cursor: pointer; }
-.search-clear[hidden], #libToggle[hidden] { display: none; }
+.search-clear[hidden] { display: none; }
 .back { padding-left: 0; margin-left: -4px; text-decoration: none; color: var(--text-2); }
 .steps { margin: var(--s3) 0; padding: 0; list-style: none; counter-reset: st; }
 .steps li { counter-increment: st; position: relative; padding: var(--s2) 0 var(--s2) 44px; min-height: 40px; }
@@ -397,6 +398,22 @@ body.is-offline .offline-chip { display: inline-flex; }
 .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 50; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: var(--r-pill); font-weight: 700; }
 .skip-link:focus { left: 8px; }
 main.view:focus { outline: none; }
+
+/* ---------- Reiter, Menü, Filterknopf (Phase 32) ---------- */
+a.list-item { color: inherit; text-decoration: none; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s1); padding: var(--s1); margin: var(--s2) 0 var(--s4); border-radius: var(--r-pill); background: var(--surface-2); }
+.seg a { min-height: 44px; display: grid; place-items: center; border-radius: var(--r-pill); color: var(--text-2); font-size: var(--fs-s); font-weight: 700; text-decoration: none; }
+.seg a[aria-current="page"] { background: var(--text); color: var(--bg); }
+.menu-item > svg { width: 20px; height: 20px; flex: none; color: var(--text-2); }
+.menu-item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.menu-item p { margin: 0; }
+.lib-bar { display: flex; gap: var(--s2); }
+.lib-bar .search-box { flex: 1; min-width: 0; margin: 0; }
+.lib-bar .btn { flex: none; padding: 0 var(--s4); white-space: nowrap; }
+.lib-bar .btn svg { width: 20px; height: 20px; }
+.half-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
+.half-row .btn { padding: 0 var(--s2); }
+#createGroup[hidden], #joinGroup[hidden] { display: none; }
 
 /* ---------- Avatare, Spielerkarte, Tutorial (Phase 13) ---------- */
 .avatar.is-figure { background: var(--surface-2); box-shadow: inset 0 0 0 3px var(--av-col, var(--accent)); font-weight: 400; line-height: 1; }
@@ -561,19 +578,19 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
 const CREST = 'data:image/png;base64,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';
 const CONFIG = {
   club: 'FSV 1966 Zöbingen',
-  appVersion: '0.31.0',
+  appVersion: '0.32.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Alle Links zum Verschicken sind jetzt viel kürzer: Herausfordern, Antworten, Gruppeneinladung und Gruppenwand. Alte Links gehen weiter.',
-    'Neu: Jubel und Konfetti, wenn du eine Challenge schaffst. Den Ton kannst du dort oder im Profil ausschalten.',
-    'Neu: Suche in der Bibliothek. Tipp zum Beispiel „Seil“, „Balance“ oder „Tennis“ ein, dann siehst du sofort passende Challenges.',
+    'Die App ist neu aufgeteilt. Gruppen und Herausforderungen haben jetzt unten einen eigenen Bereich.',
+    'Dein Profil ist aufgeräumt: oben deine Karte, darunter ein kurzes Menü für Avatar, Sportarten, Sicherung und Einstellungen.',
+    'Der Fortschritt hat drei Reiter, und bei den Challenges liegen die Filter hinter einem Knopf. Dein Spielstand und alle Links bleiben, wie sie sind.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
   photoKey: 'reallife.photo',
   /* Jubel-Ton (Phase 30): Einstellung dieses Handys, steht nicht im Spielstand. Leer = an, „0“ = aus. */
   soundKey: 'reallife.sound',
-  phase: 31,
+  phase: 32,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -2259,7 +2276,7 @@ function bindInstall(root) {
   const b = root.querySelector('#installBtn');
   if (b) b.addEventListener('click', async () => { if (await Device.install()) toast('REAL LIFE ist installiert.', 'success'); });
   const h = root.querySelector('#hideInstall');
-  if (h) h.addEventListener('click', () => { Device.hideHint(); toast('Hinweis ausgeblendet. Du findest ihn im Profil.'); });
+  if (h) h.addEventListener('click', () => { Device.hideHint(); toast('Hinweis ausgeblendet. Du findest ihn im Profil unter „Einstellungen & Hilfe“.'); });
 }
 function storageStatus(s) {
   if (s.device.persisted === true) return `<p class="small muted" id="storageStatus" style="margin:8px 0 0">Speicher geschützt: Der Browser löscht deinen Fortschritt nicht von selbst.</p>`;
@@ -2943,7 +2960,7 @@ function bindAnswer(root) {
     shareToast(r, 'Antwort');
   }));
 }
-/* Liste „Herausforderungen“ im Fortschritt */
+/* Liste „Herausforderungen“ bei den Gruppen */
 function invitesSection(s) {
   const sent = Object.entries(s.invites.sent).sort((a, b) => b[1].at.localeCompare(a[1].at));
   const rec = Object.entries(s.invites.received).sort((a, b) => b[1].at.localeCompare(a[1].at));
@@ -2984,7 +3001,7 @@ function bindBackup(root) {
     send.disabled = false;
     if (r === 'shared') toast('Sicherung verschickt.', 'success');
     else if (r === 'copied') toast(`Sicherungs-Link kopiert. Jetzt z. B. in WhatsApp an ${backupWho(Store.get()).acc} schicken.`, 'success');
-    else if (r === 'failed') toast('Teilen ging nicht. Bitte im Profil „Als Datei sichern“ nutzen.');
+    else if (r === 'failed') toast('Teilen ging nicht. Bitte im Profil unter „Sicherung“ „Als Datei sichern“ nutzen.');
   });
   const copy = root.querySelector('#copyBackup');
   if (copy) copy.addEventListener('click', async () => {
@@ -3031,9 +3048,10 @@ const Profile = {
     Store.update((s) => {
       if (sports !== undefined) s.profile.sports = cleanSports(sports);
       if (ageGroup !== undefined) s.profile.ageGroup = cleanAge(ageGroup);
-      s.profile.name = name;
-      s.profile.color = CONFIG.profile.colors[color] ? color : 0;
-      s.profile.favoriteCategory = CONFIG.categories[favoriteCategory] ? favoriteCategory : null;
+      /* undefined heißt: nicht anfassen (Phase 32, Profil und Sportarten werden getrennt gespeichert) */
+      if (name !== undefined) s.profile.name = name;
+      if (color !== undefined) s.profile.color = CONFIG.profile.colors[color] ? color : 0;
+      if (favoriteCategory !== undefined) s.profile.favoriteCategory = CONFIG.categories[favoriteCategory] ? favoriteCategory : null;
       /* Nur ein Avatar, der zum Level schon frei ist. Sonst bleibt der bisherige. */
       if (avatar !== undefined) s.profile.avatar = avatarUnlocked(avatar, computeProgress(s).level.level) ? avatar : (avatar === null ? null : s.profile.avatar);
     });
@@ -3384,6 +3402,9 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 const ICONS = {
+  team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.8 3-6 6.5-6s5.9 2.2 6.5 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .9 3.2 2.8 3.5 5.5"/>',
+  pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   discover: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
   challenges: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   progress: '<path d="M4 19V11"/><path d="M10 19V6"/><path d="M16 19v-5"/><path d="M21 19H3"/>',
@@ -3442,6 +3463,7 @@ function confirmDialog({ title, text, ok, danger }) {
 const TABS = [
   { id: 'discover', label: 'Entdecken', icon: 'discover' },
   { id: 'challenges', label: 'Challenges', icon: 'challenges' },
+  { id: 'groups', label: 'Gruppen', icon: 'team' },
   { id: 'progress', label: 'Fortschritt', icon: 'progress' },
   { id: 'profile', label: 'Profil', icon: 'profile' },
 ];
@@ -3469,6 +3491,31 @@ function durationChip(min) {
 function skillChip(id) {
   const sk = CONFIG.skills[id];
   return `<span class="chip" style="color:${sk.color}"><span class="dot"></span>${esc(sk.label)}</span>`;
+}
+/* Unterseiten (Phase 32): Zurück-Knopf, Reiter und Menüzeile */
+function backLink(href, label) { return `<a class="btn btn-ghost back" href="${href}">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} ${esc(label)}</a>`; }
+function segNav(label, items, active) {
+  return `<nav class="seg" aria-label="${esc(label)}">${items.map(([href, l]) => `<a href="${href}" ${href === active ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
+}
+function menuItem(id, href, ic, title, text) {
+  return `<a class="list-item menu-item" id="${id}" href="${href}"><span class="icon-tile">${icon(ic)}</span><div class="grow"><p class="h3">${esc(title)}</p><p class="small muted">${esc(text)}</p></div>${icon('chevron')}</a>`;
+}
+/* Höchstens ein Hinweis auf Entdecken (Phase 32), der wichtigste zuerst: Update, Sicherung, Startbildschirm */
+function discoverHint(s) {
+  if (WhatsNew.pending()) return `
+      <div class="card whats-new" id="whatsNew" style="margin-top:12px;border-color:rgba(90,209,255,.45)">
+        <div class="card-row"><span class="icon-tile" style="color:var(--info)">${icon('star')}</span>
+        <div class="grow"><p class="kicker" style="margin:0">Update</p><p class="h3" style="margin:0">Neu in Version ${esc(CONFIG.appVersion)}</p></div></div>
+        <ul class="small">${CONFIG.whatsNew.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <button class="btn btn-secondary btn-block" type="button" id="whatsNewOk" style="margin-top:12px">Alles klar</button>
+      </div>`;
+  if (Backup.due(s)) return `
+      <div class="card" id="backupReminder" style="margin-top:12px">
+        <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
+        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Seit der letzten Sicherung ist einiges dazugekommen. Schick ${backupWho(s).dat} den Sicherungs-Link, dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
+        <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
+      </div>`;
+  return installCard(s, 'discover');
 }
 /* Karte zum Kilometerzähler (Phase 16) auf Entdecken und Fortschritt */
 function kmCard(pr, id) {
@@ -3519,6 +3566,15 @@ const KmDraft = { a: null, km: '', d: '' };
 const KmView = { limit: 10, step: 20 };
 const LIB_ALL = { category: 'ALL', difficulty: 'ALL', sport: 'ALL', where: 'ALL', with: 'ALL', gear: 'ALL' };
 const LibFilter = Object.assign({ q: '', open: false }, LIB_ALL);   /* open: Filter beim Suchen aufgeklappt */
+/* Aktive Filter hinter dem Knopf, als [Gruppe, Text]. Die Sportart steht immer offen da und zählt nicht mit. */
+function libActive() {
+  const f = LibFilter;
+  return [f.category !== 'ALL' && ['category', CONFIG.categories[f.category]],
+    f.difficulty !== 'ALL' && ['difficulty', CONFIG.difficulties[f.difficulty].label],
+    f.where !== 'ALL' && ['where', f.where === 'IN' ? 'Drinnen' : 'Draußen'],
+    f.with !== 'ALL' && ['with', f.with === 'SOLO' ? 'Allein' : 'Mit anderen'],
+    f.gear !== 'ALL' && ['gear', 'Ohne Material']].filter(Boolean);
+}
 function libFilterOk(c) {
   const f = LibFilter;
   return (f.sport === 'ALL' || (f.sport === 'CORE' ? isCore(c) : f.sport === 'GEN' ? !!c.gen : f.sport === 'SCHNUPPER' ? !!c.schnupper : c.sport === f.sport)) &&
@@ -3580,6 +3636,7 @@ function libResults(s) {
   const other = q ? Object.entries(Search.otherSports(s, q)) : [];
   return `
       <p class="small muted" style="margin:4px 0 12px" id="libCount" role="status">${list.length} ${q ? 'Treffer' : list.length === 1 ? 'Challenge' : 'Challenges'}${q ? ` für „${esc(q)}“` : ''}</p>
+      ${libActive().length ? `<div class="chips" id="libActive" style="margin:0 0 12px">${libActive().map(([k, l]) => `<button class="chip chip-filter" type="button" data-off="${k}" aria-label="Filter ${esc(l)} entfernen">${esc(l)} ×</button>`).join('')}</div>` : ''}
       <div class="cards">${list.map((c) => challengeCard(c, s)).join('') || `<div class="placeholder"><b>Nichts gefunden</b>${hidden ? 'Deine Filter blenden Treffer aus.' : q ? 'Probier ein anderes oder kürzeres Wort.' : 'Probier einen anderen Filter.'}</div>`}</div>
       ${q && hidden ? `<button class="btn btn-secondary btn-block" type="button" id="libReset" style="margin-top:12px">Ohne Filter suchen (${hidden} mehr)</button>` : ''}
       ${other.length ? `<p class="small muted" id="libOther" style="margin:12px 0 0">Mehr Treffer bei Sportarten, die du nicht gewählt hast: ${other.map(([k, n]) => `${esc(CONFIG.sports[k])} (${n})`).join(', ')}. <a href="#/profile/sport">Sportarten ändern</a></p>` : ''}`;
@@ -3800,7 +3857,7 @@ const TOUR = [
     text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst. In einer Minute weißt du, wie alles geht.',
     art: () => `<div class="tour-club">${crest('', 112, 124)}<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div></div>` },
   { title: 'Challenge aussuchen',
-    text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
+    text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle und kannst suchen und filtern. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
     art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(ttl(c))}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c.durationMin)}</div></div>
       <div class="card"><p class="kicker">${esc(CONFIG.categories[CHALLENGES[1].category])}</p><p class="h3">${esc(CHALLENGES[1].title)}</p><div class="chips"><span class="chip chip-xp">+${CHALLENGES[1].xp} XP</span>${durationChip(CHALLENGES[1].durationMin)}</div></div></div>`; } },
   { title: 'Deine Stufe wählst du selbst',
@@ -3817,7 +3874,7 @@ const TOUR = [
     text: 'Im Profil suchst du dir einen Avatar und eine Farbe aus. Deine Karte wird mit jedem Level schicker: von Starter über Bronze, Silber und Gold bis zur Legende.',
     art: (s) => `<div style="display:flex;gap:10px;align-items:flex-end">${tourFig(s, 'bronze', '🦊', 'Bronze')}${tourFig(s, 'gold', '🐯', 'Gold')}${tourFig(s, 'legende', '🐉', 'Legende')}</div>` },
   { title: 'Zusammen macht’s mehr Spaß',
-    text: 'Fordere Freunde per WhatsApp-Link heraus oder gründe eine Gruppe mit Familie, Freunden oder deinem Team. Dort gibt es jede Woche eine gemeinsame Challenge. Ohne Rangliste.',
+    text: 'Fordere Freunde per WhatsApp-Link heraus oder gründe unter „Gruppen“ eine Gruppe mit Familie, Freunden oder deinem Team. Dort gibt es jede Woche eine gemeinsame Challenge. Ohne Rangliste.',
     art: () => `<div class="tour-mock"><div class="card"><div class="card-row"><span class="avatar is-figure" style="width:44px;height:44px;font-size:24px;--av-col:var(--sk-creativity)">🦉</span><div class="grow"><p class="h3" style="margin:0">Mia fordert dich heraus!</p><p class="small muted" style="margin:0">${esc(CHALLENGES[1].title)} · Stufe Mittel</p></div></div></div>
       <div class="card"><div class="card-row"><span class="icon-tile">${icon('profile')}</span><div class="grow"><p class="h3" style="margin:0">Familie Sommer</p><p class="small muted" style="margin:0">Wochenchallenge: 3 von 4 geschafft</p></div></div></div></div>` },
   { title: 'Deine Daten bleiben bei dir',
@@ -3825,22 +3882,162 @@ const TOUR = [
     art: () => `<span class="icon-tile" style="width:112px;height:112px;border-radius:32px;color:var(--accent)">${icon('shield').replace('<svg', '<svg style="width:56px;height:56px"')}</span>` },
 ];
 
+/* Unterseiten des Profils (Phase 32): #/profile/edit, /sport, /backup, /settings */
+const ProfilePages = {
+  edit(s) {
+    const photo = Photo.get();
+    const pr = computeProgress(s);
+    const nameVal = Profile.isCustom(s) ? s.profile.name : '';
+    return `
+      ${backLink('#/profile', 'Profil')}
+      <h1 class="h1" style="font-size:28px">Profil bearbeiten</h1>
+      <div class="card-row" style="margin:0 0 12px"><div id="avatarPreview">${avatar(s, 72)}</div><p class="small muted grow" style="margin:0">So siehst du auf deiner Karte aus.</p></div>
+      <form class="card" id="profileForm" novalidate>
+        <label class="field-label" for="nameInput" style="margin-top:0">Vorname oder Spitzname</label>
+        <input class="text-input" id="nameInput" name="name" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" value="${esc(nameVal)}" aria-describedby="nameHint nameError">
+        <p class="small muted" id="nameHint" style="margin:6px 0 0">Kein Nachname, keine E-Mail. Höchstens ${CONFIG.profile.nameMax} Zeichen.</p>
+        <p class="field-error" id="nameError" role="alert"></p>
+        <span class="field-label" id="avatarLbl" style="margin-top:0">Avatar</span>
+        <div class="avatar-grid" role="radiogroup" aria-labelledby="avatarLbl" id="avatarGrid">
+          <label class="avatar-opt" title="Anfangsbuchstabe"><input class="sr-only" type="radio" name="avatar" value="" ${s.profile.avatar || photo ? '' : 'checked'} aria-label="Anfangsbuchstabe"><b>${esc((nameVal || 'A').charAt(0).toUpperCase())}</b></label>
+          <label class="avatar-opt is-hero" id="photoOpt" title="Eigenes Bild" ${photo ? '' : 'hidden'}><input class="sr-only" type="radio" name="avatar" value="foto" ${photo ? 'checked' : ''} aria-label="Eigenes Bild"><img src="${photo}" alt=""></label>
+          <button class="avatar-opt" id="pickPhoto" type="button" aria-label="Eigenes Bild wählen">${icon('camera')}<span class="lock">Eigenes Bild</span></button>${CONFIG.avatars.map((a, i, all) => { const free = avatarUnlocked(a.id, pr.level.level); return `${i && !!all[i - 1].hero === !!a.hero ? '' : `
+          <p class="avatar-head">${a.hero ? 'Helden & Fantasy' : 'Tiere & Symbole'}</p>`}
+          <label class="avatar-opt ${a.hero ? 'is-hero' : ''} ${free ? '' : 'is-locked'}" title="${esc(a.label)}${free ? '' : ` (ab Level ${a.level})`}"><input class="sr-only" type="radio" name="avatar" value="${a.id}" ${!photo && s.profile.avatar === a.id ? 'checked' : ''} ${free ? '' : 'disabled'} aria-label="${esc(a.label)}${free ? '' : `, frei ab Level ${a.level}`}">${avatarArt(a)}${free ? '' : `<span class="lock">Lv ${a.level}</span>`}</label>`; }).join('')}
+        </div>
+        <input type="file" id="photoFile" accept="image/*" aria-label="Bild auswählen" hidden>
+        <p class="field-error" id="photoError" role="alert"></p>
+        <div class="photo-edit" id="photoEdit" hidden>
+          <p class="small" id="photoHint" style="margin:0">Schieb das Bild, bis der Ausschnitt passt.</p>
+          <canvas id="photoCanvas" width="${Photo.SIZE}" height="${Photo.SIZE}" tabindex="0" role="img" aria-label="Bildausschnitt, mit den Pfeiltasten verschieben" aria-describedby="photoHint"></canvas>
+          <label class="field-label" for="photoZoom" style="margin:0">Größe</label>
+          <input type="range" id="photoZoom" min="1" max="4" step="0.05" value="1">
+          <div class="btn-row" style="width:100%">
+            <button class="btn btn-secondary" id="photoCancel" type="button">Abbrechen</button>
+            <button class="btn btn-primary" id="photoOk" type="button">Bild speichern</button>
+          </div>
+        </div>
+        <p class="small muted" id="photoNote" style="margin:8px 0 0">Ein eigenes Bild bleibt auf diesem Handy. Verschickt wird es nur, wenn du es bei „Karte teilen“ einschaltest. Speicherst du eine Figur, wird es gelöscht. <a href="#/privacy">Mehr zum Datenschutz</a></p>
+        <p class="small muted" style="margin:8px 0 0">Manche Figuren gibt es ab einem bestimmten Level.</p>
+        <span class="field-label" id="colorLbl">Farbe</span>
+        <div class="chips-wrap" role="radiogroup" aria-labelledby="colorLbl">${CONFIG.profile.colors.map((col, i) => `
+          <label class="color-opt"><input class="sr-only" type="radio" name="color" value="${i}" ${i === (s.profile.color || 0) ? 'checked' : ''} aria-label="Farbe ${i + 1}"><i style="background:${col}"></i></label>`).join('')}</div>
+        <span class="field-label" id="ageLbl">Altersgruppe</span>
+        <div class="chips-wrap" role="radiogroup" aria-labelledby="ageLbl" id="ageGrid">
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="" ${s.profile.ageGroup ? '' : 'checked'}>Keine Angabe</label>${Object.entries(CONFIG.ageGroups).map(([k, l]) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="${k}" ${s.profile.ageGroup === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}
+        </div>
+        <p class="small muted" style="margin:8px 0 0">Nur damit du passende Challenges siehst, zum Beispiel Radtouren auf der Straße erst für Erwachsene. Kein Geburtsdatum.</p>
+        <button class="btn btn-primary btn-block" id="saveProfile" type="submit" style="margin-top:16px">Speichern</button>
+      </form>
+    `;
+  },
+  sport(s) {
+    const fav = s.profile.favoriteCategory;
+    return `
+      ${backLink('#/profile', 'Profil')}
+      <h1 class="h1" style="font-size:28px">Deine Sportarten</h1>
+      <form class="card" id="sportForm" novalidate>
+        <span class="field-label" id="sportLbl" style="margin-top:0">Sportarten</span>
+        <div class="chips-wrap" role="group" aria-labelledby="sportLbl" id="sportGrid">${Object.entries(CONFIG.sports).map(([k, l]) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="checkbox" name="sport" value="${k}" ${s.profile.sports.includes(k) ? 'checked' : ''}>${esc(l)}</label>`).join('')}
+        </div>
+        <p class="small muted" style="margin:8px 0 0">Beliebig viele. Zu jeder Sportart gibt es 10 Extra-Challenges. Was du schon geschafft hast, bleibt immer.</p>
+        <span class="field-label" id="favLbl">Lieblingskategorie</span>
+        <div class="chips-wrap" role="radiogroup" aria-labelledby="favLbl">
+          <label class="chip chip-filter"><input class="sr-only" type="radio" name="fav" value="" ${fav ? '' : 'checked'}>Keine</label>${Object.entries(CONFIG.categories).map(([k, l]) => `
+          <label class="chip chip-filter"><input class="sr-only" type="radio" name="fav" value="${k}" ${fav === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}
+        </div>
+        <p class="small muted" style="margin:8px 0 0">Deine Lieblingskategorie steht bei den Empfehlungen zuerst.</p>
+        <button class="btn btn-primary btn-block" id="saveSports" type="submit" style="margin-top:16px">Speichern</button>
+      </form>
+    `;
+  },
+  backup(s) {
+    const photo = Photo.get();
+    return `
+      ${backLink('#/profile', 'Profil')}
+      <h1 class="h1" style="font-size:28px">Sicherung</h1>
+      <div id="backupCard">
+        ${backupStatus(s)}
+        <section class="card" id="backupSave" aria-labelledby="backupSaveHead" style="margin-top:12px">
+          <h3 class="h3" id="backupSaveHead">Fortschritt sichern</h3>
+          <p class="small muted" style="margin:0">Schick ${backupWho(s).dat} einen Link mit deinem Stand. Nicht in Gruppen teilen.</p>
+          <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
+          <button class="btn btn-secondary btn-block" id="fileBackup" type="button" style="margin-top:8px">Als Datei sichern</button>
+          <button class="btn btn-ghost btn-block" id="copyBackup" type="button" style="margin-top:4px">Nur Link kopieren</button>
+        </section>
+        <section class="card" id="backupLoad" aria-labelledby="backupLoadHead" style="margin-top:12px">
+          <h3 class="h3" id="backupLoadHead">Sicherung laden</h3>
+          <p class="small muted" style="margin:0">Neues Handy oder Fortschritt weg? Tipp einfach auf deinen Sicherungs-Link. Vor dem Laden siehst du immer erst eine Vorschau.</p>
+          <button class="btn btn-secondary btn-block" id="pickRestore" type="button" style="margin-top:12px">Sicherungsdatei laden</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" aria-label="Sicherungsdatei wählen" hidden>
+          <details class="more" id="pasteMore">
+            <summary>Link öffnet sich nicht in der App?${icon('chevron')}</summary>
+            <form id="pasteForm" novalidate>
+              <p class="small muted" id="pasteHint" style="margin:0 0 8px">Links aus WhatsApp öffnen sich oft im Browser statt in der App vom Startbildschirm. Kopier den Link dann und füg ihn hier ein.</p>
+              <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
+              <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
+              <p class="field-error" id="pasteError" role="alert"></p>
+              <button class="btn btn-secondary btn-block" type="submit">Link laden</button>
+            </form>
+          </details>
+        </section>
+        <details class="more" id="backupMore" style="border:0;margin-top:4px">
+          <summary>Gut zu wissen${icon('chevron')}</summary>
+          <ul class="small muted">
+            <li>In der Sicherung stehen dein Name und dein Fortschritt. Sie wird nicht auf einem Server gespeichert.</li>
+            <li id="twoPhones">Jedes Handy hat seinen eigenen Stand. Wer auf zwei Handys spielt, hat zwei getrennte Stände.</li>
+            ${photo ? '<li id="backupNoPhoto">Dein eigenes Bild ist nicht dabei. Auf einem neuen Handy wählst du es neu aus.</li>' : ''}
+            ${s.history.length > Backup.LINK_HISTORY ? `<li id="linkHistoryNote">Der Link enthält die neuesten ${Backup.LINK_HISTORY} Einträge deiner Historie, XP, Badges und Kilometer vollständig. Die Sicherungsdatei enthält alles.</li>` : ''}
+          </ul>
+        </details>
+      </div>
+    `;
+  },
+  settings(s) {
+    return `
+      ${backLink('#/profile', 'Profil')}
+      <h1 class="h1" style="font-size:28px">Einstellungen & Hilfe</h1>
+      <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:12px">Tutorial noch mal ansehen</a>
+
+      <h2 class="h2">Jubel</h2>
+      <section class="card" id="soundCard">
+        <label class="confirm-row"><input type="checkbox" id="soundOpt" ${Party.soundOn() ? 'checked' : ''} aria-describedby="soundNote"><span class="grow">Jubel-Ton, wenn du eine Challenge schaffst</span></label>
+        <p class="small muted" id="soundNote" style="margin:8px 0 0">Gilt sofort und nur auf diesem Handy. Konfetti gibt es immer, außer dein Handy ist auf „Bewegung reduzieren“ gestellt.</p>
+      </section>
+
+      <h2 class="h2">Als App nutzen</h2>
+      ${Device.isStandalone()
+        ? `<div class="notice notice-info" id="standaloneNote">${icon('check')}<span>Du nutzt REAL LIFE als App vom Startbildschirm. Nach dem ersten Laden geht es auch offline.</span></div>`
+        : `<div class="notice notice-info">${icon('info')}<span>Einmal mit Internet öffnen, dann geht es auch offline.</span></div>${installCard(s, 'profile')}`}
+
+      <h2 class="h2">Deine Daten</h2>
+      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum, eingetragene Kilometer, deine Badges und, wenn du willst, ein eigenes Profilbild. Keine Anmeldung, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung, ein „Geschafft!“ oder deine Karte als Bild verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
+      <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
+      ${storageStatus(s)}
+
+      <h2 class="h2">Testprofil</h2>
+      <div class="list">
+        <a class="list-item" href="#/design" style="text-decoration:none;color:inherit">
+          <span class="icon-tile">${icon('bolt')}</span>
+          <div style="flex:1"><p class="h3" style="margin:0">Designsystem ansehen</p><p class="small muted" style="margin:0">Farben, Karten, Buttons, Animationen</p></div>
+        </a>
+      </div>
+      <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
+      <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
+    `;
+  },
+};
 const Views = {
   discover() {
     const s = Store.get();
     const lv = levelFromXp(s.xp);
     return `
       ${activeBanner(s)}
-      ${WhatsNew.pending() ? `
-      <div class="card whats-new" id="whatsNew" style="margin-bottom:16px;border-color:rgba(90,209,255,.45)">
-        <div class="card-row"><span class="icon-tile" style="color:var(--info)">${icon('star')}</span>
-        <div class="grow"><p class="kicker" style="margin:0">Update</p><p class="h3" style="margin:0">Neu in Version ${esc(CONFIG.appVersion)}</p></div></div>
-        <ul class="small">${CONFIG.whatsNew.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-        <button class="btn btn-secondary btn-block" type="button" id="whatsNewOk" style="margin-top:12px">Alles klar</button>
-      </div>` : ''}
       <p class="kicker">Discover</p>
       <h1 class="h1">Raus aus dem Feed.<br><span class="accent">Rein ins Leben.</span></h1>
-      <p class="muted">${Profile.isCustom(s) ? `Hi ${esc(s.profile.name)}! ` : ''}Challenges für draußen, für drinnen und für jeden Sport. Jede echte Aktion bringt XP.</p>
+      <p class="muted">${Profile.isCustom(s) ? `Hi ${esc(s.profile.name)}! ` : ''}Worauf hast du heute Lust? Such dir eine Challenge aus und sammle XP.</p>
       <div class="card card-hero" style="margin-top:20px">
         <div class="card-row">
           <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
@@ -3852,31 +4049,25 @@ const Views = {
           </div>
         </div>
       </div>
-      ${installCard(s, 'discover')}
-      ${Backup.due(s) ? `
-      <div class="card" id="backupReminder" style="margin-top:12px">
-        <div class="card-row"><span class="icon-tile">${icon('shield')}</span>
-        <div class="grow"><p class="h3" style="margin:0">Fortschritt sichern</p><p class="small muted" style="margin:0">Seit der letzten Sicherung ist einiges dazugekommen. Schick ${backupWho(s).dat} den Sicherungs-Link, dann ist nichts weg, wenn das Handy kaputtgeht.</p></div></div>
-        <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
-      </div>` : ''}
-      ${Object.keys(s.groups).length ? `
-      <h2 class="h2">Deine Gruppen</h2>
-      <div class="cards" id="discoverGroups">${Object.keys(s.groups).map((code) => groupCard(s, code)).join('')}</div>
-      <a class="btn btn-ghost btn-block" href="#/groups" style="margin-top:8px">Alle Gruppen</a>` : `
-      <a class="card is-interactive" href="#/groups" id="groupsTeaser" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
-        <div class="card-row"><span class="icon-tile">${icon('profile')}</span>
-        <div class="grow"><p class="h3" style="margin:0">Gruppe gründen</p><p class="small muted" style="margin:0">Mit Familie, Freunden oder deinem Team jede Woche dieselbe Challenge.</p></div></div>
-      </a>`}
+      <h2 class="h2">Für dich diese Woche</h2>
+      ${isWinter() ? '<p class="small muted" id="winterTip" style="margin:-4px 0 8px">Winterzeit: Wir schlagen dir vor allem Challenges vor, die auch drinnen gehen.</p>' : ''}
+      <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
+      ${visibleChallenges(s).every((c) => s.completed[c.id]) && visibleChallenges(s).length ? `<p class="small muted" id="allDoneTip" style="margin:8px 0 0">Alles einmal geschafft! Weiter geht's mit neuen Stufen (halbe XP), Wiederholungen (${CONFIG.repeat.xp} XP, bis ${CONFIG.repeat.perWeek} pro Woche), dem <a href="#/km">Kilometerzähler</a> oder einer <a href="#/profile/sport">neuen Sportart</a>.</p>` : ''}
       ${s.profile.sports.length || s.profile.ageGroup ? '' : `
       <a class="card is-interactive" href="#/profile/sport" id="sportTeaser" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
         <div class="card-row"><span class="icon-tile">${icon('star')}</span>
         <div class="grow"><p class="h3" style="margin:0">Deine Sportarten wählen</p><p class="small muted" style="margin:0">Fußball, Tennis, Turnen, Tanzen und mehr: dann siehst du passende Extra-Challenges.</p></div></div>
       </a>`}
+      ${discoverHint(s)}
+      ${Object.keys(s.groups).length ? `
+      <h2 class="h2">Deine Gruppen</h2>
+      <div class="cards" id="discoverGroups">${Object.keys(s.groups).map((code) => groupCard(s, code)).join('')}</div>
+      <a class="btn btn-ghost btn-block" href="#/groups" style="margin-top:8px">Alle Gruppen</a>` : `
+      <a class="card is-interactive" href="#/groups" id="groupsTeaser" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
+        <div class="card-row"><span class="icon-tile">${icon('team')}</span>
+        <div class="grow"><p class="h3" style="margin:0">Gruppe gründen</p><p class="small muted" style="margin:0">Mit Familie, Freunden oder deinem Team jede Woche dieselbe Challenge.</p></div></div>
+      </a>`}
       ${kmCard(computeProgress(s), 'kmLinkDiscover')}
-      <h2 class="h2">Für dich diese Woche</h2>
-      ${isWinter() ? '<p class="small muted" id="winterTip" style="margin:-4px 0 8px">Winterzeit: Wir schlagen dir vor allem Challenges vor, die auch drinnen gehen.</p>' : ''}
-      <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
-      ${visibleChallenges(s).every((c) => s.completed[c.id]) && visibleChallenges(s).length ? `<p class="small muted" id="allDoneTip" style="margin:8px 0 0">Alles einmal geschafft! Weiter geht's mit neuen Stufen (halbe XP), Wiederholungen (${CONFIG.repeat.xp} XP, bis ${CONFIG.repeat.perWeek} pro Woche), dem <a href="#/km">Kilometerzähler</a> oder einer <a href="#/profile/sport">neuen Sportart</a>.</p>` : ''}
       <h2 class="h2">Schnell gemacht</h2>
       <p class="small muted" style="margin-top:-6px">In 10 Minuten erledigt.</p>
       <div class="scroller">${visibleChallenges(s).filter((c) => c.durationMin <= 10 && !s.completed[c.id]).map((c) => `
@@ -3903,20 +4094,19 @@ const Views = {
     const fchip = (group, val, label) =>
       `<button class="chip chip-filter" data-group="${group}" data-val="${val}" aria-pressed="${LibFilter[group] === val}">${esc(label)}</button>`;
     return `
-      <p class="kicker">Challenges</p>
-      <h1 class="h1">Bibliothek</h1>
-      <p class="muted">${vis.length} Challenges für dich. Volle XP beim ersten Mal, halbe XP für jede neue Stufe, ${CONFIG.repeat.xp} XP fürs Wiederholen.</p>
-      <p class="small" style="margin:-4px 0 8px"><a href="#/profile/sport" id="sportLink">${s.profile.sports.length ? 'Sportarten ändern' : 'Sportarten wählen für mehr Challenges'}</a></p>
-      <form class="search-box" id="libSearch" role="search">
-        ${icon('search')}
-        <input type="search" id="libQ" value="${esc(LibFilter.q)}" maxlength="60" placeholder="Challenge suchen" aria-label="Challenge suchen" autocomplete="off" enterkeyhint="search">
-        <button class="search-clear" type="button" id="libClear" aria-label="Suche leeren" ${LibFilter.q ? '' : 'hidden'}>×</button>
-      </form>
-      <button class="chip chip-filter" type="button" id="libToggle" aria-controls="libFilters" style="margin-top:12px"></button>
-      <div id="libFilters">
+      <h1 class="h1">Challenges</h1>
+      <div class="lib-bar">
+        <form class="search-box" id="libSearch" role="search">
+          ${icon('search')}
+          <input type="search" id="libQ" value="${esc(LibFilter.q)}" maxlength="60" placeholder="Suchen" aria-label="Challenge suchen" autocomplete="off" enterkeyhint="search">
+          <button class="search-clear" type="button" id="libClear" aria-label="Suche leeren" ${LibFilter.q ? '' : 'hidden'}>×</button>
+        </form>
+        <button class="btn btn-secondary" type="button" id="libToggle" aria-controls="libFilters"></button>
+      </div>
       <div class="filter-row" role="group" aria-label="Sportart">
         ${sportOpts.map(([k, l]) => fchip('sport', k, l)).join('')}
       </div>
+      <div id="libFilters">
       <div class="filter-row" role="group" aria-label="Kategorie">
         ${fchip('category', 'ALL', 'Alle')}${Object.entries(CONFIG.categories).filter(([id]) => vis.some((c) => c.category === id)).map(([id, l]) => fchip('category', id, l)).join('')}
       </div>
@@ -3931,18 +4121,19 @@ const Views = {
       </div>
       </div>
       <div id="libResults">${libResults(s)}</div>
+      <p class="small muted" style="margin:16px 0 0">Volle XP beim ersten Mal, halbe XP für jede neue Stufe, ${CONFIG.repeat.xp} XP fürs Wiederholen. <a href="#/profile/sport" id="sportLink">${s.profile.sports.length ? 'Sportarten ändern' : 'Sportarten wählen für mehr Challenges'}</a></p>
     `;
   },
   challenge(id) {
     const c = CHALLENGE_BY_ID[id];
-    if (!c) return `<div class="placeholder"><b>Challenge nicht gefunden</b><a href="#/challenges">Zur Bibliothek</a></div>`;
+    if (!c) return `<div class="placeholder"><b>Challenge nicht gefunden</b><a href="#/challenges">Zu den Challenges</a></div>`;
     const s = Store.get();
     const done = s.completed[c.id];
     const running = s.active && s.active.id === c.id;
     const stage = running ? s.active.stage : (StageChoice[c.id] || CONFIG.defaultStage);
     const doneStages = (done && done.stages) || {};
     return `
-      <a class="btn btn-ghost back" href="#/challenges">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Bibliothek</a>
+      <a class="btn btn-ghost back" href="#/challenges">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Challenges</a>
       <div class="card card-hero" style="margin-top:8px">
         <p class="kicker">${esc(CONFIG.categories[c.category])}</p>
         <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
@@ -3982,7 +4173,7 @@ const Views = {
   run() {
     const s = Store.get();
     if (!s.active || !CHALLENGE_BY_ID[s.active.id]) {
-      return `<div class="placeholder"><b>Gerade läuft keine Challenge</b>Such dir eine aus der Bibliothek aus.<br><a class="btn btn-primary" style="margin-top:12px" href="#/challenges">Zur Bibliothek</a></div>`;
+      return `<div class="placeholder"><b>Gerade läuft keine Challenge</b>Such dir eine Challenge aus.<br><a class="btn btn-primary" style="margin-top:12px" href="#/challenges">Zu den Challenges</a></div>`;
     }
     const c = CHALLENGE_BY_ID[s.active.id];
     const done = new Set(s.active.stepsDone);
@@ -4141,7 +4332,8 @@ const Views = {
       : '<div class="placeholder" id="kmEmpty"><b>Noch keine Kilometer</b>Trag deine erste Strecke oben ein.</div>'}
     `;
   },
-  progress() {
+  /* Drei Reiter (Phase 32): Übersicht, #/progress/badges, #/progress/verlauf */
+  progress(tab) {
     const s = Store.get();
     const pr = computeProgress(s);
     const lv = pr.level;
@@ -4161,9 +4353,32 @@ const Views = {
              : `<div class="progress progress-sm"><span style="--p:${bp.pct}%"></span></div><p class="small muted">${bp.cur} von ${bp.target}</p>`}
       </div>`;
     };
-    return `
-      <p class="kicker">Progress</p>
-      <h1 class="h1">Fortschritt</h1>
+    const head = `<h1 class="h1">Fortschritt</h1>${segNav('Fortschritt', [['#/progress', 'Übersicht'], ['#/progress/badges', 'Badges'], ['#/progress/verlauf', 'Verlauf']], tab === 'badges' || tab === 'verlauf' ? `#/progress/${tab}` : '#/progress')}`;
+    if (tab === 'badges') return `${head}
+      <h2 class="h2" style="margin-top:0">Badges <span class="small muted" style="font-weight:600">${earned}/${BADGES.length}</span></h2>
+      <div class="badge-grid">${BADGES.filter((b) => s.badges[b.id]).map(badgeTile).join('')}${BADGES.filter((b) => !s.badges[b.id]).map(badgeTile).join('')}</div>
+      <p class="small muted" style="margin-top:8px">Badges gibt es nur für echte Aktivität. Einmal freigeschaltet, bleiben sie, außer du löschst Kilometer, die dafür nötig waren.</p>
+    `;
+    if (tab === 'verlauf') return `${head}
+      <h2 class="h2" style="margin-top:0">Historie <span class="small muted" style="font-weight:600">${hist.length}</span></h2>
+      ${hist.length ? `<div class="list" id="histList">${shown.map((h) => { const c = CHALLENGE_BY_ID[h.id]; return `
+        <a class="list-item hist-item" href="#/challenge/${c.id}">
+          <span class="icon-tile">${icon(h.repeat ? 'repeat' : 'check')}</span>
+          <div class="grow"><p class="h3">${esc(ttl(c))}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(stageLabel(h.stage))} · ${esc(valueText(c, h.value))}</p></div>
+          ${(h.xp || 0) + (h.bonus || 0) > 0 ? `<span class="chip chip-xp">+${(h.xp || 0) + (h.bonus || 0)} XP</span>` : '<span class="chip">Wiederholung</span>'}
+        </a>`; }).join('')}</div>
+      ${hist.length > shown.length ? `<button class="btn btn-secondary btn-block" id="moreHist" style="margin-top:12px">Mehr zeigen (${hist.length - shown.length} weitere)</button>` : ''}`
+      : `<div class="placeholder"><b>Noch nichts erledigt</b>Hier erscheint jede Challenge, die du abschließt.<br><a class="btn btn-primary" style="margin-top:12px" href="#/discover">Erste Challenge finden</a></div>`}
+      ${bests.length ? `<h2 class="h2">Deine Werte</h2>
+      <p class="small muted" style="margin-top:-6px">Nur für dich, kein Vergleich mit anderen.</p>
+      <div class="list">${bests.map((o) => `
+        <a class="list-item hist-item" href="#/challenge/${o.c.id}">
+          <span class="icon-tile">${icon('bolt')}</span>
+          <div class="grow"><p class="h3">${esc(ttl(o.c))}</p><p class="small muted" style="margin:0">${o.tries} ${o.tries === 1 ? 'Eintrag' : 'Einträge'}${o.first != null && o.best > o.first ? ` · erster Wert ${valueText(o.c, o.first)}` : ''}</p></div>
+          <span class="chip chip-xp">${esc(valueText(o.c, o.best))}</span>
+        </a>`).join('')}</div>` : ''}
+    `;
+    return `${head}
       <div class="card card-hero">
         <div class="card-row">
           <div class="level-ring" style="--p:${lv.pct}"><b>${lv.level}</b></div>
@@ -4200,184 +4415,35 @@ const Views = {
             <div class="progress progress-sm"><span style="--p:${sl.pct}%;background:${sk.color}"></span></div></div>
           </div>`; }).join('')}
       </div>
-
-      <h2 class="h2">Badges <span class="small muted" style="font-weight:600">${earned}/${BADGES.length}</span></h2>
-      <div class="badge-grid">${BADGES.filter((b) => s.badges[b.id]).map(badgeTile).join('')}${BADGES.filter((b) => !s.badges[b.id]).map(badgeTile).join('')}</div>
-      <p class="small muted" style="margin-top:8px">Badges gibt es nur für echte Aktivität. Einmal freigeschaltet, bleiben sie, außer du löschst Kilometer, die dafür nötig waren.</p>
-
-      ${bests.length ? `<h2 class="h2">Deine Werte</h2>
-      <p class="small muted" style="margin-top:-6px">Nur für dich, kein Vergleich mit anderen.</p>
-      <div class="list">${bests.map((o) => `
-        <a class="list-item hist-item" href="#/challenge/${o.c.id}">
-          <span class="icon-tile">${icon('bolt')}</span>
-          <div class="grow"><p class="h3">${esc(ttl(o.c))}</p><p class="small muted" style="margin:0">${o.tries} ${o.tries === 1 ? 'Eintrag' : 'Einträge'}${o.first != null && o.best > o.first ? ` · erster Wert ${valueText(o.c, o.first)}` : ''}</p></div>
-          <span class="chip chip-xp">${esc(valueText(o.c, o.best))}</span>
-        </a>`).join('')}</div>` : ''}
-
-      ${invitesSection(s)}
-
-      <h2 class="h2">Historie <span class="small muted" style="font-weight:600">${hist.length}</span></h2>
-      ${hist.length ? `<div class="list" id="histList">${shown.map((h) => { const c = CHALLENGE_BY_ID[h.id]; return `
-        <a class="list-item hist-item" href="#/challenge/${c.id}">
-          <span class="icon-tile">${icon(h.repeat ? 'repeat' : 'check')}</span>
-          <div class="grow"><p class="h3">${esc(ttl(c))}</p><p class="small muted" style="margin:0">${dateText(h.at, true)} · ${esc(stageLabel(h.stage))} · ${esc(valueText(c, h.value))}</p></div>
-          ${(h.xp || 0) + (h.bonus || 0) > 0 ? `<span class="chip chip-xp">+${(h.xp || 0) + (h.bonus || 0)} XP</span>` : '<span class="chip">Wiederholung</span>'}
-        </a>`; }).join('')}</div>
-      ${hist.length > shown.length ? `<button class="btn btn-secondary btn-block" id="moreHist" style="margin-top:12px">Mehr zeigen (${hist.length - shown.length} weitere)</button>` : ''}`
-      : `<div class="placeholder"><b>Noch nichts erledigt</b>Hier erscheint jede Challenge, die du abschließt.<br><a class="btn btn-primary" style="margin-top:12px" href="#/discover">Erste Challenge finden</a></div>`}
     `;
   },
-  profile() {
+  /* Karte und Menü (Phase 32). Alles andere liegt auf Unterseiten, siehe ProfilePages. */
+  profile(sub) {
     const s = Store.get();
-    const photo = Photo.get();
+    if (Object.prototype.hasOwnProperty.call(ProfilePages, sub)) return ProfilePages[sub](s);
     const pr = computeProgress(s);
-    const earned = BADGES.filter((b) => s.badges[b.id]).length;
-    const topSkill = Object.entries(pr.skills).sort((a, b) => b[1] - a[1])[0];
-    const last = (s.history || [])[0];
-    const fav = s.profile.favoriteCategory;
-    const nameVal = Profile.isCustom(s) ? s.profile.name : '';
+    const p = s.profile;
+    const groups = Object.values(s.groups).map((g) => g.name);
+    const cur = cardTier(pr.level.level, s.cardBest);
+    const next = CONFIG.cardTiers[CONFIG.cardTiers.findIndex((x) => x.id === cur.id) + 1];
+    const b = s.backup;
+    const saved = b.lastAt ? `${Backup.due(s) ? 'Wieder fällig, zuletzt' : 'Zuletzt'} ${dateText(b.lastAt)}` : Backup.newSince(s) ? 'Noch nicht gesichert' : 'Noch nichts zu sichern';
     return `
-      <p class="kicker">Profile</p>
-      <h1 class="h1" style="font-size:28px;overflow-wrap:anywhere">${esc(s.profile.name)}</h1>
-      <p class="small muted" style="margin:-4px 0 12px">Level ${pr.level.level} · ${pr.xp} XP · dabei seit ${new Date(s.createdAt).toLocaleDateString('de-DE')}</p>
+      <h1 class="sr-only">Profil von ${esc(p.name)}</h1>
+      ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dein Spielstand stammt aus einer neueren Version von REAL LIFE. Bitte die Seite neu laden; bis dahin wird nichts gespeichert.</span></div>` : ''}
+      ${Store.isAvailable() ? '' : `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dieser Browser erlaubt keine dauerhafte Speicherung. Fortschritt geht beim Schließen verloren.</span></div>`}
       <div id="playerCard">${playerCard(s)}</div>
       <a class="btn btn-primary btn-block" href="#/share" id="shareCardLink" style="margin-top:12px">Karte teilen</a>
-      <h2 class="h2" style="margin-top:16px">Deine Kartenstufen</h2>
-      <p class="small muted" style="margin-top:-6px">Mit jedem Level-Up wird deine Karte schicker. Nichts davon kann man verlieren.</p>
-      ${tierRow(pr.level.level, s.cardBest)}
-      <a class="btn btn-secondary btn-block" href="#/cards" id="cardsLink" style="margin-top:8px">Alle Karten ansehen</a>
-      ${Store.isAvailable() ? '' : `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dieser Browser erlaubt keine dauerhafte Speicherung. Fortschritt geht beim Schließen verloren.</span></div>`}
-
-      <h2 class="h2">Übersicht</h2>
-      <div class="stat-grid" style="margin-top:0">
-        <div class="stat"><b>${pr.level.level}</b><span>Level</span></div>
-        <div class="stat"><b>${pr.count}</b><span>Challenges</span></div>
-        <div class="stat"><b>${earned}</b><span>Badges</span></div>
+      <div class="list" id="profileMenu" style="margin-top:16px">
+        ${menuItem('editLink', '#/profile/edit', 'pen', 'Profil bearbeiten', Profile.isCustom(s) ? 'Name, Avatar, Farbe, Altersgruppe' : 'Trag deinen Spitznamen ein')}
+        ${menuItem('sportsLink', '#/profile/sport', 'bolt', 'Deine Sportarten', p.sports.map((k) => CONFIG.sports[k]).join(', ') || 'Noch keine gewählt')}
+        ${menuItem('groupsLink', '#/groups', 'team', 'Deine Gruppen', groups.join(', ') || 'Noch in keiner Gruppe')}
+        ${menuItem('backupLink', '#/profile/backup', 'shield', 'Sicherung', saved)}
+        ${menuItem('cardsLink', '#/cards', 'star', 'Alle Karten', next ? `${cur.label}, dann ${next.label} ab Level ${next.from}` : cur.label)}
+        ${menuItem('settingsLink', '#/profile/settings', 'sliders', 'Einstellungen & Hilfe', 'Ton, Tutorial, Datenschutz')}
       </div>
-      <div class="list" style="margin-top:8px">
-        <div class="list-item"><span class="icon-tile">${icon('star')}</span><div class="grow"><p class="small muted" style="margin:0">Stärkster Skill</p><p class="h3" style="margin:0" id="topSkill">${topSkill && topSkill[1] > 0 ? `${esc(CONFIG.skills[topSkill[0]].label)} · Stufe ${skillLevel(topSkill[1]).level}` : 'Noch offen'}</p></div></div>
-        <div class="list-item"><span class="icon-tile">${icon('challenges')}</span><div class="grow"><p class="small muted" style="margin:0">Lieblingskategorie</p><p class="h3" style="margin:0">${fav ? esc(CONFIG.categories[fav]) : 'Keine gewählt'}</p></div></div>
-        <div class="list-item"><span class="icon-tile">${icon('clock')}</span><div class="grow"><p class="small muted" style="margin:0">Zuletzt aktiv</p><p class="h3" style="margin:0">${last ? dateText(last.at) : 'Noch keine Challenge'}</p></div></div>
-      </div>
-      <a class="btn btn-secondary btn-block" href="#/progress" style="margin-top:12px">Ganzen Fortschritt ansehen</a>
-
-      <h2 class="h2">Profil bearbeiten</h2>
-      <form class="card" id="profileForm" novalidate>
-        <label class="field-label" for="nameInput" style="margin-top:0">Vorname oder Spitzname</label>
-        <input class="text-input" id="nameInput" name="name" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" value="${esc(nameVal)}" aria-describedby="nameHint nameError">
-        <p class="small muted" id="nameHint" style="margin:6px 0 0">Kein Nachname, keine E-Mail. Höchstens ${CONFIG.profile.nameMax} Zeichen.</p>
-        <p class="field-error" id="nameError" role="alert"></p>
-        <span class="field-label" id="avatarLbl" style="margin-top:0">Avatar</span>
-        <div class="avatar-grid" role="radiogroup" aria-labelledby="avatarLbl" id="avatarGrid">
-          <label class="avatar-opt" title="Anfangsbuchstabe"><input class="sr-only" type="radio" name="avatar" value="" ${s.profile.avatar || photo ? '' : 'checked'} aria-label="Anfangsbuchstabe"><b>${esc((nameVal || 'A').charAt(0).toUpperCase())}</b></label>
-          <label class="avatar-opt is-hero" id="photoOpt" title="Eigenes Bild" ${photo ? '' : 'hidden'}><input class="sr-only" type="radio" name="avatar" value="foto" ${photo ? 'checked' : ''} aria-label="Eigenes Bild"><img src="${photo}" alt=""></label>
-          <button class="avatar-opt" id="pickPhoto" type="button" aria-label="Eigenes Bild wählen">${icon('camera')}<span class="lock">Eigenes Bild</span></button>${CONFIG.avatars.map((a, i, all) => { const free = avatarUnlocked(a.id, pr.level.level); return `${i && !!all[i - 1].hero === !!a.hero ? '' : `
-          <p class="avatar-head">${a.hero ? 'Helden & Fantasy' : 'Tiere & Symbole'}</p>`}
-          <label class="avatar-opt ${a.hero ? 'is-hero' : ''} ${free ? '' : 'is-locked'}" title="${esc(a.label)}${free ? '' : ` (ab Level ${a.level})`}"><input class="sr-only" type="radio" name="avatar" value="${a.id}" ${!photo && s.profile.avatar === a.id ? 'checked' : ''} ${free ? '' : 'disabled'} aria-label="${esc(a.label)}${free ? '' : `, frei ab Level ${a.level}`}">${avatarArt(a)}${free ? '' : `<span class="lock">Lv ${a.level}</span>`}</label>`; }).join('')}
-        </div>
-        <input type="file" id="photoFile" accept="image/*" aria-label="Bild auswählen" hidden>
-        <p class="field-error" id="photoError" role="alert"></p>
-        <div class="photo-edit" id="photoEdit" hidden>
-          <p class="small" id="photoHint" style="margin:0">Schieb das Bild, bis der Ausschnitt passt.</p>
-          <canvas id="photoCanvas" width="${Photo.SIZE}" height="${Photo.SIZE}" tabindex="0" role="img" aria-label="Bildausschnitt, mit den Pfeiltasten verschieben" aria-describedby="photoHint"></canvas>
-          <label class="field-label" for="photoZoom" style="margin:0">Größe</label>
-          <input type="range" id="photoZoom" min="1" max="4" step="0.05" value="1">
-          <div class="btn-row" style="width:100%">
-            <button class="btn btn-secondary" id="photoCancel" type="button">Abbrechen</button>
-            <button class="btn btn-primary" id="photoOk" type="button">Bild speichern</button>
-          </div>
-        </div>
-        <p class="small muted" id="photoNote" style="margin:8px 0 0">Ein eigenes Bild bleibt auf diesem Handy. Verschickt wird es nur, wenn du es bei „Karte teilen“ einschaltest. Speicherst du eine Figur, wird es gelöscht. <a href="#/privacy">Mehr zum Datenschutz</a></p>
-        <p class="small muted" style="margin:8px 0 0">Manche Figuren gibt es ab einem bestimmten Level.</p>
-        <span class="field-label" id="colorLbl">Farbe</span>
-        <div class="chips-wrap" role="radiogroup" aria-labelledby="colorLbl">${CONFIG.profile.colors.map((col, i) => `
-          <label class="color-opt"><input class="sr-only" type="radio" name="color" value="${i}" ${i === (s.profile.color || 0) ? 'checked' : ''} aria-label="Farbe ${i + 1}"><i style="background:${col}"></i></label>`).join('')}</div>
-        <span class="field-label" id="sportLbl">Deine Sportarten</span>
-        <div class="chips-wrap" role="group" aria-labelledby="sportLbl" id="sportGrid">${Object.entries(CONFIG.sports).map(([k, l]) => `
-          <label class="chip chip-filter check-opt"><input class="sr-only" type="checkbox" name="sport" value="${k}" ${s.profile.sports.includes(k) ? 'checked' : ''}>${esc(l)}</label>`).join('')}
-        </div>
-        <p class="small muted" style="margin:8px 0 0">Beliebig viele. Zu jeder Sportart gibt es 10 Extra-Challenges. Was du schon geschafft hast, bleibt immer.</p>
-        <span class="field-label" id="ageLbl">Altersgruppe</span>
-        <div class="chips-wrap" role="radiogroup" aria-labelledby="ageLbl" id="ageGrid">
-          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="" ${s.profile.ageGroup ? '' : 'checked'}>Keine Angabe</label>${Object.entries(CONFIG.ageGroups).map(([k, l]) => `
-          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="${k}" ${s.profile.ageGroup === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}
-        </div>
-        <p class="small muted" style="margin:8px 0 0">Nur damit du passende Challenges siehst, zum Beispiel Radtouren auf der Straße erst für Erwachsene. Kein Geburtsdatum.</p>
-        <span class="field-label" id="favLbl">Lieblingskategorie</span>
-        <div class="chips-wrap" role="radiogroup" aria-labelledby="favLbl">
-          <label class="chip chip-filter"><input class="sr-only" type="radio" name="fav" value="" ${fav ? '' : 'checked'}>Keine</label>${Object.entries(CONFIG.categories).map(([k, l]) => `
-          <label class="chip chip-filter"><input class="sr-only" type="radio" name="fav" value="${k}" ${fav === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}
-        </div>
-        <p class="small muted" style="margin:8px 0 0">Deine Lieblingskategorie steht bei den Empfehlungen zuerst.</p>
-        <button class="btn btn-primary btn-block" id="saveProfile" type="submit" style="margin-top:16px">Speichern</button>
-      </form>
-
-      <h2 class="h2">Jubel</h2>
-      <section class="card" id="soundCard">
-        <label class="confirm-row"><input type="checkbox" id="soundOpt" ${Party.soundOn() ? 'checked' : ''} aria-describedby="soundNote"><span class="grow">Jubel-Ton, wenn du eine Challenge schaffst</span></label>
-        <p class="small muted" id="soundNote" style="margin:8px 0 0">Gilt sofort und nur auf diesem Handy. Konfetti gibt es immer, außer dein Handy ist auf „Bewegung reduzieren“ gestellt.</p>
-      </section>
-
-      <h2 class="h2" id="backupHead">Sicherung</h2>
-      <div id="backupCard">
-        ${backupStatus(s)}
-        <section class="card" id="backupSave" aria-labelledby="backupSaveHead" style="margin-top:12px">
-          <h3 class="h3" id="backupSaveHead">Fortschritt sichern</h3>
-          <p class="small muted" style="margin:0">Schick ${backupWho(s).dat} einen Link mit deinem Stand. Nicht in Gruppen teilen.</p>
-          <button class="btn btn-primary btn-block" id="sendBackup" type="button" style="margin-top:12px">Sicherungs-Link senden</button>
-          <button class="btn btn-secondary btn-block" id="fileBackup" type="button" style="margin-top:8px">Als Datei sichern</button>
-          <button class="btn btn-ghost btn-block" id="copyBackup" type="button" style="margin-top:4px">Nur Link kopieren</button>
-        </section>
-        <section class="card" id="backupLoad" aria-labelledby="backupLoadHead" style="margin-top:12px">
-          <h3 class="h3" id="backupLoadHead">Sicherung laden</h3>
-          <p class="small muted" style="margin:0">Neues Handy oder Fortschritt weg? Tipp einfach auf deinen Sicherungs-Link. Vor dem Laden siehst du immer erst eine Vorschau.</p>
-          <button class="btn btn-secondary btn-block" id="pickRestore" type="button" style="margin-top:12px">Sicherungsdatei laden</button>
-          <input type="file" id="restoreFile" accept="application/json,.json" aria-label="Sicherungsdatei wählen" hidden>
-          <details class="more" id="pasteMore">
-            <summary>Link öffnet sich nicht in der App?${icon('chevron')}</summary>
-            <form id="pasteForm" novalidate>
-              <p class="small muted" id="pasteHint" style="margin:0 0 8px">Links aus WhatsApp öffnen sich oft im Browser statt in der App vom Startbildschirm. Kopier den Link dann und füg ihn hier ein.</p>
-              <label class="field-label" for="pasteInput" style="margin-top:0">Sicherungs-Link einfügen</label>
-              <input class="text-input" id="pasteInput" autocomplete="off" inputmode="url" placeholder="Link hier einfügen" aria-describedby="pasteHint pasteError">
-              <p class="field-error" id="pasteError" role="alert"></p>
-              <button class="btn btn-secondary btn-block" type="submit">Link laden</button>
-            </form>
-          </details>
-        </section>
-        <details class="more" id="backupMore" style="border:0;margin-top:4px">
-          <summary>Gut zu wissen${icon('chevron')}</summary>
-          <ul class="small muted">
-            <li>In der Sicherung stehen dein Name und dein Fortschritt. Sie wird nicht auf einem Server gespeichert.</li>
-            <li id="twoPhones">Jedes Handy hat seinen eigenen Stand. Wer auf zwei Handys spielt, hat zwei getrennte Stände.</li>
-            ${photo ? '<li id="backupNoPhoto">Dein eigenes Bild ist nicht dabei. Auf einem neuen Handy wählst du es neu aus.</li>' : ''}
-            ${s.history.length > Backup.LINK_HISTORY ? `<li id="linkHistoryNote">Der Link enthält die neuesten ${Backup.LINK_HISTORY} Einträge deiner Historie, XP, Badges und Kilometer vollständig. Die Sicherungsdatei enthält alles.</li>` : ''}
-          </ul>
-        </details>
-      </div>
-
-      <h2 class="h2">Deine Daten</h2>
-      <div class="notice notice-info">${icon('shield')}<span>Alles bleibt auf diesem Gerät. Gespeichert werden nur dein Name, Farbe, Lieblingskategorie, Sportarten, Altersgruppe, erledigte Challenges mit Wert und Datum, eingetragene Kilometer, deine Badges und, wenn du willst, ein eigenes Profilbild. Keine Anmeldung, kein Standort, keine E-Mail. Nur wenn du selbst einen Sicherungs-Link, eine Sicherungsdatei, eine Herausforderung, eine Gruppen-Einladung, ein „Geschafft!“ oder deine Karte als Bild verschickst, verlässt etwas das Handy. Eine Herausforderung enthält nur Challenge, Stufe und deinen Spitznamen.</span></div>
-      <a class="btn btn-secondary btn-block" href="#/privacy" id="privacyLink" style="margin-top:12px">Alles zum Datenschutz</a>
-      <a class="btn btn-secondary btn-block" href="#/tutorial/1" id="tourLink" style="margin-top:8px">Tutorial noch mal ansehen</a>
-      ${storageStatus(s)}
-
-      ${Store.isNewer() ? `<div class="notice notice-warn" style="margin-top:12px">${icon('info')}<span>Dein Spielstand stammt aus einer neueren Version von REAL LIFE. Bitte die Seite neu laden; bis dahin wird nichts gespeichert.</span></div>` : ''}
-
-      <h2 class="h2">Als App nutzen</h2>
-      ${Device.isStandalone()
-        ? `<div class="notice notice-info" id="standaloneNote">${icon('check')}<span>Du nutzt REAL LIFE als App vom Startbildschirm. Nach dem ersten Laden geht es auch offline.</span></div>`
-        : `<div class="notice notice-info">${icon('info')}<span>Einmal mit Internet öffnen, dann geht es auch offline.</span></div>${installCard(s, 'profile')}`}
-
-      <h2 class="h2">Testprofil</h2>
-      <div class="list">
-        <a class="list-item" href="#/design" style="text-decoration:none;color:inherit">
-          <span class="icon-tile">${icon('bolt')}</span>
-          <div style="flex:1"><p class="h3" style="margin:0">Designsystem ansehen</p><p class="small muted" style="margin:0">Farben, Karten, Buttons, Animationen</p></div>
-        </a>
-      </div>
-      <button class="btn btn-danger btn-block" id="resetBtn" style="margin-top:16px">Testprofil zurücksetzen</button>
       ${CREST ? `<div class="club-foot" id="clubFoot">${crest('', 72, 80, 'Vereinswappen ' + CONFIG.club)}<p class="small" style="margin:0;font-weight:700">${esc(CONFIG.club)}</p></div>` : ''}
-      <p class="small muted" style="text-align:center;margin-top:24px">Version ${CONFIG.appVersion} · Phase ${CONFIG.phase}</p>
+      <p class="small muted" style="text-align:center;margin-top:24px">Dabei seit ${new Date(s.createdAt).toLocaleDateString('de-DE')} · Version ${CONFIG.appVersion}</p>
     `;
   },
   /* Datenschutz (Phase 12): in einfacher Sprache, für Kinder und Eltern */
@@ -4385,7 +4451,7 @@ const Views = {
     const s = Store.get();
     const row = (t, d) => `<div class="list-item"><div class="grow"><p class="h3" style="margin:0">${t}</p><p class="small muted" style="margin:2px 0 0">${d}</p></div></div>`;
     return `
-      <a class="btn btn-ghost back" href="#/profile">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Profil</a>
+      <a class="btn btn-ghost back" href="#/profile/settings">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Einstellungen</a>
       <p class="kicker" style="margin-top:8px">Datenschutz</p>
       <h1 class="h1">Deine Daten bei REAL LIFE</h1>
       <div class="notice notice-info">${icon('shield')}<span>Kurz gesagt: Alles bleibt auf deinem Handy. Es gibt keine Anmeldung, keinen Server mit deinen Daten, keine Werbung und kein Tracking.</span></div>
@@ -4424,7 +4490,7 @@ const Views = {
       <p class="small" style="margin:0">Nimm nur ein Bild von dir selbst oder eines, mit dem die abgebildete Person einverstanden ist.</p>
 
       <h2 class="h2">Alles löschen</h2>
-      <p class="small" style="margin:0">Im Profil unten auf „Testprofil zurücksetzen“ tippen. Das löscht alles auf diesem Handy. Verschickte Links kann die App nicht zurückholen; lösch sie dort, wohin du sie geschickt hast.</p>
+      <p class="small" style="margin:0">Im Profil unter „Einstellungen &amp; Hilfe“ auf „Testprofil zurücksetzen“ tippen. Das löscht alles auf diesem Handy. Verschickte Links kann die App nicht zurückholen; lösch sie dort, wohin du sie geschickt hast.</p>
       <p class="small muted" style="text-align:center;margin-top:24px">Gespeichert: ${s.history.length} Einträge · ${Object.keys(s.groups).length} Gruppen · Version ${CONFIG.appVersion}</p>
     `;
   },
@@ -4433,25 +4499,32 @@ const Views = {
     const s = Store.get();
     const codes = Object.keys(s.groups);
     return `
-      <p class="kicker">Gruppen</p>
-      <h1 class="h1">Gemeinsam bewegen</h1>
+      <h1 class="h1">Gruppen</h1>
       <p class="muted">Familie, Freunde oder dein Team: Jede Gruppe bekommt jede Woche dieselbe Challenge. Wer sie schafft, meldet es per Link in die Gruppe. Keine Rangliste.</p>
-      ${codes.length ? `<div class="cards" id="groupList">${codes.map((code) => groupCard(s, code)).join('')}</div>` : ''}
-      <h2 class="h2">Neue Gruppe gründen</h2>
-      <form class="card" id="createGroup" novalidate>
+      ${codes.length ? `<h2 class="h2">Deine Gruppen</h2>
+      <div class="cards" id="groupList">${codes.map((code) => groupCard(s, code)).join('')}</div>
+      <div class="half-row">
+        <button class="btn btn-primary" type="button" data-form="createGroup" aria-controls="createGroup" aria-expanded="false">Neue Gruppe</button>
+        <button class="btn btn-secondary" type="button" data-form="joinGroup" aria-controls="joinGroup" aria-expanded="false">Code eingeben</button>
+      </div>` : ''}
+      ${codes.length ? '' : '<h2 class="h2">Neue Gruppe gründen</h2>'}
+      <form class="card" id="createGroup" novalidate ${codes.length ? 'hidden style="margin-top:12px"' : ''}>
         <label class="field-label" for="groupName" style="margin-top:0">Name der Gruppe</label>
         <input class="text-input" id="groupName" autocomplete="off" maxlength="${Group.MAX.nameMax}" placeholder="z. B. Familie Weber oder Bolzplatz-Crew" aria-describedby="groupNameError">
         <p class="field-error" id="groupNameError" role="alert"></p>
         <button class="btn btn-primary btn-block" type="submit">Gruppe gründen</button>
       </form>
-      <h2 class="h2">Mit Code beitreten</h2>
-      <form class="card" id="joinGroup" novalidate>
+      ${codes.length ? '' : '<h2 class="h2">Mit Code beitreten</h2>'}
+      <form class="card" id="joinGroup" novalidate ${codes.length ? 'hidden style="margin-top:12px"' : ''}>
         <label class="field-label" for="groupCode" style="margin-top:0">Gruppen-Code</label>
         <input class="text-input" id="groupCode" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="z. B. K7M2QX" aria-describedby="groupCodeError">
         <p class="field-error" id="groupCodeError" role="alert"></p>
         <button class="btn btn-secondary btn-block" type="submit">Beitreten</button>
       </form>
-      <p class="small muted" style="margin-top:12px">Gruppen und Wand liegen nur auf deinem Handy. Ein Gruppen-Link enthält nur Code, Gruppenname und Spitznamen. <a href="#/privacy">Mehr zum Datenschutz</a></p>
+      ${invitesSection(s) || `<h2 class="h2" id="invitesHead">Herausforderungen</h2>
+      <p class="small muted" style="margin:0">Such dir eine Challenge aus und schick sie jemandem per Link, zum Beispiel über WhatsApp.</p>`}
+      <a class="btn btn-secondary btn-block" id="findInvite" href="#/challenges" style="margin-top:12px">${icon('bolt').replace('<svg', '<svg style="width:18px;height:18px"')} Jemanden herausfordern</a>
+      <p class="small muted" style="margin-top:16px">Gruppen und Wand liegen nur auf deinem Handy. Ein Gruppen-Link enthält nur Code, Gruppenname und Spitznamen. <a href="#/privacy">Mehr zum Datenschutz</a></p>
     `;
   },
   /* Gruppe ansehen (#/group/<code>) */
@@ -4552,7 +4625,7 @@ const Views = {
       <p class="kicker">Antwort</p>
       <h1 class="h1" style="overflow-wrap:anywhere">${esc(res.rep.n)} hat es geschafft!</h1>
       <div id="replyBox" aria-live="polite"></div>
-      <a class="btn btn-primary btn-block" href="#/progress" style="margin-top:16px">Zu deinen Herausforderungen</a>
+      <a class="btn btn-primary btn-block" href="#/groups" style="margin-top:16px">Zu deinen Herausforderungen</a>
     `;
   },
   /* Wiederherstellen aus Link (#/restore/<code>) oder Datei (#/restore) */
@@ -4568,7 +4641,7 @@ const Views = {
     const s = Store.get();
     const named = Profile.isCustom(s);
     return `
-      <a class="btn btn-ghost back" href="#/profile">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Profil</a>
+      <a class="btn btn-ghost back" href="#/profile/backup">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Sicherung</a>>
       <p class="kicker">Spielerkarte</p>
       <h1 class="h1">Karte teilen</h1>
       ${named ? `
@@ -4586,7 +4659,7 @@ const Views = {
       <button class="btn btn-secondary btn-block" id="saveCardBtn" type="button" style="margin-top:8px" disabled>Bild speichern</button>
       <div class="notice notice-info" style="margin-top:12px">${icon('shield')}<span>Auf dem Bild stehen dein Spitzname, dein Avatar, Level, XP, Skills und wie viele Challenges und Badges du hast. Dein eigenes Profilbild ist nur dabei, wenn du es einschaltest. Du entscheidest, wer es bekommt. Deinen Status sehen oft alle deine Kontakte.</span></div>` : `
       <div class="notice notice-info" id="shareNoName">${icon('info')}<span>Trag zuerst im Profil deinen Spitznamen ein, dann steht er auf der Karte.</span></div>
-      <a class="btn btn-primary btn-block" href="#/profile" style="margin-top:12px">Zum Profil</a>`}
+      <a class="btn btn-primary btn-block" href="#/profile/edit" style="margin-top:12px">Zum Profil</a>`}
     `;
   },
   /* Alle Kartenstufen mit den eigenen Werten (Phase 13) */
@@ -4599,6 +4672,7 @@ const Views = {
       <p class="kicker">Spielerkarte</p>
       <h1 class="h1">Alle Karten</h1>
       <p class="muted">So sieht deine Karte auf jeder Stufe aus. Du bist gerade auf <b>${esc(now.label)}</b>. Die nächste Stufe kommt von allein mit dem Level.</p>
+      ${tierRow(lvl, s.cardBest)}
       <div class="cards-preview" id="cardsPreview">${CONFIG.cardTiers.map((t) => `
         <p class="kicker lock-note">${esc(t.label)} · ${t.id === now.id ? '<span class="accent">deine Karte jetzt</span>' : tierIndex(t) <= tierIndex(now) ? 'schon geschafft' : `ab Level ${t.from}`}</p>
         ${playerCard(s, t)}`).join('')}</div>
@@ -4697,7 +4771,7 @@ const Views = {
         <button class="btn btn-secondary" id="demoToast">Meldung zeigen</button>
         <button class="btn btn-secondary" id="demoDialog">Dialog zeigen</button>
       </div>
-      <p style="margin-top:24px"><a href="#/profile">Zurück zum Profil</a></p>
+      <p style="margin-top:24px"><a href="#/profile/settings">Zurück zu den Einstellungen</a></p>
     `;
   },
 };
@@ -4791,7 +4865,7 @@ const AfterRender = {
     bindInstall(root);
     bindBackup(root);
     const wn = root.querySelector('#whatsNewOk');
-    if (wn) wn.addEventListener('click', () => { WhatsNew.done(); root.querySelector('#whatsNew').remove(); });
+    if (wn) wn.addEventListener('click', () => { WhatsNew.done(); render(); document.getElementById('view').focus({ preventScroll: true }); });
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
       Object.assign(LibFilter, LIB_ALL, { q: '', open: false, category: a.dataset.cat });
     }));
@@ -4802,23 +4876,24 @@ const AfterRender = {
       render();
     }));
     const input = root.querySelector('#libQ'), clear = root.querySelector('#libClear'), box = root.querySelector('#libResults');
-    /* Beim Suchen sind die Filter eingeklappt, sonst liegen die Treffer unter der Handy-Tastatur */
+    /* Weitere Filter liegen hinter dem Knopf (Phase 32). Beginnt eine Suche, klappen sie zu, sonst liegen die Treffer unter der Handy-Tastatur. */
     const toggle = root.querySelector('#libToggle'), filters = root.querySelector('#libFilters');
     const fold = () => {
-      const q = !!LibFilter.q.trim(), n = Object.keys(LIB_ALL).filter((k) => LibFilter[k] !== 'ALL').length;
-      toggle.hidden = !q; filters.hidden = q && !LibFilter.open;
-      toggle.setAttribute('aria-expanded', String(!filters.hidden));
-      toggle.textContent = (filters.hidden ? 'Filter anzeigen' : 'Filter ausblenden') + (n ? ` (${n} aktiv)` : '');
+      const n = libActive().length;
+      filters.hidden = !LibFilter.open;
+      toggle.setAttribute('aria-expanded', String(LibFilter.open));
+      toggle.innerHTML = `${icon('sliders')} Filter${n ? ` (${n})<span class="sr-only"> aktiv</span>` : ''}`;
     };
     fold();
     toggle.addEventListener('click', () => { LibFilter.open = !LibFilter.open; fold(); });
-    const search = () => { LibFilter.q = input.value; clear.hidden = !input.value; fold(); box.innerHTML = libResults(Store.get()); };
+    const search = () => { if (!LibFilter.q && input.value) LibFilter.open = false; LibFilter.q = input.value; clear.hidden = !input.value; fold(); box.innerHTML = libResults(Store.get()); };
     input.addEventListener('input', search);
     clear.addEventListener('click', () => { input.value = ''; search(); input.focus(); });
     root.querySelector('#libSearch').addEventListener('submit', (e) => { e.preventDefault(); input.blur(); });   /* Tastatur zu, Treffer sichtbar */
     box.addEventListener('click', (e) => {
-      if (!e.target.closest('#libReset')) return;
-      Object.assign(LibFilter, LIB_ALL);
+      const off = e.target.closest('[data-off]');
+      if (!off && !e.target.closest('#libReset')) return;
+      if (off) LibFilter[off.dataset.off] = 'ALL'; else Object.assign(LibFilter, LIB_ALL);
       render();
       document.getElementById('view').focus({ preventScroll: true });
     });
@@ -4857,28 +4932,43 @@ const AfterRender = {
     if (more) more.addEventListener('click', () => { KmView.limit += KmView.step; render(); });
   },
   progress(root) {
-    bindAnswer(root);
     const more = root.querySelector('#moreHist');
     if (more) more.addEventListener('click', () => { HistView.limit += HistView.step; render(); });
   },
-  profile(root, param) {
+  profile(root) {
     bindInstall(root);
     bindBackup(root);
-    /* #/profile/sport springt direkt zu den Sportarten (Phase 14) */
-    if (param === 'sport') { const el = root.querySelector('#sportLbl'); if (el) el.scrollIntoView({ block: 'start' }); }
-    root.querySelector('#soundOpt').addEventListener('change', (e) => Party.setSound(e.target.checked));
+    const sound = root.querySelector('#soundOpt');
+    if (sound) sound.addEventListener('change', (e) => Party.setSound(e.target.checked));
+    const reset = root.querySelector('#resetBtn');
+    if (reset) reset.addEventListener('click', async () => {
+      const ok = await confirmDialog({
+        title: 'Testprofil zurücksetzen?',
+        text: 'Name, eigenes Bild, XP, Level, Badges, Historie und erledigte Challenges werden auf diesem Gerät gelöscht.',
+        ok: 'Zurücksetzen', danger: true,
+      });
+      if (ok) { HistView.limit = HistView.step; Store.reset(); toast('Testprofil zurückgesetzt.'); }
+    });
+    const sports = root.querySelector('#sportForm');
+    if (sports) sports.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(sports);
+      Profile.save({ sports: fd.getAll('sport'), favoriteCategory: fd.get('fav') || null });
+      toast('Sportarten gespeichert.', 'success');
+    });
     const form = root.querySelector('#profileForm');
+    if (!form) return;
     const input = root.querySelector('#nameInput');
     const err = root.querySelector('#nameError');
     input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
-    /* Avatar und Farbe gleich auf der Karte zeigen (gespeichert wird erst mit „Speichern“) */
+    /* Avatar und Farbe gleich in der Vorschau zeigen (gespeichert wird erst mit „Speichern“) */
     form.addEventListener('change', (e) => {
       if (!['avatar', 'color'].includes(e.target.name)) return;
       const fd = new FormData(form);
       const s = Store.get();
       const own = fd.get('avatar') === 'foto';
       const preview = Object.assign({}, s, { photo: own ? Photo.get() : '', profile: Object.assign({}, s.profile, { color: Number(fd.get('color')), avatar: own ? s.profile.avatar : fd.get('avatar') || null }) });
-      root.querySelector('#playerCard').innerHTML = playerCard(preview);
+      root.querySelector('#avatarPreview').innerHTML = avatar(preview, 72);
     });
     /* Eigenes Bild (Phase 23): wählen, zuschneiden, speichern. Wirkt sofort, der Rest des Formulars bleibt, wie er ist. */
     let crop = null;
@@ -4918,7 +5008,7 @@ const AfterRender = {
       radio.checked = true;
       radio.dispatchEvent(new Event('change', { bubbles: true }));
       radio.focus({ preventScroll: true });
-      q('#playerCard').scrollIntoView({ block: 'center' });
+      q('#avatarPreview').scrollIntoView({ block: 'center' });
       toast('Profilbild gespeichert.', 'success');
     });
     form.addEventListener('submit', (e) => {
@@ -4929,16 +5019,8 @@ const AfterRender = {
       const own = fd.get('avatar') === 'foto';
       if (!own) Photo.clear();
       /* Mit eigenem Bild bleibt die bisherige Figur im Spielstand, sie gilt in Sicherungen */
-      Profile.save({ name: v.value, color: Number(fd.get('color')), favoriteCategory: fd.get('fav') || null, avatar: own ? undefined : fd.get('avatar') || null, sports: fd.getAll('sport'), ageGroup: fd.get('age') || null });
+      Profile.save({ name: v.value, color: Number(fd.get('color')), avatar: own ? undefined : fd.get('avatar') || null, ageGroup: fd.get('age') || null });
       toast('Profil gespeichert.', 'success');
-    });
-    root.querySelector('#resetBtn').addEventListener('click', async () => {
-      const ok = await confirmDialog({
-        title: 'Testprofil zurücksetzen?',
-        text: 'Name, eigenes Bild, XP, Level, Badges, Historie und erledigte Challenges werden auf diesem Gerät gelöscht.',
-        ok: 'Zurücksetzen', danger: true,
-      });
-      if (ok) { HistView.limit = HistView.step; Store.reset(); toast('Testprofil zurückgesetzt.'); }
     });
   },
   share(root) {
@@ -4985,6 +5067,12 @@ const AfterRender = {
     paint();
   },
   groups(root) {
+    bindAnswer(root);
+    root.querySelectorAll('[data-form]').forEach((b) => b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      root.querySelectorAll('[data-form]').forEach((x) => { const on = open && x === b; x.setAttribute('aria-expanded', String(on)); root.querySelector('#' + x.dataset.form).hidden = !on; });
+      if (open) root.querySelector(`#${b.dataset.form} input`).focus();
+    }));
     const cf = root.querySelector('#createGroup');
     cf.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -5100,7 +5188,7 @@ const AfterRender = {
     const show = (res) => {
       if (!box.isConnected) return;
       if (!res) {
-        box.innerHTML = `<div class="placeholder"><b>Keine Sicherung gefunden</b>Öffne den Sicherungs-Link oder wähle im Profil eine Sicherungsdatei.<br><a class="btn btn-primary" style="margin-top:12px" href="#/profile">Zum Profil</a></div>`;
+        box.innerHTML = `<div class="placeholder"><b>Keine Sicherung gefunden</b>Öffne den Sicherungs-Link oder wähle eine Sicherungsdatei.<br><a class="btn btn-primary" style="margin-top:12px" href="#/profile/backup">Zur Sicherung</a></div>`;
         return;
       }
       if (!res.ok) {
@@ -5158,7 +5246,7 @@ const AfterRender = {
     const skip = root.querySelector('#tourSkip');
     if (skip) skip.addEventListener('click', () => Tour.finish('#/discover'));
     const done = root.querySelector('#tourDone');
-    if (done) done.addEventListener('click', () => Tour.finish(Profile.isCustom(Store.get()) ? '#/discover' : '#/profile'));
+    if (done) done.addEventListener('click', () => Tour.finish(Profile.isCustom(Store.get()) ? '#/discover' : '#/profile/edit'));
     /* Wischen nach links/rechts */
     let x0 = null;
     const el = root.querySelector('#tour');
@@ -5189,7 +5277,8 @@ function parseRoute() {
   return { name, param, key: location.hash };
 }
 function renderTabs(route) {
-  const active = route === 'design' || route === 'restore' || route === 'privacy' || route === 'cards' || route === 'share' ? 'profile' : route === 'reply' || route === 'km' ? 'progress' : ['groups', 'group', 'join', 'wall'].includes(route) ? 'discover' : ['challenge', 'run', 'done', 'invite'].includes(route) ? 'challenges' : route;
+  const active = ['design', 'restore', 'privacy', 'cards', 'share'].includes(route) ? 'profile' : route === 'km' ? 'progress'
+    : ['group', 'join', 'wall', 'invite', 'reply'].includes(route) ? 'groups' : ['challenge', 'run', 'done'].includes(route) ? 'challenges' : route;
   document.getElementById('tabbar').innerHTML = TABS.map((t) =>
     `<a class="tab" href="#/${t.id}" ${t.id === active ? 'aria-current="page"' : ''}>${icon(t.icon)}<span>${t.label}</span></a>`
   ).join('');
@@ -5206,6 +5295,7 @@ const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
 const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Sicherung laden', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', km: 'Kilometer' };
+const SUB_TITLES = { 'progress/badges': 'Badges', 'progress/verlauf': 'Verlauf', 'profile/edit': 'Profil bearbeiten', 'profile/sport': 'Deine Sportarten', 'profile/backup': 'Sicherung', 'profile/settings': 'Einstellungen & Hilfe' };
 function render() {
   const { name: route, param, key } = parseRoute();
   RunTimer.clear();
@@ -5220,7 +5310,7 @@ function render() {
     /* Für Bildschirmleser: neue Seite ansagen, Fokus an den Anfang (nicht beim ersten Laden) */
     if (lastRoute !== null) view.focus({ preventScroll: true });
     lastRoute = key;
-    document.title = `${ROUTE_TITLES[route] || 'Start'} · REAL LIFE`;
+    document.title = `${SUB_TITLES[`${route}/${param}`] || ROUTE_TITLES[route] || 'Start'} · REAL LIFE`;
   }
   if (AfterRender[route]) AfterRender[route](view, param);
   renderTabs(route);
@@ -5241,7 +5331,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then((reg) => UpdateNote.watch(reg)).catch(() => {}); });
 }
 Bus.on('change', render);
-Bus.on('storagefail', () => toast('Achtung: Dein Fortschritt kann auf diesem Handy gerade nicht gespeichert werden (Speicher voll oder privater Modus). Mach im Profil eine Sicherung.', 'error'));
+Bus.on('storagefail', () => toast('Achtung: Dein Fortschritt kann auf diesem Handy gerade nicht gespeichert werden (Speicher voll oder privater Modus). Mach im Profil unter „Sicherung“ eine Sicherungsdatei.', 'error'));
 document.addEventListener('keydown', (e) => { if (Tour.keys && !e.target.closest('input, textarea')) Tour.keys(e); });
 Store.get();
 WhatsNew.init();

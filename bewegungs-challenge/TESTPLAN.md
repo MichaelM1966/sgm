@@ -556,5 +556,6 @@ Angepasst: Prüfungen zu Profil, Sicherung, Fortschritt und Filtern öffnen jetz
 | 33.7 | Links in der Hilfe führen zu echten Seiten | bestanden |
 | 33.8 | 320 px, Kopfzeile auch offline, Tippflächen | bestanden |
 | 33.9 | Version, Cache, keine Konsolenfehler | bestanden |
+| 33.10 | „Das ging schnell“ erst nach schnellem Abschließen sichtbar (0.33.1, insgesamt 339) | bestanden |
 
 Angepasst: 6.8 (Größengrenze 440 KB). Am echten Handy prüfen: `GERAETETEST.md`, 5.6.

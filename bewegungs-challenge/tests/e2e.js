@@ -1860,6 +1860,12 @@ function check(id, name, ok, detail) {
     return out;
   });
   check('33.8', '320 px: Kopfzeile passt auch offline mit viel XP, nichts scrollt seitlich, Tippflächen mind. 44 px', fit33.every(Boolean), fit33.join());
+  /* 0.33.1: „hidden“ muss wirklich unsichtbar sein, auch bei Klassen mit eigenem display */
+  await p33.evaluate(() => { const c = CHALLENGES.find((x) => x.completion === 'CONFIRM'); Run.start(c.id, 'EASY'); Store.update((s) => { s.active.stepsDone = c.steps.map((_, i) => i); }); });
+  await go33('#/run');
+  const hint33 = [await p33.isVisible('#quickHint'), await p33.evaluate(() => [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').length)];
+  await p33.check('#confirmBox'); await p33.click('#finishBtn'); hint33.push(await p33.isVisible('#quickHint'));
+  check('33.10', '„Das ging schnell“ erscheint erst nach zu schnellem Abschließen, Ausgeblendetes ist unsichtbar', hint33.join() === 'false,0,true', hint33.join());
   check('33.9', 'Version mit Cache, keine Fehler in der Konsole (Phase 33)', err33.length === 0 && await p33.evaluate(() => CONFIG.phase >= 33) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p33.evaluate(() => CONFIG.appVersion)}'`), err33.join(' | '));
   await c33.close();
 

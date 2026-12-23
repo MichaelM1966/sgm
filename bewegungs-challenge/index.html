@@ -378,6 +378,11 @@ main.view:focus { outline: none; }
 .avatar.is-figure { background: var(--surface-2); box-shadow: inset 0 0 0 3px var(--av-col, var(--accent)); font-weight: 400; line-height: 1; }
 .avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--s2); }
 .avatar-opt { position: relative; min-height: 60px; border-radius: var(--r-m); background: var(--surface-2); border: 2px solid var(--line); display: grid; place-items: center; cursor: pointer; font-size: 28px; line-height: 1; }
+.avatar-head { grid-column: 1 / -1; margin: var(--s2) 0 0; font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
+.hero-svg { display: block; width: 100%; height: 100%; }
+.avatar.is-hero { overflow: hidden; border: 3px solid var(--av-col, var(--accent)); box-shadow: none; }
+.avatar-opt.is-hero { overflow: hidden; aspect-ratio: 1; }
+.avatar-opt.is-hero.is-locked .lock { bottom: 0; padding: 2px 0; background: rgba(0,0,0,.72); color: #fff; }
 .avatar-opt b { font: 800 22px var(--font); color: var(--text); }
 .avatar-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .avatar-opt:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 2px; }
@@ -515,15 +520,15 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
    Phase 4 hier angeschlossen, die Werte stehen schon fest.
    ========================================================================= */
 const CONFIG = {
-  appVersion: '0.21.0',
+  appVersion: '0.22.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    '17 neue Challenges für alle: zum Beispiel Treppen-Tag, Bewegte Pause, Zielwurf und Bei jedem Wetter. Viele gehen auch drinnen.',
-    'Neu: Challenges für Jung und Alt, zum Beispiel Spiele von früher oder Spaziergang mit Geschichten. Filter „Jung & Alt“ in der Bibliothek.',
-    'Wer im Profil „Erwachsen“ gewählt hat, sieht bei einigen Challenges passendere Texte.',
+    '18 neue Avatare: eigene Helden- und Fantasy-Figuren, zum Beispiel Kometenheldin, Ninja, Ritter und Roboter.',
+    '12 davon sind sofort frei, 6 gibt es ab Level 2, 7, 12, 18, 35 und 45.',
+    'Aussuchen kannst du sie im Profil unter „Profil bearbeiten“.',
   ],
   versionKey: 'reallife.version',
-  phase: 21,
+  phase: 22,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -593,6 +598,17 @@ const CONFIG = {
   /* Avatare (Phase 13): Figuren statt Fotos. Ein paar gibt es erst ab einem Level,
      fest und vorhersehbar, nie per Zufall. Ohne Avatar steht der Anfangsbuchstabe im Kreis. */
   avatars: [
+    /* Phase 22: eigene Helden- und Fantasy-Figuren (Zeichnungen in HERO_ART) */
+    { id: 'kometenheldin', hero: 1, label: 'Kometenheldin' }, { id: 'sturmheld', hero: 1, label: 'Sturmheld' },
+    { id: 'sonnenheldin', hero: 1, label: 'Sonnenheldin' }, { id: 'waldwaechter', hero: 1, label: 'Waldwächter' },
+    { id: 'eisheldin', hero: 1, label: 'Eisheldin' }, { id: 'luchsheld', hero: 1, label: 'Luchsheld' },
+    { id: 'lichtheldin', hero: 1, label: 'Lichtheldin' }, { id: 'bergmeister', hero: 1, label: 'Bergmeister' },
+    { id: 'ninja', hero: 1, label: 'Ninja' }, { id: 'zauberin', hero: 1, label: 'Zauberin' },
+    { id: 'ritter', hero: 1, label: 'Ritter' }, { id: 'roboter', hero: 1, label: 'Roboter' },
+    { id: 'piratin', hero: 1, label: 'Piratin', level: 2 }, { id: 'wikinger', hero: 1, label: 'Wikinger', level: 7 },
+    { id: 'sternreisende', hero: 1, label: 'Sternreisende', level: 12 }, { id: 'drachenreiter', hero: 1, label: 'Drachenreiter', level: 18 },
+    { id: 'kristallgolem', hero: 1, label: 'Kristallgolem', level: 35 }, { id: 'galaxieheldin', hero: 1, label: 'Galaxieheldin', level: 45 },
+    /* Tiere und Symbole (Emoji) */
     { id: 'ball', e: '⚽', label: 'Ball' }, { id: 'schuh', e: '👟', label: 'Schuh' },
     { id: 'blitz', e: '⚡', label: 'Blitz' }, { id: 'stern', e: '🌟', label: 'Stern' },
     { id: 'rakete', e: '🚀', label: 'Rakete' }, { id: 'fuchs', e: '🦊', label: 'Fuchs' },
@@ -2907,6 +2923,51 @@ const Profile = {
   },
   isCustom: (s) => s.profile.name && s.profile.name !== 'Testprofil',
 };
+/* Helden-Avatare (Phase 22): selbst gezeichnete Figuren als SVG, bewusst keine Figuren, Namen oder Zeichen
+   aus Comics und Filmen (Marken- und Urheberrecht). heroArt(id) setzt sie aus gemeinsamen Teilen zusammen. */
+const HERO_ART = (() => {
+  const ink = '#1a1e2e';
+  const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+  const line = (d, c = ink, w = 1.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const dot = (x, y, r, f, o = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+  const plain = 'stroke="none"';
+  const skin = ['#f6cfae', '#d79a6c', '#93593a', '#623c28'];
+  const rays = p('M32 32L-9 20V4zM32 32L4-9h16zM32 32L38-9h16zM32 32L73 8v16zM32 32L73 44v14zM32 32L-9 56V42z', '#fff', `${plain} opacity=".13"`);
+  const cape = (c) => p('M15 45Q32 37 49 45L61 67H3z', c);
+  const body = (c) => p('M9 67c0-13 7-18 17-20h12c10 2 17 7 17 20z', c);
+  const neck = (c) => p('M27 39h10v8q-5 5-10 0z', c);
+  const head = (c) => dot(20, 30, 3, c) + dot(44, 30, 3, c) + p('M20.5 23c0-8 5-12 11.5-12s11.5 4 11.5 12v6c0 8-5.5 14-11.5 14s-11.5-6-11.5-14z', c);
+  const eyes = dot(27, 28, 1.9, ink, plain) + dot(37, 28, 1.9, ink, plain);
+  const slits = p('M23 29q3-4 7 0-4 2-7 0zM41 29q-3-4-7 0 4 2 7 0z', '#fff', 'stroke-width="1"');
+  const smile = line('M27.5 36q4.5 3.5 9 0');
+  const domino = (c) => p('M20 25q6-3 12 0 6-3 12 0 0 8-6 8-4 0-6-4-2 4-6 4-6 0-6-8z', c) + slits;
+  const star = (x, y, r, f, o = '') => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI * (i / 5 - .5), q = i % 2 ? r * .45 : r; d += `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; } return p(d + 'z', f, o); };
+  /* Figur: [Hintergrund, Zeichnung] */
+  return {
+    kometenheldin: ['#5b3fb5', cape('#ffd166') + dot(32, 20, 16, '#2b1a1a') + dot(19, 26, 7, '#2b1a1a') + dot(45, 26, 7, '#2b1a1a') + neck(skin[3]) + body('#e8458b') + head(skin[3]) + p('M21 21q3-9 11-9t11 9q-11-5-22 0z', '#2b1a1a', plain) + domino('#ffd166') + smile + p('M22 60l9-6 3 5z', '#fff', plain) + dot(35, 56, 4, '#ffd166')],
+    sturmheld: ['#1787a5', cape('#e9f3f7') + neck(skin[0]) + body('#24476b') + head(skin[0]) + domino('#24476b') + smile + p('M19 25q-2-15 14-17 15-1 13 5-3 0-4 2 4 3 2 10-4-6-10-7-9 4-15 7z', '#a8622c') + line('M25 54q6-4 9 0t9 0M23 59q6-4 9 0t9 0', '#7fe3ff', 2.2)],
+    sonnenheldin: ['#e8742c', cape('#fff1c9') + p('M16 30C15 14 22 7 32 7s17 7 16 23c0 9 3 13 1 18q-17 8-34 0c-2-5 1-9 1-18z', '#ffc53d') + p('M11 67q1-14 10-19 11 7 22 0 9 5 10 19z', '#c2356b') + p('M22.5 26c0-8 4-12 9.5-12s9.5 4 9.5 12v4c0 7-4.5 12-9.5 12s-9.5-5-9.5-12z', skin[1]) + p('M22.5 25q5-2 9.5 0 4.5-2 9.5 0 0 7-5 7-3 0-4.5-3-1.5 3-4.5 3-5 0-5-7z', '#c2356b') + slits + smile + line('M32 50v14M25 57h14M27 52l10 10M37 52L27 62', '#ffc53d', 1.8) + dot(32, 57, 3.6, '#ffc53d')],
+    waldwaechter: ['#2f7d4a', p('M13 34C12 13 22 5 32 3c10 2 20 10 19 31l4 16H9z', '#1f5134') + neck(skin[2]) + body('#7a5230') + head(skin[2]) + eyes + smile + p('M21 32q0 12 11 13 11-1 11-13-4 4-7 2-4-2-8 0-3 2-7-2z', '#3a2418') + line('M29 38h6', skin[2]) + p('M18 32q-1-19 14-21 15 2 14 21l4-1C51 14 42 6 32 5 22 6 13 14 14 31z', '#46a05f') + p('M32 63q-9-7 0-14 9 7 0 14z', '#9be36b') + line('M32 52v11', ink, 1.2)],
+    eisheldin: ['#3a6fd8', cape('#bfeaff') + p('M17 24q-3 16 0 26h30q3-10 0-26z', '#e6fbff') + neck(skin[0]) + body('#20306e') + head(skin[0]) + eyes + smile + p('M19 27L16 14l7 3 1-11 7 7 6-9 3 9 8-3-2 9 4 6-6 3-5-9-12 1z', '#e6fbff') + line('M32 50v13M26 53l12 7M38 53l-12 7', '#8fe6ff', 1.8)],
+    luchsheld: ['#a8432e', cape('#f4e3c3') + neck(skin[1]) + body('#5a3a7d') + head(skin[1]) + p('M20 31q-2-8 0-13L16 4l10 7q6-2 12 0L48 4l-4 14q2 5 0 13-6 5-9 1l-3 4-3-4q-3 4-9-1z', '#e9a94d') + p('M20 14l-2-6 5 4zM44 14l2-6-5 4z', '#fff1d6', plain) + slits + line('M29 15v4M32 14v5M35 15v4', '#8a5523') + line('M28 39q4 2 8 0') + dot(32, 59, 3.6, '#e9a94d', plain) + dot(26.5, 56, 1.7, '#e9a94d', plain) + dot(30, 53, 1.7, '#e9a94d', plain) + dot(34, 53, 1.7, '#e9a94d', plain) + dot(37.5, 56, 1.7, '#e9a94d', plain)],
+    bergmeister: ['#64748b', cape('#7d3cc2') + neck(skin[0]) + body('#d8dee9') + head(skin[0]) + domino('#7d3cc2') + p('M20 31q0 17 12 19 12-2 12-19-4 5-7 3-5-3-10 0-3 2-7-3z', '#f7f7fa') + line('M28.5 38q3.5 2 7 0') + line('M25 22q3-2 5 0M34 22q2-2 5 0', '#f7f7fa', 2.4) + p('M21 62l7-9 4 5 3-3 7 7z', '#7d3cc2')],
+    lichtheldin: ['#0f766e', neck(skin[2]) + p('M17 26q-1 14-4 20 9 3 9-6zM47 26q1 14 4 20-9 3-9-6z', '#22161a') + body('#8ea3b8') + p('M5 58q1-12 14-11l3 10q-8-2-17 1zM59 58q-1-12-14-11l-3 10q8-2 17 1z', '#ff8a65') + head(skin[2]) + p('M19 26q0-17 13-17t13 17q-6-9-13-9t-13 9z', '#22161a') + p('M18 24h28v7q-7 3-14 0-7 3-14 0z', '#7df5dc') + line('M23 28l4-2M35 28l4-2', '#fff') + smile + p('M32 51l5 5-5 6-5-6z', '#7df5dc')],
+    ninja: ['#d23f4c', p('M43 20l15-6-3 7 6 4-17 1z', '#ffd166') + body('#27325a') + line('M20 50l22 16M44 50L22 66', '#46548a', 2.4) + p('M19 26c0-11 6-16 13-16s13 5 13 16c0 11-5 19-13 19s-13-8-13-19z', '#27325a') + p('M21 25h22q1 7-3 8H24q-4-1-3-8z', skin[1]) + eyes + p('M19 18q13-5 26 0v5q-13-4-26 0z', '#ffd166')],
+    zauberin: ['#7440b8', p('M18 26q-6 16-3 26h34q3-10-3-26z', '#d9d3ea') + neck(skin[0]) + body('#2e2a72') + head(skin[0]) + dot(27, 28.5, 4.4, '#fff', 'fill-opacity=".3"') + dot(37, 28.5, 4.4, '#fff', 'fill-opacity=".3"') + line('M31.4 28h1.2') + eyes + smile + p('M20 23q12-6 24 0L38 7q-1-5-9-6 2 4-1 8z', '#2e2a72') + p('M9 24q23-11 46 0-1 3-5 2-18-7-36 0-4 1-5-2z', '#4b45a8') + star(32, 13, 4, '#ffd166', plain) + star(32, 57, 5, '#ffd166', 'stroke-width="1.2"')],
+    ritter: ['#3f7fbf', p('M32 9Q33-2 46 1q-5 2-3 6 6 0 8 6-10-3-19 0z', '#e2504a') + body('#93a4b8') + p('M20 47l12 9 12-9v20H20z', '#e2504a') + p('M18 27c0-12 6-18 14-18s14 6 14 18v11q-4 8-14 10-10-2-14-10z', '#c4d0dd') + p('M20 24h24v7H20z', '#242b40') + dot(27, 27.5, 1.7, '#ffe08a', plain) + dot(37, 27.5, 1.7, '#ffe08a', plain) + line('M32 10v14M32 31v16M25 36v5M28.5 37v5M35.5 37v5M39 36v5')],
+    roboter: ['#e0a11b', line('M32 13V6') + dot(32, 5, 2.8, '#ff6b6b') + p('M27 40h10v8H27z', '#5d6b80') + body('#5fd0b5') + dot(18, 28, 4, '#5d6b80') + dot(46, 28, 4, '#5d6b80') + '<rect x="18" y="12" width="28" height="30" rx="8" fill="#8ff0d8"/><rect x="21.5" y="18" width="21" height="16" rx="5" fill="#1d2a44"/>' + dot(27.5, 25, 2.4, '#8ff0d8', plain) + dot(36.5, 25, 2.4, '#8ff0d8', plain) + line('M28.5 30q3.5 2 7 0', '#8ff0d8') + '<rect x="25" y="52" width="14" height="8" rx="2" fill="#1d2a44"/>' + dot(29, 56, 1.5, '#ff6b6b', plain) + dot(35, 56, 1.5, '#ffd166', plain)],
+    piratin: ['#1f9aa8', p('M19 26q-5 14-2 25h30q3-11-2-25z', '#b5502a') + neck(skin[0]) + body('#f5efe0') + p('M9 67q0-13 11-18l6 18zM55 67q0-13-11-18l-6 18z', '#2c3350') + head(skin[0]) + eyes + line('M22 23l20 9') + p('M33 24l8 3q0 6-4 6t-4-9z', ink) + smile + p('M11 21q3-15 21-16 18 1 21 16-10-5-21-5t-21 5z', '#2c3350') + line('M12 20q9-5 20-5t20 5', '#ffd166', 1.8) + star(32, 10.5, 3.6, '#ffd166', plain) + dot(20, 35, 1.7, '#ffd166', 'stroke-width="1"')],
+    wikinger: ['#4a6a52', p('M5 67q2-17 14-20h26q12 3 14 20z', '#b99a74') + neck(skin[0]) + p('M20 67l4-16h16l4 16z', '#3b5f8a') + head(skin[0]) + eyes + p('M20 30q0 16 5 22l3-3 4 8 4-8 3 3q5-6 5-22-4 5-7 3-5-3-10 0-3 2-7-3z', '#d8732e') + line('M28.5 37q3.5 2 7 0') + p('M18 24Q18 7 32 7t14 17q-14-4-28 0z', '#9aa7b5') + p('M30 7h4v21h-4zM18 20q14-4 28 0v4q-14-4-28 0z', '#d9b25a')],
+    sternreisende: ['#141b3c', star(9, 14, 3, '#fff', plain) + star(55, 11, 2.4, '#fff', plain) + star(57, 34, 2, '#fff', plain) + star(6, 36, 2, '#fff', plain) + body('#eef1f7') + p('M20 47q12 8 24 0v5q-12 8-24 0z', '#ff8a3d') + dot(32, 27, 20.5, '#eef1f7') + p('M16 27q0-14 16-14t16 14-16 14-16-14z', '#2f4f9e') + `<g transform="translate(5.8 4.5) scale(.82)">${head(skin[2]) + p('M20 23q0-13 12-13t12 13q-5-6-9-7-7 5-15 7z', '#22161a') + eyes + smile}</g>` + line('M20 23q2-6 8-7', '#fff', 2) + p('M25 57h6v5h-6z', '#ff8a3d') + dot(37, 59.5, 2, '#5ad1ff')],
+    drachenreiter: ['#8c2f39', p('M22 13Q12 11 8 1q12 0 19 8zM42 13q10-2 14-12-12 0-19 8z', '#f2dfb3') + neck(skin[1]) + body('#2f6b4f') + p('M12 56l7-7 4 9 9-7 9 7 4-9 7 7v11H12z', '#49a274') + head(skin[1]) + eyes + smile + p('M18 38Q14 8 32 7q18 1 14 31l-5-7 1-8-6 2-4-4-4 4-6-2 1 8z', '#49a274') + p('M32 6l3 6-3 5-3-5zM25 9l2 5-3 3-2-4zM39 9l-2 5 3 3 2-4z', '#ffd166', 'stroke-width="1"')],
+    kristallgolem: ['#46307a', p('M4 67l5-15 12-6h22l12 6 5 15z', '#2aa5b8') + p('M32 48l9 8-9 11-9-11z', '#c9fbff') + p('M17 22l5-13L30 3l7 5 7 1 4 14-3 16-9 8H27l-8-7z', '#4fd0dd') + p('M17 22l5-13 6 9-3 7zM37 8l7 1 4 14-8 2-6-7z', '#a5f3f7') + p('M27 47l-8-7 7-3 6 3 7-3 6 2-9 8z', '#2aa5b8') + p('M22 27l8 2-1 4h-5zM42 27l-8 2 1 4h5z', '#fff7b0') + line('M28 38h8')],
+    galaxieheldin: ['#0d1030', `<circle cx="32" cy="27" r="23" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="4 3"/>` + cape('#8b3fd9') + p('M18 20q-8 14-4 30h36q4-16-4-30z', '#c04df0') + neck('#5668d8') + body('#1c2260') + head('#5668d8') + p('M19 26Q18 8 32 8t13 18q-4-9-13-10-9 1-13 10z', '#e28bff') + dot(27, 28, 2.4, '#fff', plain) + dot(37, 28, 2.4, '#fff', plain) + smile + star(32, 13, 5, '#ffd166') + dot(24, 34, .9, '#fff', plain) + dot(40, 34, .9, '#fff', plain) + dot(41, 23, .8, '#fff', plain) + `<ellipse cx="32" cy="57" rx="9" ry="3.5" fill="none" stroke="#e28bff" stroke-width="1.8" transform="rotate(-20 32 57)"/>` + dot(32, 57, 3, '#ffd166')],
+    _wrap: ([bg, d]) => `<svg class="hero-svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="${bg}" d="M0 0h64v64H0z"/>${rays}<g stroke="${ink}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${d}</g></svg>`,
+  };
+})();
+const heroArt = (id) => HERO_ART._wrap(HERO_ART[id]);
+/* Bild eines Avatars: Heldenfigur als SVG, sonst das Emoji */
+const avatarArt = (a) => (a.hero ? heroArt(a.id) : a.e);
 /* Avatare (Phase 13) */
 function avatarById(id) { return typeof id === 'string' ? CONFIG.avatars.find((a) => a.id === id) || null : null; }
 function avatarUnlocked(id, level) { const a = avatarById(id); return !!a && level >= (a.level || 1); }
@@ -2915,7 +2976,7 @@ function avatar(s, size) {
   const fig = avatarById(s.profile.avatar);
   if (fig) {
     const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .52)}px;` : '';
-    return `<span class="avatar is-figure" style="${st}--av-col:${col}" aria-hidden="true">${fig.e}</span>`;
+    return `<span class="avatar is-figure${fig.hero ? ' is-hero' : ''}" style="${st}--av-col:${col}" aria-hidden="true">${avatarArt(fig)}</span>`;
   }
   const initial = (s.profile.name || '?').trim().charAt(0).toUpperCase() || '?';
   const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .44)}px;` : '';
@@ -3665,10 +3726,11 @@ const Views = {
         <p class="field-error" id="nameError" role="alert"></p>
         <span class="field-label" id="avatarLbl" style="margin-top:0">Avatar</span>
         <div class="avatar-grid" role="radiogroup" aria-labelledby="avatarLbl" id="avatarGrid">
-          <label class="avatar-opt" title="Anfangsbuchstabe"><input class="sr-only" type="radio" name="avatar" value="" ${s.profile.avatar ? '' : 'checked'} aria-label="Anfangsbuchstabe"><b>${esc((nameVal || 'A').charAt(0).toUpperCase())}</b></label>${CONFIG.avatars.map((a) => { const free = avatarUnlocked(a.id, pr.level.level); return `
-          <label class="avatar-opt ${free ? '' : 'is-locked'}" title="${esc(a.label)}${free ? '' : ` (ab Level ${a.level})`}"><input class="sr-only" type="radio" name="avatar" value="${a.id}" ${s.profile.avatar === a.id ? 'checked' : ''} ${free ? '' : 'disabled'} aria-label="${esc(a.label)}${free ? '' : `, frei ab Level ${a.level}`}">${a.e}${free ? '' : `<span class="lock">Lv ${a.level}</span>`}</label>`; }).join('')}
+          <label class="avatar-opt" title="Anfangsbuchstabe"><input class="sr-only" type="radio" name="avatar" value="" ${s.profile.avatar ? '' : 'checked'} aria-label="Anfangsbuchstabe"><b>${esc((nameVal || 'A').charAt(0).toUpperCase())}</b></label>${CONFIG.avatars.map((a, i, all) => { const free = avatarUnlocked(a.id, pr.level.level); return `${i && !!all[i - 1].hero === !!a.hero ? '' : `
+          <p class="avatar-head">${a.hero ? 'Helden & Fantasy' : 'Tiere & Symbole'}</p>`}
+          <label class="avatar-opt ${a.hero ? 'is-hero' : ''} ${free ? '' : 'is-locked'}" title="${esc(a.label)}${free ? '' : ` (ab Level ${a.level})`}"><input class="sr-only" type="radio" name="avatar" value="${a.id}" ${s.profile.avatar === a.id ? 'checked' : ''} ${free ? '' : 'disabled'} aria-label="${esc(a.label)}${free ? '' : `, frei ab Level ${a.level}`}">${avatarArt(a)}${free ? '' : `<span class="lock">Lv ${a.level}</span>`}</label>`; }).join('')}
         </div>
-        <p class="small muted" style="margin:8px 0 0">Keine Fotos, nur Figuren. Ein paar gibt es ab einem bestimmten Level.</p>
+        <p class="small muted" style="margin:8px 0 0">Keine Fotos, nur Figuren. Manche gibt es ab einem bestimmten Level.</p>
         <span class="field-label" id="colorLbl">Farbe</span>
         <div class="chips-wrap" role="radiogroup" aria-labelledby="colorLbl">${CONFIG.profile.colors.map((col, i) => `
           <label class="color-opt"><input class="sr-only" type="radio" name="color" value="${i}" ${i === (s.profile.color || 0) ? 'checked' : ''} aria-label="Farbe ${i + 1}"><i style="background:${col}"></i></label>`).join('')}</div>
@@ -3676,7 +3738,7 @@ const Views = {
         <div class="chips-wrap" role="group" aria-labelledby="sportLbl" id="sportGrid">${Object.entries(CONFIG.sports).map(([k, l]) => `
           <label class="chip chip-filter check-opt"><input class="sr-only" type="checkbox" name="sport" value="${k}" ${s.profile.sports.includes(k) ? 'checked' : ''}>${esc(l)}</label>`).join('')}
         </div>
-        <p class="small muted" style="margin:8px 0 0">Beliebig viele. Zu jeder Sportart gibt es 5 Extra-Challenges. Was du schon geschafft hast, bleibt immer.</p>
+        <p class="small muted" style="margin:8px 0 0">Beliebig viele. Zu jeder Sportart gibt es 10 Extra-Challenges. Was du schon geschafft hast, bleibt immer.</p>
         <span class="field-label" id="ageLbl">Altersgruppe</span>
         <div class="chips-wrap" role="radiogroup" aria-labelledby="ageLbl" id="ageGrid">
           <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="" ${s.profile.ageGroup ? '' : 'checked'}>Keine Angabe</label>${Object.entries(CONFIG.ageGroups).map(([k, l]) => `

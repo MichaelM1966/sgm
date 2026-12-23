@@ -136,6 +136,8 @@
   const dirty=new Set();let chain=Promise.resolve(),appIsReady=false,loadStarted=false,pendingRefresh=false,lastPull=0,pushTimer=null,lastRun=false;
   const queue=fn=>{const p=chain.then(fn,fn);chain=p.catch(()=>{});return p};
   function liveRunning(){try{return !!(state&&state.game&&state.game.running)}catch(e){return false}}
+  // Spiel begonnen und nicht beendet? (liest localStorage, weil die App beim Start noch nicht geladen ist)
+  function gameActive(){try{const o=JSON.parse(localStorage.getItem(FILES.state.key));const gm=o&&o.game;return !!(gm&&!gm.ended&&(gm.running||Number(gm.elapsed)>0||(Array.isArray(gm.logs)&&gm.logs.length)))}catch(e){return false}}
   function remoteLive(txt){try{const o=JSON.parse(txt);return !!(o&&o.game&&o.game.running)}catch(e){return false}}
   async function pushFile(n,txt){
     const it=await g('/drives/'+SS.drive+'/root:/'+fpath(FILES[n].file)+':/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:txt});
@@ -158,8 +160,12 @@
       }catch(e){return {ok:false,msg:(e&&e.message)||String(e)}}
     });
   }
+  // Lokales Spiel begonnen (auch beendet)? Dann hält die geladene App noch Daten dazu im Speicher
+  function gameTouched(){try{const gm=JSON.parse(lget('state')).game;return !!(gm&&(gm.ended||gm.running||Number(gm.elapsed)>0||(Array.isArray(gm.logs)&&gm.logs.length)))}catch(e){return false}}
+  // Erster Abgleich auf diesem Gerät: laufendes Spiel nie ersetzen, bei geladener App erst nach „Neues Spiel“ oder Neustart
+  const firstSyncBlocked=n=>appIsReady?gameTouched():(n==='state'&&gameActive());
   async function cycle(){
-    let changed=false,pushed=0;
+    let changed=false,pushed=0,heldWhy='';const held=new Set();
     try{
       await ensureDrive();setSt('☁ lädt …');
       const remote=await remoteList();
@@ -171,7 +177,10 @@
           const localChanged=k?(lsig!==k.sig):(local!=null&&hash(txt)!==lsig);
           if(n==='state'){otherLive=remoteLive(txt)&&!liveRunning();if(otherLive)continue} // Spiel läuft auf anderem Gerät: weder übernehmen noch überschreiben
           if(localChanged&&k){dirty.add(n);SS.known[n]={eTag:it.eTag,id:it.id,sig:k.sig};saveSS();continue} // hier und dort geändert → dieses Gerät gewinnt
-          if(!k&&local!=null&&lsig!==hash(txt)&&!snapped){snapped=true;try{if(typeof snapAdd==='function')snapAdd('manual','Lokaler Stand vor erstem Sync')}catch(e){}}
+          if(!k&&local!=null&&lsig!==hash(txt)){
+            if(firstSyncBlocked(n)){held.add(n);heldWhy=heldWhy||'game';continue}
+            if(!snapped){if(!snapAddLocal('Lokaler Stand vor erstem Sync')){held.add(n);heldWhy='snap';continue}snapped=true} // ohne Sicherung nichts ersetzen
+          }
           if(lset(n,txt)){SS.known[n]={eTag:it.eTag,id:it.id,sig:hash(txt)};saveSS();if(lsig!==hash(txt))changed=true}
         }else if(!it&&local!=null){dirty.add(n)}
         else if(it&&k&&lsig!==k.sig&&local!=null){dirty.add(n)}
@@ -179,13 +188,15 @@
       const todo=[...dirty];dirty.clear();
       for(const n of todo){
         const local=lget(n);if(local==null)continue;
+        if(held.has(n)){dirty.add(n);continue}
         if(n==='state'&&otherLive&&!liveRunning()){dirty.add(n);continue}
         await pushFile(n,local);pushed++;
       }
       needLogin=false;lastPull=Date.now();
       SS.lastSync=new Date().toISOString();saveSS();
       if(changed)afterChange();
-      setSt(otherLive?'⚠ Spiel läuft auf anderem Gerät':(pendingRefresh?'☁ ↻ neu':'☁ ✓'),otherLive?'Stand wird übernommen, sobald dort pausiert oder beendet':(pendingRefresh?'Neue Daten – antippen zum Übernehmen':''));
+      if(held.size&&!otherLive)setSt('⚠ Abgleich wartet',heldWhy==='snap'?'Interne Sicherung nicht möglich (Browser-Speicher voll) – SharePoint-Stand wird nicht übernommen. Bitte unter Mehr ein Backup herunterladen und alte Sicherungen löschen.':'Auf diesem Gerät ist ein Spiel offen. Der SharePoint-Stand wird nach „Neues Spiel“ übernommen, vorher entsteht eine Sicherung.');
+      else setSt(otherLive?'⚠ Spiel läuft auf anderem Gerät':(pendingRefresh?'☁ ↻ neu':'☁ ✓'),otherLive?'Stand wird übernommen, sobald dort pausiert oder beendet':(pendingRefresh?'Neue Daten – antippen zum Übernehmen':''));
     }catch(e){fail(e);if(changed)afterChange()}
     return changed;
   }
@@ -227,7 +238,7 @@
       try{await handleRedirect()}catch(e){say('Anmeldung: '+e.message)}
       try{await token()}
       catch(e){
-        if(e instanceof NeedLogin&&navigator.onLine!==false&&!sessionStorage.getItem('md-login-tried')){sessionStorage.setItem('md-login-tried','1');return login()}
+        if(e instanceof NeedLogin&&navigator.onLine!==false&&!sessionStorage.getItem('md-login-tried')&&!gameActive()){sessionStorage.setItem('md-login-tried','1');return login()}
         loadStarted=true;fail(e);return;
       }
       sessionStorage.removeItem('md-login-tried');
@@ -248,7 +259,10 @@
       clearTimeout(pushTimer);pushTimer=setTimeout(fire,urgent?200:1500);
     },
     async chipClick(){
-      if(needLogin||!readTok())return login();
+      if(needLogin||!readTok()){
+        if(gameActive()&&!await askConfirm('Das Spiel läuft noch. Für die Anmeldung verlässt die App kurz diese Seite, der Spielstand bleibt auf dem Gerät gespeichert.\n\nJetzt anmelden?',{ok:'Anmelden',cancel:'Später'}))return;
+        return login();
+      }
       if(pendingRefresh){if(safeToRefresh())return refreshApp();return say('Erst Fenster schließen / Spiel pausieren, dann erneut antippen.')}
       await queue(()=>cycle());
     },
@@ -505,7 +519,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:#111827}
 .toast.show{display:block}
 .dlg-bg{position:fixed;inset:0;z-index:200;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}
 .dlg{background:#111827;color:#f9fafb;border:2px solid #475569;border-radius:16px;padding:18px;max-width:460px;width:100%;box-shadow:0 20px 50px #000a}
-.dlg p{margin:0 0 12px;white-space:pre-wrap;font-weight:750;line-height:1.4}
+.dlg p{margin:0 0 12px;white-space:pre-wrap;font-weight:750;line-height:1.4;max-height:62vh;overflow:auto}
 .dlg input{width:100%;margin:0 0 10px}
 .dlg .row{justify-content:flex-end;gap:8px;flex-wrap:wrap}
 html.light .dlg{background:#fff;color:#111827;border-color:#94a3b8}
@@ -1219,7 +1233,7 @@ html.light details.hints2{background:#fffbeb}html.light details.hints2 summary{c
 
 <script>
 'use strict';
-const APP_VERSION='2.63';
+const APP_VERSION='2.66';
 const KEY='c-jugend-master-tool-v1', MAXCLOCK=6*3600;
 // Spielformen: C-Jugend = 11er, 2×35 Min · D-Jugend = 9er, 2×30 Min (Blöcke à 10 Min)
 const MODES={
@@ -1266,6 +1280,27 @@ let currentZoom = 1, panX = 0, panY = 0, isPanning = false, startX = 0, startY =
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function idgen(){return 'p_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
+// Gültige Kennungen: nur Buchstaben, Ziffern, _ und - (sie stehen in onclick-Attributen)
+const ID_RE=/^[A-Za-z0-9_-]{1,64}$/;
+const LOG_TYPES=['sub','goal','oppgoal','half','end'];
+// Trikotnummer 0–99; 0 ist gültig, nur fehlende/ungültige Werte bekommen eine laufende Nummer
+function cleanNumber(v,fallback){if(v===''||v==null)return fallback;const n=Number(v);return Number.isInteger(n)&&n>=0&&n<=99?n:fallback}
+function cleanLogs(logs,remap){
+  const seen=new Set();
+  const ref=v=>{if(v==null||v==='')return null;const s=String(v);const r=remap[s]||s;return ID_RE.test(r)?r:null};
+  const num=v=>{const n=Number(v);return v!==''&&v!=null&&Number.isInteger(n)&&n>=0&&n<=99?n:''};
+  return (Array.isArray(logs)?logs:[]).filter(l=>l&&typeof l==='object'&&LOG_TYPES.includes(l.type)).map(l=>{
+    const o=Object.assign({},l);
+    let id=String(o.id??'');if(!ID_RE.test(id)||seen.has(id))id=idgen();seen.add(id);o.id=id;
+    o.half=Number(o.half)===2?2:1;
+    o.seconds=Math.max(0,Math.min(MAXCLOCK,Number(o.seconds)||0));
+    if('block' in o)o.block=Math.max(0,Math.min(20,Math.floor(Number(o.block)||0)));
+    ['outId','inId','scorerId','assistId'].forEach(k=>{if(k in o)o[k]=ref(o[k])});
+    ['outNumber','inNumber'].forEach(k=>{if(k in o)o[k]=num(o[k])});
+    ['text','outName','inName'].forEach(k=>{if(k in o)o[k]=String(o[k]??'').slice(0,200)});
+    return o;
+  });
+}
 
 function cleanInfo(i){
   i=i&&typeof i==='object'?i:{};
@@ -1283,23 +1318,32 @@ function normalizeState(s){
   if(s&&typeof s==='object')applyMode(MODES[s.mode]?s.mode:'c');
   const base=blankState();
   if(!s||typeof s!=='object')return base;
-  const players=Array.isArray(s.players)?s.players.map((p,i)=>({id:String(p.id||idgen()),name:String(p.name||`Spieler ${i+1}`).slice(0,60),number:Number(p.number)||i+1,onField:!!p.onField,seconds:Math.max(0,Number(p.seconds)||0),archived:!!p.archived,rsvp:rsvpOf(p),excluded:!!p.excluded,keeper:!!p.keeper})):base.players;
+  const seenIds=new Set(),remap={};
+  const players=Array.isArray(s.players)?s.players.filter(p=>p&&typeof p==='object').map((p,i)=>{
+    let id=String(p.id??'');
+    if(!ID_RE.test(id)||seenIds.has(id)){const nid=idgen();if(id&&!seenIds.has(id))remap[id]=nid;id=nid}
+    seenIds.add(id);
+    return {id,name:String(p.name||`Spieler ${i+1}`).slice(0,60),number:cleanNumber(p.number,i+1),onField:!!p.onField,seconds:Math.max(0,Number(p.seconds)||0),archived:!!p.archived,rsvp:rsvpOf(p),excluded:!!p.excluded,keeper:!!p.keeper};
+  }):base.players;
+  const rm=a=>Array.isArray(a)?a.map(x=>remap[String(x)]||String(x)):a;
   const gg=s.game||{},started=!!(gg.running||Number(gg.elapsed)>0||(Array.isArray(gg.logs)&&gg.logs.length));
   const ids=players.filter(p=>!p.archived&&!p.excluded&&(p.rsvp==='yes'||p.seconds>0||(started&&p.onField))).map(p=>p.id);
   const validSet=new Set(players.filter(p=>!p.archived).map(p=>p.id));
   let plan={},planMem={};
   for(const w of WINDOWS){
-    const old=Array.isArray(s.plan?.[w.id])?s.plan[w.id]:ids;
-    const mem=Array.isArray(s.planMem?.[w.id])?s.planMem[w.id]:[];
+    const old=Array.isArray(s.plan?.[w.id])?rm(s.plan[w.id]):ids;
+    const mem=Array.isArray(s.planMem?.[w.id])?rm(s.planMem[w.id]):[];
     const r=planOrder(old,mem,ids,validSet);
     plan[w.id]=r.arr;planMem[w.id]=r.mem;
   }
   const g=s.game||{};
-  return {version:1,mode:MODE.key,players,formation:(FORMATIONS[s.formation]&&MODE.forms.includes(s.formation))?s.formation:MODE.def,plan,planMem,game:{id:String(g.id||idgen()),half:Number(g.half)===2?2:1,elapsed:Math.max(0,Math.min(MAXCLOCK,Number(g.elapsed)||0)),extra1:Math.max(0,Math.min(MAXCLOCK,Number(g.extra1)||0)),running:!!g.running,lastTick:Number(g.lastTick)||null,logs:Array.isArray(g.logs)?g.logs:[],ended:!!g.ended,captainId:g.captainId?String(g.captainId):null,jerseyId:g.jerseyId?String(g.jerseyId):null,scoreHome:g.scoreHome??'',scoreAway:g.scoreAway??'',exported:!!g.exported,seasonId:g.seasonId?String(g.seasonId):null,info:cleanInfo(g.info)}};
+  const pickId=v=>{if(!v)return null;const r=remap[String(v)]||String(v);return seenIds.has(r)?r:null};
+  return {version:1,mode:MODE.key,players,formation:(FORMATIONS[s.formation]&&MODE.forms.includes(s.formation))?s.formation:MODE.def,plan,planMem,game:{id:ID_RE.test(String(g.id??''))?String(g.id):idgen(),half:Number(g.half)===2?2:1,elapsed:Math.max(0,Math.min(MAXCLOCK,Number(g.elapsed)||0)),extra1:Math.max(0,Math.min(MAXCLOCK,Number(g.extra1)||0)),running:!!g.running,lastTick:Number(g.lastTick)||null,logs:cleanLogs(g.logs,remap),ended:!!g.ended,captainId:pickId(g.captainId),jerseyId:pickId(g.jerseyId),startIds:Array.isArray(g.startIds)?g.startIds.map(pickId).filter(Boolean):null,scoreHome:g.scoreHome??'',scoreAway:g.scoreAway??'',exported:!!g.exported,seasonId:g.seasonId?String(g.seasonId).slice(0,120):null,info:cleanInfo(g.info)}};
 }
 
 // Beim Öffnen: Lief die Uhr, als die App zuletzt aktiv war, wird nachgefragt statt blind nachgerechnet
 const STALE_CLOCK_SEC=30;
+let clockHold=false;   // solange die Rückfrage offen ist, zählt die Uhr nicht weiter
 function humanDuration(sec){
   sec=Math.max(0,Math.floor(sec));
   if(sec>=86400)return `${Math.floor(sec/86400)} Tg ${Math.floor(sec%86400/3600)} Std`;
@@ -1312,8 +1356,11 @@ async function resumeClockCheck(){
   const gap=(Date.now()-g.lastTick)/1000;
   if(gap<=STALE_CLOCK_SEC)return; // normaler Neuladen/Display-Wechsel: einfach weiterlaufen
   const msg=`Die Spieluhr lief, als die App zuletzt aktiv war (vor ${humanDuration(gap)}).\n\nZeit nachrechnen und weiterlaufen lassen – oder Uhr pausieren (bleibt bei ${formatTime(g.elapsed)})?`;
-  const keep=await askConfirm(msg,{ok:'Nachrechnen & weiter',cancel:'Uhr pausieren'});
-  if(!keep&&state.game.running){const g2=state.game;g2.running=false;g2.lastTick=null;saveState();renderAll();toast('Uhr pausiert.')}
+  clockHold=true;
+  let keep=false;
+  try{keep=await askConfirm(msg,{ok:'Nachrechnen & weiter',cancel:'Uhr pausieren'})}finally{clockHold=false}
+  if(keep){accrue();saveState();renderAll();return}
+  if(state.game.running){const g2=state.game;g2.running=false;g2.lastTick=null;saveState();renderAll();toast('Uhr pausiert.')}
 }
 
 function mdReload(){
@@ -1514,7 +1561,7 @@ function alertActive(){
   return pendingPairs().pairs.some(x=>x.ok);
 }
 function accrue(now=Date.now()){
-  const g=state.game;if(!g.running)return;
+  const g=state.game;if(!g.running||clockHold)return;
   const last=Number(g.lastTick)||now;
   const delta=Math.max(0,Math.min(86400,(now-last)/1000));
   if(delta>0){
@@ -1573,8 +1620,8 @@ async function toggleTimer(){
   saveState();renderAll();
 }
 function halfTime(){
+  if(state.game.half===2){toast('2. Halbzeit läuft bereits.');return}   // Uhr läuft weiter
   accrue();const g=state.game;g.running=false;g.lastTick=null;
-  if(g.half===2){toast('2. Halbzeit läuft bereits.');return}
   let extra=0;
   if(g.elapsed>HALF){extra=g.elapsed-HALF;g.extra1=extra;g.elapsed=HALF}else if(g.elapsed<HALF)g.elapsed=HALF;
   g.half=2;
@@ -1586,7 +1633,7 @@ async function endMatch(){
   if(state.game.ended)return;
   accrue();
   if(!await askConfirm('Spiel jetzt beenden?\n\nDanach sind keine Wechsel mehr möglich. „Beenden rückgängig“ im Live-Tab macht es rückgängig.',{ok:'Spiel beenden',danger:true}))return;
-  state.game.running=false;state.game.lastTick=null;state.game.ended=true;
+  state.game.running=false;state.game.lastTick=null;state.game.ended=true;state.game.exported=false;
   state.game.logs.push({id:idgen(),type:'end',half:state.game.half,seconds:state.game.elapsed,text:'Spiel beendet'});
   saveState();renderAll();toast('Spiel beendet.');
   await autoSeasonAdd();
@@ -1815,6 +1862,25 @@ function renderPendingPlan(){
 }
 
 // Nach Spielende: einzelne Wechsel löschen (Einsatzzeiten werden per Nachrechnung korrigiert)
+// Startaufstellung rückwärts aus der aktuellen Feldbesetzung und den Wechseln ableiten
+function actualStarterIds(){
+  const g=state.game;
+  if(gameNotStarted())return new Set((state.plan[0]||[]).slice(0,FIELDN));
+  const start=new Set(state.players.filter(p=>p.onField).map(p=>p.id));
+  const subs=g.logs.filter(x=>x.type==='sub');
+  for(let i=subs.length-1;i>=0;i--){
+    const x=subs[i];
+    if(!start.has(x.inId)||start.has(x.outId))return null;
+    start.delete(x.inId);start.add(x.outId);
+  }
+  return start;
+}
+// Startelf für die Statistik; nach „Protokoll löschen“ gilt die vorher gemerkte
+function starterIds(){
+  const g=state.game;
+  if(!gameNotStarted()&&Array.isArray(g.startIds)&&g.startIds.length)return new Set(g.startIds);
+  return actualStarterIds()||new Set((state.plan[0]||[]).slice(0,FIELDN));
+}
 function subReplay(logs,starters,tEnd){
   const field=new Set(starters),tin={};const sec={};
   starters.forEach(id=>{tin[id]=0});
@@ -1832,8 +1898,8 @@ async function deleteSub(id){
   if(!g.ended){toast('Wechsel löschen geht nur nach Spielende (sonst „Rückgängig“).');return}
   const l=g.logs.find(x=>x.id===id&&x.type==='sub');if(!l)return;
   // Startaufstellung rückwärts aus der Endbesetzung ableiten
-  const start=new Set(state.players.filter(p=>p.onField).map(p=>p.id));
-  [...g.logs].reverse().filter(x=>x.type==='sub').forEach(x=>{start.delete(x.inId);start.add(x.outId)});
+  const start=actualStarterIds();
+  if(!start){toast('Startaufstellung lässt sich aus den Wechseln nicht eindeutig ableiten.');return}
   const tEnd=g.elapsed;
   const oldR=subReplay(g.logs,[...start],tEnd);
   const newLogs=g.logs.filter(x=>x.id!==id);
@@ -2071,32 +2137,66 @@ function parseNameList(text){
   });
   return out.slice(0,60);
 }
-function bulkHint(){const n=parseNameList($('bulkNames').value).length;$('bulkInfo').textContent=n?`${n} Name${n===1?'':'n'} erkannt`:''}
-function addPlayersFromList(list){
-  const exist=new Set(state.players.map(p=>p.name.trim().toLowerCase()));
-  const taken=new Set(state.players.map(p=>Number(p.number)));
-  let added=0,skipped=0,renum=0,changed=0;
+function bulkHint(){
+  const l=parseNameList($('bulkNames').value),bad=l.filter(x=>!validPlayerName(x.name)).length,n=l.length-bad;
+  $('bulkInfo').textContent=l.length?`${n} Name${n===1?'':'n'} erkannt${bad?` · ${bad} ungültig`:''}`:'';
+}
+// Namensprüfung: überwiegend Buchstaben, keine Zeichen aus Code oder JSON (Anführungszeichen, Doppelpunkt, Klammern …)
+function validPlayerName(n){
+  n=String(n||'').trim();
+  if(n.length<2||n.length>40||/[<>{}\[\]\\|=@"„“”`$;:\u0000-\u001f]/.test(n)||/www\./i.test(n))return false;
+  const letters=(n.match(/\p{L}/gu)||[]).length;
+  return letters>=2&&letters/n.replace(/\s/g,'').length>=0.5;
+}
+// Plant den Import auf einer Kopie; mit apply=true wird er übernommen
+function addPlayersFromList(list,apply){
+  const ps=JSON.parse(JSON.stringify(state.players));
+  const exist=new Set(ps.map(p=>p.name.trim().toLowerCase()));
+  const taken=new Set(ps.filter(p=>!p.archived).map(p=>Number(p.number)));
+  let added=0,skipped=0,renum=0,changed=0,invalid=0;const lines=[],bad=[];
   list.forEach(({name,number})=>{
+    name=String(name||'').replace(/\s+/g,' ').trim();
+    if(!validPlayerName(name)){invalid++;bad.push(name);return}
+    if(number!=null&&!(Number.isInteger(number)&&number>=0&&number<=99))number=null;
     const key=name.toLowerCase();
     if(exist.has(key)){
-      const ex=state.players.find(p=>!p.archived&&p.name.trim().toLowerCase()===key);
-      if(ex&&number!=null&&Number(ex.number)!==number){const oth=state.players.find(p=>!p.archived&&p.id!==ex.id&&Number(p.number)===number);if(oth)oth.number=Number(ex.number);ex.number=number;taken.add(number);changed++}else skipped++;
+      const ex=ps.find(p=>!p.archived&&p.name.trim().toLowerCase()===key);
+      if(ex&&number!=null&&Number(ex.number)!==number){
+        const old=Number(ex.number),oth=ps.find(p=>!p.archived&&p.id!==ex.id&&Number(p.number)===number);
+        if(oth){oth.number=old;lines.push(`↔ #${number} ${ex.name} (bisher #${old}), ${oth.name} bekommt #${old}`)}
+        else{taken.delete(old);lines.push(`✎ ${ex.name}: #${old} → #${number}`)}   // alte Nummer sofort wieder frei
+        ex.number=number;taken.add(number);changed++;
+      }else skipped++;
       return}
     let nr=number;
-    if(nr==null||taken.has(nr)){if(nr!=null)renum++;nr=1;while(taken.has(nr))nr++}
+    if(nr==null||taken.has(nr)){if(nr!=null)renum++;nr=1;while(taken.has(nr)&&nr<99)nr++}
     taken.add(nr);exist.add(key);
-    const pl={id:idgen(),name,number:nr,onField:false,seconds:0,archived:false,rsvp:'none',excluded:false,keeper:/\(\s*[^)]*\bTW\b/i.test(name)};
-    state.players.push(pl);added++;
+    ps.push({id:idgen(),name,number:nr,onField:false,seconds:0,archived:false,rsvp:'none',excluded:false,keeper:/\(\s*[^)]*\bTW\b/i.test(name)});
+    lines.push(`＋ #${nr} ${name}${number!=null&&nr!==number?` (statt #${number}, schon vergeben)`:''}`);added++;
   });
-  if(added||changed){syncPlanMembership();saveState();$('newNumber').value=nextNumber();renderAll();syncTaktikPlayers()}
-  return {added,skipped,renum,changed};
+  if(apply&&(added||changed)){
+    snapAdd('auto','Vor Kader-Import');
+    state.players=ps;syncPlanMembership();saveState();$('newNumber').value=nextNumber();renderAll();syncTaktikPlayers();
+  }
+  return {added,skipped,renum,changed,invalid,lines,bad};
 }
-function bulkMsg(r){return `${r.added} Spieler angelegt${r.changed?`, ${r.changed} Nummer(n) geändert`:''}${r.skipped?`, ${r.skipped} schon vorhanden`:''}${r.renum?`, ${r.renum} Nummer(n) neu vergeben`:''}.`}
-function addPlayersBulk(){
+// Vorschau anzeigen, nach Bestätigung übernehmen
+async function confirmAndImport(list,src){
+  const r=addPlayersFromList(list,false);
+  if(!r.added&&!r.changed){toast(`${src?src+': ':''}Nichts zu übernehmen${r.skipped?` – ${r.skipped} schon vorhanden`:''}${r.invalid?`, ${r.invalid} ungültige Zeile(n)`:''}.`);return null}
+  const max=25,shown=r.lines.slice(0,max).join('\n')+(r.lines.length>max?`\n… und ${r.lines.length-max} weitere`:'');
+  const extra=[r.skipped?`${r.skipped} schon vorhanden (unverändert)`:'',r.invalid?`${r.invalid} übersprungen, kein gültiger Name: ${r.bad.slice(0,3).map(b=>`„${b.slice(0,20)}“`).join(', ')}${r.bad.length>3?' …':''}`:''].filter(Boolean).join('\n');
+  const ok=await askConfirm(`Kader-Import${src?` aus „${src}“`:''}:\n\n${shown}${extra?'\n\n'+extra:''}\n\nVorher wird automatisch eine interne Sicherung angelegt.`,{ok:'Übernehmen'});
+  if(!ok)return null;
+  return addPlayersFromList(list,true);
+}
+function bulkMsg(r){return `${r.added} Spieler angelegt${r.changed?`, ${r.changed} Nummer(n) geändert`:''}${r.skipped?`, ${r.skipped} schon vorhanden`:''}${r.renum?`, ${r.renum} Nummer(n) neu vergeben`:''}${r.invalid?`, ${r.invalid} ungültig`:''}.`}
+async function addPlayersBulk(){
   const list=parseNameList($('bulkNames').value);
   if(!list.length){toast('Keine Namen erkannt.');return}
-  const r=addPlayersFromList(list);
-  if(r.added||r.changed){$('bulkNames').value='';$('bulkInfo').textContent=''}
+  const r=await confirmAndImport(list,'');
+  if(!r)return;
+  $('bulkNames').value='';$('bulkInfo').textContent='';
   toast(bulkMsg(r));
 }
 // Datei lesen (UTF-8, sonst Windows-1252 wie bei Excel-CSV)
@@ -2115,16 +2215,18 @@ async function importSquadFile(e){
         let arr=null;
         if(Array.isArray(d))arr=d;else if(d.state&&Array.isArray(d.state.players))arr=d.state.players;else if(Array.isArray(d.players))arr=d.players;
         if(arr){
-          list=arr.filter(x=>!(x&&typeof x==='object'&&x.archived)).map(x=>typeof x==='string'?{name:x.trim(),number:null}:{name:String(x&&x.name||'').trim(),number:(x&&x.number!=null&&x.number!==''&&!isNaN(Number(x.number)))?Number(x.number):null}).filter(x=>x.name&&x.name.length<=40);
+          list=arr.filter(x=>!(x&&typeof x==='object'&&x.archived)).map(x=>typeof x==='string'?{name:x.trim(),number:null}:{name:String(x&&x.name||'').trim(),number:cleanNumber(x&&x.number,null)}).filter(x=>x.name);
         }else if(d.format==='c-jugend-match-v1'&&Array.isArray(d.players)){
-          list=d.players.map(x=>({name:String(x.name||'').trim(),number:x.number!=null&&!isNaN(Number(x.number))?Number(x.number):null})).filter(x=>x.name&&x.name.length<=40);
+          list=d.players.filter(x=>x&&typeof x==='object').map(x=>({name:String(x.name||'').trim(),number:cleanNumber(x.number,null)})).filter(x=>x.name);
         }
       }
     }
+    if(!list&&/^\s*[\[{]/.test(txt)){toast('Diese JSON-Datei enthält keine Spielerliste.');input.value='';return}
     if(!list)list=parseNameList(txt);
     if(!list.length){toast('Keine Spieler in der Datei erkannt.');return}
-    const r=addPlayersFromList(list);
-    toast(`${file.name}: ${bulkMsg(r)}`);
+    input.value='';
+    const r=await confirmAndImport(list,file.name);
+    if(r)toast(`${file.name}: ${bulkMsg(r)}`);
   }catch(err){toast('Kader-Datei konnte nicht gelesen werden.')}
   input.value='';
 }
@@ -2230,9 +2332,9 @@ function updateTaktikBanner(){
   const banner = $('taktikStatusBanner');
   if(taktikMode==='move'){banner.classList.add('hidden');return;}
   banner.classList.remove('hidden');
-  if(taktikMode==='run') banner.innerHTML = taktikActiveActor ? `🏃‍♂️ Laufweg aktiv (#${taktikActiveActor.number}): Ziel auf Feld antippen.` : `🏃‍♂️ Modus Laufweg: Spieler auf Feld antippen.`;
-  else if(taktikMode==='pass') banner.innerHTML = taktikActiveActor ? `⚽ Passweg aktiv: Passziel antippen.` : `⚽ Modus Passweg: Ball oder Spieler antippen.`;
-  else if(taktikMode==='sub') banner.innerHTML = taktikActiveActor ? `🔁 Gewählt: #${taktikActiveActor.number}. Zweiten Spieler oder Bank antippen.` : `🔁 Modus Tausch: Spieler auf Feld antippen.`;
+  if(taktikMode==='run') banner.textContent = taktikActiveActor ? `🏃‍♂️ Laufweg aktiv (#${taktikActiveActor.number}): Ziel auf Feld antippen.` : `🏃‍♂️ Modus Laufweg: Spieler auf Feld antippen.`;
+  else if(taktikMode==='pass') banner.textContent = taktikActiveActor ? `⚽ Passweg aktiv: Passziel antippen.` : `⚽ Modus Passweg: Ball oder Spieler antippen.`;
+  else if(taktikMode==='sub') banner.textContent = taktikActiveActor ? `🔁 Gewählt: #${taktikActiveActor.number}. Zweiten Spieler oder Bank antippen.` : `🔁 Modus Tausch: Spieler auf Feld antippen.`;
 }
 
 function applyTaktikFormation(team, key){
@@ -2256,7 +2358,7 @@ function setupTaktikDrag(){
     wrapper._moved = true;
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    const rect = $('taktikPitch').getBoundingClientRect();
+    const rect = $('pitchZoomWrapper').getBoundingClientRect();   // berücksichtigt Zoom und Verschieben
     p.x = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
     p.y = Math.max(2, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
     wrapper.style.left = `${p.x}%`; wrapper.style.top = `${p.y}%`;
@@ -2445,7 +2547,20 @@ function updateTransform(){
 function adjustZoom(d){ currentZoom = Math.max(1, Math.min(3, currentZoom + d)); if(currentZoom===1){panX=0;panY=0;} updateTransform(); }
 function resetZoom(){ currentZoom=1; panX=0; panY=0; updateTransform(); }
 
-function loadQuickSlots(){ try{const s=localStorage.getItem('c_jugend_quick_slots'); if(s) quickSlots=JSON.parse(s);}catch(e){} }
+// Slots kommen auch aus Dateien und SharePoint: nur bekannte Felder mit gültigen Werten übernehmen
+function cleanSlot(v){
+  if(!v||typeof v!=='object'||!Array.isArray(v.players))return null;
+  const cl=n=>Math.max(0,Math.min(100,Number(n)||0)),seen=new Set();
+  const players=v.players.filter(p=>p&&typeof p==='object'&&/^(h\d{1,2}|a\d{1,2}|ball)$/.test(String(p.id))&&['home','away','ball'].includes(p.team)&&!seen.has(String(p.id))&&seen.add(String(p.id))).map(p=>{
+    const o={id:String(p.id),team:p.team,x:cl(p.x),y:cl(p.y),number:String(p.number??'').slice(0,4),name:String(p.name??'').slice(0,60)};
+    if(p.team==='home'&&p.squadId!=null&&ID_RE.test(String(p.squadId)))o.squadId=String(p.squadId);
+    return o;
+  });
+  const arrows=(Array.isArray(v.arrows)?v.arrows:[]).filter(a=>a&&typeof a==='object').slice(0,200).map(a=>({fromX:cl(a.fromX),fromY:cl(a.fromY),toX:cl(a.toX),toY:cl(a.toY),type:a.type==='pass'?'pass':'run'}));
+  return {players,arrows};
+}
+function cleanSlots(o){const out={};if(o&&typeof o==='object')['1','2','3','4'].forEach(k=>{const s=cleanSlot(o[k]);if(s)out[k]=s});return out}
+function loadQuickSlots(){ try{const s=localStorage.getItem('c_jugend_quick_slots'); if(s) quickSlots=cleanSlots(JSON.parse(s));}catch(e){} }
 function saveQuickSlotsStorage(){ try{localStorage.setItem('c_jugend_quick_slots', JSON.stringify(quickSlots));MDSync.dirty('slots');}catch(e){} }
 function updateSlotButtonsUI(){
   for(let i=1; i<=4; i++){
@@ -2550,7 +2665,7 @@ function renderReport(){
   $('logList').innerHTML=[...state.game.logs].reverse().map(l=>`<div class="event"><div class="row spread"><div><div class="mutedtxt">${l.half}. HZ · ${formatTime(l.seconds)}</div><b>${esc(l.text)}</b></div>${state.game.ended&&l.type==='sub'?`<button class="small danger" onclick="deleteSub('${l.id}')" aria-label="Wechsel löschen">🗑</button>`:''}</div></div>`).join('')||'<div class="empty">Keine Ereignisse.</div>';
 }
 
-async function clearLogs(){if(await askConfirm('Protokoll löschen?',{ok:'Löschen',danger:true})){state.game.logs=[];saveState();renderAll();toast('Protokoll geleert.');}}
+async function clearLogs(){if(await askConfirm('Protokoll löschen?',{ok:'Löschen',danger:true})){if(!gameNotStarted())state.game.startIds=[...starterIds()];state.game.logs=[];saveState();renderAll();toast('Protokoll geleert.');}}
 function setGameRole(role,id){
   if(role==='captain')state.game.captainId=id||null;else state.game.jerseyId=id||null;
   saveState();
@@ -2638,14 +2753,15 @@ async function spBackupsLoad(){
   try{spBk.list=await MDSync.listBackups()}catch(e){spBk.err=(e&&e.message)||String(e);spBk.list=null}
   spBk.loading=false;renderMore();
 }
-async function spBackupRestore(id,name){
-  try{toast('Backup wird geladen …');const txt=await MDSync.fetchBackup(id);let d;try{d=JSON.parse(txt)}catch(e){toast('Backup-Datei ist beschädigt.');return}await restoreFromData(d,name)}
+async function spBackupRestore(i){
+  const x=spBk.list&&spBk.list[Number(i)];if(!x)return;
+  try{toast('Backup wird geladen …');const txt=await MDSync.fetchBackup(x.id);let d;try{d=JSON.parse(txt)}catch(e){toast('Backup-Datei ist beschädigt.');return}await restoreFromData(d,x.name)}
   catch(e){toast('Backup konnte nicht geladen werden: '+((e&&e.message)||e))}
 }
 function spBackupLabel(n){const m=/^Matchday-Backup-(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})\.json$/.exec(n);return m?`${m[3]}.${m[2]}.${m[1]} · ${m[4]}:${m[5]} Uhr`:n}
 function spBackupsHtml(){
   if(!MDSync.active)return '';
-  const rows=spBk.list&&spBk.list.length?spBk.list.map(x=>`<div class="row" style="margin-top:6px;gap:6px;align-items:center"><div style="flex:1;min-width:0"><b>${esc(spBackupLabel(x.name))}</b><div class="mutedtxt">${Math.max(1,Math.round(x.size/1024))} KB</div></div><button class="small primary" onclick="spBackupRestore('${esc(x.id)}','${esc(x.name)}')">Wiederherstellen</button></div>`).join(''):(spBk.list?'<div class="mutedtxt" style="margin-top:8px">Keine Backups im Ordner „Matchday/Backups“.</div>':'');
+  const rows=spBk.list&&spBk.list.length?spBk.list.map((x,i)=>`<div class="row" style="margin-top:6px;gap:6px;align-items:center"><div style="flex:1;min-width:0"><b>${esc(spBackupLabel(x.name))}</b><div class="mutedtxt">${Math.max(1,Math.round(x.size/1024))} KB</div></div><button class="small primary" onclick="spBackupRestore(${i})">Wiederherstellen</button></div>`).join(''):(spBk.list?'<div class="mutedtxt" style="margin-top:8px">Keine Backups im Ordner „Matchday/Backups“.</div>':'');
   return `<div class="row" style="margin-top:8px"><button class="small primary" onclick="MDSync.backupNow()">☁ Backup jetzt speichern</button><button class="small muted" onclick="spBackupsLoad()"${spBk.loading?' disabled':''}>${spBk.loading?'Lade …':'Backups anzeigen / wiederherstellen'}</button><button class="small muted" onclick="MDSync.openFolder()">📂 Ordner in SharePoint öffnen</button></div>
     ${spBk.err?`<div class="dbwarn" style="margin-top:8px">${esc(spBk.err)}</div>`:''}${spBk.list?'<div class="mutedtxt" style="margin-top:8px">Letzte 10 Backups. Wiederherstellen ersetzt den aktuellen Stand – vorher wird eine interne Sicherung angelegt.</div>':''}${rows}`;
 }
@@ -2863,7 +2979,7 @@ function updateThemeBtn(){const b=$('themeBtn');if(b)b.textContent=document.docu
 function renderAll(){if(gameNotStarted())syncStartingXI();renderDashboard();renderMore();updateModeUI();renderPlanner();renderCheat();renderLive();renderSquad();renderGsquad();renderReport();renderGameRoles();updateBackupInfo();if(liveTaktikSync())renderTaktikPitch();}
 
 // ---------- Interne Sicherungen (letzte 3 automatisch + bis zu 3 benannte Aufstellungen) ----------
-const SNAP_KEY='c-jugend-snaps-v1',SNAP_AUTO=3,SNAP_MAN=3;
+const SNAP_KEY='c-jugend-snaps-v1',SNAP_AUTO=3,SNAP_MAN=3,SNAP_SYNC=2;
 function snapLoad(){try{const a=JSON.parse(localStorage.getItem(SNAP_KEY));return Array.isArray(a)?a.filter(x=>x&&x.id&&x.data&&x.data.state&&Array.isArray(x.data.state.players)):[]}catch(e){return[]}}
 function snapStore(list){
   for(;;){
@@ -2877,10 +2993,23 @@ function snapAdd(kind,label){
     list.unshift({id:idgen(),kind,label:String(label||'').slice(0,40),at:Date.now(),mode:state.mode,n:state.players.filter(p=>!p.archived).length,
       data:JSON.parse(JSON.stringify({state,quickSlots,season,archives}))});
     let ca=0,cm=0;
-    const out=list.filter(x=>x.kind==='manual'?(++cm<=SNAP_MAN):(++ca<=SNAP_AUTO));
+    const out=list.filter(x=>x.kind==='sync'||(x.kind==='manual'?(++cm<=SNAP_MAN):(++ca<=SNAP_AUTO)));
     const ok=snapStore(out);
     if(!ok)toast('⚠ Interne Sicherung nicht möglich (Browser-Speicher voll).');
     return ok;
+  }catch(e){return false}
+}
+// Sicherung direkt aus dem Browser-Speicher (auch bevor die App geladen ist); true = gesichert oder nichts zu sichern
+function snapAddLocal(label){
+  const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+  try{
+    let st=rd(KEY,null);if(!st||typeof st!=='object'||!Array.isArray(st.players))st={version:1,mode:'c',players:[]};
+    const data={state:st,quickSlots:rd('c_jugend_quick_slots',{}),season:rd(SEASON_KEY,[]),archives:rd(ARCH_KEY,[])};
+    if(!st.players.length&&!data.season.length&&!data.archives.length&&!Object.keys(data.quickSlots).length)return true;
+    const id=idgen();
+    let cs=0;
+    const list=[{id,kind:'sync',label:String(label||'').slice(0,40),at:Date.now(),mode:MODES[st.mode]?st.mode:'c',n:st.players.filter(p=>p&&!p.archived).length,data}].concat(snapLoad()).filter(x=>x.kind!=='sync'||++cs<=SNAP_SYNC);
+    return snapStore(list)&&snapLoad().some(x=>x.id===id);
   }catch(e){return false}
 }
 function snapTime(t){const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
@@ -2898,8 +3027,8 @@ async function snapRestore(id){
   state=normalizeState(d.state);
   state.game.running=false;state.game.lastTick=null;
   syncPlanMembership();activeBlock=0;selectedPlanSlot=null;selectedOut=null;goalFlow=null;taktikArrows=[];taktikActiveActor=null;
-  quickSlots=d.quickSlots&&typeof d.quickSlots==='object'?d.quickSlots:{};saveQuickSlotsStorage();
-  season=Array.isArray(d.season)?d.season.filter(validMatch):[];
+  quickSlots=cleanSlots(d.quickSlots);saveQuickSlotsStorage();
+  season=cleanMatches(d.season);
   archives=Array.isArray(d.archives)?d.archives.map(normalizeArchive):[];
   seasonSel='current';seasonFilter={comp:'',from:'',to:''};seasonOpen.clear();saveSeason();
   saveState();initTaktikPlayers();renderAll();renderSeason();updateSlotButtonsUI();
@@ -2912,10 +3041,10 @@ async function snapDelete(id){
 }
 function snapPanelHtml(){
   const list=snapLoad();
-  const row=x=>`<div class="row" style="margin-top:8px;gap:6px;align-items:center"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${x.kind==='manual'?'💾':'⏱'} ${esc(x.label)}</b><div class="mutedtxt">${esc(snapTime(x.at))} · ${x.n} Spieler · ${esc((MODES[x.mode]||MODES.c).short)}</div></div><button class="small muted" onclick="snapRestore('${x.id}')">Laden</button><button class="small muted" onclick="snapDelete('${x.id}')" title="Löschen" aria-label="Sicherung löschen">✕</button></div>`;
+  const row=x=>`<div class="row" style="margin-top:8px;gap:6px;align-items:center"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${x.kind==='manual'?'💾':x.kind==='sync'?'☁':'⏱'} ${esc(x.label)}</b><div class="mutedtxt">${esc(snapTime(x.at))} · ${x.n} Spieler · ${esc((MODES[x.mode]||MODES.c).short)}</div></div><button class="small muted" onclick="snapRestore('${x.id}')">Laden</button><button class="small muted" onclick="snapDelete('${x.id}')" title="Löschen" aria-label="Sicherung löschen">✕</button></div>`;
   const sOpen=(()=>{try{return localStorage.getItem('md-fold-foldSnap')==='1'}catch(e){return false}})();
   return `<details class="subfold"${sOpen?' open':''} ontoggle="try{localStorage.setItem('md-fold-foldSnap',this.open?'1':'0')}catch(e){}"><summary>Gespeicherte Stände ansehen (${list.length})</summary>
-    <div class="mutedtxt" style="margin-top:6px">⏱ = automatisch (letzte ${SNAP_AUTO}) · 💾 = von dir gesichert (bis zu ${SNAP_MAN}, z. B. zum Durchtesten einer Aufstellung).</div>
+    <div class="mutedtxt" style="margin-top:6px">⏱ = automatisch (letzte ${SNAP_AUTO}) · 💾 = von dir gesichert (bis zu ${SNAP_MAN}, z. B. zum Durchtesten einer Aufstellung) · ☁ = vor dem ersten Abgleich mit SharePoint (letzte ${SNAP_SYNC}).</div>
     <div class="row" style="margin-top:10px"><button class="small primary" onclick="snapSaveManual()">💾 Aktuellen Stand sichern</button></div>
     ${list.length?list.map(row).join(''):'<div class="mutedtxt" style="margin-top:8px">Noch keine Sicherungen.</div>'}</details>`;
 }
@@ -2973,8 +3102,8 @@ async function restoreFromData(d,srcName){
     if(!ok)return;
     snapAdd('auto','Vor Gesamt-Import');
     if(hasState){state=normalizeState(d.state);syncPlanMembership();activeBlock=0;selectedPlanSlot=null;selectedOut=null;goalFlow=null;taktikArrows=[];taktikActiveActor=null}
-    if(hasSlots){quickSlots=d.quickSlots;saveQuickSlotsStorage()}
-    if(Array.isArray(d.season))season=d.season.filter(validMatch);
+    if(hasSlots){quickSlots=cleanSlots(d.quickSlots);saveQuickSlotsStorage()}
+    if(Array.isArray(d.season))season=cleanMatches(d.season);
     if(Array.isArray(d.archives))archives=d.archives.map(normalizeArchive);
     if(hasSeason){seasonSel='current';seasonFilter={comp:'',from:'',to:''};seasonOpen.clear();saveSeason()}
     saveState();initTaktikPlayers();renderAll();renderSeason();updateSlotButtonsUI();
@@ -2990,7 +3119,7 @@ async function importSeasonFile(e){
     if(!cur.length&&!arch.length){toast('Keine Saison-Daten in der Datei.');return}
     const have=new Set(allMatches().map(m=>m.meta.matchId));
     let am=0,sk=0,aa=0;
-    cur.filter(validMatch).forEach(m=>{if(have.has(String(m.meta.matchId))){sk++;return}season.push(JSON.parse(JSON.stringify(m)));have.add(String(m.meta.matchId));am++});
+    cleanMatches(cur).forEach(m=>{if(have.has(String(m.meta.matchId))){sk++;return}season.push(m);have.add(String(m.meta.matchId));am++});
     const haveA=new Set(archives.map(a=>a.id));
     arch.forEach(a=>{const n=normalizeArchive(a);if(haveA.has(n.id)){sk++;return}archives.unshift(n);haveA.add(n.id);aa++});
     seasonSel='current';saveSeason();renderSeason();
@@ -3007,7 +3136,7 @@ async function importSlots(e){
   const input=e.target,file=(input.files||[])[0];if(!file)return;
   try{
     const d=JSON.parse(await readTextFile(file));
-    const qs=d&&d.quickSlots&&typeof d.quickSlots==='object'?d.quickSlots:null;
+    const qs=d&&d.quickSlots&&typeof d.quickSlots==='object'?cleanSlots(d.quickSlots):null;
     if(!qs){toast('Keine Taktik-Slots in der Datei.');return}
     const good={};let n=0,bad=0;
     Object.keys(qs).forEach(k=>{const v=qs[k];if(v&&Array.isArray(v.players)&&v.players.filter(p=>p.team==='home').length===FIELDN){good[k]=v;n++}else bad++});
@@ -3024,8 +3153,9 @@ function initTaktikListeners() {
   if (!pitch) return;
 
   pitch.addEventListener('click', (e) => {
+    if (panMoved) { panMoved = false; return; }   // Verschieben beendet, kein Pfeil
     if ((taktikMode === 'run' || taktikMode === 'pass') && taktikActiveActor) {
-      const rect = pitch.getBoundingClientRect();
+      const rect = $('pitchZoomWrapper').getBoundingClientRect();
       const targetX = Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100));
       const targetY = Math.max(2, Math.min(98, ((e.clientY - rect.top) / rect.height) * 100));
 
@@ -3051,7 +3181,9 @@ function initTaktikListeners() {
     updateTransform();
   }, { passive: false });
 
+  let panFrom = null, panMoved = false;
   pitch.addEventListener('pointerdown', (e) => {
+    panMoved = false; panFrom = [e.clientX, e.clientY];
     if (currentZoom > 1 && (e.target === pitch || e.target.classList.contains('pitch-zoom-wrapper') || e.target.tagName === 'svg' || e.target.tagName === 'rect' || e.target.tagName === 'line' || e.target.tagName === 'circle')) {
       isPanning = true;
       startX = e.clientX - panX;
@@ -3062,6 +3194,7 @@ function initTaktikListeners() {
 
   pitch.addEventListener('pointermove', (e) => {
     if (!isPanning) return;
+    if (panFrom && Math.hypot(e.clientX - panFrom[0], e.clientY - panFrom[1]) > 6) panMoved = true;
     panX = e.clientX - startX;
     panY = e.clientY - startY;
     updateTransform();
@@ -3103,8 +3236,9 @@ function initTaktikListeners() {
 function localDate(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
 function buildMatchData(opponent,competition,result){
   const today=(state.game.info&&state.game.info.date)||localDate();
+  const xi=starterIds();
   const players=rosterSorted().map(p=>({id:p.id,number:p.number,name:p.name,
-    starter:state.plan[0]?state.plan[0].slice(0,FIELDN).includes(p.id):p.onField,
+    starter:xi.has(p.id),
     seconds:Math.round(p.seconds),minutes:Math.round(p.seconds/60),goals:goalsOf(p.id),assists:assistsOf(p.id),
     rsvp:rsvpOf(p),excluded:!!p.excluded,captain:p.id===state.game.captainId,jerseyDuty:p.id===state.game.jerseyId}));
   return {format:'c-jugend-match-v1',
@@ -3115,7 +3249,7 @@ function buildMatchData(opponent,competition,result){
     subs:state.game.logs.filter(l=>l.type==='sub').map(l=>({half:l.half,seconds:l.seconds,outId:l.outId,inId:l.inId}))};
 }
 async function autoSeasonAdd(){
-  const g=state.game;if(!g.ended||g.exported)return;
+  const g=state.game;if(!g.ended||g.seasonId)return;   // ein JSON-Export allein zählt nicht als Übernahme
   const gi=g.info||{},wa=String(gi.opponent||'').trim();
   const opp=await askPrompt('Spiel in die Saison-Statistik übernehmen.\n\nGegner:',wa,{ok:'Übernehmen',cancel:'Später'});
   if(!opp||!String(opp).trim()){toast('Noch nicht in der Saison – später über Spiel → Bericht exportieren.');return}
@@ -3150,18 +3284,42 @@ async function exportMatchStatsJSON() {
   a.href = URL.createObjectURL(blob);
   a.download = `spielstatistik-${today}-${opponent.trim().replace(/\s+/g, '_')}.json`;
   a.click();
-  state.game.exported=true;saveState();renderDashboard();
+  if(state.game.ended)state.game.exported=true;   // vor Spielende ist der Export nur ein Zwischenstand
+  saveState();renderDashboard();
   toast('Spielstatistik als JSON für Saison-Auswertung exportiert.');
 }
 
 const SEASON_KEY='c-jugend-season-v1';
 let season=[];
 function validMatch(d){return !!(d&&d.format==='c-jugend-match-v1'&&d.meta&&d.meta.matchId&&Array.isArray(d.players))}
+// Datum vereinheitlichen (JJJJ-MM-TT, auch aus TT.MM.JJJJ); Unbekanntes bleibt als Text stehen
+function cleanDate(v){
+  const t=String(v??'').trim(),p=n=>String(n).padStart(2,'0');
+  let m=/^(\d{4}-\d{2}-\d{2})(?:T.*)?$/.exec(t);if(m)return m[1];
+  m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t);if(m&&+m[1]<=31&&+m[2]<=12)return `${m[3]}-${p(m[2])}-${p(m[1])}`;
+  return t.slice(0,20);
+}
+function normalizeMatch(d){
+  if(!validMatch(d))return null;
+  const nn=v=>Math.max(0,Number(v)||0),oid=v=>v==null||v===''?null:String(v).slice(0,64);
+  const m=Object.assign({},d);
+  m.meta=Object.assign({},d.meta,{matchId:String(d.meta.matchId).slice(0,120),date:cleanDate(d.meta.date),
+    opponent:String(d.meta.opponent??'').slice(0,60),competition:String(d.meta.competition??'').slice(0,30),result:String(d.meta.result??'').slice(0,12),durationSec:nn(d.meta.durationSec)});
+  if(!MODES[m.meta.mode])delete m.meta.mode;
+  m.players=d.players.filter(p=>p&&typeof p==='object').map(p=>Object.assign({},p,{id:String(p.id??'').slice(0,64),name:String(p.name??'').slice(0,60),number:cleanNumber(p.number,0),
+    starter:!!p.starter,seconds:nn(p.seconds),goals:nn(p.goals),assists:nn(p.assists),rsvp:['yes','no','none'].includes(p.rsvp)?p.rsvp:null,
+    excluded:p.excluded===true?true:(p.excluded===false?false:null),captain:p.captain===true,jerseyDuty:p.jerseyDuty===true}));
+  m.goals=(Array.isArray(d.goals)?d.goals:[]).filter(x=>x&&typeof x==='object').map(x=>Object.assign({},x,{half:Number(x.half)===2?2:1,seconds:nn(x.seconds),scorerId:oid(x.scorerId),assistId:oid(x.assistId)}));
+  m.subs=(Array.isArray(d.subs)?d.subs:[]).filter(x=>x&&typeof x==='object').map(x=>Object.assign({},x,{half:Number(x.half)===2?2:1,seconds:nn(x.seconds),outId:String(x.outId??'').slice(0,64),inId:String(x.inId??'').slice(0,64)}));
+  m.opponentGoals=nn(d.opponentGoals);
+  return m;
+}
+function cleanMatches(a){return Array.isArray(a)?a.map(normalizeMatch).filter(Boolean):[]}
 const ARCH_KEY='c-jugend-season-archive-v1';
 let archives=[],seasonSel='current',seasonFilter={comp:'',from:'',to:''};
-function normalizeArchive(a){return {id:String((a&&a.id)||idgen()),name:String((a&&a.name)||'Saison').slice(0,40),archivedAt:Number(a&&a.archivedAt)||Date.now(),matches:(Array.isArray(a&&a.matches)?a.matches:[]).filter(validMatch)}}
+function normalizeArchive(a){return {id:String((a&&a.id)||idgen()),name:String((a&&a.name)||'Saison').slice(0,40),archivedAt:Number(a&&a.archivedAt)||Date.now(),matches:cleanMatches(a&&a.matches)}}
 function loadSeason(){
-  try{const x=JSON.parse(localStorage.getItem(SEASON_KEY));season=Array.isArray(x)?x.filter(validMatch):[]}catch(e){season=[]}
+  try{season=cleanMatches(JSON.parse(localStorage.getItem(SEASON_KEY)))}catch(e){season=[]}
   try{const y=JSON.parse(localStorage.getItem(ARCH_KEY));archives=Array.isArray(y)?y.map(normalizeArchive):[]}catch(e){archives=[]}
 }
 function saveSeason(){try{localStorage.setItem(SEASON_KEY,JSON.stringify(season));localStorage.setItem(ARCH_KEY,JSON.stringify(archives));MDSync.dirty('season');MDSync.dirty('archive')}catch(e){toast('⚠ Saison konnte nicht gespeichert werden.')}}
@@ -3183,8 +3341,8 @@ async function importMatchStatsJSON(e){
       if(!validMatch(d)){failed++;continue}
       const m=d.meta;
       const clean={format:d.format,
-        meta:{mode:MODES[m.mode]?m.mode:'c',matchId:String(m.matchId),date:String(m.date||''),opponent:String(m.opponent||''),competition:String(m.competition||''),result:String(m.result||''),durationSec:Math.max(0,Number(m.durationSec)||0)},
-        players:d.players.map(p=>({id:String(p.id??''),number:p.number,name:String(p.name??''),starter:!!p.starter,seconds:Math.max(0,Number(p.seconds)||0),goals:Math.max(0,Number(p.goals)||0),assists:Math.max(0,Number(p.assists)||0),rsvp:['yes','no','none'].includes(p.rsvp)?p.rsvp:null,excluded:p.excluded===true?true:(p.excluded===false?false:null),captain:p.captain===true,jerseyDuty:p.jerseyDuty===true})),
+        meta:{mode:MODES[m.mode]?m.mode:'c',matchId:String(m.matchId),date:cleanDate(m.date),opponent:String(m.opponent||''),competition:String(m.competition||''),result:String(m.result||''),durationSec:Math.max(0,Number(m.durationSec)||0)},
+        players:d.players.filter(p=>p&&typeof p==='object').map(p=>({id:String(p.id??''),number:cleanNumber(p.number,0),name:String(p.name??''),starter:!!p.starter,seconds:Math.max(0,Number(p.seconds)||0),goals:Math.max(0,Number(p.goals)||0),assists:Math.max(0,Number(p.assists)||0),rsvp:['yes','no','none'].includes(p.rsvp)?p.rsvp:null,excluded:p.excluded===true?true:(p.excluded===false?false:null),captain:p.captain===true,jerseyDuty:p.jerseyDuty===true})),
         goals:(Array.isArray(d.goals)?d.goals:[]).map(g=>({half:Number(g.half)===2?2:1,seconds:Math.max(0,Number(g.seconds)||0),scorerId:g.scorerId==null?null:String(g.scorerId),assistId:g.assistId==null?null:String(g.assistId)})),
         opponentGoals:Math.max(0,Number(d.opponentGoals)||0),
         subs:(Array.isArray(d.subs)?d.subs:[]).map(x=>({half:Number(x.half)===2?2:1,seconds:Math.max(0,Number(x.seconds)||0),outId:String(x.outId??''),inId:String(x.inId??'')}))};

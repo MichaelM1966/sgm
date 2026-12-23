@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.30.0 – 23.12.2026 – Phase 30 (Jubel und Konfetti, Wunsch Michael)
+- Neu: Wer eine Challenge abschließt, bekommt rund 3 Sekunden Konfetti und einen kurzen Jubel mit Fanfare, Menge und Klatschen. Bei einem Level-Up gibt es mehr davon. Auch Wiederholungen werden gefeiert.
+- Der Jubel entsteht auf dem Gerät (Web Audio, `Party.compose`): keine Tondatei, keine fremden Rechte, geht offline.
+- Den Ton schaltet man auf der Erfolgsseite oder im Profil unter „Jubel“ aus. Die Einstellung gilt nur auf diesem Handy (`reallife.sound`) und steht weder im Spielstand noch in Links oder Sicherungen.
+- Kein Konfetti, wenn das Handy „Bewegung reduzieren“ eingestellt hat. Beim Neuladen, Zurückgehen und Verlassen der Seite jubelt nichts weiter.
+- Datenschutzseite ergänzt. Spielstand-Version bleibt 10.
+- Tests: 10 neue Prüfungen (30.1–30.10), insgesamt 304.
+
 ## 0.28.0 – 23.12.2026 – Phase 28 (Suche in der Bibliothek, Wunsch Michael)
 - Neu: Suchfeld oben in der Bibliothek. Die Treffer erscheinen beim Tippen, die besten (Wort im Titel) zuerst. Durchsucht werden Titel, Kategorie, Sportart, Skills, Ort/Mit wem/Material, Beschreibung, Schritte und Stufen.
 - Groß- und Kleinschreibung, Umlaute und ß sind egal. Einige andere Wörter für dasselbe sind hinterlegt (z. B. „Balance“ und „Gleichgewicht“, „joggen“ und „Lauf“).

@@ -302,3 +302,8 @@ Wunsch Michael: Suchfunktion für Challenges.
 - `Search` durchsucht die Challenges direkt auf dem Gerät. Andere Wörter für dasselbe stehen in `Search.also` und lassen sich dort ergänzen.
 - Titel und Schlagwörter zählen auch mitten im Wort, Beschreibung, Schritte und Stufen nur am Wortanfang.
 - Beim Tippen wird nur die Trefferliste neu gezeichnet (`libResults`), damit die Tastatur offen bleibt.
+
+## Phase 30 – Jubel und Konfetti (23.12.2026)
+Wunsch Michael: Jubel und Konfetti, wenn eine Challenge geschafft ist.
+- `Party.arm()` läuft direkt im Tippen auf „Abschließen“, weil Handys Ton nur nach einer Berührung erlauben. `Party.start()` feiert dann genau einmal auf der Erfolgsseite.
+- Gefeiert wird jede geschaffte Challenge gleich, unabhängig von Stufe oder Ergebnis. Nur ein Level-Up ist etwas größer. Keine Zufallsbelohnung.

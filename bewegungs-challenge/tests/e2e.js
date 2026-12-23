@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–28).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–30).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -1587,6 +1587,82 @@ function check(id, name, ok, detail) {
   await p28.setViewportSize({ width: 390, height: 844 });
   if (process.env.SHOT) await p28.screenshot({ path: process.env.SHOT });
   await c28.close();
+
+  /* ---------- Phase 30: Jubel und Konfetti ---------- */
+  const c30 = await browser.newContext({ viewport: { width: 320, height: 740 } });
+  const p30 = await c30.newPage();
+  const err30 = [];
+  p30.on('pageerror', (e) => err30.push(e.message));
+  p30.on('console', (m) => { if (m.type() === 'error') err30.push(m.text()); });
+  await p30.goto(BASE + '#/discover'); await p30.waitForSelector('#view > *');
+  const id30 = await p30.evaluate(() => CHALLENGES.find((c) => c.completion === 'CONFIRM').id);
+  const do30 = async (p) => {
+    await p.evaluate((id) => { Run.start(id, 'EASY'); location.hash = '#/run'; }, id30);
+    await p.waitForSelector('#finishForm'); await readyRun(p);
+    await p.click('#confirmBox'); await p.click('#finishBtn'); await p.waitForSelector('.done-hero');
+  };
+  const on30 = () => p30.evaluate(() => !!Party.out);
+  const conf30 = () => p30.locator('#confetti').count();
+  await do30(p30);
+  await p30.waitForFunction(() => !!Party.out, null, { timeout: 3000 }).catch(() => {});
+  const first30 = [await conf30(), await on30()];
+  const drawn30 = await p30.waitForFunction(() => { const c = document.querySelector('#confetti'); return c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v > 0); }, null, { timeout: 3000 }).then(() => true, () => false);
+  const top30 = await p30.evaluate(() => { const c = document.querySelector('#confetti'); return getComputedStyle(c).pointerEvents === 'none' && c.getAttribute('aria-hidden') === 'true' && document.documentElement.scrollWidth <= 320; });
+  check('30.1', 'Abschließen startet Konfetti und Jubel-Ton', first30.join() === '1,true' && drawn30, first30.join() + ',' + drawn30);
+  check('30.2', 'Konfetti blockiert kein Tippen, ist für Vorlesen unsichtbar, passt auf 320 px', top30);
+  if (process.env.SHOT30) await p30.screenshot({ path: process.env.SHOT30 });
+  await p30.waitForFunction(() => !document.querySelector('#confetti'), null, { timeout: 6000 }).catch(() => {});
+  const gone30 = await conf30();
+  await p30.reload(); await p30.waitForSelector('.done-hero');
+  const again30 = [await conf30(), await on30()];
+  await p30.evaluate(() => { location.hash = '#/discover'; }); await p30.waitForSelector('.cat-tile'); await p30.goBack(); await p30.waitForSelector('.done-hero');
+  again30.push(await conf30(), await on30());
+  check('30.3', 'Konfetti verschwindet von selbst; kein neuer Jubel beim Neuladen oder Zurückgehen', gone30 === 0 && again30.join() === '0,false,0,false', gone30 + ' / ' + again30.join());
+  await do30(p30);
+  const rep30 = await conf30();
+  await p30.evaluate(() => { location.hash = '#/discover'; }); await p30.waitForSelector('.cat-tile');
+  check('30.4', 'Auch bei Wiederholung; beim Verlassen der Seite hören Konfetti und Ton auf', rep30 === 1 && await conf30() === 0 && !await on30());
+  await do30(p30); await p30.waitForFunction(() => !!Party.out, null, { timeout: 3000 }).catch(() => {});
+  const tall30 = (await p30.locator('#soundBtn').boundingBox()).height;
+  await p30.click('#soundBtn');
+  const off30 = [await on30(), await p30.locator('#soundBtn').innerText()];
+  await p30.reload(); await p30.waitForSelector('.done-hero');
+  await do30(p30); off30.push(await conf30(), await p30.evaluate(() => Party.ctx === null));
+  check('30.5', 'Ton direkt ausschaltbar, bleibt nach Neuladen aus, Konfetti bleibt', off30.join() === 'false,Jubel-Ton einschalten,1,true' && tall30 >= 44, off30.join() + ` (${tall30} px)`);
+  await p30.goto(BASE + '#/profile'); await p30.waitForSelector('#soundOpt');
+  const prof30 = [await p30.isChecked('#soundOpt')];
+  await p30.click('#soundOpt'); prof30.push(await p30.evaluate(() => Party.soundOn()));
+  await p30.click('#soundOpt'); prof30.push(await p30.evaluate(() => Party.soundOn()));
+  const inSave30 = await p30.evaluate(() => /sound/i.test(localStorage.getItem(CONFIG.storageKey)));
+  await p30.evaluate(() => Store.reset()); prof30.push(await p30.evaluate(() => Party.soundOn()));
+  check('30.6', 'Schalter im Profil, nicht im Spielstand, Zurücksetzen löscht die Einstellung', prof30.join() === 'false,true,false,true' && !inSave30, prof30.join());
+  const cR = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const pR = await cR.newPage();
+  await pR.goto(BASE + '#/discover'); await pR.waitForSelector('#view > *'); await do30(pR);
+  await pR.waitForFunction(() => !!Party.out, null, { timeout: 3000 }).catch(() => {});
+  check('30.7', '„Bewegung reduzieren“: kein Konfetti, Ton bleibt', await pR.locator('#confetti').count() === 0 && await pR.evaluate(() => !!Party.out));
+  await cR.close();
+  const wave30 = await p30.evaluate(async () => {
+    const out = [];
+    for (const big of [false, true]) {
+      const c = new OfflineAudioContext(1, 44100 * 4, 44100);
+      const len = Party.compose(c, c.destination, big);
+      const d = (await c.startRendering()).getChannelData(0);
+      let peak = 0, sum = 0, tail = 0;
+      const n = Math.floor(len * 44100);
+      for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; if (i < n) sum += v * v; if (i > n + 13230 && v > tail) tail = v; }
+      out.push({ len, peak: +peak.toFixed(2), rms: +Math.sqrt(sum / n).toFixed(3), tail: +tail.toFixed(4) });
+    }
+    return out;
+  });
+  check('30.8', 'Jubel ist hörbar, übersteuert nicht und endet nach höchstens 3 Sekunden', wave30.every((w) => w.len <= 3 && w.peak > 0.15 && w.peak < 1 && w.rms > 0.03 && w.tail < 0.01), JSON.stringify(wave30));
+  const mute30 = await p30.evaluate((id) => {
+    const a = window.AudioContext; window.AudioContext = window.webkitAudioContext = undefined;
+    try { Party.ctx = null; Party.arm(id); Party.start(id); return !!document.querySelector('#confetti'); } catch (e) { return String(e); } finally { Party.stop(); window.AudioContext = a; }
+  }, id30);
+  check('30.9', 'Browser ohne Web Audio: Konfetti kommt trotzdem, kein Fehler', mute30 === true, mute30);
+  check('30.10', 'Phase 30 oder neuer, Cache passt, keine Fehler in der Konsole (Phase 30)', await p30.evaluate(() => CONFIG.phase >= 30) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p30.evaluate(() => CONFIG.appVersion)}'`) && err30.length === 0, err30.join(' | '));
+  await c30.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

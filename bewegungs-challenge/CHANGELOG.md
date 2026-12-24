@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.33.2 – 24.12.2026 – 13 Challenges korrigiert (Wunsch Michael)
+- Dauer: Treppen-Tag und Bewegte Pause zeigen „1 Tag“, Zu Fuß erledigt „Bis 1 Woche“ (neues Feld `durationText`). Treppen-Tag und Bewegte Pause stehen deshalb nicht mehr unter „In 10 Minuten erledigt“.
+- Texte: Koordinationsparcours nennt in Leicht zwei Laufmuster. Schattenschläge ohne Fenster. Jonglieren mit Tüchern ohne Plastiktüten (Erstickungsgefahr). „5 Kilometer“ heißt jetzt „Strecke am Stück“.
+- Einheit passt zu allen Stufen: Ballhandling „Runden und Achter“, Schnupper Tischtennis „Ballkontakte“, Korbleger in Leicht mit Würfen aus dem Stand.
+- Eigene Texte für Erwachsene in Leicht: Neue Laufstrecke, Rad-Check, Platten flicken.
+- Beim Eintragen des Ergebnisses rutschte die Einheit auf schmalen Handys aus der Karte. Das Feld wird jetzt schmaler.
+- IDs, XP und Spielstand-Version bleiben gleich.
+- Tests: 3 neue Prüfungen (33.11–33.13), insgesamt 342. Angepasst: 21.7 (9 statt 6 Challenges mit Erwachsenen-Texten).
+
 ## 0.33.1 – 23.12.2026 – Korrektur
 - Der Hinweis „Das ging schnell. Hast du die Challenge wirklich geschafft?“ stand bei laufenden Challenges von Anfang an da. Jetzt kommt er wieder nur, wenn man unter 2 Minuten abschließt.
 - Ursache: Eine CSS-Klasse hat das Ausblenden überschrieben. `hidden` gilt jetzt überall.

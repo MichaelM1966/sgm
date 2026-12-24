@@ -55,6 +55,8 @@ Bitte bei jedem Punkt notieren: ✓ geht, ✗ geht nicht (mit kurzer Beschreibun
 | 5.4 | Ton an, eine Challenge abschließen | Konfetti und kurzer Jubel, Lautstärke angenehm | | |
 | 5.5 | „Jubel-Ton ausschalten“ tippen, noch eine Challenge abschließen | Konfetti ohne Ton | | |
 | 5.6 | Herausforderungs-Link in WhatsApp kopieren, App öffnen → „?“ → „Ein Link öffnet sich nicht in der App“ → einfügen → „Link öffnen“ | Die Herausforderung erscheint in der App | | |
+| 5.7 | Ohne Spitznamen „Jemanden herausfordern“ → Name eintippen → „Weiter“ | Teilen-Menü öffnet sich direkt danach | | |
+| 5.8 | Entdecken: ins Feld „Kilometer“ tippen, Rad und Gestern wählen, „Eintragen“ | Tastatur verdeckt nichts Wichtiges, Eintrag stimmt | | |
 
 ## Ergebnis
 - Gerät A (Modell, Android-Version, Chrome-Version):

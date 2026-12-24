@@ -1,5 +1,15 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.33.3 – 24.12.2026 – Challenges ausgewogener (Wunsch Michael)
+- Dauer: 13 Challenges zeigen jetzt die Zeit der Stufe Mittel.
+- Abstände in Mittel und Schwer ergänzt (Wandpässe, Passspiel zu zweit). Würfe nennt einen Ersatz für die Freiwurflinie. Schnupper Handball zählt „Würfe“.
+- Filter: Rolle und Schattenschläge „Mit Material“. Rolle, Brücke und Handstand an der Wand „Allein oder mit anderen“.
+- Erwachsene: eigene Schritte und Sicherheitshinweise bei 7 Challenges (`adult.steps`, `adult.safety`, Helfer `stepsOf` und `safetyOf`).
+- Sicherheit: Rolle rückwärts nur mit Hilfe. Neue Hinweise bei Lauf-ABC, Volley, Rad-Check und Zielpässe ins Tor.
+- Aufwand: Zusammen laufen und Spaziergang mit Geschichten jetzt mittel (40 XP), Kräftigung fürs Laufen (bisher „für Läufer“) klein (20 XP). Bereits geschaffte Challenges behalten ihre XP vom ersten Abschluss.
+- Zirkeltraining in Leicht mit 2 Runden, Gymnastik zu Musik in Leicht mit 3 Liedern. „Mobility-Routine“ heißt „Dehnfolge“.
+- Spielstand-Version bleibt 10. Tests: 4 neue Prüfungen (33.14–33.17), insgesamt 346. Angepasst: 4.1 (4.420 XP, Level 36), 21.7 (12 Challenges mit Erwachsenen-Texten).
+
 ## 0.33.2 – 24.12.2026 – 13 Challenges korrigiert (Wunsch Michael)
 - Dauer: Treppen-Tag und Bewegte Pause zeigen „1 Tag“, Zu Fuß erledigt „Bis 1 Woche“ (neues Feld `durationText`). Treppen-Tag und Bewegte Pause stehen deshalb nicht mehr unter „In 10 Minuten erledigt“.
 - Texte: Koordinationsparcours nennt in Leicht zwei Laufmuster. Schattenschläge ohne Fenster. Jonglieren mit Tüchern ohne Plastiktüten (Erstickungsgefahr). „5 Kilometer“ heißt jetzt „Strecke am Stück“.

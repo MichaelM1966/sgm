@@ -559,6 +559,10 @@ Angepasst: Prüfungen zu Profil, Sicherung, Fortschritt und Filtern öffnen jetz
 | 33.10 | „Das ging schnell“ erst nach schnellem Abschließen sichtbar (0.33.1) | bestanden |
 | 33.11 | Dauer „1 Tag“ und „Bis 1 Woche“ in Bibliothek, Detail und laufender Challenge, nicht unter „Schnell gemacht“ (0.33.2) | bestanden |
 | 33.12 | Korrigierte Texte und Einheiten, Erwachsene lesen nirgends „mit einem Erwachsenen“ in den Stufen (0.33.2) | bestanden |
-| 33.13 | Ergebnisfeld: Einheit bleibt bei 320 px in der Karte, bei jeder Challenge mit Anzahl oder Minuten (0.33.2, insgesamt 342) | bestanden |
+| 33.13 | Ergebnisfeld: Einheit bleibt bei 320 px in der Karte, bei jeder Challenge mit Anzahl oder Minuten (0.33.2) | bestanden |
+| 33.14 | Dauer passt zur Stufe Mittel, wo dort Minuten stehen; „Abstand wie in deiner Stufe“ nur mit Abstand in jeder Stufe (0.33.3) | bestanden |
+| 33.15 | Erwachsene: kein „zu Hause Bescheid“ und keine „Erlaubnis“ in Schritten, Stufen und Hinweisen, gleich viele Schritte; Kinder sehen es weiter (0.33.3) | bestanden |
+| 33.16 | Aufwand je Sportart 4 klein, 4 mittel, 2 groß (380 XP); neue XP bei drei Challenges (0.33.3) | bestanden |
+| 33.17 | Neue Sicherheitshinweise und Markierungen (0.33.3, insgesamt 346) | bestanden |
 
 Angepasst: 6.8 (Größengrenze 440 KB). Am echten Handy prüfen: `GERAETETEST.md`, 5.6.

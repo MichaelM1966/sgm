@@ -117,7 +117,7 @@ function check(id, name, ok, detail) {
   for (const [id, t] of all) await finish(id, t === 'CONFIRM' ? null : 10);
   await finish(all[0][0], null);
   const p4 = await pg.evaluate(() => { const p = computeProgress(Store.get()); return { xp: p.xp, stored: Store.get().xp, lv: p.level.level, badges: Object.keys(Store.get().badges).length }; });
-  check('4.1', 'Alle 122 Challenges + 1 Wiederholung = 4400 XP, Level 35, 15 Badges', p4.xp === 4400 && p4.stored === 4400 && p4.lv === 35 && p4.badges === 15, JSON.stringify(p4));
+  check('4.1', 'Alle 122 Challenges + 1 Wiederholung = 4420 XP, Level 36, 15 Badges', p4.xp === 4420 && p4.stored === 4420 && p4.lv === 36 && p4.badges === 15, JSON.stringify(p4));
 
   /* ---------- Phase 5: Fortschritt und Profil ---------- */
   await go('#/progress/badges');
@@ -1269,7 +1269,7 @@ function check(id, name, ok, detail) {
   check('21.5', 'Erwachsen: eigener Titel und Stufentext, sonst die bisherigen', kid21.h === 'Neuer Spielort' && ad21.h === 'Neuer Bewegungsort' && /noch nie Sport gemacht/.test(ad21.g), JSON.stringify([kid21, ad21]));
   await go21('#/challenge/bw-draussen-30');
   check('21.6', 'Erwachsen: Beschreibung ohne Roller', !/Roller/.test(await p21.locator('.card-hero').innerText()) && /Garten/.test(await p21.locator('.card-hero').innerText()));
-  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 9 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
+  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 12 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
   /* Neue Anzahl-Challenge */
   const cnt21 = await p21.evaluate(() => { Run.start('ge-zielwurf', 'MEDIUM'); Run.complete('ge-zielwurf', 12); return Store.get().completed['ge-zielwurf'].value; });
   check('21.8', 'Zielwurf fragt Treffer ab', cnt21 === 12);
@@ -1892,6 +1892,29 @@ function check(id, name, ok, detail) {
     if (!await p33.evaluate((u) => { const r = document.querySelector('.input-row'); const s = r.querySelector('span'); return s.textContent === u && s.getBoundingClientRect().right <= r.getBoundingClientRect().right + 0.5 && r.querySelector('input').getBoundingClientRect().width >= 80; }, unit)) out33.push(unit);
   }
   check('33.13', 'Ergebnisfeld: jede Einheit bleibt bei 320 px in der Karte', units33.length > 10 && !out33.length, out33.join());
+  /* 0.33.3: Dauer, Erwachsene, Balance, Hinweise */
+  const bal33 = await p33.evaluate(() => {
+    const by = (id) => CHALLENGE_BY_ID[id];
+    /* Wände: 10 Min. zählen plus Vorbereitung; Fahrtspiel: Einlaufen kommt dazu; Barfuß: Wiese absuchen kommt dazu; Laufen/Gehen und Pausen nennen Abschnitte */
+    const skip = ['sk-wand-schwach', 'la-fahrtspiel', 'la-lauf-geh', 'la-barfuss', 'bw-pause'];
+    const dur = CHALLENGES.filter((c) => { const m = c.stages.MEDIUM.match(/(\d+) Minuten/); return m && !skip.includes(c.id) && +m[1] !== c.durationMin; }).map((c) => c.id);
+    const dist = CHALLENGES.filter((c) => /Abstand[^.]* wie in deiner Stufe/.test(c.steps.join(' ')) && !Object.values(c.stages).every((t) => /Meter/.test(t))).map((c) => c.id);
+    const text = (c) => [desc(c)].concat(stepsOf(c), safetyOf(c) || '', Object.keys(CONFIG.stages).map((k) => stageText(c, k))).join(' ');
+    const hits = () => CHALLENGES.filter((c) => /zu Hause Bescheid|Erlaubnis/.test(text(c))).length;
+    const age = Store.get().profile.ageGroup;
+    Store.update((s) => { s.profile.ageGroup = 'KIND'; }); const kid = hits();
+    Store.update((s) => { s.profile.ageGroup = 'ERWACHSEN'; }); const adult = hits();
+    const len = CHALLENGES.every((c) => stepsOf(c).length === c.steps.length);
+    Store.update((s) => { s.profile.ageGroup = age; });
+    const sports = Object.keys(CONFIG.sports).every((sp) => { const l = CHALLENGES.filter((c) => c.sport === sp); const n = (d) => l.filter((c) => c.difficulty === d).length; return n('EASY') === 4 && n('MEDIUM') === 4 && n('HARD') === 2 && l.reduce((a, c) => a + c.xp, 0) === 380; });
+    return { dur, dist, kid, adult, len, sports, xp: ['la-zusammen', 'gen-spaziergang', 'la-kraeftigung'].map((i) => by(i).xp).join(),
+      safe: ['la-lauf-abc', 'te-volley', 'ra-check', 'ge-zielpaesse'].every((i) => by(i).safety) && /nur mit Hilfe/.test(by('tu-rolle').safety),
+      tags: by('tu-rolle').gear && by('te-schattenschlaege').gear && ['tu-rolle', 'tu-bruecke', 'tu-handstand-wand'].every((i) => by(i).with === 'ANY') };
+  });
+  check('33.14', 'Dauer passt zur Stufe Mittel, Abstände stehen in jeder Stufe', !bal33.dur.length && !bal33.dist.length, bal33.dur.concat(bal33.dist).join());
+  check('33.15', 'Erwachsene lesen nichts von „zu Hause Bescheid“ oder „Erlaubnis“, Kinder schon', bal33.adult === 0 && bal33.kid >= 7 && bal33.len, JSON.stringify([bal33.kid, bal33.adult, bal33.len]));
+  check('33.16', 'Je Sportart 4 klein, 4 mittel, 2 groß mit 380 XP; neue XP stimmen', bal33.sports && bal33.xp === '40,40,20', bal33.xp);
+  check('33.17', 'Neue Sicherheitshinweise und Markierungen', bal33.safe && bal33.tags);
   check('33.9', 'Version mit Cache, keine Fehler in der Konsole (Phase 33)', err33.length === 0 && await p33.evaluate(() => CONFIG.phase >= 33) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p33.evaluate(() => CONFIG.appVersion)}'`), err33.join(' | '));
   await c33.close();
 

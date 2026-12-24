@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–33).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–35).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -52,8 +52,6 @@ function check(id, name, ok, detail) {
   const go = async (hash) => { await pg.goto(BASE + (hash || '')); await pg.waitForSelector('#view > *'); };
   const fresh = async () => { await go(); await pg.evaluate(() => { localStorage.clear(); }); await pg.reload(); await pg.waitForSelector('#view > *'); };
   /* Stufe = Aufwand der Challenge, damit „Große Nummer“ wie vor Phase 8 erreichbar bleibt */
-  /* Ab Phase 18: Abschließen erst nach allen Schritten, unter 2 Minuten fragt die App nach. Für Klick-Tests: alles abhaken, Start 5 Minuten zurück. */
-  const readyRun = async (p) => { await p.evaluate(() => Store.update((s) => { s.active.stepsDone = CHALLENGE_BY_ID[s.active.id].steps.map((_, i) => i); s.active.startedAt = new Date(Date.now() - 5 * 60000).toISOString(); })); await p.waitForSelector('#finishForm'); };
   const finish = (id, val, stage) => pg.evaluate(([id, val, stage]) => { Run.start(id, stage || CHALLENGE_BY_ID[id].difficulty); return Run.complete(id, val); }, [id, val, stage]);
 
   /* ---------- Phase 1: Rahmen ---------- */
@@ -93,10 +91,8 @@ function check(id, name, ok, detail) {
   await pg.click('#startBtn');
   await pg.waitForSelector('#finishForm');
   check('3.1', 'Starten führt zu #/run', pg.url().endsWith('#/run'));
-  await pg.click('.step-toggle >> nth=0');
   await pg.reload(); await pg.waitForSelector('#finishForm');
-  check('3.2', 'Abgehakter Schritt übersteht Neuladen', await pg.locator('.step-toggle[aria-pressed="true"]').count() === 1);
-  await readyRun(pg);
+  check('3.2', 'Laufende Challenge übersteht Neuladen, Schritte sind nur Anleitung (ab Phase 35)', await pg.locator('#runSteps li').count() >= 3 && await pg.locator('#runSteps button, #runSteps input').count() === 0);
   await pg.fill('#valueInput', 'abc'); await pg.click('#finishBtn');
   check('3.3', 'Eingabe „abc“ wird abgelehnt', (await pg.locator('#finishError').innerText()).length > 0 && pg.url().endsWith('#/run'));
   await pg.fill('#valueInput', '12');
@@ -279,7 +275,7 @@ function check(id, name, ok, detail) {
   check('8.3', 'Detailseite: 3 Stufen, Mittel vorgewählt, Ziel wechselt mit der Stufe', opts === 3 && def === 'MEDIUM' && midText !== easyText && easyText === expEasy, `${opts}/${def}`);
   await pg.click('#startBtn'); await pg.waitForSelector('#runGoal');
   check('8.4', 'Start mit Stufe Leicht: Lauf zeigt das leichte Ziel', await pg.evaluate(() => Store.get().active.stage === 'EASY') && (await pg.locator('#runGoal').innerText()) === expEasy);
-  await readyRun(pg); await pg.click('#confirmBox'); await pg.click('#finishBtn'); await pg.waitForSelector('.done-hero');
+  await pg.click('#finishBtn'); await pg.waitForSelector('.done-hero');
   const r8 = await pg.evaluate((id) => { const s = Store.get(); return { xp: s.xp, cxp: CHALLENGE_BY_ID[id].xp, st: s.history[0].stage }; }, sid);
   check('8.5', 'Leicht geschafft: volle XP, Stufe in der Historie', r8.xp === r8.cxp && r8.st === 'EASY', JSON.stringify(r8));
   check('8.6', 'Erfolgsseite nennt die Stufe', (await pg.locator('.done-hero').innerText()).includes('Stufe Leicht'));
@@ -415,9 +411,10 @@ function check(id, name, ok, detail) {
   const cid = 'bw-draussen-30';
   await pA.goto(BASE + '#/challenge/' + cid); await pA.waitForSelector('#inviteBtn');
   await pA.click('#inviteBtn');
-  await pA.waitForTimeout(150);
+  await pA.waitForSelector('#askNameInput');
   const noName = await pA.evaluate(() => Object.keys(Store.get().invites.sent).length);
-  check('10.1', 'Ohne Spitzname wird keine Herausforderung verschickt', noName === 0);
+  check('10.1', 'Ohne Spitzname wird keine Herausforderung verschickt, die App fragt danach (ab Phase 35)', noName === 0);
+  await pA.click('#askNameNo');
   await pA.evaluate(() => Profile.save({ name: 'Mia', color: 1, favoriteCategory: null }));
   await pA.goto(BASE + '#/challenge/' + cid); await pA.waitForSelector('#inviteBtn');
   await pA.click('label.stage-opt:has-text("Schwer")');
@@ -435,10 +432,11 @@ function check(id, name, ok, detail) {
   await pB.click('#acceptBtn'); await pB.waitForSelector('#runGoal');
   const actB = await pB.evaluate(() => ({ st: Store.get().active.stage, id: Store.get().active.id, rec: Object.values(Store.get().invites.received)[0] }));
   check('10.4', 'Annehmen startet die Challenge in der Stufe und merkt die Herausforderung (Spitzname-Feld ist freiwillig)', hasNameField === 1 && actB.id === cid && actB.st === 'HARD' && actB.rec.from === 'Mia' && !actB.rec.answeredAt, JSON.stringify(actB));
-  await readyRun(pB); await pB.click('#confirmBox'); await pB.click('#finishBtn'); await pB.waitForSelector('.invite-answer');
+  await pB.click('#finishBtn'); await pB.waitForSelector('.invite-answer');
   await pB.click('.invite-answer [data-answer]');
-  await pB.waitForTimeout(150);
+  await pB.waitForSelector('#askNameInput');
   const noNameB = await pB.evaluate(() => Object.values(Store.get().invites.received)[0].answeredAt);
+  await pB.click('#askNameNo');
   await pB.evaluate(() => Profile.save({ name: 'Ben', color: 0, favoriteCategory: null }));
   await pB.goto(BASE + '#/groups'); await pB.waitForSelector('#recList');
   await pB.click('#recList [data-answer]');
@@ -521,7 +519,7 @@ function check(id, name, ok, detail) {
   const wid = await q2.evaluate((c) => Group.weekChallenge(c).id, code11);
   await q2.evaluate((id) => { Run.start(id, 'EASY'); Run.complete(id, CHALLENGE_BY_ID[id].completion === 'CONFIRM' ? null : 3); }, wid);
   await q2.goto(BASE + '#/done/' + wid); await q2.waitForSelector('.group-report');
-  await q2.click('.group-report [data-report]'); await q2.waitForTimeout(150);
+  await q2.click('.group-report [data-report]'); await q2.click('#askNameNo');
   const noName11 = await q2.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   await q2.evaluate(() => Profile.save({ name: 'Lena', color: 1, favoriteCategory: null }));
   await q2.goto(BASE + '#/group/' + code11); await q2.waitForSelector('#wallList');
@@ -646,7 +644,8 @@ function check(id, name, ok, detail) {
   p13.on('console', (m) => { if (m.type() === 'error') err13.push(m.text()); });
   await p13.goto(BASE); await p13.waitForSelector('#tour');
   const start13 = await p13.evaluate(() => ({ hash: location.hash, top: getComputedStyle(document.querySelector('.topbar')).display, tabs: getComputedStyle(document.querySelector('.tabbar')).display }));
-  check('13.1', 'Erster Start ohne Link: Tutorial kommt, ohne Kopf- und Tab-Leiste', start13.hash === '#/tutorial/1' && start13.top === 'none' && start13.tabs === 'none', JSON.stringify(start13));
+  check('13.1', 'Erster Start ohne Link: Tutorial kommt, ohne Kopf- und Tab-Leiste', start13.hash === '#/start/1' && start13.top === 'none' && start13.tabs === 'none', JSON.stringify(start13));
+  await p13.goto(BASE + '#/tutorial/1'); await p13.waitForSelector('#tour[data-step="1"]');
   const n13 = await p13.evaluate(() => TOUR.length);
   const seen13 = [];
   for (let k = 1; k < n13; k++) { seen13.push(await p13.locator('#tour').getAttribute('data-step')); await p13.click('#tourNext'); await p13.waitForSelector(`#tour[data-step="${k + 1}"]`); }
@@ -659,7 +658,7 @@ function check(id, name, ok, detail) {
   await p13.click('#tourDone'); await p13.waitForSelector('#profileForm');
   check('13.3', 'Ende ohne Spitzname führt ins Profil, Tutorial gilt als gesehen', h13 && (await p13.evaluate(() => location.hash)) === '#/profile/edit' && await p13.evaluate(() => !!localStorage.getItem(CONFIG.tourKey)));
   await p13.goto(BASE); await p13.waitForSelector('#view > *');
-  check('13.4', 'Nach dem Ansehen kommt es beim Start nicht wieder', (await p13.evaluate(() => location.hash)) !== '#/tutorial/1' && await p13.locator('#tour').count() === 0);
+  check('13.4', 'Nach dem Ansehen kommt es beim Start nicht wieder', !/#\/(tutorial|start)/.test(await p13.evaluate(() => location.hash)) && await p13.locator('#tour').count() === 0);
   await p13.goto(BASE + '#/profile/settings'); await p13.click('#tourLink'); await p13.waitForSelector('#tour[data-step="1"]');
   await p13.click('#tourSkip'); await p13.waitForSelector('#view h1');
   check('13.5', 'Im Profil wieder aufrufbar, Überspringen führt zu Entdecken', (await p13.evaluate(() => location.hash)) === '#/discover');
@@ -679,7 +678,7 @@ function check(id, name, ok, detail) {
   await p13.fill('#nameInput', 'Kicker7');
   await p13.locator('#avatarGrid label[title="Fuchs"]').click();
   const live13 = await p13.locator('#avatarPreview .avatar').innerText();
-  await p13.click('#saveProfile');
+  await p13.click('#saveProfile'); await p13.waitForSelector('#playerCard'); await p13.goto(BASE + '#/profile/edit'); await p13.waitForSelector('#avatarPreview');
   const saved13 = await p13.evaluate(() => Store.get().profile.avatar);
   check('13.8', 'Avatar wählen: Karte zeigt ihn sofort, Speichern behält ihn', live13.includes('🦊') && saved13 === 'fuchs' && (await p13.locator('#avatarPreview .avatar').innerText()).includes('🦊'), `${live13} ${saved13}`);
   const lockTry = await p13.evaluate(() => { Profile.save({ name: 'Kicker7', color: 0, favoriteCategory: null, avatar: 'krone' }); const a = Store.get().profile.avatar; Profile.save({ name: 'Kicker7', color: 0, favoriteCategory: null, avatar: 'gibtsnicht' }); return [a, Store.get().profile.avatar]; });
@@ -1062,15 +1061,10 @@ function check(id, name, ok, detail) {
 
   /* Nr. 9: Abschließen */
   await go18('#/challenge/fi-kniebeugen'); await p18.click('#startBtn'); await p18.waitForSelector('#finishForm');
-  const run18a = await p18.evaluate(() => ({ dis: document.querySelector('#finishBtn').disabled, hint: !!document.querySelector('#stepsHint') }));
-  const n18 = await p18.locator('.step-toggle').count();
-  for (let i = 0; i < n18; i++) { await p18.click(`.step-toggle >> nth=${i}`); await p18.waitForFunction((k) => Store.get().active.stepsDone.includes(k), i); }
-  await p18.waitForFunction(() => !document.querySelector('#finishBtn').disabled);
-  check('18.12', 'Abschließen erst, wenn alle Schritte abgehakt sind', run18a.dis && run18a.hint && await p18.locator('#stepsHint').count() === 0);
-  await p18.fill('#valueInput', '30'); await p18.click('#finishBtn');
-  const quick18 = await p18.evaluate(() => ({ hint: !!document.querySelector('#quickHint') && !document.querySelector('#quickHint').hidden, run: location.hash }));
-  await p18.click('#finishBtn'); await p18.waitForSelector('.done-hero');
-  check('18.13', 'Unter 2 Minuten: freundliche Nachfrage, zweites Tippen schließt ab (keine Sperre)', quick18.hint && quick18.run === '#/run');
+  const run18a = await p18.evaluate(() => ({ dis: document.querySelector('#finishBtn').disabled, steps: document.querySelectorAll('.step-toggle, #confirmBox').length }));
+  check('18.12', 'Abschließen ohne Abhaken möglich (ab Phase 35, ersetzt die Pflicht aus Phase 18)', !run18a.dis && run18a.steps === 0);
+  await p18.fill('#valueInput', '30'); await p18.click('#finishBtn'); await p18.waitForSelector('.done-hero');
+  check('18.13', 'Auch unter 2 Minuten ohne Nachfrage geschafft (ab Phase 35)', await p18.evaluate(() => Store.get().history[0].value === 30));
 
   /* Nr. 10: Wiederherstellen */
   const old18 = await p18.evaluate(async () => { const st = JSON.parse(JSON.stringify(Store.get())); st.completed = {}; st.history = []; st.km = []; return Backup.link(Object.assign(st, { profile: Object.assign({}, st.profile, { name: 'Alt' }) })); });
@@ -1268,7 +1262,7 @@ function check(id, name, ok, detail) {
   const ad21 = await p21.evaluate(() => ({ h: document.querySelector('#view h1').textContent, g: document.querySelector('#stageGoal').textContent }));
   check('21.5', 'Erwachsen: eigener Titel und Stufentext, sonst die bisherigen', kid21.h === 'Neuer Spielort' && ad21.h === 'Neuer Bewegungsort' && /noch nie Sport gemacht/.test(ad21.g), JSON.stringify([kid21, ad21]));
   await go21('#/challenge/bw-draussen-30');
-  check('21.6', 'Erwachsen: Beschreibung ohne Roller', !/Roller/.test(await p21.locator('.card-hero').innerText()) && /Garten/.test(await p21.locator('.card-hero').innerText()));
+  check('21.6', 'Erwachsen: Beschreibung ohne Roller', !/Roller/.test(await p21.locator('#chDesc').innerText()) && /Garten/.test(await p21.locator('#chDesc').innerText()));
   check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 12 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
   /* Neue Anzahl-Challenge */
   const cnt21 = await p21.evaluate(() => { Run.start('ge-zielwurf', 'MEDIUM'); Run.complete('ge-zielwurf', 12); return Store.get().completed['ge-zielwurf'].value; });
@@ -1298,7 +1292,7 @@ function check(id, name, ok, detail) {
   await p22.fill('#nameInput', 'Held22');
   await p22.locator('#avatarGrid label[title="Ninja"]').click();
   const live22 = await p22.locator('#avatarPreview .avatar.is-hero svg').count();
-  await p22.click('#saveProfile'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
+  await p22.click('#saveProfile'); await p22.waitForSelector('#playerCard'); await p22.goto(BASE + '#/profile/edit'); await p22.reload(); await p22.waitForSelector('#avatarGrid');
   check('22.4', 'Heldenfigur wählen: Karte zeigt sie sofort und nach dem Neuladen', live22 === 1 && await p22.locator('#avatarPreview .avatar.is-hero svg').count() === 1 && await p22.evaluate(() => Store.get().profile.avatar) === 'ninja');
   const s22 = await p22.evaluate(async () => {
     Profile.save({ name: 'Held22', color: 0, favoriteCategory: null, avatar: 'galaxieheldin' });
@@ -1326,7 +1320,7 @@ function check(id, name, ok, detail) {
   const pick23 = () => p23.setInputFiles('#photoFile', { name: 'bild.png', mimeType: 'image/png', buffer: png23 });
   await p23.fill('#nameInput', 'Bild23');
   await p23.locator('#avatarGrid label[title="Ninja"]').click();
-  await p23.click('#saveProfile');
+  await p23.click('#saveProfile'); await p23.waitForSelector('#playerCard'); await p23.goto(BASE + '#/profile/edit'); await p23.waitForSelector('#avatarGrid');
   await p23.setInputFiles('#photoFile', { name: 'kaputt.png', mimeType: 'image/png', buffer: Buffer.from('kein bild') });
   await p23.waitForFunction(() => document.querySelector('#photoError').textContent.length > 0);
   check('23.1', 'Datei, die kein Bild ist: verständliche Meldung, kein Zuschnitt', await p23.locator('#photoEdit').isHidden());
@@ -1352,9 +1346,9 @@ function check(id, name, ok, detail) {
   check('23.5', 'Bild steckt nicht in Spielstand, Sicherungs-Link oder Datei; dort bleibt die Figur', !leak23.state && !leak23.file && !leak23.dec && !leak23.other && leak23.av === 'ninja', JSON.stringify(leak23));
   check('23.6', 'Beim Wählen und Speichern geht nichts ins Netz außer den App-Dateien', req23.every((r) => r.startsWith('GET ' + BASE.split('#')[0].replace(/[^/]*$/, ''))), req23.join(' '));
   check('23.7', 'Nur ein gültiges JPEG wird angezeigt', await p23.evaluate(() => { const k = CONFIG.photoKey, old = localStorage.getItem(k); localStorage.setItem(k, 'data:image/svg+xml,"><script>'); const r = Photo.get() === ''; localStorage.setItem(k, old); return r; }));
-  await p23.fill('#nameInput', 'Bild23b'); await p23.click('#saveProfile');
+  await p23.fill('#nameInput', 'Bild23b'); await p23.click('#saveProfile'); await p23.waitForSelector('#playerCard'); await p23.goto(BASE + '#/profile/edit'); await p23.waitForSelector('#avatarGrid');
   const keep23 = await p23.evaluate(() => !!Photo.get());
-  await p23.locator('#avatarGrid label[title="Ritter"]').click(); await p23.click('#saveProfile');
+  await p23.locator('#avatarGrid label[title="Ritter"]').click(); await p23.click('#saveProfile'); await p23.waitForSelector('#playerCard'); await p23.goto(BASE + '#/profile/edit'); await p23.waitForSelector('#avatarGrid');
   check('23.8', 'Anderes ändern behält das Bild, eine Figur speichern löscht es', keep23 && await p23.evaluate(() => localStorage.getItem(CONFIG.photoKey) === null && Store.get().profile.avatar === 'ritter'));
   const wipe23 = await p23.evaluate(() => {
     const put = () => Photo.set('data:image/jpeg;base64,AAAA'); const s = Store.get(); const r = [];
@@ -1647,8 +1641,8 @@ function check(id, name, ok, detail) {
   const id30 = await p30.evaluate(() => CHALLENGES.find((c) => c.completion === 'CONFIRM').id);
   const do30 = async (p) => {
     await p.evaluate((id) => { Run.start(id, 'EASY'); location.hash = '#/run'; }, id30);
-    await p.waitForSelector('#finishForm'); await readyRun(p);
-    await p.click('#confirmBox'); await p.click('#finishBtn'); await p.waitForSelector('.done-hero');
+    await p.waitForSelector('#finishForm');
+    await p.click('#finishBtn'); await p.waitForSelector('.done-hero');
   };
   const on30 = () => p30.evaluate(() => !!Party.out);
   const conf30 = () => p30.locator('#confetti').count();
@@ -1861,11 +1855,9 @@ function check(id, name, ok, detail) {
   });
   check('33.8', '320 px: Kopfzeile passt auch offline mit viel XP, nichts scrollt seitlich, Tippflächen mind. 44 px', fit33.every(Boolean), fit33.join());
   /* 0.33.1: „hidden“ muss wirklich unsichtbar sein, auch bei Klassen mit eigenem display */
-  await p33.evaluate(() => { const c = CHALLENGES.find((x) => x.completion === 'CONFIRM'); Run.start(c.id, 'EASY'); Store.update((s) => { s.active.stepsDone = c.steps.map((_, i) => i); }); });
+  await p33.evaluate(() => { const c = CHALLENGES.find((x) => x.completion === 'CONFIRM'); Run.start(c.id, 'EASY'); });
   await go33('#/run');
-  const hint33 = [await p33.isVisible('#quickHint'), await p33.evaluate(() => [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').length)];
-  await p33.check('#confirmBox'); await p33.click('#finishBtn'); hint33.push(await p33.isVisible('#quickHint'));
-  check('33.10', '„Das ging schnell“ erscheint erst nach zu schnellem Abschließen, Ausgeblendetes ist unsichtbar', hint33.join() === 'false,0,true', hint33.join());
+  check('33.10', 'Ausgeblendetes ist unsichtbar', await p33.evaluate(() => [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').length) === 0);
   /* 0.33.2: 13 korrigierte Challenges */
   const dur33 = [];
   for (const [id, txt] of [['bw-treppen', '1 Tag'], ['bw-pause', '1 Tag'], ['bw-zu-fuss', 'Bis 1 Woche']]) {
@@ -1948,6 +1940,104 @@ function check(id, name, ok, detail) {
   check('34.5', 'Meilensteine: 3 nächste sichtbar, alle 16 zum Aufklappen, passt auf 320 px', await p34.locator('#kmAll .list-item:visible').count() === 16 && await p34.locator('#kmMilestones > .list .list-item').count() === 3 && await p34.evaluate(() => document.documentElement.scrollWidth <= 320));
   check('34.6', 'Version mit Cache, keine Fehler in der Konsole (Phase 34)', err34.length === 0 && await p34.evaluate(() => CONFIG.phase >= 34) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p34.evaluate(() => CONFIG.appVersion)}'`), err34.join(' | '));
   await c34.close();
+
+  /* ---------- Phase 35: weniger Handgriffe ---------- */
+  const c35 = await newContextRaw({ viewport: { width: 390, height: 664 } });
+  await c35.addInitScript(() => { window.__sent = []; Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__sent.push(d.url); } }); });
+  const p35 = await c35.newPage();
+  const err35 = [];
+  p35.on('pageerror', (e) => err35.push(e.message));
+  p35.on('console', (m) => { if (m.type() === 'error') err35.push(m.text()); });
+  let taps35 = 0;
+  const tap = async (sel) => { taps35++; await p35.locator(sel).first().click(); };
+  const st35 = () => p35.evaluate(() => JSON.parse(JSON.stringify(Store.get())));
+  const go35 = async (h) => { await p35.goto(BASE + h); await p35.waitForSelector('#view > *'); await p35.waitForFunction((x) => location.hash === x && !document.querySelector('#tour'), h); };
+  await p35.goto(BASE); await p35.waitForSelector('#tour');
+  await tap('#tourNext'); await p35.waitForSelector('#tour[data-step="2"]'); await tap('#tourNext'); await p35.waitForSelector('#startForm');
+  await p35.fill('#startName', 'a@b'); await p35.click('#tourDone');
+  const bad35 = (await p35.innerText('#startNameError')).length > 0 && p35.url().endsWith('#/start/3');
+  await p35.click('#startForm label:has(input[value="ERWACHSEN"])'); await p35.click('#startForm label:has(input[value="LAUFEN"])');
+  await tap('#startName'); await p35.fill('#startName', 'Alex');
+  await p35.click('#tourBack'); await p35.waitForSelector('#tour[data-step="2"]'); await p35.click('#tourNext'); await p35.waitForSelector('#startForm');
+  const kept35 = await p35.inputValue('#startName');
+  await tap('#tourDone'); await p35.waitForSelector('.challenge-card');
+  const pf35 = (await st35()).profile;
+  check('35.1', 'Einstieg: 3 Seiten, Eingaben bleiben beim Zurückgehen, Name, Alter und Sportarten gespeichert', bad35 && kept35 === 'Alex' && pf35.name === 'Alex' && pf35.ageGroup === 'ERWACHSEN' && pf35.sports.join() === 'LAUFEN', JSON.stringify(pf35));
+  await tap('.challenge-card'); await p35.waitForSelector('#startBtn');
+  const vis35 = await p35.evaluate(() => { const b = document.querySelector('.stage-opt').getBoundingClientRect().bottom; return b <= document.querySelector('.sticky-cta').getBoundingClientRect().top; });
+  await tap('#startBtn'); await p35.waitForSelector('#finishForm');
+  check('35.2', 'Erster Start bis zur laufenden Challenge: 6 Tipps', taps35 === 6, taps35);
+  check('35.3', 'Stufen stehen auf 390 × 664 über dem Startknopf, „Geschafft“ ist ohne Scrollen sichtbar', vis35 && await p35.evaluate(() => { const r = document.querySelector('#finishBtn').getBoundingClientRect(); return r.bottom <= document.querySelector('.tabbar').getBoundingClientRect().top && r.top > 0; }));
+  await p35.click('#finishBtn'); await p35.waitForSelector('.done-hero');
+  const one35 = await st35();
+  await p35.click('#undoBtn'); await p35.waitForSelector('#finishForm');
+  const un35 = await st35();
+  check('35.4', 'Ein Tipp schließt ab, „Rückgängig“ nimmt XP, Badge und Eintrag zurück, die Challenge läuft weiter', one35.history.length === 1 && one35.xp > 0 && !one35.active && !un35.history.length && un35.xp === 0 && !Object.keys(un35.badges).length && !Object.keys(un35.completed).length && !!un35.active, JSON.stringify([one35.xp, un35.xp, un35.badges]));
+  /* „Schon gemacht“ während eine andere läuft, danach Ergebnis nachtragen */
+  await go35('#/challenge/fi-kniebeugen'); await p35.click('label.stage-opt:has-text("Leicht")');
+  await p35.evaluate(() => { const b = document.querySelector('#alreadyBtn'); b.click(); b.click(); }); await p35.waitForSelector('#valueForm');
+  const al35 = await st35();
+  await p35.click('#valueForm button[type=submit]'); const empty35 = (await p35.innerText('#finishError')).length > 0;
+  await p35.fill('#valueInput', '25'); await p35.click('#valueForm button[type=submit]'); await p35.waitForFunction(() => !document.querySelector('#valueForm'));
+  const val35 = await st35();
+  check('35.5', '„Schon gemacht“ zählt einmal in der gewählten Stufe, die laufende Challenge läuft weiter', al35.history.length === 1 && al35.history[0].stage === 'EASY' && !!al35.active && al35.active.id === un35.active.id, JSON.stringify(al35.history));
+  check('35.6', 'Ergebnis ist freiwillig und lässt sich auf der Erfolgsseite nachtragen', al35.history[0].value === null && empty35 && val35.history[0].value === 25 && val35.completed['fi-kniebeugen'].value === 25 && val35.xp === al35.xp);
+  /* Rückgängig lässt stehen, was danach dazukam */
+  await p35.evaluate(() => { Run.cancel(); Km.add('LAUFEN', '6', isoDay()); });
+  await p35.click('#undoBtn'); await p35.waitForSelector('#startBtn');
+  const mix35 = await st35();
+  check('35.7', 'Rückgängig behält Kilometer und deren XP, danach gibt es kein zweites Rückgängig', mix35.km.length === 1 && mix35.xp === await p35.evaluate(() => kmXp(6)) && !mix35.history.length && await p35.evaluate(() => !Run.undo()), mix35.xp);
+  /* Zuletzt gemacht: 2 Tipps zum Wiederholen */
+  await p35.evaluate(() => { Run.start('fi-kniebeugen', 'HARD'); Run.complete('fi-kniebeugen', 10); Store.update((s) => { const t = new Date(Date.now() - 864e5).toISOString(); s.history[0].at = t; s.lastResult.at = t; }); });
+  await go35('#/discover'); taps35 = 0;
+  await tap('#recentList a'); await p35.waitForSelector('#alreadyBtn');
+  const pre35 = await p35.evaluate(() => document.querySelector('input[name=stage]:checked').value);
+  await tap('#alreadyBtn'); await p35.waitForSelector('.done-hero');
+  const rep35 = (await st35()).history[0];
+  check('35.8', '„Zuletzt gemacht“: 2 Tipps wiederholen in der Stufe von damals', taps35 === 2 && pre35 === 'HARD' && rep35.kind === 'repeat' && rep35.stage === 'HARD', JSON.stringify(rep35));
+  /* Kilometer auf Entdecken */
+  await go35('#/discover'); taps35 = 0;
+  const first35 = await p35.evaluate(() => document.querySelector('#kmQuickCard').getBoundingClientRect().top < document.querySelector('.challenge-card').getBoundingClientRect().top);
+  await tap('#kmQuickInput'); await p35.fill('#kmQuickInput', '5,5'); await tap('#kmQuickSave');
+  await p35.waitForFunction(() => Store.get().km.length === 2);
+  const kmTaps35 = [taps35]; taps35 = 0;
+  await tap('#kmQuickInput'); await p35.fill('#kmQuickInput', '12'); await tap('#kmQuickMore label:has(input[value="RAD"])'); await tap('#kmQuickMore label:has(input[name="day"][value="1"])'); await tap('#kmQuickSave');
+  await p35.waitForFunction(() => Store.get().km.length === 3); kmTaps35.push(taps35);
+  const km35 = await p35.evaluate(() => { const y = new Date(); y.setDate(y.getDate() - 1); const k = Store.get().km; return { ok: k[0].a === 'RAD' && k[0].d === isoDay(y) && k[0].km === 12 && k[1].a === 'LAUFEN' && k[1].d === isoDay() && k[1].km === 5.5, info: document.querySelector('#kmQuickInfo').textContent }; });
+  await p35.fill('#kmQuickInput', '999'); await p35.click('#kmQuickSave');
+  const kmErr35 = await p35.isVisible('#kmQuickError') && (await st35()).km.length === 3;
+  check('35.9', 'Kilometer auf Entdecken: heute 2 Tipps, Rad gestern 4, letzte Aktivität vorgewählt, falsche Werte abgelehnt', first35 && kmTaps35.join() === '2,4' && km35.ok && km35.info === 'Rad, heute' && kmErr35, JSON.stringify([kmTaps35, km35, kmErr35]));
+  /* Spitzname an Ort und Stelle */
+  await p35.evaluate(() => Profile.save({ name: 'Testprofil' }));
+  await go35('#/challenge/bw-draussen-30'); taps35 = 1;
+  await tap('#inviteBtn'); await p35.waitForSelector('#askNameInput'); await tap('#askNameInput'); await p35.fill('#askNameInput', 'x@y'); await p35.click('dialog button[type=submit]');
+  const nb35 = (await p35.innerText('#askNameError')).length > 0;
+  await p35.fill('#askNameInput', 'Alex'); await tap('dialog button[type=submit]'); await p35.waitForFunction(() => window.__sent.length === 1);
+  check('35.10', 'Herausfordern ohne Spitznamen: fragt direkt und verschickt, 4 Tipps', nb35 && taps35 === 4 && (await st35()).profile.name === 'Alex' && Object.keys((await st35()).invites.sent).length === 1, taps35);
+  /* Speichern, Liste, Karte teilen */
+  await go35('#/profile/edit');
+  const sticky35 = await p35.evaluate(() => { const r = document.querySelector('#saveProfile').getBoundingClientRect(); return r.bottom <= innerHeight && r.top > 0; });
+  await p35.click('#saveProfile'); await p35.waitForSelector('#playerCard');
+  await go35('#/profile/sport'); await p35.click('#saveSports'); await p35.waitForSelector('#playerCard');
+  check('35.11', 'Speichern ist ohne Scrollen sichtbar und führt zurück zum Profil', sticky35 && p35.url().endsWith('#/profile'));
+  await go35('#/challenges'); await p35.evaluate(() => scrollTo(0, 3000)); const y35 = await p35.evaluate(() => scrollY);
+  const open35 = async () => { await p35.evaluate(() => [...document.querySelectorAll('.challenge-card')].find((e) => e.getBoundingClientRect().top > 100).click()); await p35.waitForSelector('#stageGoal'); };
+  await open35(); const top35 = await p35.evaluate(() => scrollY); await p35.click('.back'); await p35.waitForSelector('#libQ'); const b35 = await p35.evaluate(() => scrollY);
+  await open35(); await p35.goBack(); await p35.waitForSelector('#libQ'); const c235 = await p35.evaluate(() => scrollY);
+  await p35.evaluate(() => { location.hash = '#/profile'; }); await p35.waitForSelector('#playerCard'); await p35.evaluate(() => { location.hash = '#/challenges'; }); await p35.waitForSelector('#libQ');
+  check('35.12', 'Zurück aus einer Challenge führt an dieselbe Stelle der Liste, sonst beginnt sie oben', y35 > 2000 && top35 === 0 && b35 === y35 && c235 === y35 && await p35.evaluate(() => scrollY) === 0, [y35, top35, b35, c235].join());
+  await go35('#/share');
+  check('35.13', 'Karte teilen: „Zurück“ führt zum Profil, kein überflüssiges Zeichen', await p35.locator('.back[href="#/profile"]').count() === 1 && await p35.evaluate(() => ![...document.querySelector('#view').childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())));
+  const fit35 = [];
+  await p35.setViewportSize({ width: 320, height: 640 });
+  await p35.evaluate(() => { Run.start('fi-kniebeugen', 'EASY'); KmQuick.open = true; });
+  for (const h of ['#/discover', '#/run', '#/challenge/ba-ballhandling', '#/start/1', '#/start/2', '#/start/3', '#/profile/edit']) {
+    await p35.evaluate((x) => { location.hash = x; }, h); await p35.waitForTimeout(80);
+    if (await p35.evaluate(() => document.documentElement.scrollWidth > 320 || [...document.querySelectorAll('.half-row .btn, #kmQuick .btn, #kmQuick .chip-filter, #kmQuick input:not(.sr-only), #startForm .chip-filter')].some((e) => { const r = e.getBoundingClientRect(); return r.height && (r.height < 44 || e.scrollWidth > e.clientWidth + 1); }))) fit35.push(h);
+  }
+  check('35.14', 'Neue Seiten und Felder passen auf 320 px, Tippflächen mind. 44 px', !fit35.length, fit35.join());
+  check('35.15', 'Version mit Cache, keine Fehler in der Konsole (Phase 35)', err35.length === 0 && await p35.evaluate(() => CONFIG.phase >= 35) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p35.evaluate(() => CONFIG.appVersion)}'`), err35.join(' | '));
+  await c35.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

@@ -1,5 +1,16 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.35.0 – 24.12.2026 – Phase 35 (Weniger Handgriffe, Wunsch Michael)
+- Abschließen: Ein Tipp auf „Geschafft“ genügt, der Knopf ist immer sichtbar. Schritte sind nur noch Anleitung, das Ergebnis ist freiwillig und lässt sich auf der Erfolgsseite nachtragen. Ersetzt die Entscheidung vom 22.12. (erst alle Schritte abhaken, Nachfrage unter 2 Minuten).
+- Neu: „Schon gemacht“ auf der Challenge-Seite trägt direkt ein. Eine andere laufende Challenge läuft weiter.
+- Neu: „Rückgängig“ auf der Erfolgsseite, nur direkt nach dem Abschluss. Kilometer, Gruppen und Profil bleiben dabei unverändert.
+- Entdecken: „Zuletzt gemacht“ mit den letzten 3 Challenges in der Stufe von damals. Kilometer lassen sich dort eintragen, die letzte Aktivität ist vorgewählt, für den Tag gibt es Heute und Gestern. Wer läuft, radelt oder schon Kilometer hat, sieht das Feld vor den Vorschlägen.
+- Einstieg: 3 Seiten (`#/start/1` bis `/3`) statt 8, die letzte mit Name, Altersgruppe und Sportarten. Das ganze Tutorial bleibt in Einstellungen und Hilfe.
+- Ohne Spitznamen fragt die App beim Herausfordern, Antworten und Melden direkt danach und verschickt dann.
+- Profil und Sportarten: „Speichern“ bleibt sichtbar und führt zurück zum Profil. Zurück aus einer Challenge führt an dieselbe Stelle der Liste. Stufen stehen über dem Startknopf.
+- Fehler behoben: Auf „Karte teilen“ stand ein überflüssiges „>“, und „Zurück“ führte zur Sicherung statt zum Profil.
+- Spielstand-Version bleibt 10. Tests: 15 neue Prüfungen (35.1–35.15), insgesamt 367. Angepasst: 3.2, 10.1, 11.6, 13.1, 13.2, 13.4, 13.8, 18.12, 18.13, 21.6, 22.4, 23.x, 33.10.
+
 ## 0.34.0 – 24.12.2026 – Phase 34 (Kleinere Schritte, klare Anleitungen, 11 neue Challenges, Wunsch Michael)
 - Kilometerzähler: 16 statt 8 Meilensteine (5 bis 2.500 km, zusammen 400 statt 390 XP). An keiner Stelle gibt es weniger XP als vorher. Sichtbar sind die nächsten 3, der Rest zum Aufklappen.
 - Strecken: Langstrecke 15 km, Halbmarathon, Marathon. Radtour 20, 35, 50 km. Rad-Ausflug bis 30 km. Zuspiel ohne Fehler 10, 20, 40. Ballwechsel zu zweit 6, 12, 20.

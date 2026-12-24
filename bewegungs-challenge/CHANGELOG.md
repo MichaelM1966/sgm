@@ -1,5 +1,13 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.34.0 – 24.12.2026 – Phase 34 (Kleinere Schritte, klare Anleitungen, 11 neue Challenges, Wunsch Michael)
+- Kilometerzähler: 16 statt 8 Meilensteine (5 bis 2.500 km, zusammen 400 statt 390 XP). An keiner Stelle gibt es weniger XP als vorher. Sichtbar sind die nächsten 3, der Rest zum Aufklappen.
+- Strecken: Langstrecke 15 km, Halbmarathon, Marathon. Radtour 20, 35, 50 km. Rad-Ausflug bis 30 km. Zuspiel ohne Fehler 10, 20, 40. Ballwechsel zu zweit 6, 12, 20.
+- Texte: Übungen stehen mit Namen da, Fachwörter sind erklärt, kein Schritt sagt mehr nur „wie in deiner Stufe“.
+- Neu im Kern: Kilometer zu Fuß, Luftballon in der Luft, Fit im Sitzen, Schnitzeljagd, Fangspiele, Saubere Runde, Raus in den Schnee. Neu bei Sportarten: Lauf mit Ball, Dribbel-Lauf, Längerer Lauf (ab Jugend), Lange Radtour (Erwachsene). Insgesamt 133.
+- Wochenchallenge der Gruppen: neue Challenges erst ab Montag, 28.12. (`from`), damit die laufende Woche gleich bleibt. Die Schnee-Challenge (`season`) wird nie vorgegeben und zählt nicht für „Komplett“.
+- Spielstand-Version bleibt 10. Tests: 6 neue Prüfungen (34.1–34.6), insgesamt 352. Angepasst: 2.1, 4.1 (4.800 XP, Level 37), 14.1, 14.2, 14.6, 14.7, 14.10, 16.2, 16.4–16.7, 19.11, 21.1, 33.14, 33.16.
+
 ## 0.33.3 – 24.12.2026 – Challenges ausgewogener (Wunsch Michael)
 - Dauer: 13 Challenges zeigen jetzt die Zeit der Stufe Mittel.
 - Abstände in Mittel und Schwer ergänzt (Wandpässe, Passspiel zu zweit). Würfe nennt einen Ersatz für die Freiwurflinie. Schnupper Handball zählt „Würfe“.

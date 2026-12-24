@@ -339,7 +339,7 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .confirm-row input { width: 24px; height: 24px; accent-color: var(--accent); }
 .field { display: flex; flex-direction: column; gap: var(--s2); }
 .input-row { display: flex; align-items: center; gap: var(--s3); }
-.input-row input { flex: 1; min-height: 56px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: 700 var(--fs-xl) var(--font); padding: 0 var(--s4); }
+.input-row input { flex: 1; min-width: 0; min-height: 56px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: 700 var(--fs-xl) var(--font); padding: 0 var(--s4); }
 .input-row input[aria-invalid="true"] { border-color: var(--danger); }
 .field-error { color: var(--danger); font-size: var(--fs-s); min-height: 1.2em; margin: var(--s2) 0; }
 .done-hero { text-align: center; padding: var(--s8) var(--s4) var(--s5); border-radius: var(--r-l); background: radial-gradient(80% 70% at 50% 0%, rgba(200,245,96,.2), transparent 70%), var(--surface-1); border: 1px solid var(--line); }
@@ -595,12 +595,12 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
 const CREST = 'data:image/png;base64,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';
 const CONFIG = {
   club: 'FSV 1966 Zöbingen',
-  appVersion: '0.33.1',
+  appVersion: '0.33.2',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    'Neu: Hilfe. Tipp oben rechts auf das Fragezeichen, dann siehst du zuerst die Antwort, die zur Seite passt.',
-    'Darunter stehen häufige Fragen und Lösungen, zum Beispiel wenn du keinen Jubel hörst oder noch die alte Version siehst.',
-    'Geht ein Link aus WhatsApp nicht in der App auf? Kopier ihn und füg ihn in der Hilfe ein.',
+    '13 Challenges überarbeitet: klarere Texte, passende Einheiten und bei Treppen-Tag, Bewegte Pause und Zu Fuß erledigt die richtige Dauer.',
+    'Aus „5 Kilometer“ ist „Strecke am Stück“ geworden. Geschaffte Challenges bleiben geschafft.',
+    'Fragen? Tipp oben rechts auf das Fragezeichen, dort steht die Hilfe.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
@@ -1037,7 +1037,7 @@ const CHALLENGES_RAW = [
     skills: ['MOVEMENT', 'SKILLS', 'CREATIVITY'], completion: 'CONFIRM',
     description: 'Lege mit Kreide oder Gegenständen eine Leiter und erfinde Laufmuster.',
     steps: ['Leiter aufmalen oder legen, Felder wie in deiner Stufe.', 'Laufmuster wie in deiner Stufe, je fünf Durchgänge.', 'Technik vor Tempo.'],
-    stages: { EASY: 'Leiter mit 5 Feldern, zwei vorgemachte Laufmuster.', MEDIUM: 'Leiter mit 8 Feldern, zwei eigene Laufmuster.', HARD: 'Leiter und Slalom, drei eigene Laufmuster, zum Schluss mit einem Gerät deiner Sportart (Ball, Schläger, Seil).' },
+    stages: { EASY: 'Leiter mit 5 Feldern, zwei Laufmuster: erst ein Fuß pro Feld, dann beide Füße in jedes Feld.', MEDIUM: 'Leiter mit 8 Feldern, zwei eigene Laufmuster.', HARD: 'Leiter und Slalom, drei eigene Laufmuster, zum Schluss mit einem Gerät deiner Sportart (Ball, Schläger, Seil).' },
     safety: 'Ebener Boden, genug Platz. Technik vor Tempo.' },
 
   /* --- Outdoor --- */
@@ -1083,19 +1083,19 @@ const CHALLENGES_RAW = [
     stages: { EASY: 'Eine neue Regel für ein bekanntes Spiel, 10 Minuten spielen.', MEDIUM: 'Neues Spiel mit zwei eigenen Regeln, 20 Minuten.', HARD: 'Neues Spiel mit Feld, Punkten und drei Regeln, anderen erklären, 30 Minuten.' },
     safety: null },
   /* --- Kern ab Phase 21: 12 neue Challenges (15 → 27), viele auch drinnen --- */
-  { id: 'bw-treppen', title: 'Treppen-Tag', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
+  { id: 'bw-treppen', title: 'Treppen-Tag', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10, durationText: '1 Tag',
     skills: ['MOVEMENT'], completion: 'CONFIRM',
     description: 'Einen Tag lang Treppe statt Aufzug oder Rolltreppe. Kleine Wege, die sich summieren.',
     steps: ['Achte heute auf jede Treppe, an der du vorbeikommst.', 'Nimm die Treppe in deinem Tempo, Geländer ist erlaubt.', 'Am Abend abhaken.'],
     stages: { EASY: '3 Treppen am Tag zu Fuß statt Aufzug oder Rolltreppe.', MEDIUM: 'Einen ganzen Tag nur Treppen.', HARD: 'Einen Tag nur Treppen, dazu 5-mal ein Stockwerk extra.' },
     safety: 'Halte dich am Geländer fest, wenn du unsicher bist. Nicht rennen.' },
-  { id: 'bw-pause', title: 'Bewegte Pause', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
+  { id: 'bw-pause', title: 'Bewegte Pause', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10, durationText: '1 Tag',
     skills: ['MOVEMENT'], completion: 'CONFIRM',
     description: 'Beim Lernen oder Arbeiten kurz aufstehen und dich bewegen: strecken, hampeln, auf der Stelle gehen.',
     steps: ['Stell dir eine Erinnerung für die Pausen.', 'In jeder Pause aufstehen und bewegen, so lange deine Stufe sagt.', 'Danach geht es frischer weiter.'],
     stages: { EASY: '2 Pausen mit je 2 Minuten Bewegung beim Lernen oder Arbeiten.', MEDIUM: '3 Pausen mit je 3 Minuten.', HARD: '5 Pausen über den Tag, jede mit einer anderen Übung.' },
     safety: null },
-  { id: 'bw-zu-fuss', title: 'Zu Fuß erledigt', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 30,
+  { id: 'bw-zu-fuss', title: 'Zu Fuß erledigt', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 30, durationText: 'Bis 1 Woche',
     skills: ['MOVEMENT'], completion: 'COUNT', unit: 'Wege',
     description: 'Wege, die du sonst mit Auto oder Bus machst, zu Fuß gehen: zum Training, zum Bäcker, zu Freunden.',
     steps: ['Such dir Wege aus, die du gut zu Fuß schaffst.', 'Geh los, mit genug Zeit.', 'Trage ein, wie viele Wege du zu Fuß gegangen bist.'],
@@ -1225,7 +1225,7 @@ const CHALLENGES_RAW = [
   /* Tennis, ab Phase 17 */
   { id: 'te-schattenschlaege', sport: 'TENNIS', title: 'Schattenschläge', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10,
     skills: ['SKILLS', 'MOVEMENT'], completion: 'CONFIRM',
-    description: 'Schläge ohne Ball üben, ruhig und sauber, gern vor einem Spiegel oder Fenster.',
+    description: 'Schläge ohne Ball üben, ruhig und sauber, gern vor einem Spiegel mit genug Abstand.',
     steps: ['Platz zum Ausholen schaffen.', 'Ausholen, treffen, durchschwingen, langsam.', 'Nach jedem Schlag zurück in die Grundstellung.'],
     stages: { EASY: 'Je 10 Vorhand und Rückhand.', MEDIUM: 'Je 15 Vorhand, Rückhand und Volley, mit Seitschritt.', HARD: 'Je 20, dazu Aufschlagbewegung, und einen Ballwechsel nachspielen.' },
     safety: 'Genug Abstand zu Möbeln, Lampen und anderen Leuten.' },
@@ -1350,7 +1350,7 @@ const CHALLENGES_RAW = [
     safety: null },
   /* Basketball, ab Phase 17 */
   { id: 'ba-ballhandling', sport: 'BASKETBALL', title: 'Ballhandling', category: 'GESCHICK', difficulty: 'EASY', durationMin: 10,
-    skills: ['SKILLS'], completion: 'COUNT', unit: 'Achter',
+    skills: ['SKILLS'], completion: 'COUNT', unit: 'Runden und Achter',
     description: 'Den Ball um den Körper wandern lassen: um Kopf, Hüfte und Beine.',
     steps: ['Breit hinstellen, Knie leicht gebeugt.', 'Ball mit den Fingerspitzen weitergeben.', 'Beide Richtungen üben.'],
     stages: { EASY: 'Je 10 Runden um Hüfte und Kopf.', MEDIUM: 'Dazu 10 Achter durch die Beine.', HARD: 'Alles ohne Hinschauen, dann im Wechsel ohne Pause.' },
@@ -1365,7 +1365,7 @@ const CHALLENGES_RAW = [
     skills: ['SKILLS', 'MOVEMENT'], completion: 'COUNT', unit: 'Treffer',
     description: 'Den Ball nach zwei Schritten weich ans Brett legen. Ohne Korb: Ziel an einer Wand.',
     steps: ['Erst die Schrittfolge ohne Ball: rechts, links, Hand hoch (und umgekehrt).', 'Dann mit Ball, langsam anlaufen.', 'Zähle deine Treffer.'],
-    stages: { EASY: '10-mal die Schrittfolge mit Ball, ohne zu werfen.', MEDIUM: '10 Treffer von der starken Seite.', HARD: '10 Treffer, je 5 von links und von rechts.' },
+    stages: { EASY: '10 Würfe aus dem Stand, nah am Korb und weich ans Brett.', MEDIUM: '10 Treffer von der starken Seite.', HARD: '10 Treffer, je 5 von links und von rechts.' },
     safety: 'Nur kleine Schritte und kein hoher Sprung. Genug Platz unter dem Korb.' },
   { id: 'ba-passspiel', sport: 'BASKETBALL', title: 'Passspiel zu zweit', category: 'TEAM', difficulty: 'MEDIUM', durationMin: 15,
     skills: ['TEAMWORK', 'SKILLS'], completion: 'COUNT', unit: 'Pässe',
@@ -1483,7 +1483,7 @@ const CHALLENGES_RAW = [
     safety: null },
   { id: 'gy-tuecher', sport: 'GYMNASTIK', title: 'Jonglieren mit Tüchern', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
     skills: ['SKILLS', 'COURAGE'], completion: 'COUNT', unit: 'Würfe',
-    description: 'Tücher fallen langsam, deshalb lernt man mit ihnen jonglieren. Auch Plastiktüten gehen.',
+    description: 'Tücher fallen langsam, deshalb lernt man mit ihnen jonglieren. Leichte Halstücher oder Servietten gehen auch.',
     steps: ['Mit einem Tuch: werfen, fangen, Hand wechseln.', 'Dann zwei, dann drei.', 'Immer von oben greifen.'],
     stages: { EASY: 'Ein Tuch, 20 Würfe von Hand zu Hand.', MEDIUM: 'Zwei Tücher, 10 Würfe am Stück.', HARD: 'Drei Tücher, 10 Würfe am Stück.' },
     safety: null },
@@ -1519,9 +1519,9 @@ const CHALLENGES_RAW = [
     steps: ['Leute fragen und Treffpunkt ausmachen.', 'Tempo so, dass alle reden können.', 'Zusammen ankommen.'],
     stages: { EASY: 'Mit einer Person 15 Minuten.', MEDIUM: 'In einer Gruppe 30 Minuten.', HARD: 'Einen Lauf für andere organisieren.' },
     safety: 'Wege ohne Autoverkehr. Sag zu Hause Bescheid.' },
-  { id: 'la-5km', sport: 'LAUFEN', title: '5 Kilometer', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 35,
+  { id: 'la-5km', sport: 'LAUFEN', title: 'Strecke am Stück', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 35,
     skills: ['MOVEMENT'], completion: 'CONFIRM',
-    description: 'Eine Strecke am Stück schaffen. Die Zeit ist egal.',
+    description: '2, 3 oder 5 Kilometer schaffen. Die Zeit ist egal.',
     steps: ['Strecke abmessen, zum Beispiel mit einer Karte.', 'Locker starten.', 'Gehpausen sind in der leichten Stufe erlaubt.'],
     stages: { EASY: '2 Kilometer, gehen und laufen gemischt.', MEDIUM: '3 Kilometer am Stück.', HARD: '5 Kilometer am Stück.' },
     safety: 'Wege ohne Autoverkehr. Bei Schmerzen gehen oder aufhören.' },
@@ -1530,6 +1530,7 @@ const CHALLENGES_RAW = [
     description: 'Lauf eine Runde, die du noch nie gelaufen bist.',
     steps: ['Strecke vorher auf einer Karte ansehen.', 'Sag zu Hause Bescheid, wo du läufst.', 'Merk dir, was dir gefallen hat.'],
     stages: { EASY: 'Eine neue Runde mit einem Erwachsenen.', MEDIUM: 'Eine neue Strecke selbst planen.', HARD: 'Drei neue Strecken in deiner Umgebung finden.' },
+    adult: { stages: { EASY: 'Eine neue Runde, gehen und laufen gemischt.' } },
     safety: 'Nur Wege, die du sicher kennst oder vorher angesehen hast. Keine Gleise, kein Wasser.' },
   { id: 'la-langstrecke', sport: 'LAUFEN', ages: ['ERWACHSEN'], title: 'Langstrecke', category: 'OUTDOOR', difficulty: 'HARD', durationMin: 120,
     skills: ['MOVEMENT'], completion: 'MINUTES', unit: 'Minuten',
@@ -1573,8 +1574,9 @@ const CHALLENGES_RAW = [
   { id: 'ra-check', sport: 'RADFAHREN', title: 'Rad-Check', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
     skills: ['SKILLS'], completion: 'CONFIRM',
     description: 'Prüf dein Fahrrad, bevor du losfährst.',
-    steps: ['Fahrrad hinstellen, Werkzeug bereitlegen.', 'Punkte wie in deiner Stufe prüfen.', 'Was kaputt ist, mit einem Erwachsenen reparieren.'],
+    steps: ['Fahrrad hinstellen, Werkzeug bereitlegen.', 'Punkte wie in deiner Stufe prüfen.', 'Was kaputt ist, gemeinsam reparieren oder reparieren lassen.'],
     stages: { EASY: 'Reifendruck und Klingel prüfen, mit einem Erwachsenen.', MEDIUM: 'Bremsen, Licht, Reifen und Kette prüfen.', HARD: 'Kette ölen und Sattel richtig einstellen.' },
+    adult: { stages: { EASY: 'Reifendruck und Klingel prüfen.' } },
     safety: null },
   { id: 'ra-statt-auto', sport: 'RADFAHREN', ages: ['ERWACHSEN'], title: 'Rad statt Auto', category: 'OUTDOOR', difficulty: 'EASY', durationMin: 30,
     skills: ['MOVEMENT'], completion: 'COUNT', unit: 'Wege',
@@ -1618,6 +1620,7 @@ const CHALLENGES_RAW = [
     description: 'Einen Schlauch flicken oder wechseln, damit dich ein Platten nicht aufhält.',
     steps: ['Flickzeug, Reifenheber und Pumpe bereitlegen.', 'Rad ausbauen, Reifen abnehmen, Loch suchen.', 'Flicken oder Schlauch wechseln, aufpumpen, prüfen.'],
     stages: { EASY: 'Mit einem Erwachsenen zusehen und helfen.', MEDIUM: 'Einen alten Schlauch flicken, bis er die Luft hält.', HARD: 'Einen Schlauch am eigenen Rad selbst wechseln.' },
+    adult: { stages: { EASY: 'Jemandem beim Flicken zusehen und helfen.' } },
     safety: 'Rad sicher hinstellen. Finger weg von Kette und Speichen, wenn sich das Rad dreht.' },
   { id: 'ra-schalten', sport: 'RADFAHREN', title: 'Richtig schalten', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 20,
     skills: ['SKILLS', 'MOVEMENT'], completion: 'CONFIRM',
@@ -1653,7 +1656,7 @@ const CHALLENGES_RAW = [
     stages: { EASY: '10 Ballwechsel zu zweit.', MEDIUM: '20 Ballwechsel.', HARD: '20 Ballwechsel über eine Schnur oder ein Netz.' },
     safety: null },
   { id: 'sn-tischtennis', schnupper: true, title: 'Schnupper: Tischtennis', category: 'GESCHICK', difficulty: 'EASY', durationMin: 15,
-    skills: ['COURAGE', 'SKILLS'], completion: 'COUNT', unit: 'Ballwechsel',
+    skills: ['COURAGE', 'SKILLS'], completion: 'COUNT', unit: 'Ballkontakte',
     description: 'Ein paar Ballwechsel an der Platte oder am Küchentisch.',
     steps: ['Schläger und Ball besorgen.', 'Erst den Ball auf dem Schläger tippen.', 'Dann ruhig hin und her spielen.'],
     stages: { EASY: 'Den Ball 20-mal auf dem Schläger tippen.', MEDIUM: '10 Ballwechsel an einer Platte oder einem Tisch.', HARD: '20 Ballwechsel, abwechselnd Vorhand und Rückhand.' },
@@ -3501,9 +3504,13 @@ function desc(c) { const a = adultPart(c); return (a && a.description) || c.desc
 function stageText(c, st) { const a = adultPart(c); return (a && a.stages && a.stages[st]) || (c.stages && c.stages[st]) || desc(c); }
 /* Gewählte Stufe je Challenge, nur für diese Sitzung */
 const StageChoice = {};
-function durationChip(min) {
-  const txt = min >= 60 ? `${Math.floor(min / 60)} Std.${min % 60 ? ' ' + (min % 60) + ' Min.' : ''}` : `${min} Min.`;
-  return `<span class="chip">${icon('clock').replace('<svg', '<svg style="width:14px;height:14px"')} ${txt}</span>`;
+/* Dauer: durationText für Challenges über einen Tag oder eine Woche, sonst Minuten */
+function durationLabel(c) {
+  const min = c.durationMin;
+  return c.durationText || (min >= 60 ? `${Math.floor(min / 60)} Std.${min % 60 ? ' ' + (min % 60) + ' Min.' : ''}` : `${min} Min.`);
+}
+function durationChip(c) {
+  return `<span class="chip">${icon('clock').replace('<svg', '<svg style="width:14px;height:14px"')} ${esc(durationLabel(c))}</span>`;
 }
 function skillChip(id) {
   const sk = CONFIG.skills[id];
@@ -3556,7 +3563,7 @@ function challengeCard(c, state) {
       <div class="grow">
         <p class="kicker" style="margin-bottom:6px">${esc(CONFIG.categories[c.category])}</p>
         <p class="h3" style="font-size:18px;margin-bottom:10px">${esc(ttl(c))}</p>
-        <div class="chips">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span>${sportLabel(c) ? `<span class="chip chip-sport">${esc(sportLabel(c))}</span>` : ''}</div>
+        <div class="chips">${diffChip(c.difficulty)}${durationChip(c)}<span class="chip chip-xp">+${c.xp} XP</span>${sportLabel(c) ? `<span class="chip chip-sport">${esc(sportLabel(c))}</span>` : ''}</div>
       </div>
       ${done ? `<span class="chip chip-easy done-stars">${starsHtml(done)}</span>` : `<span class="muted" style="margin-top:2px">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span>`}
     </div>
@@ -3875,8 +3882,8 @@ const TOUR = [
     art: () => `<div class="tour-club">${crest('', 112, 124)}<div class="level-ring" style="--p:35;width:128px;height:128px"><b style="width:104px;height:104px;font-size:44px">1</b></div></div>` },
   { title: 'Challenge aussuchen',
     text: 'Unter „Entdecken“ bekommst du jede Woche Vorschläge, unter „Challenges“ findest du alle und kannst suchen und filtern. Jede zeigt, wie lange sie dauert und wie viele XP sie bringt.',
-    art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(ttl(c))}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c.durationMin)}</div></div>
-      <div class="card"><p class="kicker">${esc(CONFIG.categories[CHALLENGES[1].category])}</p><p class="h3">${esc(CHALLENGES[1].title)}</p><div class="chips"><span class="chip chip-xp">+${CHALLENGES[1].xp} XP</span>${durationChip(CHALLENGES[1].durationMin)}</div></div></div>`; } },
+    art: () => { const c = CHALLENGES[0]; return `<div class="tour-mock"><div class="card"><p class="kicker">${esc(CONFIG.categories[c.category])}</p><p class="h3">${esc(ttl(c))}</p><div class="chips"><span class="chip chip-xp">+${c.xp} XP</span>${durationChip(c)}</div></div>
+      <div class="card"><p class="kicker">${esc(CONFIG.categories[CHALLENGES[1].category])}</p><p class="h3">${esc(CHALLENGES[1].title)}</p><div class="chips"><span class="chip chip-xp">+${CHALLENGES[1].xp} XP</span>${durationChip(CHALLENGES[1])}</div></div></div>`; } },
   { title: 'Deine Stufe wählst du selbst',
     text: 'Jede Challenge gibt es leicht, mittel und schwer. Nimm, was zu dir passt. Jede Stufe bringt gleich viele XP, du musst dich also nicht überfordern.',
     art: () => `<div class="tour-mock"><div class="card">${Object.entries(CONFIG.stages).map(([k, st]) => `<div class="tour-check ${k === 'MEDIUM' ? '' : 'is-open'}"><i>${k === 'MEDIUM' ? '✓' : ''}</i><span class="grow">${esc(st.label)}</span><span class="small muted" style="font-weight:600">${esc(st.hint)}</span></div>`).join('')}</div></div>` },
@@ -4151,7 +4158,7 @@ const Views = {
       ${kmCard(computeProgress(s), 'kmLinkDiscover')}
       <h2 class="h2">Schnell gemacht</h2>
       <p class="small muted" style="margin-top:-6px">In 10 Minuten erledigt.</p>
-      <div class="scroller">${visibleChallenges(s).filter((c) => c.durationMin <= 10 && !s.completed[c.id]).map((c) => `
+      <div class="scroller">${visibleChallenges(s).filter((c) => c.durationMin <= 10 && !c.durationText && !s.completed[c.id]).map((c) => `
         <a class="card is-interactive mini" href="#/challenge/${c.id}">
           <p class="kicker" style="margin-bottom:6px">${esc(CONFIG.categories[c.category])}</p>
           <p class="h3">${esc(ttl(c))}</p>
@@ -4218,7 +4225,7 @@ const Views = {
       <div class="card card-hero" style="margin-top:8px">
         <p class="kicker">${esc(CONFIG.categories[c.category])}</p>
         <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
-        <div class="chips" style="margin:12px 0">${diffChip(c.difficulty)}${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
+        <div class="chips" style="margin:12px 0">${diffChip(c.difficulty)}${durationChip(c)}<span class="chip chip-xp">+${c.xp} XP</span></div>
         <div class="chips" id="tagChips" style="margin:0 0 12px">${tagChips(c)}</div>
         <p style="margin:0">${esc(desc(c))}</p>
       </div>
@@ -4267,7 +4274,7 @@ const Views = {
         <div class="card-row">
           <span class="icon-tile">${icon('clock')}</span>
           <div class="grow"><p class="small muted" style="margin:0">Seit dem Start</p><p class="clock" id="clock">${elapsedText(s.active.startedAt)}</p></div>
-          <span class="chip">Richtwert ${c.durationMin} Min.</span>
+          <span class="chip">Richtwert ${esc(c.durationText || `${c.durationMin} Min.`)}</span>
         </div>
       </div>
       <p class="small muted" style="margin:8px 0 0">Die Uhr ist nur zur Orientierung. Es gibt keine Zeitwertung.</p>
@@ -4685,7 +4692,7 @@ const Views = {
         <p class="kicker">${esc(CONFIG.categories[c.category])} · Stufe ${esc(stageLabel(inv.s))}</p>
         <h2 class="h1" style="font-size:26px;margin:0">${esc(ttl(c))}</h2>
         <p style="margin:8px 0 0">${esc(stageText(c, inv.s))}</p>
-        <div class="chips" style="margin-top:12px">${durationChip(c.durationMin)}<span class="chip chip-xp">+${c.xp} XP</span></div>
+        <div class="chips" style="margin-top:12px">${durationChip(c)}<span class="chip chip-xp">+${c.xp} XP</span></div>
       </div>
       ${c.safety ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(c.safety)}</span></div>` : ''}
       ${other ? `<p class="small muted" style="margin:12px 0 0">„${esc(ttl(other))}“ läuft gerade und wird abgebrochen. Das hat keinen Nachteil.</p>` : ''}

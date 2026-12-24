@@ -1269,7 +1269,7 @@ function check(id, name, ok, detail) {
   check('21.5', 'Erwachsen: eigener Titel und Stufentext, sonst die bisherigen', kid21.h === 'Neuer Spielort' && ad21.h === 'Neuer Bewegungsort' && /noch nie Sport gemacht/.test(ad21.g), JSON.stringify([kid21, ad21]));
   await go21('#/challenge/bw-draussen-30');
   check('21.6', 'Erwachsen: Beschreibung ohne Roller', !/Roller/.test(await p21.locator('.card-hero').innerText()) && /Garten/.test(await p21.locator('.card-hero').innerText()));
-  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 6 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
+  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 9 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
   /* Neue Anzahl-Challenge */
   const cnt21 = await p21.evaluate(() => { Run.start('ge-zielwurf', 'MEDIUM'); Run.complete('ge-zielwurf', 12); return Store.get().completed['ge-zielwurf'].value; });
   check('21.8', 'Zielwurf fragt Treffer ab', cnt21 === 12);
@@ -1866,6 +1866,32 @@ function check(id, name, ok, detail) {
   const hint33 = [await p33.isVisible('#quickHint'), await p33.evaluate(() => [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').length)];
   await p33.check('#confirmBox'); await p33.click('#finishBtn'); hint33.push(await p33.isVisible('#quickHint'));
   check('33.10', '„Das ging schnell“ erscheint erst nach zu schnellem Abschließen, Ausgeblendetes ist unsichtbar', hint33.join() === 'false,0,true', hint33.join());
+  /* 0.33.2: 13 korrigierte Challenges */
+  const dur33 = [];
+  for (const [id, txt] of [['bw-treppen', '1 Tag'], ['bw-pause', '1 Tag'], ['bw-zu-fuss', 'Bis 1 Woche']]) {
+    await go33('#/challenge/' + id); dur33.push((await p33.innerText('#view .chips')).includes(txt));
+    await p33.evaluate((x) => Run.start(x, 'EASY'), id); await go33('#/run'); dur33.push((await p33.innerText('#view')).includes('Richtwert ' + txt));
+  }
+  await go33('#/challenges'); dur33.push(await p33.evaluate(() => { const a = document.querySelector('a[href="#/challenge/bw-treppen"]'); return !!a && a.innerText.includes('1 Tag'); }));
+  await go33('#/discover'); dur33.push(await p33.locator('.mini').count() > 0 && await p33.locator('.mini[href="#/challenge/bw-treppen"], .mini[href="#/challenge/bw-pause"]').count() === 0);
+  check('33.11', 'Dauer „1 Tag“ und „Bis 1 Woche“ überall gezeigt, nicht unter „Schnell gemacht“', dur33.every(Boolean), dur33.join());
+  const txt33 = await p33.evaluate(() => {
+    const by = (id) => CHALLENGE_BY_ID[id];
+    const all = JSON.stringify(CHALLENGES);
+    const age = Store.get().profile.ageGroup;
+    Store.update((s) => { s.profile.ageGroup = 'ERWACHSEN'; });
+    const bad = CHALLENGES.filter((c) => Object.keys(CONFIG.stages).some((k) => /mit einem Erwachsenen/i.test(stageText(c, k)))).map((c) => c.id);
+    Store.update((s) => { s.profile.ageGroup = age; });
+    return { bad: bad.join(), old: /Plastiktüte|vorgemachte|Spiegel oder Fenster/.test(all), title: by('la-5km').title, u1: by('ba-ballhandling').unit, u2: by('sn-tischtennis').unit, throwEasy: /Würfe/.test(by('ba-korbleger').stages.EASY) };
+  });
+  check('33.12', 'Korrigierte Texte und Einheiten, Stufen für Erwachsene ohne „mit einem Erwachsenen“', !txt33.bad && !txt33.old && txt33.title === 'Strecke am Stück' && txt33.u1 === 'Runden und Achter' && txt33.u2 === 'Ballkontakte' && txt33.throwEasy, JSON.stringify(txt33));
+  const units33 = await p33.evaluate(() => CHALLENGES.filter((c) => c.unit).map((c) => ({ id: c.id, unit: c.unit })).filter((x, i, a) => a.findIndex((y) => y.unit === x.unit) === i));
+  const out33 = [];
+  for (const { id, unit } of units33) {
+    await p33.evaluate((x) => { Run.start(x, 'EASY'); location.hash = '#/run'; render(); }, id); await p33.waitForSelector('.input-row');
+    if (!await p33.evaluate((u) => { const r = document.querySelector('.input-row'); const s = r.querySelector('span'); return s.textContent === u && s.getBoundingClientRect().right <= r.getBoundingClientRect().right + 0.5 && r.querySelector('input').getBoundingClientRect().width >= 80; }, unit)) out33.push(unit);
+  }
+  check('33.13', 'Ergebnisfeld: jede Einheit bleibt bei 320 px in der Karte', units33.length > 10 && !out33.length, out33.join());
   check('33.9', 'Version mit Cache, keine Fehler in der Konsole (Phase 33)', err33.length === 0 && await p33.evaluate(() => CONFIG.phase >= 33) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p33.evaluate(() => CONFIG.appVersion)}'`), err33.join(' | '));
   await c33.close();
 

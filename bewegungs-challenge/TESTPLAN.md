@@ -577,3 +577,26 @@ Angepasst: Prüfungen zu Profil, Sicherung, Fortschritt und Filtern öffnen jetz
 | 34.6 | Version, Cache, keine Konsolenfehler (insgesamt 352) | bestanden |
 
 Angepasst: 6.8 (Größengrenze 440 KB). Am echten Handy prüfen: `GERAETETEST.md`, 5.6.
+
+
+## Phase 35 (0.35.0)
+
+| Nr. | Prüfung | Ergebnis |
+|---|---|---|
+| 35.1 | Einstieg: 3 Seiten, Eingaben bleiben beim Zurückgehen, Name, Alter und Sportarten gespeichert | bestanden |
+| 35.2 | Erster Start bis zur laufenden Challenge: 6 Tipps | bestanden |
+| 35.3 | Stufen stehen auf 390 × 664 über dem Startknopf, „Geschafft“ ist ohne Scrollen sichtbar | bestanden |
+| 35.4 | Ein Tipp schließt ab, „Rückgängig“ nimmt XP, Badge und Eintrag zurück, die Challenge läuft weiter | bestanden |
+| 35.5 | „Schon gemacht“ zählt einmal in der gewählten Stufe, die laufende Challenge läuft weiter | bestanden |
+| 35.6 | Ergebnis ist freiwillig und lässt sich auf der Erfolgsseite nachtragen | bestanden |
+| 35.7 | Rückgängig behält Kilometer und deren XP, danach gibt es kein zweites Rückgängig | bestanden |
+| 35.8 | „Zuletzt gemacht“: 2 Tipps wiederholen in der Stufe von damals | bestanden |
+| 35.9 | Kilometer auf Entdecken: heute 2 Tipps, Rad gestern 4, letzte Aktivität vorgewählt, falsche Werte abgelehnt | bestanden |
+| 35.10 | Herausfordern ohne Spitznamen: fragt direkt und verschickt, 4 Tipps | bestanden |
+| 35.11 | Speichern ist ohne Scrollen sichtbar und führt zurück zum Profil | bestanden |
+| 35.12 | Zurück aus einer Challenge führt an dieselbe Stelle der Liste, sonst beginnt sie oben | bestanden |
+| 35.13 | Karte teilen: „Zurück“ führt zum Profil, kein überflüssiges Zeichen | bestanden |
+| 35.14 | Neue Seiten und Felder passen auf 320 px, Tippflächen mind. 44 px | bestanden |
+| 35.15 | Version mit Cache, keine Fehler in der Konsole (Phase 35) | bestanden |
+
+Ersetzt: 18.12 (Schritte abhaken), 18.13 und 33.10 (Nachfrage unter 2 Minuten).

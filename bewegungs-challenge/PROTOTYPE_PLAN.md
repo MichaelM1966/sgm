@@ -331,3 +331,10 @@ Wunsch Michael: interne Hilfe über ein „?“ auf jeder Seite.
 - Texte stehen in `HELP`, `HELP_FOR` ordnet jeder Seite ein Thema zu. Zahlen kommen aus `CONFIG`. Neue Seite = neuer Eintrag in `HELP_FOR`.
 - Eingefügte Links prüft `pastedHash` auf bekannte Arten, den Inhalt prüft wie immer die Zielseite.
 - Offen: Ansprechpartner im Verein, Link zum Erklärvideo (beides wartet auf Michael).
+
+## Phase 35 – Weniger Handgriffe (24.12.2026)
+Wunsch Michael: Die App muss mit wenigen Handgriffen funktionieren.
+- `Run.complete(id, wert, stufe)` mit Stufe ist „Schon gemacht“. `Run.undo` setzt nur zurück, was der Abschluss verändert hat, und geht nur ohne Neuladen.
+- `sendNamed` fragt den Spitznamen ab, wenn er beim Verschicken fehlt. Neue Teilen-Knöpfe darüber laufen lassen.
+- `START` ist der kurze Einstieg, `TOUR` das ganze Tutorial. Beide nutzen `tourPage` und `bindTour`.
+- `ListPos` merkt sich die Stelle der Liste, aus der eine Challenge geöffnet wurde.

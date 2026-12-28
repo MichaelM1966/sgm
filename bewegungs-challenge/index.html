@@ -327,14 +327,14 @@ a.card { display: block; color: inherit; text-decoration: none; }
 .active-banner { margin-bottom: var(--s4); border-color: rgba(200, 245, 96, .35); }
 .pulse-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex: none; animation: pulse 1.6s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,245,96,.6); } 100% { box-shadow: 0 0 0 12px rgba(200,245,96,0); } }
-.run-clock { margin-top: var(--s3); }
-.clock { font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; margin: 0; }
-.step-toggle { width: 100%; cursor: pointer; text-align: left; font-size: var(--fs-m); }
-.step-toggle[aria-pressed="true"] { border-color: rgba(200,245,96,.35); color: var(--text-2); }
-.step-toggle[aria-pressed="true"] span:last-child { text-decoration: line-through; }
-.check-box { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; color: var(--accent-ink); }
-.step-toggle[aria-pressed="true"] .check-box { background: var(--accent); border-color: var(--accent); }
-.check-box svg { width: 18px; height: 18px; }
+.km-quick-head { color: inherit; text-decoration: none; min-height: var(--tap); }
+.km-quick-row { display: flex; gap: var(--s2); margin-top: var(--s2); }
+.km-quick-row .text-input { flex: 1; min-width: 0; min-height: 48px; }
+.km-quick-row .btn { flex: none; }
+/* Speichern bleibt in langen Formularen sichtbar (Phase 35) */
+.sticky-save { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s2)); margin-top: var(--s4); z-index: 2; }
+#profileForm, #sportForm { overflow: visible; }   /* sonst klebt der Knopf nicht */
+.sticky-save .btn { box-shadow: 0 0 0 6px var(--surface-1); }
 .confirm-row { display: flex; gap: var(--s3); align-items: center; min-height: var(--tap); font-weight: 600; cursor: pointer; }
 .confirm-row input { width: 24px; height: 24px; accent-color: var(--accent); }
 .field { display: flex; flex-direction: column; gap: var(--s2); }
@@ -525,9 +525,10 @@ body.is-tour main.view { padding-bottom: calc(var(--s6) + env(safe-area-inset-bo
 @keyframes tourArt { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 .tour-body .h1 { font-size: 30px; }
 .tour-body p.muted { max-width: 420px; margin: 0 auto; }
-.tour-foot { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s2); }
+.tour-foot { position: sticky; bottom: 0; padding: var(--s2) 0 calc(var(--s2) + env(safe-area-inset-bottom)); background: var(--bg); display: grid; grid-template-columns: 1fr 2fr; gap: var(--s2); }
 .tour-mock { width: 100%; text-align: left; }
 .tour-mock .card { padding: var(--s3); }
+.tour-form { width: 100%; max-width: 420px; margin: 16px auto 0; text-align: left; }
 .tour-big { font-size: 72px; line-height: 1; }
 .tour-check { display: flex; align-items: center; gap: var(--s2); padding: 8px 0; font-weight: 700; }
 .tour-check i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-style: normal; font-size: 14px; flex: none; }
@@ -595,19 +596,19 @@ body.is-tour .update-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom))
 const CREST = 'data:image/png;base64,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';
 const CONFIG = {
   club: 'FSV 1966 Zöbingen',
-  appVersion: '0.34.0',
+  appVersion: '0.35.0',
   /* „Was ist neu“ (Phase 15): kommt nach einem Update einmal auf Entdecken. Bei jeder Version neu schreiben. */
   whatsNew: [
-    '11 neue Challenges, zum Beispiel Luftballon in der Luft, Fit im Sitzen, Schnitzeljagd und Kilometer zu Fuß.',
-    'Kilometerzähler: 16 statt 8 Meilensteine, der erste schon bei 5 km. Auch Läufe und Radtouren haben kleinere Schritte.',
-    'Klarere Anleitungen: Übungen stehen jetzt mit Namen da, Fachwörter sind erklärt.',
+    'Weniger Handgriffe: Ein Tipp auf „Geschafft“ reicht, das Abhaken der Schritte entfällt. Vertippt? Direkt danach geht „Rückgängig“.',
+    'Neu: „Schon gemacht“ trägt eine Challenge direkt ein. „Zuletzt gemacht“ steht auf Entdecken.',
+    'Kilometer kannst du jetzt gleich auf Entdecken eintragen.',
   ],
   versionKey: 'reallife.version',
   /* Eigenes Profilbild (Phase 23): eigener Schlüssel, damit es nie in Links oder Sicherungen landet */
   photoKey: 'reallife.photo',
   /* Jubel-Ton (Phase 30): Einstellung dieses Handys, steht nicht im Spielstand. Leer = an, „0“ = aus. */
   soundKey: 'reallife.sound',
-  phase: 34,
+  phase: 35,
   storageKey: 'reallife.v1',
   schemaVersion: 10,
   xpByDifficulty: { EASY: 20, MEDIUM: 40, HARD: 70 },
@@ -644,8 +645,6 @@ const CONFIG = {
     HARD: { label: 'Schwer', hint: 'Für Ältere und Geübte' },
   },
   defaultStage: 'MEDIUM',
-  /* Unter so vielen Sekunden seit dem Start fragt „Abschließen“ einmal freundlich nach (Phase 18) */
-  quickHintSec: 120,
   /* Ansprechpartner für Datenschutz im Verein (vom Vorstand einzutragen, z. B. 'datenschutz@verein.de'); leer = wird nicht gezeigt */
   privacyContact: '',
   levels: {
@@ -912,7 +911,7 @@ function computeProgress(state) {
    MINUTES = Minuten eintragen.
    ========================================================================= */
 const COMPLETION_TYPES = {
-  CONFIRM: { label: 'Erledigt bestätigen' },
+  CONFIRM: { label: 'Ein Tipp auf „Geschafft“' },
   COUNT: { label: 'Anzahl eintragen' },
   MINUTES: { label: 'Minuten eintragen' },
 };
@@ -1095,13 +1094,13 @@ const CHALLENGES_RAW = [
   { id: 'bw-treppen', title: 'Treppen-Tag', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10, durationText: '1 Tag',
     skills: ['MOVEMENT'], completion: 'CONFIRM',
     description: 'Einen Tag lang Treppe statt Aufzug oder Rolltreppe. Kleine Wege, die sich summieren.',
-    steps: ['Achte heute auf jede Treppe, an der du vorbeikommst.', 'Geh in deinem Tempo hoch und runter.', 'Am Abend abhaken.'],
+    steps: ['Achte heute auf jede Treppe, an der du vorbeikommst.', 'Geh in deinem Tempo hoch und runter.', 'Am Abend auf „Geschafft“ tippen.'],
     stages: { EASY: '3 Treppen am Tag zu Fuß statt Aufzug oder Rolltreppe.', MEDIUM: 'Einen ganzen Tag nur Treppen.', HARD: 'Einen Tag nur Treppen, dazu 5-mal ein Stockwerk extra.' },
     safety: 'Halte dich am Geländer fest, wenn du unsicher bist. Nicht rennen.' },
   { id: 'bw-pause', title: 'Bewegte Pause', category: 'BEWEGUNG', difficulty: 'EASY', durationMin: 10, durationText: '1 Tag',
     skills: ['MOVEMENT'], completion: 'CONFIRM',
     description: 'Beim Lernen oder Arbeiten kurz aufstehen und dich bewegen: strecken, hampeln, auf der Stelle gehen.',
-    steps: ['Stell dir eine Erinnerung für die Pausen.', 'In jeder Pause aufstehen: strecken, Schultern kreisen, auf der Stelle gehen.', 'Nach der letzten Pause abhaken.'],
+    steps: ['Stell dir eine Erinnerung für die Pausen.', 'In jeder Pause aufstehen: strecken, Schultern kreisen, auf der Stelle gehen.', 'Nach der letzten Pause auf „Geschafft“ tippen.'],
     stages: { EASY: '2 Pausen mit je 2 Minuten Bewegung beim Lernen oder Arbeiten.', MEDIUM: '3 Pausen mit je 3 Minuten.', HARD: '5 Pausen über den Tag, jede mit einer anderen Übung.' },
     safety: null },
   { id: 'bw-zu-fuss', title: 'Zu Fuß erledigt', category: 'BEWEGUNG', difficulty: 'MEDIUM', durationMin: 30, durationText: 'Bis 1 Woche',
@@ -2143,36 +2142,34 @@ const Run = {
     const st = CONFIG.stages[stage] ? stage : CONFIG.defaultStage;
     Store.update((s) => { s.active = { id, stage: st, startedAt: new Date().toISOString(), stepsDone: [] }; });
   },
-  toggleStep(i) {
-    Store.update((s) => {
-      if (!s.active) return;
-      const set = new Set(s.active.stepsDone);
-      set.has(i) ? set.delete(i) : set.add(i);
-      s.active.stepsDone = [...set].sort((a, b) => a - b);
-    });
-  },
   cancel() { Store.update((s) => { s.active = null; }); },
-  /* Prüft den eingetragenen Wert. Gibt { ok, value, error } zurück. */
+  /* Prüft den eingetragenen Wert (freiwillig ab Phase 35, leer = ohne Ergebnis). Gibt { ok, value, error } zurück. */
   validate(c, raw) {
     if (c.completion === 'CONFIRM') return { ok: true, value: null };
     const lim = VALUE_LIMITS[c.completion];
     const txt = String(raw ?? '').trim();
+    if (!txt) return { ok: true, value: null };
     if (!/^\d+$/.test(txt)) return { ok: false, error: 'Bitte eine ganze Zahl eintragen.' };
     const v = Number(txt);
     if (v < lim.min || v > lim.max) return { ok: false, error: `Bitte eine Zahl von ${lim.min} bis ${lim.max} eintragen.` };
     return { ok: true, value: v };
   },
-  /* Schließt die laufende Challenge ab. Gibt das Ergebnis zurück oder null. */
-  complete(id, value) {
+  /* Schließt die laufende Challenge ab. Gibt das Ergebnis zurück oder null.
+     direct = Stufe: „Schon gemacht“ (Phase 35), trägt ohne Start ein. Eine andere laufende Challenge läuft weiter. */
+  complete(id, value, direct) {
     let result = null;
+    const prev = JSON.stringify(Store.get());
     Store.update((s) => {
-      if (!s.active || s.active.id !== id) return;   /* schützt vor Doppelklick und altem Tab */
+      if (direct) {
+        if (s.lastResult && s.lastResult.id === id && Math.abs(Date.now() - Date.parse(s.lastResult.at)) < 1500) return;   /* Doppeltipp */
+      } else if (!s.active || s.active.id !== id) return;   /* schützt vor Doppelklick und altem Tab */
       const c = CHALLENGE_BY_ID[id];
       const first = !s.completed[id];
       const at = new Date().toISOString();
       const before = computeProgress(s);
       const tierBefore = cardTier(before.level.level, s.cardBest).id;
-      const stage = CONFIG.stages[s.active.stage] ? s.active.stage : CONFIG.defaultStage;
+      const want = direct || s.active.stage;
+      const stage = CONFIG.stages[want] ? want : CONFIG.defaultStage;
       /* Phase 19: erste Stufe volle XP, neue Stufe halbe XP, sonst Wiederholung mit Wochendeckel */
       const newStage = !first && !((s.completed[id].stages || {})[stage]);
       const wk = Group.weekKey(at);
@@ -2209,12 +2206,41 @@ const Run = {
       if (s.cardBest !== tierBefore) entry.tierUp = s.cardBest;
       entry.skillGains = first ? skillPointsFor(c) : {};
       entry.newBadges = newBadges;
-      s.active = null;
+      if (!direct || (s.active && s.active.id === id)) s.active = null;
       s.lastResult = entry;
       result = entry;
     });
-    if (result) Device.checkStorage();
+    if (result) { Run.before = { at: result.at, prev }; Device.checkStorage(); }
     return result;
+  },
+  /* Rückgängig (Phase 35), weil ein Tipp genügt: nur direkt nach dem Abschluss, solange nichts Neues dazukam. */
+  before: null,
+  canUndo(s) { return !!Run.before && !!s.lastResult && s.lastResult.at === Run.before.at && !!s.history[0] && s.history[0].at === Run.before.at; },
+  undo() {
+    if (!Run.canUndo(Store.get())) return false;
+    const old = JSON.parse(Run.before.prev);
+    Run.before = null;
+    /* Nur was der Abschluss verändert hat. Kilometer, Gruppen, Sicherung und Profil bleiben, wie sie jetzt sind. */
+    Store.update((s) => {
+      ['completed', 'history', 'weekly', 'lastResult', 'cardBest'].forEach((k) => { s[k] = old[k]; });
+      if (!s.active) s.active = old.active;
+      const pr = computeProgress(s);
+      s.xp = pr.xp;
+      Object.keys(s.badges).forEach((b) => { const x = BADGES.find((y) => y.id === b); if (!old.badges[b] && x && !x.test(pr)) delete s.badges[b]; });
+      bumpCard(s, pr.level.level);
+    });
+    return true;
+  },
+  /* Ergebnis nachtragen (Phase 35): auf der Erfolgsseite, wenn beim Abschließen keins eingetragen wurde */
+  setValue(value) {
+    Store.update((s) => {
+      const res = s.lastResult;
+      const h = res && s.history.find((x) => x.id === res.id && x.at === res.at);
+      if (!h) return;
+      res.value = value; h.value = value;
+      const done = s.completed[res.id];
+      if (done && done.at === res.at) done.value = value;
+    });
   },
 };
 
@@ -3038,13 +3064,12 @@ function groupCard(s, code) {
 function shareToast(r, what) {
   if (r === 'shared') toast(`${what} verschickt.`, 'success');
   else if (r === 'copied') toast(`${what} kopiert. Jetzt z. B. in WhatsApp einfügen.`, 'success');
-  else if (r === 'noname') toast('Trag zuerst im Profil deinen Spitznamen ein, damit man weiß, von wem es kommt.');
   else if (r === 'failed') toast('Teilen ging nicht. Bitte nochmal versuchen.');
 }
 function bindGroupReport(root) {
   root.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
-    const r = await Group.shareDone(b.dataset.report);
+    const r = await sendNamed(() => Group.shareDone(b.dataset.report), 'Der Name steht dann auf der Gruppenwand.');
     b.disabled = false;
     shareToast(r, 'Meldung');
   }));
@@ -3052,7 +3077,7 @@ function bindGroupReport(root) {
 function bindAnswer(root) {
   root.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
-    const r = await Invite.answer(b.dataset.answer);
+    const r = await sendNamed(() => Invite.answer(b.dataset.answer), 'Damit man weiß, von wem die Antwort kommt.');
     b.disabled = false;
     shareToast(r, 'Antwort');
   }));
@@ -3554,6 +3579,44 @@ function confirmDialog({ title, text, ok, danger }) {
   });
 }
 
+/* Spitzname an Ort und Stelle (Phase 35): fragt nur, wenn noch keiner da ist. Gibt true zurück, wenn gespeichert. */
+function askName(why) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'sheet';
+    d.setAttribute('aria-labelledby', 'askNameHead');
+    d.innerHTML = `<form id="askNameForm" novalidate><p class="h3" id="askNameHead">Wie heißt du?</p><p class="muted small">${esc(why)}</p>
+      <label class="field-label" for="askNameInput">Vorname oder Spitzname</label>
+      <input class="text-input" id="askNameInput" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" aria-describedby="askNameError">
+      <p class="field-error" id="askNameError" role="alert"></p>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button class="btn btn-ghost" type="button" id="askNameNo">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Weiter</button>
+      </div></form>`;
+    const input = d.querySelector('#askNameInput');
+    const end = (ok) => { d.close(); resolve(ok); };
+    d.querySelector('#askNameNo').addEventListener('click', () => end(false));
+    d.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = Profile.validateName(input.value);
+      if (!v.ok) { d.querySelector('#askNameError').textContent = v.error; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      Profile.save({ name: v.value });
+      end(true);
+    });
+    d.addEventListener('cancel', () => resolve(false));
+    d.addEventListener('close', () => d.remove());
+    document.body.appendChild(d);
+    d.showModal();
+    input.focus();
+  });
+}
+/* Verschicken; fehlt der Spitzname, erst fragen und dann gleich weiter. Das Teilen-Menü
+   muss direkt auf das Tippen auf „Weiter“ folgen (Vorgabe der Handys), deshalb nichts dazwischen laden. */
+async function sendNamed(send, why) {
+  const r = await send();
+  return r === 'noname' ? ((await askName(why)) ? send() : 'cancelled') : r;
+}
+
 /* =========================================================================
    ROUTER und BEREICHE
    ========================================================================= */
@@ -3620,7 +3683,7 @@ function discoverHint(s) {
       </div>`;
   return installCard(s, 'discover');
 }
-/* Karte zum Kilometerzähler (Phase 16) auf Entdecken und Fortschritt */
+/* Karte zum Kilometerzähler (Phase 16) im Fortschritt */
 function kmCard(pr, id) {
   return `<a class="card is-interactive" href="#/km" id="${id}" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
     <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
@@ -3664,6 +3727,54 @@ function activeBanner(s) {
     <span class="chip chip-xp">Weiter</span></div></a>`;
 }
 /* Filter der Bibliothek (nur für diese Sitzung) */
+/* Kilometer direkt auf Entdecken (Phase 35): Aktivität und Tag klappen beim Tippen ins Feld auf */
+const KmQuick = { a: null, km: '', day: 0, open: false };
+const KM_SHORT = { LAUFEN: 'Laufen', GEHEN: 'Gehen', RAD: 'Rad' };
+function kmLastAct(s) { return s.km && s.km[0] ? s.km[0].a : 'LAUFEN'; }   /* zuletzt eingetragene Aktivität */
+function kmQuickDay() { const d = new Date(); d.setDate(d.getDate() - KmQuick.day); return isoDay(d); }
+function kmQuickInfo(a) { return `${KM_SHORT[a]}, ${KmQuick.day ? 'gestern' : 'heute'}`; }
+function kmQuickCard(s, pr) {
+  const act = KmQuick.a || kmLastAct(s);
+  const next = kmNext(pr.km.all);
+  const young = s.profile.ageGroup === 'KIND' || s.profile.ageGroup === 'JUGEND';
+  return `<section class="card" id="kmQuickCard" aria-labelledby="kmQuickHead" style="margin-top:12px">
+    <a class="card-row km-quick-head" href="#/km" id="kmLinkDiscover"><span class="grow"><b class="h3" id="kmQuickHead">Kilometer eintragen</b>
+      <span class="small muted" style="display:block">${esc(kmText(pr.km.all))} gesammelt${next ? ` · noch ${esc(kmText(next[0] - pr.km.all))} bis ${next[0].toLocaleString('de-DE')} km` : ''}</span></span>
+      <span class="muted">${icon('chevron').replace('<svg', '<svg style="width:20px;height:20px"')}</span></a>
+    <form id="kmQuick" novalidate>
+      <div class="km-quick-row">
+        <input class="text-input" id="kmQuickInput" inputmode="decimal" autocomplete="off" placeholder="z. B. 5" value="${esc(KmQuick.km)}" aria-label="Kilometer" aria-describedby="kmQuickInfo kmQuickError">
+        <button class="btn btn-secondary" type="submit" id="kmQuickSave">Eintragen</button>
+      </div>
+      <p class="small muted" id="kmQuickInfo" style="margin:6px 0 0">${esc(kmQuickInfo(act))}</p>
+      <p class="field-error" id="kmQuickError" role="alert" hidden></p>
+      <div id="kmQuickMore" ${KmQuick.open ? '' : 'hidden'}>
+        <div class="chips-wrap" role="radiogroup" aria-label="Aktivität" style="margin-top:8px">${Object.keys(CONFIG.km.activities).map((k) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="a" value="${k}" ${k === act ? 'checked' : ''}>${esc(KM_SHORT[k])}</label>`).join('')}</div>
+        <div class="chips-wrap" role="radiogroup" aria-label="Tag" style="margin-top:8px">${['Heute', 'Gestern'].map((l, i) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="day" value="${i}" ${i === KmQuick.day ? 'checked' : ''}>${l}</label>`).join('')}</div>
+        ${young ? '<p class="small muted" style="margin:8px 0 0">Rad nur auf Plätzen und Wegen ohne Autoverkehr. Sag zu Hause Bescheid, wohin du gehst.</p>' : ''}
+      </div>
+    </form>
+  </section>`;
+}
+/* Rückmeldung nach dem Eintragen, auf Entdecken und im Kilometerzähler gleich */
+function kmToast(r) {
+  const extra = r.milestones.length ? ` Meilenstein ${r.milestones[r.milestones.length - 1][0]} km: +${r.milestones.reduce((x, [, v]) => x + v, 0)} XP!` : '';
+  const badges = r.newBadges.map((id) => BADGES.find((b) => b.id === id).title);
+  toast(`${kmText(r.entry.km)} eingetragen.${extra}${badges.length ? ` Neues Badge: ${badges.join(', ')}.` : ''}${r.levelAfter > r.levelBefore ? ` Level ${r.levelAfter}!` : ''}`, 'success');
+}
+/* Zuletzt gemacht (Phase 35): die letzten drei verschiedenen Challenges, öffnet gleich die Stufe von damals */
+function recentDone(s) {
+  const out = [];
+  for (const h of s.history || []) {
+    const c = CHALLENGE_BY_ID[h.id];
+    if (!c || !fitsProfile(c, s.profile) || out.some((x) => x.c === c)) continue;
+    out.push({ c, h });
+    if (out.length === 3) break;
+  }
+  return out;
+}
 /* Kilometerseite (Phase 16): Eingabe bleibt beim Neuzeichnen, sichtbare Einträge */
 const KmDraft = { a: null, km: '', d: '' };
 const KmView = { limit: 10, step: 20 };
@@ -3948,7 +4059,7 @@ const Tour = {
   mark() { try { localStorage.setItem(CONFIG.tourKey, new Date().toISOString()); } catch (e) { /* ohne Speicher kommt es eben wieder */ } },
   autoStart() {
     const h = location.hash.replace(/^#\/?/, '');
-    if (!this.seen() && (h === '' || h === 'discover')) history.replaceState(null, '', '#/tutorial/1');
+    if (!this.seen() && (h === '' || h === 'discover')) history.replaceState(null, '', '#/start/1');
   },
   finish(to) { this.mark(); location.hash = to; },
 };
@@ -3966,9 +4077,9 @@ const TOUR = [
   { title: 'Deine Stufe wählst du selbst',
     text: 'Jede Challenge gibt es leicht, mittel und schwer. Nimm, was zu dir passt. Jede Stufe bringt gleich viele XP, du musst dich also nicht überfordern.',
     art: () => `<div class="tour-mock"><div class="card">${Object.entries(CONFIG.stages).map(([k, st]) => `<div class="tour-check ${k === 'MEDIUM' ? '' : 'is-open'}"><i>${k === 'MEDIUM' ? '✓' : ''}</i><span class="grow">${esc(st.label)}</span><span class="small muted" style="font-weight:600">${esc(st.hint)}</span></div>`).join('')}</div></div>` },
-  { title: 'Starten, machen, abhaken',
-    text: 'Tippe auf „Starten“, mach die Schritte und hake sie ab. Bei manchen trägst du am Ende ein, wie oft oder wie lange. Mach nur, was sich sicher anfühlt.',
-    art: () => `<div class="tour-mock"><div class="card">${CHALLENGES[0].steps.slice(0, 3).map((st, k) => `<div class="tour-check ${k < 2 ? '' : 'is-open'}"><i>${k < 2 ? '✓' : ''}</i><span>${esc(st)}</span></div>`).join('')}</div></div>` },
+  { title: 'Starten, machen, geschafft',
+    text: 'Tippe auf „Starten“, mach die Schritte und tippe auf „Geschafft“. Hast du sie schon gemacht, nimm gleich „Schon gemacht“. Mach nur, was sich sicher anfühlt.',
+    art: () => `<div class="tour-mock"><div class="card">${CHALLENGES[0].steps.slice(0, 3).map((st, k) => `<div class="tour-check"><i>${k + 1}</i><span>${esc(st)}</span></div>`).join('')}</div></div>` },
   { title: 'XP, Level und Badges',
     text: 'Beim ersten Schaffen gibt es XP. Damit steigst du im Level auf und schaltest Badges frei. Wiederholen darfst du immer. Was du erreicht hast, kannst du nicht verlieren.',
     art: () => `<div style="display:flex;align-items:center;gap:20px"><div class="level-ring" style="--p:80;width:96px;height:96px"><b style="width:78px;height:78px;font-size:34px">5</b></div>
@@ -3985,6 +4096,78 @@ const TOUR = [
     art: () => `<span class="icon-tile" style="width:112px;height:112px;border-radius:32px;color:var(--accent)">${icon('shield').replace('<svg', '<svg style="width:56px;height:56px"')}</span>` },
 ];
 
+/* Kurzer Einstieg (Phase 35) beim ersten Start: #/start/1 bis 3. Das ganze Tutorial bleibt in Einstellungen und Hilfe. */
+const START_CHECKS = ['Challenge aussuchen', 'Stufe wählen: leicht, mittel oder schwer', 'Machen', 'Auf „Geschafft“ tippen und XP sammeln'];
+const StartDraft = { name: null, age: null, sports: null };
+const START = [
+  Object.assign({}, TOUR[0], { text: 'Raus aus dem Feed, rein ins Leben. Hier sammelst du XP mit echter Bewegung: draußen oder drinnen, allein oder mit anderen, egal welchen Sport du machst.' }),
+  { title: 'So geht’s',
+    text: 'Mit XP steigst du im Level auf und schaltest Badges frei. Was du erreicht hast, kannst du nicht verlieren. Mach nur, was sich sicher anfühlt.',
+    art: () => `<div class="tour-mock"><div class="card">${START_CHECKS.map((t, i) => `<div class="tour-check"><i>${i + 1}</i><span>${esc(t)}</span></div>`).join('')}</div></div>` },
+  { title: 'Was passt zu dir?', form: true,
+    text: 'Alles freiwillig und später im Profil änderbar. Deine Daten bleiben auf deinem Handy.',
+    art: (s) => {
+      const name = StartDraft.name ?? (Profile.isCustom(s) ? s.profile.name : '');
+      const age = StartDraft.age ?? (s.profile.ageGroup || '');
+      const sports = StartDraft.sports ?? s.profile.sports;
+      return `<form id="startForm" novalidate>
+        <label class="field-label" for="startName" style="margin-top:0">Vorname oder Spitzname</label>
+        <input class="text-input" id="startName" name="name" autocomplete="off" maxlength="${CONFIG.profile.nameMax}" placeholder="z. B. Max oder Kicker7" value="${esc(name)}" aria-describedby="startNameError">
+        <p class="field-error" id="startNameError" role="alert" style="min-height:0;margin:4px 0 0"></p>
+        <span class="field-label" id="startAgeLbl">Altersgruppe</span>
+        <div class="chips-wrap" role="radiogroup" aria-labelledby="startAgeLbl">${Object.entries(CONFIG.ageGroups).map(([k, l]) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="${k}" ${age === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div>
+        <span class="field-label" id="startSportLbl">Sportarten</span>
+        <div class="chips-wrap" role="group" aria-labelledby="startSportLbl">${Object.entries(CONFIG.sports).map(([k, l]) => `
+          <label class="chip chip-filter check-opt"><input class="sr-only" type="checkbox" name="sport" value="${k}" ${sports.includes(k) ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div>
+      </form>`;
+    } },
+];
+/* Eine Seite von Einstieg oder Tutorial */
+function tourPage(base, pages, param) {
+  const n = pages.length;
+  const i = Math.min(Math.max(parseInt(param, 10) || 1, 1), n) - 1;
+  const t = pages[i];
+  const last = i === n - 1;
+  const s = Store.get();
+  return `
+    <section class="tour" id="tour" data-step="${i + 1}" aria-roledescription="Tutorial">
+      <div class="tour-head">
+        <div class="tour-dots" role="img" aria-label="Schritt ${i + 1} von ${n}">${pages.map((_, k) => `<i class="${k === i ? 'is-on' : k < i ? 'is-past' : ''}"></i>`).join('')}</div>
+        ${last && !t.form ? '' : '<button class="btn btn-ghost" type="button" id="tourSkip">Überspringen</button>'}
+      </div>
+      <div class="tour-body">
+        ${t.form ? '' : `<div class="tour-art" aria-hidden="true">${t.art(s)}</div>`}
+        <p class="kicker">Schritt ${i + 1} von ${n}</p>
+        <h1 class="h1">${t.title}</h1>
+        <p class="muted">${t.text}</p>
+        ${t.form ? `<div class="tour-form">${t.art(s)}</div>` : ''}
+      </div>
+      <div class="tour-foot">
+        ${i > 0 ? `<a class="btn btn-secondary" href="#/${base}/${i}" id="tourBack">Zurück</a>` : '<span></span>'}
+        ${last
+          ? `<button class="btn btn-primary" ${t.form ? 'type="submit" form="startForm"' : 'type="button"'} id="tourDone">${t.form || Profile.isCustom(s) ? 'Los geht’s' : 'Profil einrichten'}</button>`
+          : `<a class="btn btn-primary" href="#/${base}/${i + 2}" id="tourNext">Weiter</a>`}
+      </div>
+    </section>
+  `;
+}
+function bindTour(root, base, n) {
+  const step = parseInt(root.querySelector('#tour').dataset.step, 10);
+  const go = (k) => { if (k >= 1 && k <= n) location.hash = `#/${base}/${k}`; };
+  const skip = root.querySelector('#tourSkip');
+  if (skip) skip.addEventListener('click', () => Tour.finish('#/discover'));
+  /* Wischen nach links/rechts */
+  let x0 = null;
+  const el = root.querySelector('#tour');
+  el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) go(dx < 0 ? step + 1 : step - 1);
+  });
+  Tour.keys = (e) => { if (e.key === 'ArrowRight') go(step + 1); if (e.key === 'ArrowLeft') go(step - 1); };
+}
 /* Unterseiten des Profils (Phase 32): #/profile/edit, /sport, /backup, /settings */
 const ProfilePages = {
   edit(s) {
@@ -4031,7 +4214,7 @@ const ProfilePages = {
           <label class="chip chip-filter check-opt"><input class="sr-only" type="radio" name="age" value="${k}" ${s.profile.ageGroup === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}
         </div>
         <p class="small muted" style="margin:8px 0 0">Nur damit du passende Challenges siehst, zum Beispiel Radtouren auf der Straße erst für Erwachsene. Kein Geburtsdatum.</p>
-        <button class="btn btn-primary btn-block" id="saveProfile" type="submit" style="margin-top:16px">Speichern</button>
+        <div class="sticky-save"><button class="btn btn-primary btn-block" id="saveProfile" type="submit">Speichern</button></div>
       </form>
     `;
   },
@@ -4052,7 +4235,7 @@ const ProfilePages = {
           <label class="chip chip-filter"><input class="sr-only" type="radio" name="fav" value="${k}" ${fav === k ? 'checked' : ''}>${esc(l)}</label>`).join('')}
         </div>
         <p class="small muted" style="margin:8px 0 0">Deine Lieblingskategorie steht bei den Empfehlungen zuerst.</p>
-        <button class="btn btn-primary btn-block" id="saveSports" type="submit" style="margin-top:16px">Speichern</button>
+        <div class="sticky-save"><button class="btn btn-primary btn-block" id="saveSports" type="submit">Speichern</button></div>
       </form>
     `;
   },
@@ -4140,7 +4323,7 @@ const ProfilePages = {
    ========================================================================= */
 const HELP = [
   { id: 'start', q: 'Wie fange ich an?',
-    a: () => `<p>Such dir unter <a href="#/discover">Entdecken</a> eine Challenge aus, wähl deine Stufe und tippe auf „Challenge starten“. Mach die Schritte, hak sie ab und tippe auf „Abschließen“. Dann bekommst du XP.</p><p>Die Vorschläge auf Entdecken wechseln jede Woche.</p>` },
+    a: () => `<p>Such dir unter <a href="#/discover">Entdecken</a> eine Challenge aus, wähl deine Stufe und tippe auf „Starten“. Mach die Schritte und tippe auf „Geschafft“. Dann bekommst du XP.</p><p>Schon gemacht, bevor du die App geöffnet hast? Dann tippe auf der Challenge-Seite auf „Schon gemacht“.</p><p>Die Vorschläge auf Entdecken wechseln jede Woche.</p>` },
   { id: 'finden', q: 'Wie finde ich passende Challenges?',
     a: () => `<p>Unter <a href="#/challenges">Challenges</a> kannst du suchen, zum Beispiel nach „Balance“. Hinter „Filter“ stellst du ein, ob du drinnen oder draußen, allein oder mit anderen loslegen willst.</p><p>Wählst du im Profil <a href="#/profile/sport">deine Sportarten</a>, kommen zu jeder Sportart 10 Extra-Challenges dazu.</p>` },
   { id: 'stufe', q: 'Welche Stufe passt zu mir?',
@@ -4152,7 +4335,7 @@ const HELP = [
   { id: 'karte', q: 'Wie wird meine Spielerkarte besser?',
     a: () => `<p>Die Karte wächst mit deinem Level: ${CONFIG.cardTiers.slice(1).map((c) => `${esc(c.label)} ab Level ${c.from}`).join(', ')}. Eine erreichte Karte behältst du.</p><p>Name, Avatar und Farbe änderst du unter <a href="#/profile/edit">Profil bearbeiten</a>. Mit <a href="#/share">Karte teilen</a> verschickst du sie als Bild.</p>` },
   { id: 'km', q: 'Wie funktioniert der Kilometerzähler?',
-    a: () => `<p>Du trägst selbst ein, wie weit du gelaufen, gegangen oder geradelt bist. Die App misst nichts und kennt deinen Standort nicht. XP gibt es für Meilensteine, den ersten bei ${CONFIG.km.milestones[0][0]} km.</p><p>Vertippt? Lösch den Eintrag unten beim <a href="#/km">Kilometerzähler</a> mit dem ✕ und trag ihn neu ein.</p>` },
+    a: () => `<p>Du trägst selbst ein, wie weit du gelaufen, gegangen oder geradelt bist, am schnellsten gleich auf <a href="#/discover">Entdecken</a>. Die App misst nichts und kennt deinen Standort nicht. XP gibt es für Meilensteine, den ersten bei ${CONFIG.km.milestones[0][0]} km.</p><p>Vertippt? Lösch den Eintrag unten beim <a href="#/km">Kilometerzähler</a> mit dem ✕ und trag ihn neu ein.</p>` },
   { id: 'gruppen', q: 'Wie funktionieren Gruppen und Links?',
     a: () => `<p>Gründe unter <a href="#/groups">Gruppen</a> eine Gruppe und schick den Einladungs-Link oder den Code weiter. Alle in der Gruppe bekommen jede Woche dieselbe Challenge.</p><p>Die App hat keinen Server. Darum erfährt die Gruppe nur per Link, dass du es geschafft hast: Tippe auf „Der Gruppe melden“ und schick den Link in euren Chat. Wer ihn antippt, sieht dich auf seiner Gruppenwand.</p>` },
   { id: 'herausfordern', q: 'Wie fordere ich jemanden heraus?',
@@ -4176,8 +4359,8 @@ const HELP = [
     a: () => `<p>Schließ die App ganz und öffne sie mit Internet wieder. Kommt der Hinweis „Neue Version da“, tippe auf „Neu laden“. Dein Fortschritt bleibt. Du hast gerade Version ${CONFIG.appVersion}.</p>` },
   { id: 'ton', fix: 1, q: 'Ich höre keinen Jubel',
     a: () => `<p>Schau, ob das Handy laut gestellt ist, beim iPhone auch, ob der Stummmodus aus ist. In den <a href="#/profile/settings">Einstellungen</a> muss der Jubel-Ton eingeschaltet sein.</p>` },
-  { id: 'fertig', fix: 1, q: 'Ich kann eine Challenge nicht abschließen',
-    a: () => `<p>Hak zuerst alle Schritte ab. Je nach Challenge trägst du danach dein Ergebnis ein oder bestätigst, dass du es geschafft hast. Dann lässt sich „Abschließen“ antippen. Ging es sehr schnell, fragt die App einmal nach: Tippe dann noch einmal.</p>` },
+  { id: 'fertig', fix: 1, q: 'Wie schließe ich ab, und was, wenn ich mich vertippe?',
+    a: () => `<p>Tippe auf „Geschafft“, sobald du fertig bist. Ein Ergebnis kannst du eintragen, musst du aber nicht.</p><p>Vertippt? Auf der nächsten Seite steht gleich „Rückgängig“. Das geht nur direkt danach.</p>` },
   { id: 'weg', fix: 1, q: 'Mein Fortschritt ist weg',
     a: () => `<p>Öffne REAL LIFE so wie sonst: Browser und App vom Startbildschirm können getrennte Stände haben, und im privaten Modus wird nichts dauerhaft gespeichert.</p><p>Hast du eine Sicherung, tippe auf deinen Sicherungs-Link oder lade die Datei unter <a href="#/profile/backup">Sicherung</a>. Ohne Sicherung lässt sich der Stand leider nicht zurückholen.</p>` },
 ];
@@ -4196,10 +4379,23 @@ function pastedHash(raw) {
   const m = /#\/(?:h|a|g|w|invite|reply|join|wall|restore)\/[^\s#]+/.exec(String(raw || ''));
   return m ? m[0] : '';
 }
+/* Ergebnisfeld, beim Abschließen und danach auf der Erfolgsseite. Immer freiwillig. */
+function valueField(c) {
+  const lim = VALUE_LIMITS[c.completion];
+  return `<label class="field"><span class="h3">${c.completion === 'MINUTES' ? 'Wie viele Minuten?' : 'Dein Ergebnis'} <span class="small muted" style="font-weight:600">freiwillig</span></span>
+    <div class="input-row"><input id="valueInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="z. B. ${c.completion === 'MINUTES' ? c.durationMin : 20}" aria-describedby="valueHint finishError">
+    <span class="muted">${esc(c.unit)}</span></div>
+    <span class="small muted" id="valueHint">${lim.min} bis ${lim.max}</span></label>
+    <p class="field-error" id="finishError" role="alert"></p>`;
+}
 const Views = {
   discover() {
     const s = Store.get();
     const lv = levelFromXp(s.xp);
+    const pr = computeProgress(s);
+    /* Wer Kilometer sammelt oder läuft oder radelt, sieht das Feld schon vor den Vorschlägen */
+    const kmFirst = s.km.length > 0 || s.profile.sports.some((k) => k === 'LAUFEN' || k === 'RADFAHREN');
+    const recent = recentDone(s);
     return `
       ${activeBanner(s)}
       <p class="kicker">Discover</p>
@@ -4216,10 +4412,15 @@ const Views = {
           </div>
         </div>
       </div>
+      ${kmFirst ? kmQuickCard(s, pr) : ''}
       <h2 class="h2">Für dich diese Woche</h2>
       ${isWinter() ? '<p class="small muted" id="winterTip" style="margin:-4px 0 8px">Winterzeit: Wir schlagen dir vor allem Challenges vor, die auch drinnen gehen.</p>' : ''}
       <div class="cards">${recommendations(s, 3).map((c) => challengeCard(c, s)).join('') || '<div class="placeholder"><b>Alles geschafft!</b>Du hast jede Challenge erledigt.</div>'}</div>
       ${visibleChallenges(s).every((c) => s.completed[c.id]) && visibleChallenges(s).length ? `<p class="small muted" id="allDoneTip" style="margin:8px 0 0">Alles einmal geschafft! Weiter geht's mit neuen Stufen (halbe XP), Wiederholungen (${CONFIG.repeat.xp} XP, bis ${CONFIG.repeat.perWeek} pro Woche), dem <a href="#/km">Kilometerzähler</a> oder einer <a href="#/profile/sport">neuen Sportart</a>.</p>` : ''}
+      ${recent.length ? `
+      <h2 class="h2">Zuletzt gemacht</h2>
+      <div class="list" id="recentList">${recent.map(({ c, h }) => `
+        <a class="list-item menu-item" href="#/challenge/${c.id}" data-stage="${esc(h.stage)}"><div class="grow"><p class="h3">${esc(ttl(c))}</p><p class="small muted">${dateText(h.at)} · ${esc(stageLabel(h.stage))}</p></div>${icon('chevron')}</a>`).join('')}</div>` : ''}
       ${s.profile.sports.length || s.profile.ageGroup ? '' : `
       <a class="card is-interactive" href="#/profile/sport" id="sportTeaser" style="margin-top:12px;display:block;text-decoration:none;color:inherit">
         <div class="card-row"><span class="icon-tile">${icon('star')}</span>
@@ -4234,7 +4435,7 @@ const Views = {
         <div class="card-row"><span class="icon-tile">${icon('team')}</span>
         <div class="grow"><p class="h3" style="margin:0">Gruppe gründen</p><p class="small muted" style="margin:0">Mit Familie, Freunden oder deinem Team jede Woche dieselbe Challenge.</p></div></div>
       </a>`}
-      ${kmCard(computeProgress(s), 'kmLinkDiscover')}
+      ${kmFirst ? '' : kmQuickCard(s, pr)}
       <h2 class="h2">Schnell gemacht</h2>
       <p class="small muted" style="margin-top:-6px">In 10 Minuten erledigt.</p>
       <div class="scroller">${visibleChallenges(s).filter((c) => c.durationMin <= 10 && !c.durationText && !s.completed[c.id]).map((c) => `
@@ -4304,9 +4505,7 @@ const Views = {
       <div class="card card-hero" style="margin-top:8px">
         <p class="kicker">${esc(CONFIG.categories[c.category])}</p>
         <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
-        <div class="chips" style="margin:12px 0">${diffChip(c.difficulty)}${durationChip(c)}<span class="chip chip-xp">+${c.xp} XP</span></div>
-        <div class="chips" id="tagChips" style="margin:0 0 12px">${tagChips(c)}</div>
-        <p style="margin:0">${esc(desc(c))}</p>
+        <div class="chips" style="margin:12px 0 0">${diffChip(c.difficulty)}${durationChip(c)}<span class="chip chip-xp">+${c.xp} XP</span></div>
       </div>
       <h2 class="h2" id="stageLbl">Deine Stufe</h2>
       ${running ? '' : `<div class="chips-wrap" role="radiogroup" aria-labelledby="stageLbl">${Object.entries(CONFIG.stages).map(([k, st]) => `
@@ -4316,23 +4515,25 @@ const Views = {
         <p class="h3" style="margin:4px 0 0" id="stageGoal">${esc(stageText(c, stage))}</p>
       </div>
       <p class="small muted" style="margin:8px 0 0">Jede Stufe bringt gleich viele XP. Nimm die, die zu dir passt.</p>
-      <button class="btn btn-secondary btn-block" id="inviteBtn" type="button" style="margin-top:12px">${icon('bolt').replace('<svg', '<svg style="width:18px;height:18px"')} Jemanden herausfordern</button>
-      <p class="small muted" style="margin:6px 0 0">Schickt einen Link mit dieser Challenge, deiner Stufe und deinem Spitznamen, z. B. per WhatsApp.</p>
+      <p id="chDesc" style="margin:16px 0 12px">${esc(desc(c))}</p>
+      <div class="chips" id="tagChips">${tagChips(c)}</div>
       <h2 class="h2">So geht's</h2>
       <div class="notice notice-info">${icon('info')}<span>Wärm dich kurz auf, bevor du loslegst.</span></div>
       <ol class="steps">${stepsOf(c).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
       ${safetyOf(c) ? `<div class="notice notice-warn">${icon('shield')}<span><b>Sicherheit:</b> ${esc(safetyOf(c))}</span></div>` : ''}
       <div class="notice notice-warn" style="margin-top:8px;background:var(--surface-1);color:var(--text-2)">${icon('shield')}<span>Abbrechen geht jederzeit und ohne Nachteil. Bei Schmerzen sofort aufhören.</span></div>
+      <button class="btn btn-secondary btn-block" id="inviteBtn" type="button" style="margin-top:20px">${icon('bolt').replace('<svg', '<svg style="width:18px;height:18px"')} Jemanden herausfordern</button>
+      <p class="small muted" style="margin:6px 0 0">Schickt einen Link mit dieser Challenge, deiner Stufe und deinem Spitznamen, z. B. per WhatsApp.</p>
       <h2 class="h2">Das bringt's</h2>
       <div class="list">
         <div class="list-item"><span class="icon-tile">${icon('bolt')}</span><div><p class="h3" style="margin:0">+${c.xp} XP</p><p class="small muted" style="margin:0">Beim ersten Abschluss, gleich in jeder Stufe. Jede weitere Stufe: +${stageXp(c)} XP. Wiederholen: +${CONFIG.repeat.xp} XP, bis zu ${CONFIG.repeat.perWeek} Wiederholungen pro Woche.</p></div></div>
         <div class="list-item"><span class="icon-tile">${icon('star')}</span><div><p class="h3" style="margin:0 0 6px">Skills</p><div class="chips">${c.skills.map(skillChip).join('')}</div></div></div>
-        <div class="list-item"><span class="icon-tile">${icon('check')}</span><div><p class="h3" style="margin:0">Abschluss</p><p class="small muted" style="margin:0">${esc(COMPLETION_TYPES[c.completion].label)}${c.unit ? ` (${esc(c.unit)})` : ''}</p></div></div>
+        <div class="list-item"><span class="icon-tile">${icon('check')}</span><div><p class="h3" style="margin:0">Abschluss</p><p class="small muted" style="margin:0">${esc(COMPLETION_TYPES[c.completion].label)}${c.unit ? ` (${esc(c.unit)}), wenn du magst` : ''}</p></div></div>
       </div>
       <div class="sticky-cta">
         ${s.active && s.active.id === c.id
           ? `<a class="btn btn-primary btn-block" href="#/run">Weitermachen</a>`
-          : `<button class="btn ${done ? 'btn-secondary' : 'btn-primary'} btn-block" id="startBtn">${done ? 'Nochmal machen' : 'Challenge starten'}</button>`}
+          : `<div class="half-row" style="margin-top:0"><button class="btn btn-secondary" id="alreadyBtn" type="button">Schon gemacht</button><button class="btn btn-primary" id="startBtn" type="button">${done ? 'Nochmal starten' : 'Starten'}</button></div>`}
         <p class="small muted" style="text-align:center;margin:6px 0 0">${done ? `Erledigt am ${new Date(done.at).toLocaleDateString('de-DE')}. ${doneStages[stage] ? `Nochmal in dieser Stufe: +${CONFIG.repeat.xp} XP.` : `Neue Stufe: +${stageXp(c)} XP.`}` : `Beim ersten Abschluss gibt es ${c.xp} XP.`}</p>
       </div>
     `;
@@ -4343,39 +4544,18 @@ const Views = {
       return `<div class="placeholder"><b>Gerade läuft keine Challenge</b>Such dir eine Challenge aus.<br><a class="btn btn-primary" style="margin-top:12px" href="#/challenges">Zu den Challenges</a></div>`;
     }
     const c = CHALLENGE_BY_ID[s.active.id];
-    const done = new Set(s.active.stepsDone);
-    const lim = VALUE_LIMITS[c.completion];
     return `
       <p class="kicker">Läuft · ${esc(CONFIG.categories[c.category])} · Stufe ${esc(stageLabel(s.active.stage))}</p>
       <h1 class="h1" style="font-size:30px">${esc(ttl(c))}</h1>
       <div class="card stage-goal" style="margin-bottom:12px"><p class="kicker" style="margin:0">Dein Ziel</p><p class="h3" style="margin:4px 0 0" id="runGoal">${esc(stageText(c, s.active.stage))}</p></div>
-      <div class="card run-clock">
-        <div class="card-row">
-          <span class="icon-tile">${icon('clock')}</span>
-          <div class="grow"><p class="small muted" style="margin:0">Seit dem Start</p><p class="clock" id="clock">${elapsedText(s.active.startedAt)}</p></div>
-          <span class="chip">Richtwert ${esc(c.durationText || `${c.durationMin} Min.`)}</span>
+      <form id="finishForm" novalidate>
+        <ol class="steps" id="runSteps">${stepsOf(c).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+        ${safetyOf(c) ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(safetyOf(c))}</span></div>` : ''}
+        <p class="small muted" style="margin:12px 0 0">Seit dem Start: <b id="clock">${elapsedText(s.active.startedAt)}</b> · Richtwert ${esc(c.durationText || `${c.durationMin} Min.`)}. Keine Zeitwertung.</p>
+        ${c.completion === 'CONFIRM' ? '' : `<div class="card" style="margin-top:16px">${valueField(c)}</div>`}
+        <div class="sticky-cta">
+          <button class="btn btn-primary btn-block" id="finishBtn" type="submit">Geschafft</button>
         </div>
-      </div>
-      <p class="small muted" style="margin:8px 0 0">Die Uhr ist nur zur Orientierung. Es gibt keine Zeitwertung.</p>
-      <h2 class="h2">Schritte <span class="small muted" style="font-weight:600">${done.size}/${c.steps.length}</span></h2>
-      <div class="list">${stepsOf(c).map((st, i) => `
-        <button class="list-item step-toggle" data-i="${i}" aria-pressed="${done.has(i)}">
-          <span class="check-box">${done.has(i) ? icon('check') : ''}</span>
-          <span style="flex:1;text-align:left">${esc(st)}</span>
-        </button>`).join('')}</div>
-      ${safetyOf(c) ? `<div class="notice notice-warn" style="margin-top:12px">${icon('shield')}<span><b>Sicherheit:</b> ${esc(safetyOf(c))}</span></div>` : ''}
-      <h2 class="h2">Abschließen</h2>
-      ${done.size < c.steps.length ? `<p class="small muted" id="stepsHint" style="margin:-4px 0 8px">Hak zuerst alle Schritte ab, dann kannst du abschließen.</p>` : ''}
-      <form class="card" id="finishForm" novalidate>
-        ${c.completion === 'CONFIRM'
-          ? `<label class="confirm-row"><input type="checkbox" id="confirmBox"> <span>Ich habe die Challenge geschafft.</span></label>`
-          : `<label class="field"><span class="h3">${c.completion === 'MINUTES' ? 'Wie viele Minuten?' : 'Dein Ergebnis'}</span>
-              <div class="input-row"><input id="valueInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="z. B. ${c.completion === 'MINUTES' ? c.durationMin : 20}" aria-describedby="valueHint">
-              <span class="muted">${esc(c.unit)}</span></div>
-              <span class="small muted" id="valueHint">${lim.min} bis ${lim.max}</span></label>`}
-        <p class="field-error" id="finishError" role="alert"></p>
-        <div class="notice notice-info" id="quickHint" role="status" hidden style="margin-bottom:12px">${icon('info')}<span>Das ging schnell. Hast du die Challenge wirklich geschafft? Dann tipp noch einmal auf „Abschließen“.</span></div>
-        <button class="btn btn-primary btn-block" id="finishBtn" type="submit" ${c.completion === 'CONFIRM' || done.size < c.steps.length ? 'disabled' : ''}>Abschließen</button>
       </form>
       <button class="btn btn-ghost btn-block" id="cancelBtn" style="margin-top:8px">Abbrechen</button>
       <p class="small muted" style="text-align:center">Abbrechen hat keinen Nachteil.</p>
@@ -4396,10 +4576,15 @@ const Views = {
         ${r.kind === 'stage' ? `<p class="muted" id="doneKind">Neue Stufe geschafft: ${starsHtml(s.completed[c.id])}</p>`
           : r.repeat ? `<p class="muted" id="doneKind">${r.xp > 0 ? `Stark, dass du dranbleibst! Wiederholung ${Math.min(r.repeatNo || 1, CONFIG.repeat.perWeek)} von ${CONFIG.repeat.perWeek} diese Woche.` : `Stark, dass du dranbleibst! Die ${CONFIG.repeat.perWeek} Wiederholungen mit XP sind für diese Woche schon voll, ab Montag gibt es wieder XP.`}</p>` : ''}
         ${r.bonus ? `<p class="small accent" id="doneBonus" style="font-weight:700">+${r.bonus} Bonus-XP für die Wochenchallenge deiner Gruppe</p>` : ''}
-        <p class="small muted">Stufe ${esc(stageLabel(r.stage))} · Ergebnis: ${esc(valueText(c, r.value))}</p>
+        <p class="small muted">Stufe ${esc(stageLabel(r.stage))} ${r.value == null ? '' : ` · Ergebnis: ${esc(valueText(c, r.value))}`}</p>
         ${Object.keys(r.skillGains || {}).length ? `<div class="chips" style="justify-content:center;margin-top:12px">${Object.entries(r.skillGains).map(([k, v]) => `<span class="chip" style="color:${CONFIG.skills[k].color}"><span class="dot"></span>${esc(CONFIG.skills[k].label)} +${v}</span>`).join('')}</div>` : ''}
         <button class="btn btn-ghost sound-btn" id="soundBtn" type="button">${soundLabel()}</button>
+        ${Run.canUndo(s) ? '<button class="btn btn-ghost" id="undoBtn" type="button">Vertippt? Rückgängig</button>' : ''}
       </div>
+      ${c.completion !== 'CONFIRM' && r.value == null && s.history.some((h) => h.id === r.id && h.at === r.at) ? `
+      <form class="card" id="valueForm" novalidate style="margin-top:12px">${valueField(c)}
+        <button class="btn btn-secondary btn-block" type="submit">Ergebnis speichern</button>
+      </form>` : ''}
       ${r.levelAfter > r.levelBefore ? `
       <div class="card levelup">
         <div class="card-row"><span class="icon-tile">${icon('bolt')}</span>
@@ -4457,7 +4642,7 @@ const Views = {
     const msRow = ([m, x]) => `
         <div class="list-item ${t.all >= m ? 'is-done' : ''}" data-m="${m}"><span class="icon-tile">${icon(t.all >= m ? 'check' : 'lock')}</span>
         <div class="grow"><p class="h3" style="margin:0">${m.toLocaleString('de-DE')} km</p><p class="small muted" style="margin:0">+${x} XP${t.all >= m ? ' · geschafft' : ''}</p></div></div>`;
-    const act = KmDraft.a && CONFIG.km.activities[KmDraft.a] ? KmDraft.a : 'LAUFEN';
+    const act = KmDraft.a && CONFIG.km.activities[KmDraft.a] ? KmDraft.a : kmLastAct(s);
     return `
       <a class="btn btn-ghost back" href="#/progress">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Fortschritt</a>
       <p class="kicker" style="margin-top:8px">Kilometer</p>
@@ -4812,7 +4997,7 @@ const Views = {
     const s = Store.get();
     const named = Profile.isCustom(s);
     return `
-      <a class="btn btn-ghost back" href="#/profile/backup">${icon('back').replace('<svg', '<svg style="width:20px;height:20px"')} Sicherung</a>>
+      ${backLink('#/profile', 'Profil')}
       <p class="kicker">Spielerkarte</p>
       <h1 class="h1">Karte teilen</h1>
       ${named ? `
@@ -4868,33 +5053,8 @@ const Views = {
     `;
   },
   /* Klick-Tutorial (Phase 13): ein Schritt pro Seite, Adresse #/tutorial/1 … */
-  tutorial(param) {
-    const n = TOUR.length;
-    const i = Math.min(Math.max(parseInt(param, 10) || 1, 1), n) - 1;
-    const t = TOUR[i];
-    const last = i === n - 1;
-    const s = Store.get();
-    return `
-      <section class="tour" id="tour" data-step="${i + 1}" aria-roledescription="Tutorial">
-        <div class="tour-head">
-          <div class="tour-dots" role="img" aria-label="Schritt ${i + 1} von ${n}">${TOUR.map((_, k) => `<i class="${k === i ? 'is-on' : k < i ? 'is-past' : ''}"></i>`).join('')}</div>
-          ${last ? '' : '<button class="btn btn-ghost" type="button" id="tourSkip">Überspringen</button>'}
-        </div>
-        <div class="tour-body">
-          <div class="tour-art" aria-hidden="true">${t.art(s)}</div>
-          <p class="kicker">Schritt ${i + 1} von ${n}</p>
-          <h1 class="h1">${t.title}</h1>
-          <p class="muted">${t.text}</p>
-        </div>
-        <div class="tour-foot">
-          ${i > 0 ? `<a class="btn btn-secondary" href="#/tutorial/${i}" id="tourBack">Zurück</a>` : '<span></span>'}
-          ${last
-            ? `<button class="btn btn-primary" type="button" id="tourDone">${Profile.isCustom(s) ? 'Los geht’s' : 'Profil einrichten'}</button>`
-            : `<a class="btn btn-primary" href="#/tutorial/${i + 2}" id="tourNext">Weiter</a>`}
-        </div>
-      </section>
-    `;
-  },
+  tutorial(param) { return tourPage('tutorial', TOUR, param); },
+  start(param) { return tourPage('start', START, param); },
   design() {
     const sw = (name, v) => `<div class="swatch"><i style="background:var(${v})"></i><span>${name}</span></div>`;
     return `
@@ -4966,6 +5126,13 @@ const Views = {
 };
 
 /* Nach dem Zeichnen: Ereignisse je Bereich */
+/* Abschließen und zur Erfolgsseite, mit Jubel */
+function finishRun(id, value, direct) {
+  const r = Run.complete(id, value, direct);
+  if (!r) return;
+  Party.arm(id, r.levelAfter > r.levelBefore);
+  location.hash = `#/done/${id}`;
+}
 const AfterRender = {
   challenge(root, id) {
     const c = CHALLENGE_BY_ID[id];
@@ -4979,9 +5146,14 @@ const AfterRender = {
     if (inv) inv.addEventListener('click', async () => {
       inv.disabled = true;
       const st = Store.get().active && Store.get().active.id === id ? Store.get().active.stage : (StageChoice[id] || CONFIG.defaultStage);
-      const r = await Invite.send(id, st);
+      const r = await sendNamed(() => Invite.send(id, st), 'Damit man weiß, wer herausfordert. Der Name steht im Link.');
       inv.disabled = false;
       shareToast(r, 'Herausforderung');
+    });
+    const already = root.querySelector('#alreadyBtn');
+    if (already) already.addEventListener('click', () => {
+      already.disabled = true;
+      finishRun(id, null, StageChoice[id] || CONFIG.defaultStage);
     });
     const btn = root.querySelector('#startBtn');
     if (!btn) return;
@@ -5006,31 +5178,18 @@ const AfterRender = {
     const c = CHALLENGE_BY_ID[s.active.id];
     const clock = root.querySelector('#clock');
     RunTimer.set(setInterval(() => { if (clock.isConnected) clock.textContent = elapsedText(s.active.startedAt); }, 1000));
-    root.querySelectorAll('.step-toggle').forEach((b) => b.addEventListener('click', () => Run.toggleStep(Number(b.dataset.i))));
-    const form = root.querySelector('#finishForm');
-    const err = root.querySelector('#finishError');
-    const finishBtn = root.querySelector('#finishBtn');
-    const box = root.querySelector('#confirmBox');
-    const allSteps = s.active.stepsDone.length >= c.steps.length;
-    if (box) box.addEventListener('change', () => { finishBtn.disabled = !(box.checked && allSteps); });
     const input = root.querySelector('#valueInput');
+    const err = root.querySelector('#finishError');
     if (input) {
       if (RunDraft.id === c.id) input.value = RunDraft.value;
       input.addEventListener('input', () => { RunDraft.id = c.id; RunDraft.value = input.value; err.textContent = ''; input.removeAttribute('aria-invalid'); });
     }
-    form.addEventListener('submit', (e) => {
+    root.querySelector('#finishForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (finishBtn.disabled) return;
       const v = Run.validate(c, input ? input.value : null);
       if (!v.ok) { err.textContent = v.error; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
-      /* Unter 2 Minuten (Phase 18): freundlich nachfragen, keine Sperre, keine Zeitwertung */
-      const hint = root.querySelector('#quickHint');
-      if (hint.hidden && Date.now() - Date.parse(s.active.startedAt) < CONFIG.quickHintSec * 1000) { hint.hidden = false; return; }
-      finishBtn.disabled = true;
       RunDraft.id = null; RunDraft.value = '';
-      const r = Run.complete(c.id, v.value);
-      if (r) Party.arm(c.id, r.levelAfter > r.levelBefore);
-      if (r) location.hash = `#/done/${c.id}`;
+      finishRun(c.id, v.value);
     });
     root.querySelector('#cancelBtn').addEventListener('click', async () => {
       const ok = await confirmDialog({ title: 'Challenge abbrechen?', text: 'Kein Problem. Du kannst sie jederzeit neu starten, es geht nichts verloren.', ok: 'Abbrechen' });
@@ -5047,6 +5206,22 @@ const AfterRender = {
       hero.classList.add('burst');
     }
     Party.start(param);
+    const undo = root.querySelector('#undoBtn');
+    if (undo) undo.addEventListener('click', () => {
+      const wasRunning = !!JSON.parse(Run.before.prev).active;
+      if (!Run.undo()) return;
+      toast('Rückgängig gemacht.');
+      location.hash = wasRunning && Store.get().active && Store.get().active.id === param ? '#/run' : `#/challenge/${param}`;
+    });
+    const vf = root.querySelector('#valueForm');
+    if (vf) vf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = vf.querySelector('#valueInput');
+      const v = Run.validate(CHALLENGE_BY_ID[param], inp.value);
+      if (!v.ok || v.value == null) { vf.querySelector('#finishError').textContent = v.error || 'Bitte eine ganze Zahl eintragen.'; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+      Run.setValue(v.value);
+      toast('Ergebnis gespeichert.', 'success');
+    });
     const snd = root.querySelector('#soundBtn');
     if (snd) snd.addEventListener('click', () => { Party.setSound(!Party.soundOn()); snd.innerHTML = soundLabel(); });
   },
@@ -5055,6 +5230,30 @@ const AfterRender = {
     bindBackup(root);
     const wn = root.querySelector('#whatsNewOk');
     if (wn) wn.addEventListener('click', () => { WhatsNew.done(); render(); document.getElementById('view').focus({ preventScroll: true }); });
+    root.querySelectorAll('#recentList a').forEach((a) => a.addEventListener('click', () => { StageChoice[a.getAttribute('href').split('/').pop()] = a.dataset.stage; }));
+    const kf = root.querySelector('#kmQuick'), kin = root.querySelector('#kmQuickInput'), kerr = root.querySelector('#kmQuickError');
+    const kact = () => new FormData(kf).get('a');
+    kin.addEventListener('focus', () => { KmQuick.open = true; root.querySelector('#kmQuickMore').hidden = false; });
+    kf.addEventListener('input', () => {
+      KmQuick.km = kin.value; KmQuick.a = kact(); KmQuick.day = Number(new FormData(kf).get('day'));
+      root.querySelector('#kmQuickInfo').textContent = kmQuickInfo(KmQuick.a);
+      kerr.hidden = true; kin.removeAttribute('aria-invalid');
+    });
+    kf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = Km.add(kact(), kin.value, kmQuickDay());
+      if (!r || !r.ok) {
+        /* Beim Eintragen kann neu gezeichnet worden sein (Zähler voll, Tagesgrenze) */
+        const inp = document.getElementById('kmQuickInput'), box = document.getElementById('kmQuickError');
+        box.textContent = r ? r.error : 'Das hat nicht geklappt.'; box.hidden = false;
+        inp.setAttribute('aria-invalid', 'true'); inp.focus();
+        return;
+      }
+      Object.assign(KmQuick, { a: null, km: '', day: 0, open: false });
+      render();
+      kmToast(r);
+      Device.checkStorage();
+    });
     root.querySelectorAll('.cat-tile').forEach((a) => a.addEventListener('click', () => {
       Object.assign(LibFilter, LIB_ALL, { q: '', open: false, category: a.dataset.cat });
     }));
@@ -5108,9 +5307,7 @@ const AfterRender = {
         return;
       }
       KmDraft.km = ''; KmDraft.d = '';
-      const extra = r.milestones.length ? ` Meilenstein ${r.milestones[r.milestones.length - 1][0]} km: +${r.milestones.reduce((x, [, v]) => x + v, 0)} XP!` : '';
-      const badges = r.newBadges.map((id) => BADGES.find((b) => b.id === id).title);
-      toast(`${kmText(r.entry.km)} eingetragen.${extra}${badges.length ? ` Neues Badge: ${badges.join(', ')}.` : ''}${r.levelAfter > r.levelBefore ? ` Level ${r.levelAfter}!` : ''}`, 'success');
+      kmToast(r);
       Device.checkStorage();
     });
     root.querySelectorAll('.km-del').forEach((b) => b.addEventListener('click', async () => {
@@ -5144,6 +5341,7 @@ const AfterRender = {
       const fd = new FormData(sports);
       Profile.save({ sports: fd.getAll('sport'), favoriteCategory: fd.get('fav') || null });
       toast('Sportarten gespeichert.', 'success');
+      location.hash = '#/profile';
     });
     const form = root.querySelector('#profileForm');
     if (!form) return;
@@ -5210,6 +5408,7 @@ const AfterRender = {
       /* Mit eigenem Bild bleibt die bisherige Figur im Spielstand, sie gilt in Sicherungen */
       Profile.save({ name: v.value, color: Number(fd.get('color')), avatar: own ? undefined : fd.get('avatar') || null, ageGroup: fd.get('age') || null });
       toast('Profil gespeichert.', 'success');
+      location.hash = '#/profile';
     });
   },
   share(root) {
@@ -5441,23 +5640,31 @@ const AfterRender = {
       input.focus();
     });
   },
-  tutorial(root, param) {
-    const step = parseInt(root.querySelector('#tour').dataset.step, 10);
-    const go = (k) => { if (k >= 1 && k <= TOUR.length) location.hash = '#/tutorial/' + k; };
-    const skip = root.querySelector('#tourSkip');
-    if (skip) skip.addEventListener('click', () => Tour.finish('#/discover'));
+  tutorial(root) {
+    bindTour(root, 'tutorial', TOUR.length);
     const done = root.querySelector('#tourDone');
     if (done) done.addEventListener('click', () => Tour.finish(Profile.isCustom(Store.get()) ? '#/discover' : '#/profile/edit'));
-    /* Wischen nach links/rechts */
-    let x0 = null;
-    const el = root.querySelector('#tour');
-    el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    el.addEventListener('touchend', (e) => {
-      if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) go(dx < 0 ? step + 1 : step - 1);
+  },
+  start(root) {
+    bindTour(root, 'start', START.length);
+    const form = root.querySelector('#startForm');
+    if (!form) return;
+    const input = root.querySelector('#startName'), err = root.querySelector('#startNameError');
+    form.addEventListener('input', () => {
+      const fd = new FormData(form);
+      Object.assign(StartDraft, { name: fd.get('name'), age: fd.get('age') || '', sports: fd.getAll('sport') });
+      err.textContent = ''; input.removeAttribute('aria-invalid');
     });
-    Tour.keys = (e) => { if (e.key === 'ArrowRight') go(step + 1); if (e.key === 'ArrowLeft') go(step - 1); };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const typed = String(fd.get('name') || '').trim();
+      const v = Profile.validateName(typed);
+      if (typed && !v.ok) { err.textContent = v.error; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      Tour.finish('#/discover');
+      Profile.save({ name: typed ? v.value : undefined, ageGroup: fd.get('age') || null, sports: fd.getAll('sport') });
+      Object.assign(StartDraft, { name: null, age: null, sports: null });
+    });
   },
   design(root) {
     root.querySelector('#demoBurst').addEventListener('click', () => {
@@ -5491,31 +5698,39 @@ function renderHeader() {
   document.getElementById('xpPillLevel').textContent = computeProgress(s).level.level;
   document.getElementById('xpPillXp').textContent = `${s.xp} XP`;
 }
-/* Eingabe merken, wenn die Ansicht neu gezeichnet wird (z. B. Schritt abhaken) */
+/* Eingabe merken, wenn die Ansicht neu gezeichnet wird (z. B. nach dem Speichern in einem anderen Tab) */
 const RunDraft = { id: null, value: '' };
 const RunTimer = (() => { let t = null; return { set(x) { clearInterval(t); t = x; }, clear() { clearInterval(t); t = null; } }; })();
 let lastRoute = null;
-const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Sicherung laden', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', help: 'Hilfe', km: 'Kilometer' };
+/* Liste merkt sich die Stelle (Phase 35): Zurück aus einer Challenge führt dorthin, wo man sie geöffnet hat */
+const ListPos = { key: null, y: 0 };
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const ROUTE_TITLES = { discover: 'Entdecken', challenges: 'Challenges', challenge: 'Challenge', run: 'Läuft', done: 'Geschafft', progress: 'Fortschritt', profile: 'Profil', restore: 'Sicherung laden', invite: 'Herausforderung', reply: 'Antwort', groups: 'Gruppen', group: 'Gruppe', privacy: 'Datenschutz', join: 'Gruppe beitreten', wall: 'Gruppenwand', design: 'Designsystem', cards: 'Alle Karten', share: 'Karte teilen', tutorial: 'Tutorial', start: 'Willkommen', help: 'Hilfe', km: 'Kilometer' };
 const SUB_TITLES = { 'progress/badges': 'Badges', 'progress/verlauf': 'Verlauf', 'profile/edit': 'Profil bearbeiten', 'profile/sport': 'Deine Sportarten', 'profile/backup': 'Sicherung', 'profile/settings': 'Einstellungen & Hilfe' };
 function render() {
   const { name: route, param, key } = parseRoute();
+  const isTour = route === 'tutorial' || route === 'start';
   RunTimer.clear();
   const view = document.getElementById('view');
-  document.body.classList.toggle('is-tour', route === 'tutorial');
-  if (route !== 'tutorial') Tour.keys = null;
+  document.body.classList.toggle('is-tour', isTour);
+  if (!isTour) Tour.keys = null;
   if (route !== 'done') Party.stop();
-  if (route !== 'help' && route !== 'tutorial') { HelpState.from = key || '#/discover'; HelpState.tab = route; }
+  if (route !== 'help' && !isTour) { HelpState.from = key || '#/discover'; HelpState.tab = route; }
   if (route === 'help' && key !== lastRoute) HelpState.open = new Set([param]);
+  const from = lastRoute || '';
+  if (key !== lastRoute && route === 'challenge' && !/^#\/(challenge|run|done)\b/.test(from)) { ListPos.key = from; ListPos.y = window.scrollY; }
+  const back = key !== lastRoute && from.startsWith('#/challenge/') && key === ListPos.key ? ListPos.y : 0;
   view.innerHTML = Views[route](param);
   if (key !== lastRoute) {
     view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0);   /* Zurück in die Liste: unten, nach AfterRender */
     /* Für Bildschirmleser: neue Seite ansagen, Fokus an den Anfang (nicht beim ersten Laden) */
     if (lastRoute !== null) view.focus({ preventScroll: true });
     lastRoute = key;
     document.title = `${SUB_TITLES[`${route}/${param}`] || ROUTE_TITLES[route] || 'Start'} · REAL LIFE`;
   }
   if (AfterRender[route]) AfterRender[route](view, param);
+  if (back) window.scrollTo(0, back);
   renderTabs(route === 'help' ? HelpState.tab : route);
   renderHeader();
   const hb = document.getElementById('helpBtn'), topic = route === 'help' ? param : helpTopic(route, param);

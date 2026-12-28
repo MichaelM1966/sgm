@@ -73,7 +73,7 @@ function check(id, name, ok, detail) {
     return { n: CHALLENGES.length, unique: ids.size === CHALLENGES.length, valid,
       cats: new Set(CHALLENGES.map((c) => c.category)).size, diffs: new Set(CHALLENGES.map((c) => c.difficulty)).size };
   });
-  check('2.1', '122 Challenges (ab Phase 21), Pflichtfelder gültig, IDs eindeutig', lib.n === 122 && lib.unique && lib.valid, JSON.stringify(lib));
+  check('2.1', '133 Challenges (ab Phase 34), Pflichtfelder gültig, IDs eindeutig', lib.n === 133 && lib.unique && lib.valid, JSON.stringify(lib));
   check('2.2', 'Alle 5 Kategorien (ab Phase 20) und 3 Stufen', lib.cats === 5 && lib.diffs === 3);
   check('2.3', 'Empfehlungen: 3 verschiedene Kategorien, ohne Zufall', await pg.evaluate(() => {
     const s = Store.get(); const a = recommendations(s, 3, new Date('2027-01-05')); const b = recommendations(s, 3, new Date('2027-01-05'));
@@ -117,7 +117,7 @@ function check(id, name, ok, detail) {
   for (const [id, t] of all) await finish(id, t === 'CONFIRM' ? null : 10);
   await finish(all[0][0], null);
   const p4 = await pg.evaluate(() => { const p = computeProgress(Store.get()); return { xp: p.xp, stored: Store.get().xp, lv: p.level.level, badges: Object.keys(Store.get().badges).length }; });
-  check('4.1', 'Alle 122 Challenges + 1 Wiederholung = 4400 XP, Level 35, 15 Badges', p4.xp === 4400 && p4.stored === 4400 && p4.lv === 35 && p4.badges === 15, JSON.stringify(p4));
+  check('4.1', 'Alle 133 Challenges + 1 Wiederholung = 4800 XP, Level 37, 15 Badges', p4.xp === 4800 && p4.stored === 4800 && p4.lv === 37 && p4.badges === 15, JSON.stringify(p4));
 
   /* ---------- Phase 5: Fortschritt und Profil ---------- */
   await go('#/progress/badges');
@@ -741,16 +741,16 @@ function check(id, name, ok, detail) {
   await go14(); await p14.evaluate(() => localStorage.clear()); await p14.reload(); await p14.waitForSelector('#view > *');
   const lib14 = await p14.evaluate(() => {
     const per = {}; CHALLENGES.filter((c) => c.sport).forEach((c) => { per[c.sport] = (per[c.sport] || []).concat(c.difficulty); });
-    const mix = Object.values(per).every((d) => d.length === 10 && d.includes('EASY') && d.includes('MEDIUM') && d.includes('HARD'));
+    const mix = Object.values(per).every((d) => d.length >= 10 && d.includes('EASY') && d.includes('MEDIUM') && d.includes('HARD'));
     return { core: CORE.length, sports: Object.keys(per).length, all8: Object.keys(per).every((k) => CONFIG.sports[k]), mix, schn: CHALLENGES.filter((c) => c.schnupper).length,
       schnCourage: CHALLENGES.filter((c) => c.schnupper).every((c) => c.skills[0] === 'COURAGE' && !c.sport && !c.ages),
       adult: CHALLENGES.filter((c) => c.ages).map((c) => c.id + ':' + c.ages.join()).sort().join() };
   });
-  check('14.1', 'Bibliothek: 32 Kern (ab Phase 21), 8 Sportarten mit je 10 (alle Aufwände), 10 Schnupper, 3 nur für Erwachsene',
-    lib14.core === 32 && lib14.sports === 8 && lib14.all8 && lib14.mix && lib14.schn === 10 && lib14.schnCourage && lib14.adult === 'la-langstrecke:ERWACHSEN,ra-statt-auto:ERWACHSEN,ra-tour:ERWACHSEN', JSON.stringify(lib14));
+  check('14.1', 'Bibliothek: 39 Kern (ab Phase 34), 8 Sportarten mit mindestens 10 (alle Aufwände), 10 Schnupper, 4 nur für Erwachsene, Längerer Lauf ab Jugend',
+    lib14.core === 39 && lib14.sports === 8 && lib14.all8 && lib14.mix && lib14.schn === 10 && lib14.schnCourage && lib14.adult === 'la-laenger:JUGEND,ERWACHSEN,la-langstrecke:ERWACHSEN,ra-lange-tour:ERWACHSEN,ra-statt-auto:ERWACHSEN,ra-tour:ERWACHSEN', JSON.stringify(lib14));
   await go14('#/challenges');
   const n14a = await p14.locator('.challenge-card').count();
-  check('14.2', 'Neues Profil: 42 Challenges (Kern und Schnupper), keine Sportart-Extras', n14a === 42 && await p14.evaluate(() => visibleChallenges(Store.get()).every((c) => !c.sport)), n14a);
+  check('14.2', 'Neues Profil: 49 Challenges (Kern und Schnupper), keine Sportart-Extras', n14a === 49 && await p14.evaluate(() => visibleChallenges(Store.get()).every((c) => !c.sport)), n14a);
   await go14('#/discover');
   check('14.3', 'Entdecken lädt zum Wählen der Sportarten ein', await p14.locator('#sportTeaser').count() === 1);
   await p14.click('#sportTeaser');
@@ -772,10 +772,10 @@ function check(id, name, ok, detail) {
   await p14.click('.chip-filter[data-group="sport"][data-val="TENNIS"]');
   const nTen = await p14.locator('.challenge-card').count();
   const chipTen = await p14.locator('.challenge-card .chip-sport', { hasText: 'Tennis' }).count();
-  check('14.6', 'Jugend mit Tennis und Laufen: 61 Challenges, ohne Langstrecke; Filter Tennis = 10 mit Sportart-Chip', n14b === 61 && hasLang === 0 && nTen === 10 && chipTen === 10, `${n14b},${hasLang},${nTen},${chipTen}`);
+  check('14.6', 'Jugend mit Tennis und Laufen: 69 Challenges, ohne Langstrecke; Filter Tennis = 10 mit Sportart-Chip', n14b === 69 && hasLang === 0 && nTen === 10 && chipTen === 10, `${n14b},${hasLang},${nTen},${chipTen}`);
   await p14.click('.chip-filter[data-group="sport"][data-val="ALL"]');
   await p14.evaluate(() => Profile.save({ name: 'Sportler', color: 0, favoriteCategory: null, ageGroup: 'ERWACHSEN' }));
-  check('14.7', 'Erwachsen sieht die Langstrecke', await p14.evaluate(() => visibleChallenges(Store.get()).some((c) => c.id === 'la-langstrecke') && visibleChallenges(Store.get()).length === 62));
+  check('14.7', 'Erwachsen sieht die Langstrecke', await p14.evaluate(() => visibleChallenges(Store.get()).some((c) => c.id === 'la-langstrecke') && visibleChallenges(Store.get()).length === 70));
   const kid = await p14.evaluate(() => visibleChallenges({ completed: {}, profile: { sports: ['RADFAHREN'], ageGroup: 'KIND' } }).filter((c) => c.sport === 'RADFAHREN').map((c) => c.id).join());
   const none = await p14.evaluate(() => visibleChallenges({ completed: {}, profile: { sports: Object.keys(CONFIG.sports), ageGroup: null } }).some((c) => c.ages));
   check('14.8', 'Kind mit Radfahren: nur Rad-Challenges ohne Straße; ohne Altersgruppe nichts nur für Erwachsene', kid === 'ra-check,ra-parcours,ra-runden,ra-bremsen,ra-handzeichen,ra-flicken,ra-schalten,ra-ausflug' && !none, kid);
@@ -783,7 +783,7 @@ function check(id, name, ok, detail) {
   const keep = await p14.evaluate(() => ({ vis: visibleChallenges(Store.get()).some((c) => c.id === 'te-ball-tippen'), other: visibleChallenges(Store.get()).some((c) => c.id === 'te-wandschlaege'), xp: Store.get().xp }));
   check('14.9', 'Sportart abgewählt: Geschafftes bleibt sichtbar und zählt, der Rest verschwindet', keep.vis && !keep.other && keep.xp === 20, JSON.stringify(keep));
   const badge14 = await p14.evaluate(() => { const s = Store.get(); const p = computeProgress(s); const b = BADGES.find((x) => x.id === 'komplett'); return { total: p.total, target: badgeProgress(b, p).target, out: p.outdoorTotal }; });
-  check('14.10', 'Badge Komplett und Draußen zuhause zählen nur, was zum Profil passt', badge14.total === badge14.target && badge14.total === 53 && badge14.out === 12, JSON.stringify(badge14));
+  check('14.10', 'Badge Komplett und Draußen zuhause zählen nur, was zum Profil passt', badge14.total === badge14.target && badge14.total === 60 && badge14.out === 13, JSON.stringify(badge14));
   const rec14 = await p14.evaluate(() => { const s = Store.get(); return recommendations(s, 3, new Date('2027-01-05')).every((c) => visibleChallenges(s).includes(c)); });
   check('14.11', 'Empfehlungen nur aus passenden Challenges', rec14);
   const wk14 = await p14.evaluate(() => { let ok = true; for (let i = 0; i < 300; i++) { const c = Group.weekChallenge('G' + i + 'XYZ', new Date(2027, 0, 1 + i)); if (!isCore(c) && !c.schnupper) ok = false; } return ok; });
@@ -875,7 +875,7 @@ function check(id, name, ok, detail) {
   await p16.click('#kmSave');
   await p16.waitForSelector('#kmList');
   const s16a = await p16.evaluate(() => { const s = Store.get(); return { n: s.km.length, km: s.km[0].km, a: s.km[0].a, d: s.km[0].d === isoDay(), xp: s.xp, b: !!s.badges['km-start'] }; });
-  check('16.2', 'Laufen 5,5 km eintragen: Summe, Liste, Badge „Erster Kilometer“, noch keine XP', s16a.n === 1 && s16a.km === 5.5 && s16a.a === 'LAUFEN' && s16a.d && s16a.xp === 0 && s16a.b && (await p16.locator('#kmTotal').innerText()) === '5,5 km', JSON.stringify(s16a));
+  check('16.2', 'Laufen 5,5 km eintragen: Summe, Liste, Badge „Erster Kilometer“, Meilenstein 5 km = 5 XP (ab 0.34.0)', s16a.n === 1 && s16a.km === 5.5 && s16a.a === 'LAUFEN' && s16a.d && s16a.xp === 5 && s16a.b && (await p16.locator('#kmTotal').innerText()) === '5,5 km', JSON.stringify(s16a));
   const v16 = await p16.evaluate(() => {
     const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };
     return [Km.validate('LAUFEN', 'abc', day(0)).ok, Km.validate('LAUFEN', '0', day(0)).ok, Km.validate('LAUFEN', '101', day(0)).ok, Km.validate('LAUFEN', '5', day(1)).ok,
@@ -888,22 +888,22 @@ function check(id, name, ok, detail) {
   await p16.click('#kmSave');
   await p16.waitForSelector('.toast');
   const s16b = await p16.evaluate(() => ({ xp: Store.get().xp, all: kmTotals(Store.get()).all, rad: kmTotals(Store.get()).RAD, toast: document.querySelector('.toast') && document.querySelector('.toast').textContent }));
-  check('16.4', 'Meilenstein 10 km: +10 XP und Hinweis, Rad zählt in der eigenen Summe', s16b.xp === 10 && s16b.all === 10 && s16b.rad === 4.5 && /Meilenstein 10 km/.test(s16b.toast), JSON.stringify(s16b));
+  check('16.4', 'Meilenstein 10 km: +10 XP und Hinweis, Rad zählt in der eigenen Summe', s16b.xp === 15 && s16b.all === 10 && s16b.rad === 4.5 && /Meilenstein 10 km/.test(s16b.toast), JSON.stringify(s16b));
   const s16c = await p16.evaluate(() => { Km.add('RAD', '90', isoDay()); const s = Store.get(); const p = computeProgress(s); return { xp: s.xp, pxp: p.xp, lv: p.level.level, b: !!s.badges.kilometerfresser, ms: document.querySelectorAll('#kmMilestones .is-done').length }; });
   await go16('#/km');
-  const done16 = await p16.locator('#kmMilestones .is-done').count();
-  check('16.5', '100 km: Meilensteine 10/25/50/100 = 100 XP (nicht pro km), Badge Kilometerfresser, 4 Meilensteine abgehakt', s16c.xp === 100 && s16c.pxp === 100 && s16c.b && done16 === 4, JSON.stringify(s16c) + done16);
+  const done16 = await p16.locator('#kmAll .is-done').count(); const next16 = await p16.locator('#kmMilestones > .list .list-item').count();
+  check('16.5', '100 km: Meilensteine 5/10/25/50/75/100 = 105 XP (nicht pro km), Badge Kilometerfresser, 6 abgehakt, die nächsten 3 stehen oben', s16c.xp === 105 && s16c.pxp === 105 && s16c.b && done16 === 6 && next16 === 3, JSON.stringify(s16c) + done16);
   await p16.click('#kmList .km-del >> nth=0');
   await p16.click('dialog button[value=yes]');
   await p16.waitForFunction(() => Store.get().km.length === 2);
   const s16d = await p16.evaluate(() => ({ all: kmTotals(Store.get()).all, xp: Store.get().xp, b: !!Store.get().badges.kilometerfresser }));
-  check('16.6', 'Eintrag löschen (mit Rückfrage): Summe und XP sinken, Badge Kilometerfresser geht ohne die 100 km wieder weg (ab Phase 18)', s16d.all === 10 && s16d.xp === 10 && !s16d.b, JSON.stringify(s16d));
+  check('16.6', 'Eintrag löschen (mit Rückfrage): Summe und XP sinken, Badge Kilometerfresser geht ohne die 100 km wieder weg (ab Phase 18)', s16d.all === 10 && s16d.xp === 15 && !s16d.b, JSON.stringify(s16d));
   const san16 = await p16.evaluate(() => {
     const good = { id: 'k1', a: 'RAD', km: 12.34, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' };
     const r = Backup.sanitize({ app: 'reallife', format: 1, data: { schemaVersion: 8, profile: { name: 'Km' }, completed: {}, history: [], badges: {}, km: [good, good, { id: 'k2', a: 'FLUG', km: 5, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' }, { id: 'k3', a: 'RAD', km: 9999, d: '2026-12-01', at: '2026-12-01T10:00:00.000Z' }, { id: '<b>', a: 'LAUFEN', km: 5, d: 'gestern', at: 'x' }, 'Quatsch'] } });
     return { n: r.state.km.length, km: r.state.km[0] && r.state.km[0].km, xp: r.state.xp };
   });
-  check('16.7', 'Sicherung: Kilometer bleiben, Doppelte, falsche Aktivität, zu viel, kaputtes Datum werden verworfen; XP neu berechnet', san16.n === 1 && san16.km === 12.3 && san16.xp === 10, JSON.stringify(san16));
+  check('16.7', 'Sicherung: Kilometer bleiben, Doppelte, falsche Aktivität, zu viel, kaputtes Datum werden verworfen; XP neu berechnet', san16.n === 1 && san16.km === 12.3 && san16.xp === 15, JSON.stringify(san16));
   const v7 = { schemaVersion: 7, profile: { name: 'Alt16', sports: [], ageGroup: null }, xp: 0, completed: {}, history: [], badges: {}, active: null, lastResult: null, groups: {} };
   await p16.evaluate((d) => localStorage.setItem('reallife.v1', JSON.stringify(d)), v7);
   await p16.reload(); await p16.waitForSelector('#view > *');
@@ -1163,7 +1163,7 @@ function check(id, name, ok, detail) {
     return { b1, b2, g: s.weekly[Group.weekKey()].g, ok: s.xp === computeProgress(s).xp, inPool: WEEK_POOL.length, schn: WEEK_POOL.some((x) => x.schnupper), grow: s.xp - before };
   });
   check('19.10', 'Wochenchallenge der Gruppe: 20 Bonus-XP einmal pro Woche', grp19.b1 === 20 && grp19.b2 === 0 && grp19.g && grp19.ok, JSON.stringify(grp19));
-  check('19.11', 'Schnupper-Challenges sind im Pool der Wochenchallenge', grp19.schn && grp19.inPool === 42, JSON.stringify(grp19));
+  check('19.11', 'Schnupper-Challenges sind im Pool der Wochenchallenge', grp19.schn && grp19.inPool === 48, JSON.stringify(grp19));
 
   /* Nr. 17 und 13: neue Badges */
   check('19.12', 'Neue Badges: Drei Sterne, 5 Sterne-Challenges, Schnupper, Sportart komplett, Gruppe, Herausforderer', await p19.evaluate(() => ['alle-stufen', 'sterne-5', 'schnupper-5', 'sportart-komplett', 'gruppen-woche', 'herausforderer'].every((id) => BADGES.some((b) => b.id === id)) && !!Store.get().badges['alle-stufen'] && !!Store.get().badges['gruppen-woche']));
@@ -1252,7 +1252,7 @@ function check(id, name, ok, detail) {
     const gen = CHALLENGES.filter((c) => c.gen);
     return { core: core.length, gen: gen.length, genCore: gen.every(isCore), neutral: core.every((c) => !c.ages), indoor: core.filter(indoorOk).length, cats: [...new Set(core.map((c) => c.category))].length };
   });
-  check('21.1', 'Kern: 27 Challenges plus 5 für Jung und Alt, für alle Altersgruppen, alle 5 Kategorien', core21.core === 32 && core21.gen === 5 && core21.genCore && core21.neutral && core21.cats === 5, JSON.stringify(core21));
+  check('21.1', 'Kern: 34 Challenges plus 5 für Jung und Alt, für alle Altersgruppen, alle 5 Kategorien', core21.core === 39 && core21.gen === 5 && core21.genCore && core21.neutral && core21.cats === 5, JSON.stringify(core21));
   check('21.2', 'Im Kern gehen mindestens 18 Challenges auch drinnen (Winter)', core21.indoor >= 18, String(core21.indoor));
   await go21('#/challenges');
   await p21.click('.chip-filter[data-group="sport"][data-val="GEN"]');
@@ -1269,7 +1269,7 @@ function check(id, name, ok, detail) {
   check('21.5', 'Erwachsen: eigener Titel und Stufentext, sonst die bisherigen', kid21.h === 'Neuer Spielort' && ad21.h === 'Neuer Bewegungsort' && /noch nie Sport gemacht/.test(ad21.g), JSON.stringify([kid21, ad21]));
   await go21('#/challenge/bw-draussen-30');
   check('21.6', 'Erwachsen: Beschreibung ohne Roller', !/Roller/.test(await p21.locator('.card-hero').innerText()) && /Garten/.test(await p21.locator('.card-hero').innerText()));
-  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 9 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
+  check('21.7', 'Alle Erwachsenen-Texte zeigen auf vorhandene Stufen', await p21.evaluate(() => CHALLENGES.filter((c) => c.adult).length === 12 && CHALLENGES.filter((c) => c.adult).every((c) => Object.keys(c.adult.stages || {}).every((k) => k in CONFIG.stages))));
   /* Neue Anzahl-Challenge */
   const cnt21 = await p21.evaluate(() => { Run.start('ge-zielwurf', 'MEDIUM'); Run.complete('ge-zielwurf', 12); return Store.get().completed['ge-zielwurf'].value; });
   check('21.8', 'Zielwurf fragt Treffer ab', cnt21 === 12);
@@ -1892,8 +1892,62 @@ function check(id, name, ok, detail) {
     if (!await p33.evaluate((u) => { const r = document.querySelector('.input-row'); const s = r.querySelector('span'); return s.textContent === u && s.getBoundingClientRect().right <= r.getBoundingClientRect().right + 0.5 && r.querySelector('input').getBoundingClientRect().width >= 80; }, unit)) out33.push(unit);
   }
   check('33.13', 'Ergebnisfeld: jede Einheit bleibt bei 320 px in der Karte', units33.length > 10 && !out33.length, out33.join());
+  /* 0.33.3: Dauer, Erwachsene, Balance, Hinweise */
+  const bal33 = await p33.evaluate(() => {
+    const by = (id) => CHALLENGE_BY_ID[id];
+    /* Wände: 10 Min. zählen plus Vorbereitung; Fahrtspiel: Einlaufen kommt dazu; Barfuß: Wiese absuchen kommt dazu; Laufen/Gehen und Pausen nennen Abschnitte */
+    const skip = ['sk-wand-schwach', 'la-fahrtspiel', 'la-lauf-geh', 'la-barfuss', 'bw-pause'];
+    const dur = CHALLENGES.filter((c) => { const m = c.stages.MEDIUM.match(/(\d+) Minuten/); return m && !skip.includes(c.id) && +m[1] !== c.durationMin; }).map((c) => c.id);
+    const text = (c) => [desc(c)].concat(stepsOf(c), safetyOf(c) || '', Object.keys(CONFIG.stages).map((k) => stageText(c, k))).join(' ');
+    const hits = () => CHALLENGES.filter((c) => /zu Hause Bescheid|Erlaubnis/.test(text(c))).length;
+    const age = Store.get().profile.ageGroup;
+    Store.update((s) => { s.profile.ageGroup = 'KIND'; }); const kid = hits();
+    Store.update((s) => { s.profile.ageGroup = 'ERWACHSEN'; }); const adult = hits();
+    const len = CHALLENGES.every((c) => stepsOf(c).length === c.steps.length);
+    Store.update((s) => { s.profile.ageGroup = age; });
+    const sports = Object.keys(CONFIG.sports).every((sp) => { const l = CHALLENGES.filter((c) => c.sport === sp); const n = (d) => l.filter((c) => c.difficulty === d).length; const xp = l.reduce((a, c) => a + c.xp, 0); return n('EASY') >= 4 && n('MEDIUM') >= 4 && n('HARD') >= 2 && xp >= 380 && xp <= 450; });
+    return { dur, kid, adult, len, sports, xp: ['la-zusammen', 'gen-spaziergang', 'la-kraeftigung'].map((i) => by(i).xp).join(),
+      safe: ['la-lauf-abc', 'te-volley', 'ra-check', 'ge-zielpaesse'].every((i) => by(i).safety) && /nur mit Hilfe/.test(by('tu-rolle').safety),
+      tags: by('tu-rolle').gear && by('te-schattenschlaege').gear && ['tu-rolle', 'tu-bruecke', 'tu-handstand-wand'].every((i) => by(i).with === 'ANY') };
+  });
+  check('33.14', 'Dauer passt zur Stufe Mittel', !bal33.dur.length, bal33.dur.join());
+  check('33.15', 'Erwachsene lesen nichts von „zu Hause Bescheid“ oder „Erlaubnis“, Kinder schon', bal33.adult === 0 && bal33.kid >= 7 && bal33.len, JSON.stringify([bal33.kid, bal33.adult, bal33.len]));
+  check('33.16', 'Je Sportart mindestens 4 klein, 4 mittel, 2 groß mit 380 bis 450 XP; neue XP stimmen', bal33.sports && bal33.xp === '40,40,20', bal33.xp);
+  check('33.17', 'Neue Sicherheitshinweise und Markierungen', bal33.safe && bal33.tags);
   check('33.9', 'Version mit Cache, keine Fehler in der Konsole (Phase 33)', err33.length === 0 && await p33.evaluate(() => CONFIG.phase >= 33) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p33.evaluate(() => CONFIG.appVersion)}'`), err33.join(' | '));
   await c33.close();
+
+  /* ---------- Phase 34: kleinere Schritte, klare Anleitungen, 11 neue Challenges ---------- */
+  const c34 = await browser.newContext({ viewport: { width: 320, height: 700 } });
+  const p34 = await c34.newPage();
+  const err34 = [];
+  p34.on('pageerror', (e) => err34.push(e.message));
+  p34.on('console', (m) => { if (m.type() === 'error') err34.push(m.text()); });
+  await p34.goto(BASE + '#/km'); await p34.waitForSelector('#kmMilestones');
+  const r34 = await p34.evaluate(() => {
+    const old = [[10, 10], [25, 20], [50, 30], [100, 40], [250, 50], [500, 60], [1000, 80], [2500, 100]];
+    const ms = CONFIG.km.milestones;
+    const oldXp = (t) => old.filter(([m]) => t >= m).reduce((a, [, x]) => a + x, 0);
+    const less = []; for (let t = 0; t <= 2600; t++) if (kmXp(t) < oldXp(t)) less.push(t);
+    const steps = CHALLENGES.flatMap((c) => [c].concat(c.adult && c.adult.steps ? [{ id: c.id, steps: c.adult.steps }] : []).flatMap((x) => x.steps.filter((t) => /deiner? Stufe|ist erlaubt|sind erlaubt/.test(t)).map(() => c.id)));
+    const neu = ['bw-geh-km', 'ge-luftballon', 'fi-sitzen', 'tm-schnitzeljagd', 'tm-fangspiele', 'ou-saubere-runde', 'ou-schnee', 'fb-lauf-ball', 'ba-dribbel-lauf', 'la-laenger', 'ra-lange-tour'];
+    /* Wochenchallenge: vor 2026-W53 wie bisher (42 im Topf), danach mit den neuen, Schnee nie */
+    const w52 = weekPool('2026-W52'), w53 = weekPool('2026-W53');
+    const july = new Date('2027-07-07'); const rec = recommendations({ completed: {}, profile: { sports: [], ageGroup: null } }, 48, july).map((c) => c.id);
+    const twice = []; for (let i = 0; i < 60; i++) { const a = new Date(2026, 11, 14 + i * 7), b = new Date(2026, 11, 21 + i * 7); if (Group.weekChallenge('ABC234', a) === Group.weekChallenge('ABC234', b)) twice.push(i); }
+    const kid = visibleChallenges({ completed: {}, profile: { sports: ['LAUFEN', 'RADFAHREN'], ageGroup: 'KIND' } }).map((c) => c.id);
+    return { n: ms.length, first: ms[0][0], asc: ms.every(([m], i) => !i || m > ms[i - 1][0]), less, steps, neu: neu.every((id) => CHALLENGE_BY_ID[id] && CHALLENGE_BY_ID[id].safety && CHALLENGE_TAGS[id]),
+      pool: [w52.length, w53.length, w53.some((c) => c.season)].join(), rec: rec.length === 48 && !rec.includes('ou-schnee') && computeProgress({ completed: {}, profile: { sports: [], ageGroup: null } }).total === 48, twice, kid: kid.includes('la-laenger') || kid.includes('ra-lange-tour'),
+      bike: CHALLENGE_BY_ID['fb-lauf-ball'].category + CHALLENGE_BY_ID['ba-dribbel-lauf'].category };
+  });
+  check('34.1', '16 Meilensteine ab 5 km, aufsteigend, nirgends weniger XP als vorher', r34.n === 16 && r34.first === 5 && r34.asc && !r34.less.length, r34.less.slice(0, 5).join());
+  check('34.2', 'Kein Schritt sagt nur „wie in deiner Stufe“ oder „ist erlaubt“', !r34.steps.length, r34.steps.join());
+  check('34.3', '11 neue Challenges mit Hinweis und Markierung; Fußball und Basketball haben Bewegung; lange Strecken nicht für Kinder', r34.neu && r34.bike === 'BEWEGUNGBEWEGUNG' && !r34.kid);
+  check('34.4', 'Wochenchallenge wechselt nicht mitten in der Woche (neue erst ab 2026-W53), nie zweimal dieselbe; Schnee nie als Vorgabe', r34.pool === '42,48,false' && !r34.twice.length && r34.rec, JSON.stringify(r34));
+  await p34.click('#kmMsMore summary');
+  check('34.5', 'Meilensteine: 3 nächste sichtbar, alle 16 zum Aufklappen, passt auf 320 px', await p34.locator('#kmAll .list-item:visible').count() === 16 && await p34.locator('#kmMilestones > .list .list-item').count() === 3 && await p34.evaluate(() => document.documentElement.scrollWidth <= 320));
+  check('34.6', 'Version mit Cache, keine Fehler in der Konsole (Phase 34)', err34.length === 0 && await p34.evaluate(() => CONFIG.phase >= 34) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p34.evaluate(() => CONFIG.appVersion)}'`), err34.join(' | '));
+  await c34.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);

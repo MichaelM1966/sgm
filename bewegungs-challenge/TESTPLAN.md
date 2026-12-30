@@ -600,3 +600,22 @@ Angepasst: 6.8 (Größengrenze 440 KB). Am echten Handy prüfen: `GERAETETEST.md
 | 35.15 | Version mit Cache, keine Fehler in der Konsole (Phase 35) | bestanden |
 
 Ersetzt: 18.12 (Schritte abhaken), 18.13 und 33.10 (Nachfrage unter 2 Minuten).
+
+
+## Phase 36 (0.36.0)
+
+| Nr. | Prüfung | Ergebnis |
+|---|---|---|
+| 36.1 | Bibliothek: je Kategorie 3 Challenges, „Alle anzeigen“ öffnet die ganze Kategorie | bestanden |
+| 36.2 | Mit Filter oder Suche stehen alle Treffer ungekürzt da | bestanden |
+| 36.3 | Geschaffte Challenges rutschen in der Kategorie nach hinten | bestanden |
+| 36.4 | Badges: geschaffte und die nächsten 3 offen, alle anderen zum Aufklappen | bestanden |
+| 36.5 | Skills nur noch auf der Karte, die Hilfe erklärt die Kürzel | bestanden |
+| 36.6 | Avatare: freie und die nächsten 2, der Rest zum Aufklappen, die eigene Figur bleibt sichtbar | bestanden |
+| 36.7 | Wochenziel: setzen, zählt mit, geschafft wird gemeldet, keine Extra-XP | bestanden |
+| 36.8 | Neue Woche beginnt bei 0 ohne Verlust, Sicherung behält das Ziel, falsche Werte fallen weg, abschaltbar | bestanden |
+| 36.9 | Rückmeldung: ohne Adresse unsichtbar, sonst fertige E-Mail mit Challenge und Stufe, ohne Namen | bestanden |
+| 36.10 | Datenschutzseite nennt Rückmeldung und Wochenziel, Einstellungen bieten „Idee oder Fehler melden“ | bestanden |
+| 36.11 | QR-Schilder: alle 10 Challenges öffnen sich auch auf einem neuen Handy direkt | bestanden |
+| 36.12 | Gekürzte Seiten passen auf 320 px, Tippflächen mind. 44 px | bestanden |
+| 36.13 | Version mit Cache, keine Fehler in der Konsole (Phase 36) | bestanden |

@@ -338,3 +338,9 @@ Wunsch Michael: Die App muss mit wenigen Handgriffen funktionieren.
 - `sendNamed` fragt den Spitznamen ab, wenn er beim Verschicken fehlt. Neue Teilen-Knöpfe darüber laufen lassen.
 - `START` ist der kurze Einstieg, `TOUR` das ganze Tutorial. Beide nutzen `tourPage` und `bindTour`.
 - `ListPos` merkt sich die Stelle der Liste, aus der eine Challenge geöffnet wurde.
+
+## Phase 36 – Kürzere Seiten, Wochenziel, Rückmeldung (30.12.2026)
+Entscheidungen Michael: ein Launch mit allem, lange Seiten einklappen, dazu Rückmeldung, QR-Schilder und Wochenziel.
+- `libGroups` kürzt nur ohne Suche und Filter und ab 13 Treffern. `LibOpen` gilt für diese Sitzung.
+- `profile.weekGoal` (0 bis 3) steht im Spielstand und in der Sicherung, `weekCount` zählt aus der Historie.
+- Offen: öffentliche Vereins-E-Mail für `feedbackMail` und `privacyContact`.

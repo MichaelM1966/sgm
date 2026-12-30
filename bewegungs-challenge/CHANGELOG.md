@@ -1,5 +1,14 @@
 # CHANGELOG – REAL LIFE Prototyp 1
 
+## 0.36.0 – 30.12.2026 – Phase 36 (Kürzere Seiten, Wochenziel, Rückmeldung, Wunsch Michael)
+- Challenges: Ohne Suche und Filter zeigt jede Kategorie zuerst 3 Challenges, offene zuerst. „Alle anzeigen“ öffnet die ganze Kategorie.
+- Badges: geschaffte und die nächsten 3, die am weitesten sind. Der Rest ist zum Aufklappen.
+- Avatare: freie Figuren und die nächsten 2, höhere Level zum Aufklappen.
+- Fortschritt: Der Block „Skills“ entfällt, die Skills stehen auf der Spielerkarte. Die Hilfe erklärt die Kürzel.
+- Neu: freiwilliges Wochenziel (1, 2 oder 3 Challenges) in der Level-Karte auf Entdecken. Keine XP, keine Serie, montags beginnt es neu.
+- Neu: Rückmeldung nach einer neuen Challenge und „Idee oder Fehler melden“ in den Einstellungen, als fertige E-Mail. Bleibt unsichtbar, bis `CONFIG.feedbackMail` eine Adresse hat.
+- Spielstand-Version bleibt 10. Tests: 13 neue Prüfungen (36.1–36.13), insgesamt 380. Angepasst: 13.7, 14.2, 14.6, 19.6, 22.3, 28.6, 33.11, 35.12.
+
 ## 0.35.0 – 24.12.2026 – Phase 35 (Weniger Handgriffe, Wunsch Michael)
 - Abschließen: Ein Tipp auf „Geschafft“ genügt, der Knopf ist immer sichtbar. Schritte sind nur noch Anleitung, das Ergebnis ist freiwillig und lässt sich auf der Erfolgsseite nachtragen. Ersetzt die Entscheidung vom 22.12. (erst alle Schritte abhaken, Nachfrage unter 2 Minuten).
 - Neu: „Schon gemacht“ auf der Challenge-Seite trägt direkt ein. Eine andere laufende Challenge läuft weiter.

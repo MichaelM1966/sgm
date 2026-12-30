@@ -1,4 +1,4 @@
-/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–35).
+/* Wiederholbare Tests für den REAL-LIFE-Prototyp (Phasen 1–36).
    Start im Ordner bewegungs-challenge:  node tests/e2e.js
    Braucht Node 18+ und Playwright mit Chromium (npm i -D playwright && npx playwright install chromium).
    Ein kleiner Webserver wird im Test selbst gestartet, damit auch der Offline-Betrieb geprüft wird. */
@@ -53,6 +53,9 @@ function check(id, name, ok, detail) {
   const fresh = async () => { await go(); await pg.evaluate(() => { localStorage.clear(); }); await pg.reload(); await pg.waitForSelector('#view > *'); };
   /* Stufe = Aufwand der Challenge, damit „Große Nummer“ wie vor Phase 8 erreichbar bleibt */
   const finish = (id, val, stage) => pg.evaluate(([id, val, stage]) => { Run.start(id, stage || CHALLENGE_BY_ID[id].difficulty); return Run.complete(id, val); }, [id, val, stage]);
+
+  /* Ab Phase 36 zeigt die Bibliothek je Kategorie erst drei Challenges: alle aufklappen */
+  const openLib = async (p) => { while (await p.locator('[data-lib-more]').count()) await p.locator('[data-lib-more]').first().click(); };
 
   /* ---------- Phase 1: Rahmen ---------- */
   await fresh();
@@ -674,7 +677,7 @@ function check(id, name, ok, detail) {
     return { n: opts.length, locked: opts.filter((i) => i.disabled).map((i) => i.value), named: opts.every((i) => i.getAttribute('aria-label')) };
   });
   const lockedIds = await p13.evaluate(() => CONFIG.avatars.filter((a) => (a.level || 1) > 1).map((a) => a.id));
-  check('13.7', 'Avatar-Auswahl: Buchstabe plus alle Figuren, höhere nur mit Level gesperrt', av13.n === lockedIds.length + 1 + (await p13.evaluate(() => CONFIG.avatars.length)) - lockedIds.length && av13.locked.join() === lockedIds.join() && av13.named, JSON.stringify(av13));
+  check('13.7', 'Avatar-Auswahl: Buchstabe plus alle Figuren, höhere nur mit Level gesperrt', av13.n === lockedIds.length + 1 + (await p13.evaluate(() => CONFIG.avatars.length)) - lockedIds.length && av13.locked.slice().sort().join() === lockedIds.slice().sort().join() && av13.named, JSON.stringify(av13));
   await p13.fill('#nameInput', 'Kicker7');
   await p13.locator('#avatarGrid label[title="Fuchs"]').click();
   const live13 = await p13.locator('#avatarPreview .avatar').innerText();
@@ -748,6 +751,7 @@ function check(id, name, ok, detail) {
   check('14.1', 'Bibliothek: 39 Kern (ab Phase 34), 8 Sportarten mit mindestens 10 (alle Aufwände), 10 Schnupper, 4 nur für Erwachsene, Längerer Lauf ab Jugend',
     lib14.core === 39 && lib14.sports === 8 && lib14.all8 && lib14.mix && lib14.schn === 10 && lib14.schnCourage && lib14.adult === 'la-laenger:JUGEND,ERWACHSEN,la-langstrecke:ERWACHSEN,ra-lange-tour:ERWACHSEN,ra-statt-auto:ERWACHSEN,ra-tour:ERWACHSEN', JSON.stringify(lib14));
   await go14('#/challenges');
+  await openLib(p14);
   const n14a = await p14.locator('.challenge-card').count();
   check('14.2', 'Neues Profil: 49 Challenges (Kern und Schnupper), keine Sportart-Extras', n14a === 49 && await p14.evaluate(() => visibleChallenges(Store.get()).every((c) => !c.sport)), n14a);
   await go14('#/discover');
@@ -766,6 +770,7 @@ function check(id, name, ok, detail) {
   const prof14 = await p14.evaluate(() => Store.get().profile);
   check('14.5', 'Profil speichert mehrere Sportarten und die Altersgruppe', prof14.sports.join() === 'TENNIS,LAUFEN' && prof14.ageGroup === 'JUGEND', JSON.stringify(prof14));
   await go14('#/challenges');
+  await openLib(p14);
   const n14b = await p14.locator('.challenge-card').count();
   const hasLang = await p14.locator('.challenge-card[data-id="la-langstrecke"]').count();
   await p14.click('.chip-filter[data-group="sport"][data-val="TENNIS"]');
@@ -1132,7 +1137,7 @@ function check(id, name, ok, detail) {
   await go19('#/done/' + rep19.id);
   const done19 = await p19.locator('.done-hero').innerText();
   check('19.5', 'Erfolgsseite: neue Stufe mit XP und drei Sternen', /\+\d+ XP/.test(done19) && await p19.locator('#doneKind .stars i.is-on').count() === 3, done19.slice(0, 200));
-  await go19('#/challenges');
+  await go19('#/challenges'); await openLib(p19);
   check('19.6', 'Karte in der Bibliothek zeigt Stufen-Sterne', await p19.locator(`[href="#/challenge/${rep19.id}"] .stars i.is-on`).count() === 3);
 
   /* Nr. 5 und 6: Kurve und Belohnungen */
@@ -1288,6 +1293,7 @@ function check(id, name, ok, detail) {
   });
   check('22.1', '18 Heldenfiguren, 12 sofort frei, 6 ab Level 2 bis 45, Kennungen eindeutig', h22.n === 18 && h22.free === 12 && h22.lv === '2,7,12,18,35,45' && h22.ids, JSON.stringify(h22));
   check('22.2', 'Jede Heldenfigur ist in der Auswahl gezeichnet', h22.drawn);
+  await p22.click('#avatarMore summary');
   check('22.3', 'Auswahl passt auf 320 px, Felder mind. 44 px', await p22.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll('.avatar-opt:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
   await p22.fill('#nameInput', 'Held22');
   await p22.locator('#avatarGrid label[title="Ninja"]').click();
@@ -1572,7 +1578,7 @@ function check(id, name, ok, detail) {
   const none28 = await q28('<b>xyz'); const txt28 = await p28.locator('#libResults').innerText();
   const odd28 = (await q28('???')).length;
   await p28.click('#libClear');
-  check('28.6', 'Kein Treffer: Hinweis, Eingabe bleibt reiner Text; × leert die Suche', none28.length === 0 && odd28 === 0 && /<b>xyz/.test(txt28) && /Nichts gefunden/.test(txt28) && (await ids28()).length > all28 && !await p28.isVisible('#libClear') && await p28.evaluate(() => document.activeElement.id === 'libQ'));
+  check('28.6', 'Kein Treffer: Hinweis, Eingabe bleibt reiner Text; × leert die Suche', none28.length === 0 && odd28 === 0 && /<b>xyz/.test(txt28) && /Nichts gefunden/.test(txt28) && Number((await p28.innerText('#libCount')).split(' ')[0]) > all28 && !await p28.isVisible('#libClear') && await p28.evaluate(() => document.activeElement.id === 'libQ'));
   await q28('wandsitzen'); await p28.click('#libResults .challenge-card'); await p28.waitForSelector('#stageGoal'); await p28.goBack(); await p28.waitForSelector('#libQ');
   const back28 = await p28.inputValue('#libQ');
   await p28.evaluate(() => { location.hash = '#/discover'; }); await p28.click('.cat-tile[data-cat="FITNESS"]'); await p28.waitForSelector('#libQ');
@@ -1864,7 +1870,7 @@ function check(id, name, ok, detail) {
     await go33('#/challenge/' + id); dur33.push((await p33.innerText('#view .chips')).includes(txt));
     await p33.evaluate((x) => Run.start(x, 'EASY'), id); await go33('#/run'); dur33.push((await p33.innerText('#view')).includes('Richtwert ' + txt));
   }
-  await go33('#/challenges'); dur33.push(await p33.evaluate(() => { const a = document.querySelector('a[href="#/challenge/bw-treppen"]'); return !!a && a.innerText.includes('1 Tag'); }));
+  await go33('#/challenges'); await openLib(p33); dur33.push(await p33.evaluate(() => { const a = document.querySelector('a[href="#/challenge/bw-treppen"]'); return !!a && a.innerText.includes('1 Tag'); }));
   await go33('#/discover'); dur33.push(await p33.locator('.mini').count() > 0 && await p33.locator('.mini[href="#/challenge/bw-treppen"], .mini[href="#/challenge/bw-pause"]').count() === 0);
   check('33.11', 'Dauer „1 Tag“ und „Bis 1 Woche“ überall gezeigt, nicht unter „Schnell gemacht“', dur33.every(Boolean), dur33.join());
   const txt33 = await p33.evaluate(() => {
@@ -2020,7 +2026,7 @@ function check(id, name, ok, detail) {
   await p35.click('#saveProfile'); await p35.waitForSelector('#playerCard');
   await go35('#/profile/sport'); await p35.click('#saveSports'); await p35.waitForSelector('#playerCard');
   check('35.11', 'Speichern ist ohne Scrollen sichtbar und führt zurück zum Profil', sticky35 && p35.url().endsWith('#/profile'));
-  await go35('#/challenges'); await p35.evaluate(() => scrollTo(0, 3000)); const y35 = await p35.evaluate(() => scrollY);
+  await go35('#/challenges'); await openLib(p35); await p35.evaluate(() => scrollTo(0, 3000)); const y35 = await p35.evaluate(() => scrollY);
   const open35 = async () => { await p35.evaluate(() => [...document.querySelectorAll('.challenge-card')].find((e) => e.getBoundingClientRect().top > 100).click()); await p35.waitForSelector('#stageGoal'); };
   await open35(); const top35 = await p35.evaluate(() => scrollY); await p35.click('.back'); await p35.waitForSelector('#libQ'); const b35 = await p35.evaluate(() => scrollY);
   await open35(); await p35.goBack(); await p35.waitForSelector('#libQ'); const c235 = await p35.evaluate(() => scrollY);
@@ -2038,6 +2044,87 @@ function check(id, name, ok, detail) {
   check('35.14', 'Neue Seiten und Felder passen auf 320 px, Tippflächen mind. 44 px', !fit35.length, fit35.join());
   check('35.15', 'Version mit Cache, keine Fehler in der Konsole (Phase 35)', err35.length === 0 && await p35.evaluate(() => CONFIG.phase >= 35) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p35.evaluate(() => CONFIG.appVersion)}'`), err35.join(' | '));
   await c35.close();
+
+  /* ---------- Phase 36: Kürzere Seiten, Wochenziel, Rückmeldung ---------- */
+  const c36 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p36 = await c36.newPage(); const err36 = [];
+  p36.on('pageerror', (e) => err36.push(e.message)); p36.on('console', (m) => { if (m.type() === 'error') err36.push(m.text()); });
+  const go36 = async (h) => { await p36.goto(BASE); await p36.evaluate((x) => { location.hash = x; }, h); await p36.waitForFunction((x) => location.hash === x, h); await p36.waitForSelector('#view h1'); };
+  await go36('#/challenges');
+  const lib36 = await p36.evaluate(() => ({ per: [...document.querySelectorAll('[data-lib-cat]')].map((e) => e.querySelectorAll('.challenge-card').length).join(), n: document.querySelector('#libCount').innerText, h: document.documentElement.scrollHeight }));
+  await p36.click('[data-lib-more="FITNESS"]');
+  const fit36n = await p36.evaluate(() => ({ n: document.querySelectorAll('[data-lib-cat="FITNESS"] .challenge-card').length, want: visibleChallenges(Store.get()).filter((c) => c.category === 'FITNESS').length, foc: !!document.activeElement.closest('[data-lib-cat="FITNESS"]') }));
+  check('36.1', 'Bibliothek: je Kategorie 3 Challenges, „Alle anzeigen“ öffnet die ganze Kategorie', lib36.per === '3,3,3,3,3' && lib36.n.startsWith('49') && fit36n.n === fit36n.want && fit36n.foc, JSON.stringify([lib36, fit36n]));
+  await p36.click('#libToggle'); await p36.click('.chip-filter[data-val="OUTDOOR"]');
+  const flt36 = await p36.evaluate(() => [document.querySelectorAll('.challenge-card').length, visibleChallenges(Store.get()).filter((c) => c.category === 'OUTDOOR').length, document.querySelectorAll('[data-lib-cat]').length]);
+  await p36.click('[data-off="category"]'); await p36.fill('#libQ', 'ball');
+  check('36.2', 'Mit Filter oder Suche stehen alle Treffer ungekürzt da', flt36[0] === flt36[1] && flt36[2] === 0 && await p36.locator('[data-lib-cat]').count() === 0 && await p36.locator('.challenge-card').count() === Number((await p36.innerText('#libCount')).split(' ')[0]), flt36.join());
+  await go36('#/challenges');
+  const firstId36 = await p36.locator('[data-lib-cat="BEWEGUNG"] .challenge-card').first().getAttribute('data-id');
+  await p36.evaluate((id) => { Run.start(id, 'EASY'); Run.complete(id, null); }, firstId36);
+  check('36.3', 'Geschaffte Challenges rutschen in der Kategorie nach hinten', await p36.locator(`[data-lib-cat="BEWEGUNG"] [data-id="${firstId36}"]`).count() === 0);
+  await go36('#/progress/badges');
+  const bad36 = await p36.evaluate(() => { const all = document.querySelectorAll('[data-badge]'); return { all: all.length, uniq: new Set([...all].map((e) => e.dataset.badge)).size, total: BADGES.length, next: document.querySelectorAll('#badgeNext .badge-tile').length, open: document.querySelector('#badgeMore').open, earned: document.querySelectorAll('.badge-tile.is-earned').length, stored: Object.keys(Store.get().badges).length }; });
+  check('36.4', 'Badges: geschaffte und die nächsten 3 offen, alle anderen zum Aufklappen', bad36.all === bad36.total && bad36.uniq === bad36.total && bad36.next === 3 && !bad36.open && bad36.earned === bad36.stored && bad36.earned > 0, JSON.stringify(bad36));
+  await go36('#/progress'); const noSk36 = !/\bSkills\b\n/.test(await p36.innerText('#view')) && await p36.locator('[data-cat-progress]').count() === 5;
+  await go36('#/profile'); const cardSk36 = await p36.locator('.pcard-stats > div').count();
+  await go36('#/help/karte');
+  check('36.5', 'Skills nur noch auf der Karte, die Hilfe erklärt die Kürzel', noSk36 && cardSk36 === 5 && (await p36.innerText('#view')).includes('TEC = Technik'));
+  await go36('#/profile/edit');
+  const av36 = await p36.evaluate(() => { const g = document.querySelector('#avatarGrid'); const more = document.querySelector('#avatarMore'); return { vis: [...g.querySelectorAll('.is-locked')].filter((e) => !more.contains(e)).length, all: g.querySelectorAll('input:not([value="foto"])').length, want: CONFIG.avatars.length + 1, open: more.open }; });
+  await p36.evaluate(() => Store.update((s) => { s.profile.avatar = 'planet'; })); 
+  const own36 = await p36.evaluate(() => { const i = document.querySelector('#avatarGrid input[value="planet"]'); return i.checked && !i.closest('#avatarMore'); });
+  await p36.evaluate(() => Store.update((s) => { s.profile.avatar = null; }));
+  check('36.6', 'Avatare: freie und die nächsten 2, der Rest zum Aufklappen, die eigene Figur bleibt sichtbar', av36.vis === 2 && av36.all === av36.want && !av36.open && own36, JSON.stringify(av36));
+  /* Wochenziel */
+  await go36('#/discover');
+  const unset36 = await p36.innerText('#weekGoal summary');
+  await p36.click('#weekGoal summary'); await p36.click('[data-goal="2"]');
+  const set36 = await p36.innerText('#weekGoal summary');
+  const xp36 = await p36.evaluate(() => { Run.start('fi-wandsitzen', 'EASY'); const b = Store.get().xp; Run.complete('fi-wandsitzen', null); return Store.get().xp - b; });
+  await p36.evaluate(() => { location.hash = '#/done/fi-wandsitzen'; }); await p36.waitForSelector('#doneGoal');
+  const done36 = await p36.innerText('#doneGoal');
+  await go36('#/discover');
+  check('36.7', 'Wochenziel: setzen, zählt mit, geschafft wird gemeldet, keine Extra-XP', unset36.trim() === 'Wochenziel setzen' && set36.trim() === 'Wochenziel: 1 von 2 Challenges' && /geschafft: 2 Challenges/.test(done36) && xp36 === await p36.evaluate(() => CHALLENGE_BY_ID['fi-wandsitzen'].xp) && /geschafft/.test(await p36.innerText('#weekGoal summary')), [unset36, set36, done36, xp36].join(' | '));
+  const week36 = await p36.evaluate(() => {
+    const old = JSON.stringify(Store.get().history);
+    Store.update((s) => { s.history.forEach((h) => { h.at = new Date(Date.parse(h.at) - 7 * 864e5).toISOString(); }); });
+    const t = document.querySelector('#weekGoal summary').innerText.trim();
+    Store.update((s) => { s.history = JSON.parse(old); });
+    return t;
+  });
+  const bk36 = await p36.evaluate(async () => {
+    const mk = (g) => { const s = JSON.parse(JSON.stringify(Store.get())); s.profile.weekGoal = g; return s; };
+    const a = await Backup.decode(await Backup.encode(mk(2))); const b = await Backup.decode(await Backup.encode(mk('<b>')));
+    return [a.state.profile.weekGoal, b.state.profile.weekGoal].join();
+  });
+  await p36.click('#weekGoal summary'); await p36.click('[data-goal="0"]');
+  check('36.8', 'Neue Woche beginnt bei 0 ohne Verlust, Sicherung behält das Ziel, falsche Werte fallen weg, abschaltbar', week36 === 'Wochenziel: 0 von 2 Challenges' && bk36 === '2,0' && (await p36.innerText('#weekGoal summary')).trim() === 'Wochenziel setzen', week36 + ' ' + bk36);
+  /* Rückmeldung */
+  const fbId = 'ge-einbein-ball';
+  await p36.evaluate((id) => { CONFIG.feedbackMail = ''; Run.start(id, 'HARD'); Run.complete(id, null); location.hash = `#/done/${id}`; }, fbId); await p36.waitForSelector('.done-hero');
+  const off36 = await p36.locator('#feedback').count();
+  await p36.evaluate(() => { CONFIG.feedbackMail = 'app@verein.example'; Profile.save({ name: 'Geheim', ageGroup: 'KIND' }); });
+  const fb36 = await p36.evaluate(() => ({ n: document.querySelectorAll('#feedback a').length, href: decodeURIComponent(document.querySelectorAll('#feedback a')[2].getAttribute('href')), txt: document.querySelector('#feedback').innerText }));
+  check('36.9', 'Rückmeldung: ohne Adresse unsichtbar, sonst fertige E-Mail mit Challenge und Stufe, ohne Namen', off36 === 0 && fb36.n === 4 && fb36.href.startsWith('mailto:app@verein.example?') && /Einbeinstand/.test(fb36.href) && /Stufe: Schwer/.test(fb36.href) && /Rückmeldung: Zu schwer/.test(fb36.href) && !/Geheim/.test(fb36.href) && /Eltern/.test(fb36.txt), JSON.stringify(fb36));
+  await p36.evaluate(() => { location.hash = '#/privacy'; }); await p36.waitForSelector('#privShared');
+  const pv36 = /Rückmeldung an den Verein/.test(await p36.innerText('#privShared')) && /Wochenziel/.test(await p36.innerText('#privStored'));
+  await p36.evaluate(() => { location.hash = '#/profile/settings'; }); await p36.waitForSelector('#feedbackLink');
+  check('36.10', 'Datenschutzseite nennt Rückmeldung und Wochenziel, Einstellungen bieten „Idee oder Fehler melden“', pv36);
+  /* Gedruckte QR-Schilder zeigen auf diese Kennungen: nie umbenennen oder löschen */
+  const SIGNS = ['bw-lauf-20', 'ge-koordination', 'tm-fangspiele', 'fi-fuenf-uebungen', 'tm-fuenfzig-paesse', 'tm-zu-dritt', 'fi-wandsitzen', 'ge-einbein-ball', 'fi-sitzen', 'gen-gleichgewicht'];
+  const c36q = await newContextRaw({ viewport: { width: 390, height: 844 } }); const p36q = await c36q.newPage(); const qr36 = [];
+  for (const id of SIGNS) { await p36q.goto(`${BASE}#/challenge/${id}`); await p36q.waitForSelector('#view > *'); if (!await p36q.locator('#startBtn').count()) qr36.push(id); }
+  await c36q.close();
+  check('36.11', 'QR-Schilder: alle 10 Challenges öffnen sich auch auf einem neuen Handy direkt', !qr36.length, qr36.join());
+  await p36.setViewportSize({ width: 320, height: 640 }); const nar36 = [];
+  for (const h of ['#/discover', '#/challenges', '#/progress', '#/progress/badges', '#/profile/edit', `#/done/${fbId}`]) {
+    await p36.evaluate((x) => { location.hash = x; }, h); await p36.waitForTimeout(80);
+    if (await p36.evaluate(() => { document.querySelectorAll('#view details').forEach((d) => { d.open = true; }); return document.documentElement.scrollWidth > 320 || [...document.querySelectorAll('.more summary, [data-goal], [data-lib-more], #feedback a')].some((e) => { const r = e.getBoundingClientRect(); return r.height < 44; }); })) nar36.push(h);
+  }
+  check('36.12', 'Gekürzte Seiten passen auf 320 px, Tippflächen mind. 44 px', !nar36.length, nar36.join());
+  check('36.13', 'Version mit Cache, keine Fehler in der Konsole (Phase 36)', err36.length === 0 && await p36.evaluate(() => CONFIG.phase >= 36) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`'reallife-v${await p36.evaluate(() => CONFIG.appVersion)}'`), err36.join(' | '));
+  await c36.close();
 
   await browser.close(); srv.close();
   const failed = results.filter((r) => !r.ok);
